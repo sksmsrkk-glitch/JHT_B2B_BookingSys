@@ -1,0 +1,67 @@
+'use client';
+import {useEffect,useState} from 'react';
+import {ArrowRight,CalendarDays,Check,CheckCircle2,ChevronRight,ClipboardList,Inbox,LayoutDashboard,Loader2,MapPin,MessageCircle,Package,Search,Settings,ShieldCheck,Users} from 'lucide-react';
+import type {Product} from '@/lib/catalog';
+import {money,request} from '@/lib/client';
+import {Brand,Connection,Empty,Landscape,Modal} from '@/components/shared';
+import Checkout from '@/components/checkout';
+import Support from '@/components/support';
+export default function PartnerDesk({view}:{view:'catalog'|'bookings'|'admin'}){
+ const [boot,setBoot]=useState<any>(null),[error,setError]=useState(''),[notice,setNotice]=useState(''),[selected,setSelected]=useState<Product|null>(null),[receipt,setReceipt]=useState<any>(null),[detail,setDetail]=useState<any>(null);
+ const [query,setQuery]=useState(''),[region,setRegion]=useState('전체'),[items,setItems]=useState<any[]>([]),[inquiries,setInquiries]=useState<any[]>([]),[adminTab,setAdminTab]=useState('bookings'),[loading,setLoading]=useState(false),[search,setSearch]=useState(''),[support,setSupport]=useState(false),[settings,setSettings]=useState<any>(null);
+ useEffect(()=>{request('/api/bootstrap').then(setBoot).catch(e=>setError(e.message))},[]);
+ const refresh=async()=>{setLoading(true);setError('');try{
+  if(view==='admin'){const [a,b,c]=await Promise.all([request('/api/admin/bookings?q='+encodeURIComponent(search)),request('/api/admin/inquiries'),request('/api/admin/settings')]);setItems(a.bookings);setInquiries(b.inquiries);setSettings(c)}
+  else if(view==='bookings')setItems((await request('/api/bookings')).bookings);
+ }catch(e:any){setError(e.message)}finally{setLoading(false)}};
+ useEffect(()=>{if(boot?.user&&view!=='catalog')refresh()},[boot?.user,view]);
+ useEffect(()=>{if(!notice)return;const t=setTimeout(()=>setNotice(''),6000);return()=>clearTimeout(t)},[notice]);
+ const products:Product[]=boot?.catalog??[];
+ const filtered=products.filter(p=>(region==='전체'||p.region===region)&&`${p.title} ${p.region} ${p.category} ${p.subtitle}`.toLowerCase().includes(query.toLowerCase()));
+ const signIn='/signin-with-chatgpt?return_to='+encodeURIComponent(view==='admin'?'/admin':view==='bookings'?'/my-bookings':'/');
+ const book=(p:Product)=>{if(!boot?.user){window.location.href=signIn;return}if(p.price===null){setSupport(true);return}setSelected(p)};
+ return <>
+  <header className="header"><div className="header-inner"><Brand/>
+   <nav aria-label="주 메뉴"><a className={view==='catalog'?'active':''} href="/">상품 둘러보기</a><a className={view==='bookings'?'active':''} href="/my-bookings">예약 내역</a><button onClick={()=>setSupport(true)}>파트너 상담</button>{boot?.user?.isAdmin&&<a className={view==='admin'?'active':''} href="/admin">어드민</a>}</nav>
+   <div className="user-menu">{boot?.user?<><span className="avatar">{boot.user.name?.slice(0,1)}</span><span className="user-name">{boot.user.name}</span><a className="text-link" href="/signout-with-chatgpt?return_to=/" target="_top">로그아웃</a></>:<a className="button small" href={signIn} target="_top">파트너 로그인</a>}</div>
+  </div></header>
+  {view==='admin'?<div className="admin-shell">
+   <aside className="sidebar"><div className="sidebar-title">OPERATIONS</div>{[['bookings',ClipboardList,'예약 목록'],['products',Package,'상품 카탈로그'],['inquiries',Inbox,'파트너 문의'],['settings',Settings,'연결 상태']].map(([id,Icon,label]:any)=><button key={id} className={adminTab===id?'chosen':''} onClick={()=>setAdminTab(id)}><Icon size={18}/>{label}{id==='inquiries'&&inquiries.length>0&&<b>{inquiries.length}</b>}</button>)}
+    <div className="sidebar-note"><ShieldCheck size={20}/><p>운영 검토 환경<small>예약 접수와 운영 조회를<br/>같은 데이터로 연결합니다.</small></p></div>
+   </aside>
+   <main className="admin-main"><div className="breadcrumb">운영 관리 <ChevronRight size={14}/> {adminTab==='bookings'?'예약 목록':adminTab==='products'?'상품 카탈로그':adminTab==='inquiries'?'파트너 문의':'연결 상태'}</div>
+    <div className="page-heading"><div><span className="eyebrow">PARTNER OPERATIONS</span><h1>{adminTab==='bookings'?'예약을 한눈에, 다음 업무를 명확하게.':adminTab==='products'?'판매 상품 카탈로그':adminTab==='inquiries'?'파트너 문의': '서비스 연결 상태'}</h1><p>{adminTab==='bookings'?'프론트에서 접수된 예약을 같은 예약번호와 금액으로 확인하세요.':'접수 정보와 운영 준비 상태를 확인합니다.'}</p></div><button className="button secondary small" onClick={refresh} disabled={loading}>{loading?<Loader2 className="spin" size={16}/>:<LayoutDashboard size={16}/>}새로고침</button></div>
+    {error&&<div className="alert error" role="alert">{error}</div>}
+    <div className="stats"><div><span>접수 예약</span><strong>{items.length}<small>건</small></strong><p>OP 확인 대기</p></div><div><span>요청 금액</span><strong>{money(items.reduce((s,b)=>s+b.total,0))}</strong><p>확정 매출과 별도</p></div><div><span>파트너 문의</span><strong>{inquiries.length}<small>건</small></strong><p>상담 인계 접수</p></div></div>
+    {adminTab==='bookings'&&<section className="table-card"><div className="table-toolbar"><h2>예약 접수 목록 <span>{items.length}</span></h2><form onSubmit={e=>{e.preventDefault();refresh()}} className="table-search"><Search size={16}/><input aria-label="예약 검색" placeholder="예약번호, 상품, 담당자 검색" value={search} onChange={e=>setSearch(e.target.value)}/><button type="submit">검색</button></form></div>
+     <div className="table-scroll"><table><thead><tr><th>예약번호 / 접수일</th><th>상품 / 서비스일</th><th>여행자</th><th>요청 금액</th><th>상태</th><th>담당자</th><th/></tr></thead><tbody>{items.map(b=><tr key={b.id}><td><strong className="reference">{b.reference}</strong><small>{new Date(b.created_at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})}</small></td><td><strong>{b.product_title}</strong><small>{b.service_date}</small></td><td>{b.travelers}명</td><td>{money(b.total)}</td><td><span className="status">접수됨</span></td><td>{b.contact_name}</td><td><button className="text-link" onClick={()=>setDetail(b)}>상세</button></td></tr>)}</tbody></table></div>
+     {!items.length&&<Empty title="아직 접수된 예약이 없습니다" text="파트너 화면에서 상품을 선택해 예약을 접수하면 여기에 표시됩니다."/>}
+    </section>}
+    {adminTab==='products'&&<div className="admin-product-list">{products.map(p=><div key={p.id}><span className={'product-dot '+p.tone}/><div><strong>{p.title}</strong><small>{p.id} · {p.unit==='VEHICLE'?'차량당':p.unit==='GROUP'?'그룹당':'인당'}</small></div><span>{p.price===null?'견적 문의':money(p.price)}</span><span className="muted">검토용 상품</span></div>)}</div>}
+    {adminTab==='inquiries'&&<section className="inquiries">{inquiries.map(i=><article key={i.id}><div><span className="status">접수됨</span><small>{new Date(i.created_at).toLocaleString('ko-KR')}</small></div><h3>{i.contact_email}</h3><p>{i.message}</p><small>문의번호 {i.id}</small></article>)}{!inquiries.length&&<Empty title="접수된 문의가 없습니다" text="파트너 상담에서 담당자 문의를 남기면 이 목록으로 연결됩니다."/>}</section>}
+    {adminTab==='settings'&&<section className="connection-list"><Connection title="공통 예약 데이터베이스" ready={!!settings?.database} text="예약 견적·접수 내역·파트너 문의를 서버에 보관합니다."/><Connection title="OpenAI 상담" ready={!!settings?.aiConnected} text={settings?.aiConnected?'AI 응답 연결 설정이 있습니다. 운영 정책 검토 후 사용합니다.':'서버 API 키와 모델 설정이 필요합니다. 현재 기본 안내와 OP 문의 접수 기능을 제공합니다.'}/><Connection title="공급사·결제·문서 발송" ready={false} text="이번 단계는 검토용 상품의 예약 접수까지 제공합니다. 실제 공급사 확정·결제·메일 발송은 후속 연결 대상입니다."/><p className="muted">키 값은 화면에 표시하지 않습니다. 현재 소유자만 접근하는 비공개 검토 환경입니다.</p></section>}
+   </main>
+  </div>:<main>
+   {view==='catalog'?<>
+    <section className="hero"><div className="hero-copy"><span className="eyebrow">YOUR KOREA TRAVEL PARTNER</span><h1>여행의 시작부터,<br/><em>믿을 수 있는 파트너.</em></h1><p>상품 선택부터 예약 요청까지 한곳에서.<br/>정호여행사와 함께 다음 여정을 준비하세요.</p><a className="hero-link" href="#catalog">여행 상품 살펴보기 </a><div className="hero-points"><span><Check size={14}/>한 번의 예약 접수</span><span><Check size={14}/>담당 OP 확인</span><span><Check size={14}/>파트너 상담</span></div></div><div className="hero-art"><Landscape big tone="navy"/><div className="art-note"><span className="mini-dot"/>Seoul, Busan & Jeju<small>Thoughtfully planned. Personally supported.</small></div></div></section>
+    <div className="review-strip"><ShieldCheck size={16}/><span>검토용 상품·요금입니다. 예약 요청 후 OP 확인이 필요하며 실제 공급사 예약·결제는 발생하지 않습니다.</span></div>
+    <section id="catalog" className="catalog-section"><div className="section-heading"><div><span className="eyebrow">EXPLORE KOREA</span><h2>파트너 추천 여행</h2><p>이동부터 하루의 경험까지, 필요한 상품을 선택하세요.</p></div><label className="catalog-search"><Search size={18}/><input aria-label="상품 검색" placeholder="상품명 또는 지역 검색" value={query} onChange={e=>setQuery(e.target.value)}/></label></div>
+     <div className="catalog-filters"><div>{['전체','서울','부산','제주'].map(r=><button aria-pressed={region===r} className={region===r?'active':''} onClick={()=>setRegion(r)} key={r}>{r}</button>)}</div><span>{filtered.length}개의 상품</span></div>
+     {error&&<div className="alert error" role="alert">{error}</div>}
+     <div className="product-grid">{filtered.map(p=><article className="product-card" key={p.id}><button className={'product-art '+p.tone} onClick={()=>book(p)} aria-label={p.title+' 선택'}><Landscape tone={p.tone}/><span>{p.tag}</span></button><div className="product-copy"><div className="product-meta"><span><MapPin size={13}/>{p.region}</span><span>{p.duration}</span></div><h3>{p.title}</h3><p>{p.subtitle}</p><div className="product-price"><div>{p.price===null?<strong>견적 문의</strong>:<><small>{p.unit==='VEHICLE'?'차량당':p.unit==='GROUP'?'그룹당':'1인당'}</small><strong>{money(p.price)}</strong></>}</div><button className="circle-button" onClick={()=>book(p)} aria-label={p.title+' 예약 선택'}><CalendarDays size={18}/></button></div></div></article>)}</div>
+     {boot&&!filtered.length&&<Empty title="검색 결과가 없습니다" text="다른 상품명이나 지역을 검색해 주세요."/>}{!boot&&!error&&<div className="loading"><Loader2 className="spin"/>상품을 불러오는 중입니다.</div>}
+     <div className="partner-banner"><div className="banner-icon"><MessageCircle size={30}/></div><div><h3>단체 일정이나 특별한 조건이 있으신가요?</h3><p>원하시는 일정과 인원을 남겨 주시면 담당 OP가 확인합니다.</p></div><button className="button secondary" onClick={()=>setSupport(true)}>파트너 문의 </button></div>
+    </section>
+   </>:<section className="bookings-page"><div className="page-heading"><div><span className="eyebrow">YOUR RESERVATIONS</span><h1>예약 내역</h1><p>접수된 요청과 서비스 날짜, 금액을 확인하세요.</p></div><button className="button secondary small" onClick={refresh} disabled={loading}>새로고침</button></div>
+    {!boot?.user&&boot?<div className="login-prompt"><ShieldCheck size={28}/><h2>파트너 로그인이 필요합니다</h2><p>본인 계정으로 접수한 예약을 확인할 수 있습니다.</p><a className="button" href={signIn} target="_top">로그인</a></div>:<>{error&&<div className="alert error" role="alert">{error}</div>}<div className="reservation-list">{items.map(b=><article key={b.id}><div className="reservation-top"><strong>{b.reference}</strong><span className="status">접수됨 · OP 확인 대기</span></div><h2>{b.product_title}</h2><div className="reservation-info"><span><CalendarDays size={16}/>{b.service_date}</span><span><Users size={16}/>{b.travelers}명</span><strong>{money(b.total)}</strong></div><div className="reservation-bottom"><p>접수 상태이며 공급사 확정 전입니다.</p><button className="text-link" onClick={()=>setDetail(b)}>예약 상세 <ChevronRight size={15}/></button></div></article>)}</div>{boot?.user&&!loading&&!items.length&&<Empty title="아직 예약 내역이 없습니다" text="여행 상품을 선택하고 첫 예약 요청을 남겨 주세요."/>}</>}
+   </section>}
+   <footer><Brand/><p>Jung Ho Travel · Partner Operations</p><span>선택에서 접수까지, 함께 준비하는 여정.</span></footer>
+  </main>}
+  {selected&&<Checkout product={selected} email={boot?.user?.email??''} onClose={()=>setSelected(null)} onSuccess={b=>{setSelected(null);setReceipt(b)}}/>}
+  {receipt&&<Modal onClose={()=>setReceipt(null)} label="예약 접수 결과"><div className="receipt"><div className="success-icon"><CheckCircle2 size={32}/></div><span className="eyebrow">REQUEST RECEIVED</span><h2>예약 요청이 접수되었습니다</h2><p>담당 OP가 운영 조건을 확인한 뒤 안내합니다.</p><div className="receipt-ref">{receipt.reference}</div><dl><dt>상품</dt><dd>{receipt.product_title}</dd><dt>서비스 날짜</dt><dd>{receipt.service_date}</dd><dt>인원 / 요청 금액</dt><dd>{receipt.travelers}명 · {money(receipt.total)}</dd></dl><div className="alert">접수와 예약 확정은 별도입니다. 현재 결제·공급사 예약은 실행되지 않았습니다.</div><a href="/my-bookings" className="button">예약 내역 보기 </a>{boot?.user?.isAdmin&&<a href="/admin" className="text-link">어드민에서 같은 예약 확인</a>}</div></Modal>}
+  {detail&&<Modal onClose={()=>setDetail(null)} label="예약 상세"><div className="booking-detail"><span className="eyebrow">RESERVATION DETAIL</span><h2>{detail.reference}</h2><span className="status">접수됨 · OP 확인 대기</span><h3>{detail.product_title}</h3><dl><dt>서비스 날짜</dt><dd>{detail.service_date} · Asia/Seoul</dd><dt>인원</dt><dd>{detail.travelers}명</dd><dt>수량</dt><dd>{detail.snapshot.quantity}</dd><dt>요청 금액</dt><dd>{money(detail.total)}</dd><dt>담당자</dt><dd>{detail.contact_name} · {detail.contact_email}</dd><dt>파트너 참조</dt><dd>{detail.partner_reference||'미기재'}</dd><dt>요청 사항</dt><dd>{detail.note||'없음'}</dd></dl><section><h4>예약 당시 조건</h4><p>{detail.snapshot.product.policy}</p></section><div className="timeline"><CheckCircle2 size={18}/><div><strong>예약 요청 접수</strong><p>{new Date(detail.created_at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})}</p><p>공급사 확인·문서 준비는 후속 업무입니다.</p></div></div></div></Modal>}
+  {notice&&<div className="toast" role="status"><CheckCircle2 size={18}/>{notice}</div>}
+  {support&&<Support user={boot?.user} aiConnected={!!boot?.aiConnected} onClose={()=>setSupport(false)} onNotice={setNotice}/>}
+  {!support&&<button className="support-launcher" onClick={()=>setSupport(true)} aria-label="파트너 상담 열기"><MessageCircle size={21}/><span>파트너 상담</span></button>}
+ </>;
+}
