@@ -3,6 +3,14 @@ export type Locale=typeof locales[number]['id'];
 export const isLocale=(v:string):v is Locale=>locales.some(l=>l.id===v);
 // Columns: Korean source, English, Simplified Chinese, Japanese, Indonesian, Spanish.
 const rows=String.raw`
+배정·미팅 안내|Assignment and meeting details|派车与集合信息|配車・集合のご案内|Penugasan dan informasi pertemuan|Asignación e información de encuentro
+기사|Driver|司机|ドライバー|Pengemudi|Conductor
+가이드|Guide|导游|ガイド|Pemandu|Guía
+차량번호|Vehicle registration|车牌号|車両番号|Nomor kendaraan|Matrícula del vehículo
+픽업 시각|Pickup time|接客时间|お迎え時刻|Waktu penjemputan|Hora de recogida
+그룹번호|Group number|团队编号|グループ番号|Nomor grup|Número de grupo
+미팅 안내|Meeting instructions|集合说明|集合案内|Petunjuk pertemuan|Instrucciones del encuentro
+
 검토 대기|Awaiting review|待审核|確認待ち|Menunggu tinjauan|Pendiente de revisión
 예약 검색|Search bookings|搜索预订|予約検索|Cari pemesanan|Buscar reservas
 

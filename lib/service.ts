@@ -1,3 +1,4 @@
+import {dispatchBoard,dispatchChoices,dispatchForBooking,editDispatch} from './dispatch';
 import {supplierOverview,editSupplier} from './suppliers';
 import {cancellationList,cancellationQueue,partnerCancellation,reviewCancellation} from './cancellation-requests';
 import {translateText,isLocale} from './i18n-data';
@@ -36,7 +37,7 @@ async function reservationResponse(id:string,user:any,access:StaffAccess,admin:b
  const result=await reservationDetail(id,user,admin);let download=!access.internal||permits(access,'documents.read');
  if(!download){const partner=await partnerContext(user);if(partner.kind==='MEMBER'&&partner.canBook){const scope=await bookingScope(user);download=!!await db().prepare('SELECT b.id FROM bookings b WHERE b.id=? AND '+scope.sql).bind(id,...scope.args).first();}}
  const partner=await partnerContext(user,permits(access,'bookings.create')),scope=partner.canBook?await bookingScope(user):null,requestCancel=!!scope&&!!await db().prepare('SELECT b.id FROM bookings b WHERE b.id=? AND '+scope.sql).bind(id,...scope.args).first();
- return {...result,cancellations:await cancellationList(id,user,admin),email:permits(access,'documents.send')?result.email:undefined,capabilities:{requestCancel,reviewCancellation:permits(access,'bookings.cancel'),priceCancellation:permits(access,'bookings.cancel')&&permits(access,'finance.write'),confirm:permits(access,'bookings.confirm'),cancel:permits(access,'bookings.cancel'),download,generate:permits(access,'documents.generate'),send:permits(access,'documents.send')}};
+ return {...result,dispatch:await dispatchForBooking(result.booking,permits(access,'dispatch.read')),cancellations:await cancellationList(id,user,admin),email:permits(access,'documents.send')?result.email:undefined,capabilities:{requestCancel,reviewCancellation:permits(access,'bookings.cancel'),priceCancellation:permits(access,'bookings.cancel')&&permits(access,'finance.write'),confirm:permits(access,'bookings.confirm'),cancel:permits(access,'bookings.cancel'),download,generate:permits(access,'documents.generate'),send:permits(access,'documents.send')}};
 }
 async function settlementResponse(user:any,access:StaffAccess,params:URLSearchParams){
  const data=await settlementOverview(user,permits(access,'finance.read'),params);
@@ -71,6 +72,7 @@ export async function api(request:Request,action:string){
   const user=await identity(),access=await staffAccess(user),can=(permission:Permission)=>permits(access,permission);let authorizationInput:any={};if(request.method==='POST'){try{authorizationInput=JSON.parse(raw)}catch{}}await authorizeStaffAction(access,action,request.method,authorizationInput);const authorization=authorizationFor(access,user.userId,actionPermissions(action,request.method,authorizationInput));
   if(access.internal&&['document-download','settlements','settlements-csv','settlement-detail'].includes(action)&&!can(action==='document-download'?'documents.read':'finance.read')&&(await partnerContext(user)).kind!=='MEMBER')throw new AppError('문서·정산 조회 권한이 필요합니다.',403);
   if(action==='document-download'&&request.method==='GET')return await downloadDocument(clean(url.searchParams.get('bookingId'),80),clean(url.searchParams.get('kind'),20),user,can('documents.read'));
+  if(action==='dispatch'&&request.method==='GET')return Response.json(url.searchParams.get('mode')==='choices'?await dispatchChoices(url.searchParams):await dispatchBoard(url.searchParams),{headers:noStore});
   if(action==='suppliers'&&request.method==='GET')return Response.json(await supplierOverview(url.searchParams,can('catalog.read')),{headers:noStore});
   if(action==='cancellation-queue'&&request.method==='GET')return Response.json(await cancellationQueue(url.searchParams),{headers:noStore});
   if(action==='partner-cancellation'&&request.method==='GET')return Response.json({cancellations:await cancellationList(clean(url.searchParams.get('bookingId'),80),user,can('bookings.read'))},{headers:noStore});
@@ -93,6 +95,7 @@ export async function api(request:Request,action:string){
   let input:any;try{input=JSON.parse(raw)}catch{throw new AppError('입력 형식을 확인해 주세요.')}
   if(!input||typeof input!=='object'||Array.isArray(input))throw new AppError('입력 형식을 확인해 주세요.');
   if(action==='partner-cancellation'||action==='cancellation-review'){const result=action==='partner-cancellation'?await partnerCancellation(input,user,can('bookings.create')):await reviewCancellation(input,user,authorization);return Response.json({...await reservationResponse(result.bookingId,user,access,can('bookings.read')),...result},{headers:noStore});}
+  if(action==='dispatch')return Response.json(await editDispatch(input,user,authorization),{headers:noStore});
   if(action==='suppliers')return Response.json(await editSupplier(input,user,authorization),{headers:noStore});
   if(action==='partner-apply')return Response.json(await applyAgency(input,user),{headers:noStore});
   if(action==='partner-accept')return Response.json(await acceptPartnerInvite(input,user),{headers:noStore});

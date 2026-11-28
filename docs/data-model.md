@@ -1,9 +1,13 @@
 # 데이터 모델
 
-현재 D1의 37개 테이블은 `db/schema.ts`와 `drizzle/0000`부터 `0015`까지의 SQL이 기준이다. 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
+현재 D1의 41개 테이블은 `db/schema.ts`와 `drizzle/0000`부터 `0016`까지의 SQL이 기준이다. 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
 
 ```mermaid
 erDiagram
+  BOOKINGS ||--o| BOOKING_ASSIGNMENTS : operates
+  DISPATCH_OPERATIONS ||--|{ DISPATCH_EVENTS : audits
+  DISPATCH_DAYNOTES ||--o{ DISPATCH_EVENTS : revisions
+  SUPPLIERS ||--o{ BOOKING_ASSIGNMENTS : referenced_by
   SUPPLIERS ||--o{ SUPPLIER_RESOURCES : contains
   SUPPLIERS ||--o{ SUPPLIER_EVENTS : audits
   SUPPLIER_RESOURCES ||--o{ SUPPLIER_RESOURCE_LINKS : maps
@@ -82,3 +86,7 @@ erDiagram
 ## 공급사 · v0.18
 
 `suppliers`는 고정 코드·명칭·계약명·통화·위치·연락처 JSON·메모·상태·개정을, `supplier_resources`는 공급사 상품과 외부 SKU·상품 코드·상태·개정을 보존한다. `supplier_resource_links`의 resource/product/option 조합은 유일하며 빈 option은 기본 상품이다. `supplier_events`는 실행자/요청 키 유일성·제출 지문·사유·전후 JSON을 기록한다. FK 선언 대신 같은 트랜잭션에서 부모·카탈로그·개정을 확인하며 기존 연결이 상품 변경 후 무효가 되면 조회 시 재검토 표시한다. 차량/기사 자원 모델이나 실제 매입 원장이 아니다.
+
+## 운영 배정 · v0.19
+
+booking_assignments는 예약당 현재 배정/개정·정규화 정보·공급사/상품 ID를 저장한다. dispatch_operations의 actor/request_key는 유일하고 결과 JSON을 재현한다. dispatch_events의 kind/target_id/revision은 유일하며 BOOKING/DAY 변경 사유와 전후 정보를 보존한다. 예약 종료 이벤트는 예약 상태 이벤트 ID를 operation_id로 참조하는 시스템 이벤트다(별도 dispatch_operations 행은 없으므로 ER 선은 논리 관계이며 물리 FK가 아니다). dispatch_daynotes는 날짜별 최대 200자 메모와 개정을 저장한다. 기사/차량 물리 가용성과 재고 할당 테이블은 아니다.

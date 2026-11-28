@@ -4,6 +4,7 @@ export const permissionLabels={
  'catalog.read':'비공개 상품 조회','catalog.write':'상품 콘텐츠 편집','catalog.publish':'상품 공개·판매 중지','media.write':'상품 미디어 편집',
  'pricing.read':'일자 요금 조회','pricing.write':'요금 편집','inventory.read':'일자 재고 조회','inventory.write':'재고·Black-out 편집','promotions.read':'프로모션 조회','promotions.write':'프로모션 편집','fx.read':'환율 조회','fx.write':'환율 편집','audit.read':'상품 변경 이력 조회',
  'partners.manage':'여행사 가입·승인 관리','finance.read':'전체 정산 조회·내보내기','finance.write':'입금·환급 기록·정정',
+ 'dispatch.read':'예약 배정·현황 조회','dispatch.write':'개별·일괄 배정·날짜 메모 편집',
  'suppliers.read':'공급사·공급사 상품 조회','suppliers.write':'공급사·상품 SKU 연결 편집',
  'inquiries.read':'파트너 문의 조회','settings.read':'연결 상태 조회','migrations.manage':'CSV 이전·원본·되돌림','staff.manage':'내부 직원·역할 관리'
 } as const;
@@ -14,7 +15,7 @@ export const permissionDependencies:Partial<Record<Permission,Permission[]>>={
  'documents.generate':['documents.read'],'documents.send':['documents.read'],'catalog.write':['catalog.read'],
  'catalog.publish':['catalog.read'],'media.write':['catalog.read'],'pricing.read':['catalog.read'],'pricing.write':['pricing.read'],
  'inventory.read':['catalog.read'],'inventory.write':['inventory.read'],'promotions.read':['catalog.read'],'promotions.write':['promotions.read'],'fx.read':['catalog.read'],'fx.write':['fx.read'],'audit.read':['catalog.read'],
- 'suppliers.write':['suppliers.read','catalog.read'],
+ 'suppliers.write':['suppliers.read','catalog.read'],'dispatch.read':['bookings.read'],'dispatch.write':['dispatch.read','suppliers.read'],
  'finance.write':['finance.read'],'documents.settings':['settings.read'],'migrations.manage':['catalog.write','pricing.write','inventory.write']
 };
 export function expandedPermissions(values:Permission[]){const result=new Set(values);const add=(p:Permission)=>{for(const d of permissionDependencies[p]??[]){result.add(d);add(d)}};values.forEach(add);return [...result];}
@@ -29,7 +30,7 @@ export const rolePresets={
  readonly:expandedPermissions(['bookings.read','catalog.read','documents.read','finance.read','pricing.read','inventory.read','promotions.read','fx.read','audit.read']),
  administrator:[...permissionKeys]
 } as const;
-export const sectionPermissions:Record<string,Permission[]>={suppliers:['suppliers.read'],bookings:['bookings.read'],cancellations:['bookings.read'],products:['catalog.read'],variants:['catalog.read'],pricing:['pricing.read'],inventory:['inventory.read'],promotions:['promotions.read'],fx:['fx.read'],audit:['audit.read'],partners:['partners.manage'],settlements:['finance.read'],inquiries:['inquiries.read'],settings:['settings.read'],migrations:['migrations.manage'],staff:['staff.manage']};
+export const sectionPermissions:Record<string,Permission[]>={dispatch:['dispatch.read'],suppliers:['suppliers.read'],bookings:['bookings.read'],cancellations:['bookings.read'],products:['catalog.read'],variants:['catalog.read'],pricing:['pricing.read'],inventory:['inventory.read'],promotions:['promotions.read'],fx:['fx.read'],audit:['audit.read'],partners:['partners.manage'],settlements:['finance.read'],inquiries:['inquiries.read'],settings:['settings.read'],migrations:['migrations.manage'],staff:['staff.manage']};
 
 export function calendarFields<T extends Record<string,any>>(rows:T[],pricing:boolean,inventory:boolean):T[]{
  if(!pricing&&!inventory)return [];if(pricing&&inventory)return rows;
@@ -39,6 +40,7 @@ export function calendarFields<T extends Record<string,any>>(rows:T[],pricing:bo
 
 export function actionPermissions(action:string,method:string,input:any):Permission[]{
  const fixed:Record<string,Permission[]>={admin:['bookings.read'],'inquiries-admin':['inquiries.read'],settings:['settings.read'],'document-settings':['documents.settings'],'document-generate':['documents.generate'],'mail-send':['documents.send'],'mail-check':['documents.send'],'mail-connect':['documents.settings'],'partners-admin':['partners.manage'],'settlement-post':['finance.write'],'settlement-void':['finance.write'],'translation-admin':method==='GET'?['catalog.read']:input?.op==='publish'?['catalog.write','catalog.publish']:['catalog.write']};
+ if(action==='dispatch')return method==='GET'?['dispatch.read']:['dispatch.write'];
  if(action==='suppliers')return method==='GET'?['suppliers.read']:['suppliers.write'];
  if(action==='cancellation-queue')return ['bookings.read'];
  if(action==='cancellation-review')return input?.op==='decline'?['bookings.cancel']:['bookings.cancel','finance.write'];

@@ -1,3 +1,4 @@
+import {voidDispatch} from './dispatch';
 import {authorizedBatch,authorizedRun,type AuthorizationGuard} from './authorization-transaction';
 import {bookingScope} from './partners';
 import {env} from 'cloudflare:workers';
@@ -46,7 +47,7 @@ export async function changeReservationStatus(input:any,actor:string,authorizati
  );}
 
  if(target==='CONFIRMED')statements.push(enqueueDocuments(row,expected+1,(await issuerSettings()).issuer,now,eventId));
- else statements.push(voidDocuments(id,eventId),voidQueuedEmails(id,eventId));
+ else statements.push(voidDocuments(id,eventId),voidQueuedEmails(id,eventId),...voidDispatch(id,actor,reason,now,eventId));
  await authorizedBatch(db(),statements,authorization);
  const accepted=await db().prepare('SELECT * FROM booking_status_events WHERE booking_id=? AND request_key=?').bind(id,key).first<any>();
  if(!accepted)throw new AppError('다른 관리자가 예약 상태를 변경했습니다. 새로고침 후 다시 확인해 주세요.',409);

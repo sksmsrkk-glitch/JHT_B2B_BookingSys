@@ -124,3 +124,16 @@ export const supplierResourceLinks=sqliteTable('supplier_resource_links',{
 export const supplierEvents=sqliteTable('supplier_events',{
  id:text('id').primaryKey(),targetId:text('target_id').notNull(),supplierId:text('supplier_id').notNull(),operation:text('operation').notNull(),actor:text('actor').notNull(),requestKey:text('request_key').notNull(),fingerprint:text('fingerprint').notNull(),reason:text('reason').notNull(),beforeJson:text('before_json').notNull(),afterJson:text('after_json').notNull(),createdAt:integer('created_at').notNull()
 },t=>[uniqueIndex('supplier_event_request').on(t.actor,t.requestKey),index('supplier_event_parent').on(t.supplierId,t.createdAt)]);
+
+export const bookingAssignments=sqliteTable('booking_assignments',{
+ bookingId:text('booking_id').primaryKey(),status:text('status').notNull(),revision:integer('revision').notNull(),details:text('details').notNull(),supplierId:text('supplier_id').notNull(),resourceId:text('resource_id').notNull(),updatedAt:integer('updated_at').notNull()
+},t=>[index('assignment_supplier_status').on(t.supplierId,t.status)]);
+export const dispatchOperations=sqliteTable('dispatch_operations',{
+ id:text('id').primaryKey(),actor:text('actor').notNull(),requestKey:text('request_key').notNull(),fingerprint:text('fingerprint').notNull(),result:text('result').notNull(),createdAt:integer('created_at').notNull()
+},t=>[uniqueIndex('dispatch_operation_request').on(t.actor,t.requestKey)]);
+export const dispatchEvents=sqliteTable('dispatch_events',{
+ id:text('id').primaryKey(),kind:text('kind').notNull(),targetId:text('target_id').notNull(),operationId:text('operation_id').notNull(),operation:text('operation').notNull(),actor:text('actor').notNull(),reason:text('reason').notNull(),beforeJson:text('before_json').notNull(),afterJson:text('after_json').notNull(),revision:integer('revision').notNull(),createdAt:integer('created_at').notNull()
+},t=>[uniqueIndex('dispatch_event_revision').on(t.kind,t.targetId,t.revision),index('dispatch_event_operation').on(t.operationId)]);
+export const dispatchDaynotes=sqliteTable('dispatch_daynotes',{
+ date:text('date').primaryKey(),note:text('note').notNull(),revision:integer('revision').notNull(),updatedAt:integer('updated_at').notNull()
+});

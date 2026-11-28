@@ -13,16 +13,16 @@
     "denominator": 109,
     "modules": 17,
     "statusCounts": {
-      "implemented": 12,
-      "partial": 34,
-      "missing": 58,
-      "unverified": 5
+      "unverified": 5,
+      "partial": 39,
+      "missing": 53,
+      "implemented": 12
     },
     "percentClaim": null,
     "formula": "Only implemented contracts may contribute numerator after review, regression/UAT and deployed-version linkage; partial/missing/unverified remain zero. Retain unknown and external-dependent records in denominator unless user explicitly approves a scope change.",
     "important": "These are draft code-audit statuses, not released parity acceptance results. Do not present implemented/denominator as a confirmed BookingMeta completion percentage.",
     "requiredFor98": "At least 98% of the frozen contract baseline must meet reviewed acceptance with deployed evidence, and every critical gate must pass. No rounding a lower ratio up to 98; no silently excluding blocked external integrations.",
-    "lastEvidenceVersion": "0.17.0"
+    "lastEvidenceVersion": "0.19.0"
   },
   "criticalGates": [
     {
@@ -33,7 +33,7 @@
     {
       "id": "G-INVENTORY",
       "requirement": "Parallel bookings, shared pools/slots, cancellation/rejection/changes and resource assignment cannot oversell or double-release.",
-      "state": "booking/shared stock subset has existing local checks; amendments/resources missing"
+      "state": "v0.19 product/shared stock and assignment-versus-cancel transaction tests pass locally. Manual dispatch does not reserve physical resources or detect capacity/time overlap; amendments/resource locking remain incomplete."
     },
     {
       "id": "G-MONEY",
@@ -1392,10 +1392,19 @@
       ],
       "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
       "sourceTransactionResultVerified": false,
-      "status": "missing",
-      "code": [],
-      "tests": [],
-      "notes": "그룹 판매를 1명으로 합산하지 않는 기준은 원본 UI 안내에도 존재한다.",
+      "status": "partial",
+      "code": [
+        "lib/dispatch.ts",
+        "lib/dispatch-types.ts",
+        "components/dispatch-board.tsx",
+        "components/dispatch-editor.tsx",
+        "components/booking-dispatch.tsx",
+        "lib/reservation-workflow.ts"
+      ],
+      "tests": [
+        "scripts/verify-dispatch.mjs"
+      ],
+      "notes": "v0.19: paginated product/service-date query, adult/child/infant and actual PAX versus group quantity checked on real synthetic option snapshots; legacy age split displayed unknown. Student/Senior/Youth remain missing.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -1413,10 +1422,19 @@
       ],
       "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
       "sourceTransactionResultVerified": false,
-      "status": "missing",
-      "code": [],
-      "tests": [],
-      "notes": "원본 Bulk assign·Assign 양식 관찰. 미리보기·CAS·해제 원자성은 독립 목표 검증 조건이다.",
+      "status": "partial",
+      "code": [
+        "lib/dispatch.ts",
+        "lib/dispatch-types.ts",
+        "components/dispatch-board.tsx",
+        "components/dispatch-editor.tsx",
+        "components/booking-dispatch.tsx",
+        "lib/reservation-workflow.ts"
+      ],
+      "tests": [
+        "scripts/verify-dispatch.mjs"
+      ],
+      "notes": "v0.19: individual/bulk review, draft/assigned, replacement/clear, request replay and atomic booking/assignment/supplier-resource revisions and exact booked-option mapping tested; physical resource master/version/occupancy and original save result remain unverified.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -1457,10 +1475,19 @@
       ],
       "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
       "sourceTransactionResultVerified": false,
-      "status": "missing",
-      "code": [],
-      "tests": [],
-      "notes": "",
+      "status": "partial",
+      "code": [
+        "lib/dispatch.ts",
+        "lib/dispatch-types.ts",
+        "components/dispatch-board.tsx",
+        "components/dispatch-editor.tsx",
+        "components/booking-dispatch.tsx",
+        "lib/reservation-workflow.ts"
+      ],
+      "tests": [
+        "scripts/verify-dispatch.mjs"
+      ],
+      "notes": "v0.19: bounded 31-day query, product/date/status/supplier/guide/search filters, full filtered daily PAX versus quantity totals and previous/next day navigation. Multi-level tags and source weekly navigation equivalence remain missing/unverified.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -1478,10 +1505,19 @@
       ],
       "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
       "sourceTransactionResultVerified": false,
-      "status": "missing",
-      "code": [],
-      "tests": [],
-      "notes": "일자 비고 양식은 관찰. 전달·버전 추적의 전체 의미는 독립 목표 설계다.",
+      "status": "partial",
+      "code": [
+        "lib/dispatch.ts",
+        "lib/dispatch-types.ts",
+        "components/dispatch-board.tsx",
+        "components/dispatch-editor.tsx",
+        "components/booking-dispatch.tsx",
+        "lib/reservation-workflow.ts"
+      ],
+      "tests": [
+        "scripts/verify-dispatch.mjs"
+      ],
+      "notes": "v0.19: bounded daily notes with CAS/audit and booking assignment before/after/reason/history, explicit confirmed-partner portal sharing. External dispatch notification/delivery proof and source save results remain missing/unverified.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -1668,7 +1704,7 @@
       "tests": [
         "scripts/verify-suppliers.mjs"
       ],
-      "notes": "v0.18: supplier identity/contact/currency/location/status CRUD and search, supplier product/SKU-to-JHT option mapping, revisions/idempotency/atomic audit/role checks implemented. Local synthetic 51 checks pass. Settlement method/payables, supplier account/notifications/voucher and booking assignment reference remain missing; original save/sync result unverified. docs/suppliers.md.",
+      "notes": "v0.18: supplier identity/contact/currency/location/status CRUD and search, supplier product/SKU-to-JHT option mapping, revisions/idempotency/atomic audit/role checks implemented. Local synthetic 51 checks pass. Settlement method/payables, supplier account/notifications/voucher and booking assignment reference remain missing; original save/sync result unverified. docs/suppliers.md. v0.19: booking assignment now references supplier/resource snapshots and validates booked option mapping; settlement methods/payables/notifications remain missing.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
