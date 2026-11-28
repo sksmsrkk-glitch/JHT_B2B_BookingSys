@@ -1,9 +1,11 @@
 # 데이터 모델
 
-현재 D1의 45개 테이블은 `db/schema.ts`와 `drizzle/0000`부터 `0017`까지의 SQL이 기준이다. 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
+현재 D1의 47개 테이블은 `db/schema.ts`와 `drizzle/0000`부터 `0018`까지의 SQL이 기준이다. 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
 
 ```mermaid
 erDiagram
+  BOOKINGS ||--o{ CHANGE_REQUESTS : requests
+  CHANGE_REQUESTS ||--|{ CHANGE_EVENTS : versioned_consent
   BOOKINGS ||--o| BOOKING_ORIGINALS : first_submission
   BOOKINGS ||--o{ AMENDMENT_QUOTES : previews
   AMENDMENT_QUOTES ||--o| BOOKING_AMENDMENTS : applies_once
@@ -99,3 +101,7 @@ booking_assignments는 예약당 현재 배정/개정·정규화 정보·공급�
 ## 변경/문서 버전 · v0.20
 
 booking_originals는 최초 변경 시 원접수 행을 비공개로 보존하고, 최초 접수 재전송의 입력/여행자 스키마 검증에만 사용한다. amendment_quotes는 기준 예약 버전·판매/배정 개정·새 스냅샷/연락·만료를, booking_amendments는 견적 ID 유일성·실행자/요청 키 유일성·기준 이후 버전·전후 JSON·차액을 기록한다. booking_status_events에 operation과 amendment_id, booking_documents에 edition을 추가했다. document_archives는 이전 레코드·R2 키/해시를 보존하고 같은 예약/차수는 유일하다. 이력 API는 raw 원본/지문/소유자 키 대신 업무 차이만 반환한다.
+
+## 변경 요청 · v0.21
+
+change_requests는 최초 요청 조건·예약 기준 버전·현재 제안·조건 해시·유효기간·동의 입력을 저장한다. 열린 요청은 예약당 하나이고 생성 키는 사용자별 유일하다. change_events는 요청별 버전/키가 유일하며 각 제안의 당시 내용·동의 작업·최종 amendmentId를 기록한다. 0018_sad_bloodaxe.sql은 두 테이블과 조회/유일 인덱스를 추가한다.

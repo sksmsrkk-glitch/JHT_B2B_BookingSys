@@ -22,7 +22,7 @@
     "formula": "Only implemented contracts may contribute numerator after review, regression/UAT and deployed-version linkage; partial/missing/unverified remain zero. Retain unknown and external-dependent records in denominator unless user explicitly approves a scope change.",
     "important": "These are draft code-audit statuses, not released parity acceptance results. Do not present implemented/denominator as a confirmed BookingMeta completion percentage.",
     "requiredFor98": "At least 98% of the frozen contract baseline must meet reviewed acceptance with deployed evidence, and every critical gate must pass. No rounding a lower ratio up to 98; no silently excluding blocked external integrations.",
-    "lastEvidenceVersion": "0.20.0"
+    "lastEvidenceVersion": "0.21.0"
   },
   "criticalGates": [
     {
@@ -956,12 +956,16 @@
         "lib/reservation-documents.ts",
         "lib/reservation-mail.ts",
         "lib/settlements.ts",
-        "components/booking-amendments.tsx"
+        "components/booking-amendments.tsx",
+        "lib/change-requests.ts",
+        "components/change-request-panel.tsx",
+        "components/change-request-queue.tsx"
       ],
       "tests": [
-        "scripts/verify-amendments.mjs"
+        "scripts/verify-amendments.mjs",
+        "scripts/verify-change-requests.mjs"
       ],
-      "notes": "v0.20 operator comparison quote, self-only stock credit, atomic selection/stock swap, original submission replay, intake revalidation, history/delta/document editions and archive bytes implemented. Partner change request/proposal consent/decline, multi-line orders and source transaction results remain missing/unverified; docs/amendments.md.",
+      "notes": "v0.20 operator comparison quote, self-only stock credit, atomic selection/stock swap, original submission replay, intake revalidation, history/delta/document editions and archive bytes implemented. At v0.20, partner request/proposal consent/decline, multi-line orders and source transaction results were missing/unverified; docs/amendments.md. v0.21 adds partner-scoped requests, immutable versioned proposals/consent, 24h/cutoff expiry, price/terms revalidation, atomic request+inventory+amendment+PDF application and cancellation mutual exclusion. Multi-SKU/supplier transaction and original source outcome remain unverified; partial retained.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -1384,7 +1388,7 @@
       "status": "missing",
       "code": [],
       "tests": [],
-      "notes": "Re-observation: Supplier Resource List concerns supplier product/SKU, not evidence of a physical vehicle/driver/guide master. Individual assignment has manual driver/guide/contact/plate/language/IM/group/pickup-time inputs; actual availability/capacity/overlap/save result unverified. v0.18 supplier catalog is separate; dispatch remains missing.",
+      "notes": "Re-observation: Supplier Resource List concerns supplier product/SKU, not evidence of a physical vehicle/driver/guide master. Individual assignment has manual driver/guide/contact/plate/language/IM/group/pickup-time inputs; actual availability/capacity/overlap/save result unverified. v0.18 supplier catalog is separate; dispatch remains missing. Read-only 7-screen re-audit: driver/guide/plate are plain text; Transfer management is model matching/rules/log; Account is user/role; duplicate reminder concerns order fields. No physical resource ID/capacity/availability/overlap behavior observed. Do not infer absence or silently drop this baseline criterion.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -1465,7 +1469,7 @@
       "status": "unverified",
       "code": [],
       "tests": [],
-      "notes": "원본 충돌 검사 결과는 미관찰. JHT 새 구현에 필요한 독립 보호 규칙이며 구현도 아직 없다.",
+      "notes": "원본 충돌 검사 결과는 미관찰. JHT 새 구현에 필요한 독립 보호 규칙이며 구현도 아직 없다. Read-only 7-screen re-audit: driver/guide/plate are plain text; Transfer management is model matching/rules/log; Account is user/role; duplicate reminder concerns order fields. No physical resource ID/capacity/availability/overlap behavior observed. Do not infer absence or silently drop this baseline criterion.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null

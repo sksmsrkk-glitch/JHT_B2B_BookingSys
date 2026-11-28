@@ -32,7 +32,7 @@ export const rolePresets={
  readonly:expandedPermissions(['bookings.read','catalog.read','documents.read','finance.read','pricing.read','inventory.read','promotions.read','fx.read','audit.read']),
  administrator:[...permissionKeys]
 } as const;
-export const sectionPermissions:Record<string,Permission[]>={dispatch:['dispatch.read'],suppliers:['suppliers.read'],bookings:['bookings.read'],cancellations:['bookings.read'],products:['catalog.read'],variants:['catalog.read'],pricing:['pricing.read'],inventory:['inventory.read'],promotions:['promotions.read'],fx:['fx.read'],audit:['audit.read'],partners:['partners.manage'],settlements:['finance.read'],inquiries:['inquiries.read'],settings:['settings.read'],migrations:['migrations.manage'],staff:['staff.manage']};
+export const sectionPermissions:Record<string,Permission[]>={changes:['bookings.read'],dispatch:['dispatch.read'],suppliers:['suppliers.read'],bookings:['bookings.read'],cancellations:['bookings.read'],products:['catalog.read'],variants:['catalog.read'],pricing:['pricing.read'],inventory:['inventory.read'],promotions:['promotions.read'],fx:['fx.read'],audit:['audit.read'],partners:['partners.manage'],settlements:['finance.read'],inquiries:['inquiries.read'],settings:['settings.read'],migrations:['migrations.manage'],staff:['staff.manage']};
 
 export function calendarFields<T extends Record<string,any>>(rows:T[],pricing:boolean,inventory:boolean):T[]{
  if(!pricing&&!inventory)return [];if(pricing&&inventory)return rows;
@@ -42,6 +42,8 @@ export function calendarFields<T extends Record<string,any>>(rows:T[],pricing:bo
 
 export function actionPermissions(action:string,method:string,input:any):Permission[]{
  const fixed:Record<string,Permission[]>={admin:['bookings.read'],'inquiries-admin':['inquiries.read'],settings:['settings.read'],'document-settings':['documents.settings'],'document-generate':['documents.generate'],'mail-send':['documents.send'],'mail-check':['documents.send'],'mail-connect':['documents.settings'],'partners-admin':['partners.manage'],'settlement-post':['finance.write'],'settlement-void':['finance.write'],'translation-admin':method==='GET'?['catalog.read']:input?.op==='publish'?['catalog.write','catalog.publish']:['catalog.write']};
+ if(action==='change-queue')return ['bookings.read'];
+ if(action==='change-review')return input?.op==='decline'||input?.op==='preview'&&input?.agreedTotal==null?['bookings.amend']:['bookings.amend','finance.write'];
  if(action==='amendments')return method==='GET'||input?.op==='preview'&&input?.agreedTotal==null?['bookings.amend']:['bookings.amend','finance.write'];
  if(action==='dispatch')return method==='GET'?['dispatch.read']:['dispatch.write'];
  if(action==='suppliers')return method==='GET'?['suppliers.read']:['suppliers.write'];

@@ -75,3 +75,11 @@ Sites 플랫폼의 사용자 ID를 인증 주체로 사용한다. POST는 같은
 취소 요청/제안/동의는 재고와 청구액을 변경하지 않는다. 최종 승인은 동의된 저장 금액만 사용하며 상태 변경·재고 반환·취소료·문서 무효화를 같은 batch로 처리한다. API는 실제 공급사 취소/현금 환급을 실행하지 않는다.
 
 이미지 업로드와 이전은 MIME·파일 시그니처·이미지 10MB/동영상 24MB를 검사한다. placement=RICH_TEXT는 이미지만 받으며 갤러리에 중복 노출하지 않는다. 이전 파일이 READY·linked_revision>0이 되기 전에는 공개/공개 상태 저장을 거절한다.
+
+## v0.21 변경 요청
+
+- GET/POST /api/bookings/changes: 승인 파트너 예약 범위의 이력·mode=choices·create/accept/decline/withdraw.
+- GET /api/admin/changes: bookings.read; 상태/검색/페이지 50개 운영 큐.
+- POST /api/admin/changes: preview/decline은 bookings.amend, propose/approve는 finance.write 추가. preview 합의 총액도 finance.write 필요. requestId/revision/중복 키를 검사하며 최종 승인은 내부에서 생성한 최신 견적과 저장된 동의 입력만 적용한다. 클라이언트가 내부 요청 문맥이나 동의 지문을 지정할 수 없다.
+
+세부 상태·CAS·만료·원자 적용 계약: [변경 요청](change-requests.md).

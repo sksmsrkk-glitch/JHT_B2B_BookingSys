@@ -150,3 +150,10 @@ export const bookingAmendments=sqliteTable('booking_amendments',{
 export const documentArchives=sqliteTable('document_archives',{
  id:text('id').primaryKey(),bookingId:text('booking_id').notNull(),edition:integer('edition').notNull(),record:text('record').notNull(),supersededAt:integer('superseded_at').notNull(),amendmentId:text('amendment_id').notNull()
 },t=>[uniqueIndex('document_archive_edition').on(t.bookingId,t.edition)]);
+
+export const changeRequests=sqliteTable('change_requests',{
+ id:text('id').primaryKey(),bookingId:text('booking_id').notNull(),creatorId:text('creator_id').notNull(),requestKey:text('request_key').notNull(),fingerprint:text('fingerprint').notNull(),reason:text('reason').notNull(),desired:text('desired').notNull(),status:text('status').notNull(),baseVersion:integer('base_version').notNull(),revision:integer('revision').notNull(),proposal:text('proposal').notNull(),termsHash:text('terms_hash').notNull(),expiresAt:integer('expires_at').notNull(),consentAnswers:text('consent_answers').notNull(),reviewReason:text('review_reason').notNull(),createdAt:integer('created_at').notNull(),updatedAt:integer('updated_at').notNull()
+},t=>[uniqueIndex('change_create_key').on(t.creatorId,t.requestKey),uniqueIndex('change_one_open').on(t.bookingId).where(sql`status IN ('PENDING','AWAITING_CONSENT','CONSENTED')`),index('change_status_updated').on(t.status,t.updatedAt)]);
+export const changeEvents=sqliteTable('change_events',{
+ id:text('id').primaryKey(),requestId:text('request_id').notNull(),requestKey:text('request_key').notNull(),fingerprint:text('fingerprint').notNull(),operation:text('operation').notNull(),fromStatus:text('from_status').notNull(),toStatus:text('to_status').notNull(),revision:integer('revision').notNull(),reason:text('reason').notNull(),data:text('data').notNull(),actor:text('actor').notNull(),actorKind:text('actor_kind').notNull(),createdAt:integer('created_at').notNull()
+},t=>[uniqueIndex('change_event_key').on(t.requestId,t.requestKey),uniqueIndex('change_event_revision').on(t.requestId,t.revision)]);

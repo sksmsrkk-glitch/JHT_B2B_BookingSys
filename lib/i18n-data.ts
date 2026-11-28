@@ -3,6 +3,40 @@ export type Locale=typeof locales[number]['id'];
 export const isLocale=(v:string):v is Locale=>locales.some(l=>l.id===v);
 // Columns: Korean source, English, Simplified Chinese, Japanese, Indonesian, Spanish.
 const rows=String.raw`
+파트너가 해당 버전의 변경 조건과 차액에 동의했습니다.|The partner accepted this version of the changes and price difference.|合作方已同意此版本的变更条件及差额。|パートナーがこの版の変更条件と差額に同意しました。|Mitra menyetujui versi perubahan dan selisih harga ini.|El socio aceptó esta versión de los cambios y la diferencia de precio.
+파트너가 변경 요청을 철회했습니다.|The partner withdrew the change request.|合作方已撤回变更申请。|パートナーが変更依頼を撤回しました。|Mitra menarik permintaan perubahan.|El socio retiró la solicitud de cambio.
+파트너가 변경 제안을 거절했습니다.|The partner declined the proposed changes.|合作方已拒绝变更提案。|パートナーが変更提案を辞退しました。|Mitra menolak usulan perubahan.|El socio rechazó los cambios propuestos.
+변경 요청 검토 대기|Change request awaiting review|变更申请待审核|変更依頼の確認待ち|Permintaan perubahan menunggu peninjauan|Solicitud de cambio pendiente de revisión
+변경 요청|Change requests|变更申请|変更リクエスト|Permintaan perubahan|Solicitudes de cambio
+변경 요청 접수|Request a change|申请变更|変更を依頼|Ajukan perubahan|Solicitar un cambio
+변경 조건 동의 대기|Awaiting agreement on changes|等待同意变更条件|変更条件への同意待ち|Menunggu persetujuan perubahan|Pendiente de aceptar los cambios
+변경 조건 동의 완료|Changes accepted|已同意变更条件|変更条件に同意済み|Perubahan disetujui|Cambios aceptados
+변경 적용 완료|Changes applied|变更已生效|変更を適用済み|Perubahan diterapkan|Cambios aplicados
+변경 요청 거절|Change request declined|变更申请已拒绝|変更リクエストを却下|Permintaan perubahan ditolak|Solicitud de cambio rechazada
+변경 요청 철회|Change request withdrawn|变更申请已撤回|変更リクエストを撤回|Permintaan perubahan ditarik|Solicitud de cambio retirada
+변경 조건 확인|Review proposed changes|查看变更条件|変更条件を確認|Tinjau usulan perubahan|Revisar los cambios propuestos
+제안 유효기한|Proposal valid until|提案有效期至|提案の有効期限|Usulan berlaku hingga|Propuesta válida hasta
+표시된 변경 조건과 차액에 동의합니다.|I accept the displayed changes and price difference.|我同意所显示的变更条件及差额。|表示された変更条件と差額に同意します。|Saya menyetujui perubahan dan selisih harga yang ditampilkan.|Acepto los cambios y la diferencia de precio indicados.
+동의만으로 예약은 변경되지 않습니다. OP 최종 적용 시 재고와 요금을 다시 확인합니다.|Accepting does not change the booking. Operations checks availability and pricing before applying it.|同意不会立即更改预订。操作员最终应用时将再次检查库存和价格。|同意のみでは予約は変わりません。担当者が最終適用時に在庫と料金を再確認します。|Persetujuan belum mengubah pemesanan. Tim operasi memeriksa stok dan harga sebelum penerapan.|La aceptación no cambia la reserva. Operaciones verifica disponibilidad y precios antes de aplicarla.
+변경 조건 동의|Accept proposed changes|同意变更条件|変更条件に同意|Setujui perubahan|Aceptar los cambios
+제안이 변경되었습니다. 최신 조건을 확인해 주세요.|The proposal changed. Review the latest terms.|提案已更新，请查看最新条件。|提案が変更されました。最新条件をご確認ください。|Usulan berubah. Tinjau ketentuan terbaru.|La propuesta cambió. Revise las condiciones actuales.
+변경 전|Before change|变更前|変更前|Sebelum perubahan|Antes del cambio
+변경 후|After change|变更后|変更後|Setelah perubahan|Después del cambio
+금액 조정 사유|Price adjustment reason|金额调整原因|金額調整の理由|Alasan penyesuaian harga|Motivo del ajuste de precio
+요청·제안·동의 단계에서는 원예약과 재고를 유지합니다.|The original booking and inventory remain unchanged during request, proposal and acceptance.|申请、提案和同意阶段保持原预订及库存。|依頼・提案・同意の段階では元の予約と在庫を維持します。|Pemesanan awal dan stok tetap selama permintaan, usulan, dan persetujuan.|La reserva original y el inventario se mantienen durante la solicitud, propuesta y aceptación.
+요청 조건|Requested changes|申请条件|依頼内容|Perubahan yang diminta|Cambios solicitados
+만료|Expired|已过期|期限切れ|Kedaluwarsa|Caducada
+변경 제안 거절|Decline proposed changes|拒绝变更提案|変更提案を辞退|Tolak usulan perubahan|Rechazar los cambios
+변경 조건 제안|Propose changes|提出变更条件|変更条件を提案|Usulkan perubahan|Proponer cambios
+변경 최종 적용|Apply accepted changes|最终应用变更|変更を最終適用|Terapkan perubahan yang disetujui|Aplicar cambios aceptados
+파트너 동의·공급사 결과·변경 조건·차액을 검토했습니다.|I reviewed partner consent, supplier results, changes and price difference.|我已审核合作方同意、供应商结果、变更条件及差额。|パートナーの同意・供給元の結果・変更条件・差額を確認しました。|Saya telah memeriksa persetujuan mitra, hasil pemasok, perubahan, dan selisih harga.|He revisado la aceptación, los resultados del proveedor, los cambios y la diferencia de precio.
+변경 요청 사유|Reason for change request|变更申请原因|変更依頼の理由|Alasan permintaan perubahan|Motivo de la solicitud de cambio
+예약 담당자·요청|Booking contact and requests|预订联系人及要求|予約担当者・要望|Kontak pemesanan dan permintaan|Contacto y solicitudes de reserva
+수하물 수량|Baggage count|行李数量|手荷物数|Jumlah bagasi|Cantidad de equipaje
+담당자 이메일|Contact email|联系人邮箱|担当者メール|Email kontak|Correo del contacto
+변경 견적·비교|Calculate and compare|计算并比较变更报价|変更見積もり・比較|Hitung dan bandingkan|Calcular y comparar
+처리 중…|Processing…|处理中…|処理中…|Memproses…|Procesando…
+기존 예약과 최초 접수 이력을 보존합니다. 변경 견적은 재고를 추가로 점유하지 않습니다.|The original booking and submission history are retained. A change quote does not hold extra inventory.|保留原预订及首次申请记录。变更报价不会额外占用库存。|元の予約と初回受付履歴を保存します。変更見積もりは追加在庫を確保しません。|Pemesanan awal dan riwayat pengajuan disimpan. Penawaran perubahan tidak menahan stok tambahan.|Se conservan la reserva original y el historial inicial. La cotización de cambio no retiene inventario adicional.
 이전 문서 버전 · 현재 사용 불가|Previous document versions · not valid for current use|历史文档版本 · 当前不可使用|以前の文書版・現在使用不可|Versi dokumen sebelumnya · tidak berlaku saat ini|Versiones anteriores · no válidas para uso actual
 새 문서로 대체됨|Replaced by a newer document|已被新文档替代|新しい文書に差し替え済み|Diganti dengan dokumen baru|Sustituido por un documento nuevo
 보관 사본|Archived copy|存档副本|保管用の写し|Salinan arsip|Copia archivada

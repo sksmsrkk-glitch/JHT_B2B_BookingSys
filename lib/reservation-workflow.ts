@@ -35,6 +35,7 @@ export async function changeReservationStatus(input:any,actor:string,authorizati
  if(!transitions[row.status as ReservationStatus]?.includes(target))throw new AppError('현재 상태에서는 이 처리를 할 수 없습니다. 예약 상태를 다시 확인해 주세요.',409);
  if(!cancellationReview&&await db().prepare("SELECT id FROM cancellation_requests WHERE booking_id=? AND status IN ('PENDING','AWAITING_CONSENT','CONSENTED')").bind(id).first())throw new AppError('대기 중인 취소 요청을 먼저 처리해 주세요.',409);
  const requestGuard=cancellationReview?{sql:"EXISTS(SELECT 1 FROM cancellation_requests r WHERE r.id=? AND r.booking_id=bookings.id AND r.status='CONSENTED' AND r.revision=? AND r.base_version=bookings.status_version AND r.fee=?)",args:[cancellationReview.id,cancellationReview.revision,cancellationReview.fee]}:{sql:"NOT EXISTS(SELECT 1 FROM cancellation_requests r WHERE r.booking_id=bookings.id AND r.status IN ('PENDING','AWAITING_CONSENT','CONSENTED'))",args:[]};
+ requestGuard.sql+=" AND NOT EXISTS(SELECT 1 FROM change_requests cr WHERE cr.booking_id=bookings.id AND cr.status IN ('PENDING','AWAITING_CONSENT','CONSENTED'))";
  const eventId=crypto.randomUUID(),now=Date.now();
  // Event insertion and state change share one D1 transaction. A competing request
  // cannot change the same version; stock queries count only active booking states.
