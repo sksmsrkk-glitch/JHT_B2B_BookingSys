@@ -9,7 +9,7 @@ export const bookings=sqliteTable('bookings',{
  quoteId:text('quote_id').notNull().unique(),idempotencyKey:text('idempotency_key').notNull(),fingerprint:text('fingerprint').notNull(),
  status:text('status').notNull(),statusVersion:integer('status_version').notNull().default(0),statusUpdatedAt:integer('status_updated_at').notNull().default(0),statusReason:text('status_reason').notNull().default(''),productId:text('product_id').notNull(),productTitle:text('product_title').notNull(),
  serviceDate:text('service_date').notNull(),travelers:integer('travelers').notNull(),currency:text('currency').notNull(),
- total:integer('total').notNull(),agencyId:text('agency_id'),agentAccountId:text('agent_account_id'),contactName:text('contact_name').notNull(),contactEmail:text('contact_email').notNull(),
+ total:integer('total').notNull(),cancellationFee:integer('cancellation_fee').notNull().default(0),agencyId:text('agency_id'),agentAccountId:text('agent_account_id'),contactName:text('contact_name').notNull(),contactEmail:text('contact_email').notNull(),
  partnerReference:text('partner_reference').notNull(),note:text('note').notNull(),snapshot:text('snapshot').notNull(),createdAt:integer('created_at').notNull()
 },t=>[uniqueIndex('booking_idempotency').on(t.ownerId,t.idempotencyKey),index('booking_owner_date').on(t.ownerId,t.createdAt),index('booking_agency_service').on(t.agencyId,t.serviceDate,t.status),index('booking_product_service').on(t.productId,t.serviceDate,t.status)]);
 export const bookingStatusEvents=sqliteTable('booking_status_events',{
@@ -104,3 +104,10 @@ export const staffEvents=sqliteTable('staff_events',{
 export const mutationGuards=sqliteTable('mutation_guards',{
  id:text('id').primaryKey(),valid:integer('valid').notNull()
 },t=>[check('mutation_guard_valid',sql`${t.valid}=1`)]);
+
+export const cancellationRequests=sqliteTable('cancellation_requests',{
+ id:text('id').primaryKey(),bookingId:text('booking_id').notNull(),creatorId:text('creator_id').notNull(),requestKey:text('request_key').notNull(),fingerprint:text('fingerprint').notNull(),reason:text('reason').notNull(),status:text('status').notNull(),baseVersion:integer('base_version').notNull(),revision:integer('revision').notNull(),fee:integer('fee'),supplierResult:text('supplier_result').notNull(),reviewReason:text('review_reason').notNull(),createdAt:integer('created_at').notNull(),updatedAt:integer('updated_at').notNull()
+},t=>[uniqueIndex('cancellation_create_request').on(t.creatorId,t.requestKey),uniqueIndex('cancellation_one_open').on(t.bookingId).where(sql`status IN ('PENDING','AWAITING_CONSENT','CONSENTED')`),index('cancellation_status_updated').on(t.status,t.updatedAt)]);
+export const cancellationEvents=sqliteTable('cancellation_events',{
+ id:text('id').primaryKey(),requestId:text('request_id').notNull(),requestKey:text('request_key').notNull(),fingerprint:text('fingerprint').notNull(),operation:text('operation').notNull(),fromStatus:text('from_status').notNull(),toStatus:text('to_status').notNull(),revision:integer('revision').notNull(),fee:integer('fee'),reason:text('reason').notNull(),supplierResult:text('supplier_result').notNull(),actor:text('actor').notNull(),actorKind:text('actor_kind').notNull(),createdAt:integer('created_at').notNull()
+},t=>[uniqueIndex('cancellation_event_request').on(t.requestId,t.requestKey),uniqueIndex('cancellation_event_revision').on(t.requestId,t.revision)]);

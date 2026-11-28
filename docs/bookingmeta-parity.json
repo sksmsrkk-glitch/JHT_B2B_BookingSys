@@ -14,14 +14,15 @@
     "modules": 17,
     "statusCounts": {
       "implemented": 12,
-      "partial": 33,
-      "missing": 59,
+      "partial": 34,
+      "missing": 58,
       "unverified": 5
     },
     "percentClaim": null,
     "formula": "Only implemented contracts may contribute numerator after review, regression/UAT and deployed-version linkage; partial/missing/unverified remain zero. Retain unknown and external-dependent records in denominator unless user explicitly approves a scope change.",
     "important": "These are draft code-audit statuses, not released parity acceptance results. Do not present implemented/denominator as a confirmed BookingMeta completion percentage.",
-    "requiredFor98": "At least 98% of the frozen contract baseline must meet reviewed acceptance with deployed evidence, and every critical gate must pass. No rounding a lower ratio up to 98; no silently excluding blocked external integrations."
+    "requiredFor98": "At least 98% of the frozen contract baseline must meet reviewed acceptance with deployed evidence, and every critical gate must pass. No rounding a lower ratio up to 98; no silently excluding blocked external integrations.",
+    "lastEvidenceVersion": "0.16.0"
   },
   "criticalGates": [
     {
@@ -970,13 +971,26 @@
       ],
       "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
       "sourceTransactionResultVerified": false,
-      "status": "missing",
-      "code": [],
-      "tests": [],
-      "notes": "현재 관리자 직접 취소는 있지만 파트너 요청·취소료/부분 취소·거절 흐름은 없다.",
+      "status": "partial",
+      "code": [
+        "lib/cancellation-requests.ts",
+        "lib/reservation-workflow.ts",
+        "lib/settlements.ts",
+        "components/cancellation-panel.tsx",
+        "components/cancellation-queue.tsx"
+      ],
+      "tests": [
+        "scripts/verify-cancellations.mjs"
+      ],
+      "notes": "현재 관리자 직접 취소는 있지만 파트너 요청·취소료/부분 취소·거절 흐름은 없다. v0.16: partner request, explicit fee proposal/consent, decline/withdraw, atomic approval and shared stock restore, cancellation fee charge/refund reconciliation implemented. Source cancellation outcome, supplier API/actual refund and corrective invoice remain unverified/unimplemented; docs/cancellations.md.",
       "externalDependencies": [],
       "retainedInDenominator": true,
-      "releaseAcceptance": null
+      "releaseAcceptance": null,
+      "implementationEvidence": {
+        "version": "0.16.0",
+        "contractChecks": 63,
+        "scope": "Synthetic local workflow; release acceptance remains pending"
+      }
     },
     {
       "id": "BOOK-08",

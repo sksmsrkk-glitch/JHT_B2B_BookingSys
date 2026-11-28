@@ -17,6 +17,8 @@ Sites 플랫폼의 사용자 ID를 인증 주체로 사용한다. POST는 같은
 | /api/partner/invitations/accept | POST | 유효 토큰·초대 이메일 확인 후 로그인 ID에 연결 |
 | /api/quotes | POST | 승인/활성 계정. 서버 계산·업체/계정 고정·10분 견적 |
 | /api/bookings | GET/POST | Master 업체 전체 / Sub 본인 조회. 접수는 견적 소유자만 |
+| /api/bookings/cancellation | GET/POST | 예약 범위별 취소 이력·create/accept/withdraw. 최신 제안 개정과 동의 검사 |
+| /api/admin/cancellations | GET/POST | bookings.read 요청 큐. decline은 bookings.cancel, propose/approve는 bookings.cancel 및 finance.write |
 | /api/bookings/detail | GET | 같은 업체/소유 범위 상세·상태 이력·문서 상태 |
 | /api/bookings/document | GET | 같은 범위. 확정/문서 버전 검사 후 PDF |
 | /api/settlements | GET | 같은 범위의 전체 집계·50건 페이지·인보이스 링크 |
@@ -65,3 +67,5 @@ Sites 플랫폼의 사용자 ID를 인증 주체로 사용한다. POST는 같은
 ## 여행자·예약 입력
 
 상품/옵션 bookingRequirements와 CSV bookingRequirementsJson은 명시적 24개 여행자·10개 주문 필드, REQUIRED/OPTIONAL/NOT_COLLECTED, NONE/AT_LEAST_ONE/EACH, 현장 연락처·지점 ID를 검증한다. quote는 설정만 반환한다. bookings POST의 bookingAnswers는 원견적의 설정·인원으로 검증하고 값까지 fingerprint에 포함한다. 실패 응답 issues는 scope/index/field/code만 제공하며 개인값을 포함하지 않는다. 전체 답변은 기존 예약 범위에서만 조회하고 금융/상담 응답에서 제외한다. 재전송은 원예약 설정을 사용한다.
+
+취소 요청/제안/동의는 재고와 청구액을 변경하지 않는다. 최종 승인은 동의된 저장 금액만 사용하며 상태 변경·재고 반환·취소료·문서 무효화를 같은 batch로 처리한다. API는 실제 공급사 취소/현금 환급을 실행하지 않는다.

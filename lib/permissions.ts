@@ -27,7 +27,7 @@ export const rolePresets={
  readonly:expandedPermissions(['bookings.read','catalog.read','documents.read','finance.read','pricing.read','inventory.read','promotions.read','fx.read','audit.read']),
  administrator:[...permissionKeys]
 } as const;
-export const sectionPermissions:Record<string,Permission[]>={bookings:['bookings.read'],products:['catalog.read'],variants:['catalog.read'],pricing:['pricing.read'],inventory:['inventory.read'],promotions:['promotions.read'],fx:['fx.read'],audit:['audit.read'],partners:['partners.manage'],settlements:['finance.read'],inquiries:['inquiries.read'],settings:['settings.read'],migrations:['migrations.manage'],staff:['staff.manage']};
+export const sectionPermissions:Record<string,Permission[]>={bookings:['bookings.read'],cancellations:['bookings.read'],products:['catalog.read'],variants:['catalog.read'],pricing:['pricing.read'],inventory:['inventory.read'],promotions:['promotions.read'],fx:['fx.read'],audit:['audit.read'],partners:['partners.manage'],settlements:['finance.read'],inquiries:['inquiries.read'],settings:['settings.read'],migrations:['migrations.manage'],staff:['staff.manage']};
 
 export function calendarFields<T extends Record<string,any>>(rows:T[],pricing:boolean,inventory:boolean):T[]{
  if(!pricing&&!inventory)return [];if(pricing&&inventory)return rows;
@@ -37,6 +37,8 @@ export function calendarFields<T extends Record<string,any>>(rows:T[],pricing:bo
 
 export function actionPermissions(action:string,method:string,input:any):Permission[]{
  const fixed:Record<string,Permission[]>={admin:['bookings.read'],'inquiries-admin':['inquiries.read'],settings:['settings.read'],'document-settings':['documents.settings'],'document-generate':['documents.generate'],'mail-send':['documents.send'],'mail-check':['documents.send'],'mail-connect':['documents.settings'],'partners-admin':['partners.manage'],'settlement-post':['finance.write'],'settlement-void':['finance.write'],'translation-admin':method==='GET'?['catalog.read']:input?.op==='publish'?['catalog.write','catalog.publish']:['catalog.write']};
+ if(action==='cancellation-queue')return ['bookings.read'];
+ if(action==='cancellation-review')return input?.op==='decline'?['bookings.cancel']:['bookings.cancel','finance.write'];
  if(fixed[action])return fixed[action];
  if(action==='booking-status')return [input?.targetStatus==='CONFIRMED'?'bookings.confirm':'bookings.cancel'];
  if(action==='commerce'){

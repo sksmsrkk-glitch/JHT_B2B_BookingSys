@@ -1,3 +1,4 @@
+import {cancellationList,cancellationQueue,partnerCancellation,reviewCancellation} from './cancellation-requests';
 import {translateText,isLocale} from './i18n-data';
 import {staffAccess,permits,canUseAdmin,authorizationFor,type StaffAccess} from './staff-access';
 import {authorizeStaffAction} from './staff-authorization';
@@ -33,7 +34,8 @@ async function bookingPage(user:any,admin:boolean,params:URLSearchParams){
 async function reservationResponse(id:string,user:any,access:StaffAccess,admin:boolean){
  const result=await reservationDetail(id,user,admin);let download=!access.internal||permits(access,'documents.read');
  if(!download){const partner=await partnerContext(user);if(partner.kind==='MEMBER'&&partner.canBook){const scope=await bookingScope(user);download=!!await db().prepare('SELECT b.id FROM bookings b WHERE b.id=? AND '+scope.sql).bind(id,...scope.args).first();}}
- return {...result,email:permits(access,'documents.send')?result.email:undefined,capabilities:{confirm:permits(access,'bookings.confirm'),cancel:permits(access,'bookings.cancel'),download,generate:permits(access,'documents.generate'),send:permits(access,'documents.send')}};
+ const partner=await partnerContext(user,permits(access,'bookings.create')),scope=partner.canBook?await bookingScope(user):null,requestCancel=!!scope&&!!await db().prepare('SELECT b.id FROM bookings b WHERE b.id=? AND '+scope.sql).bind(id,...scope.args).first();
+ return {...result,cancellations:await cancellationList(id,user,admin),email:permits(access,'documents.send')?result.email:undefined,capabilities:{requestCancel,reviewCancellation:permits(access,'bookings.cancel'),priceCancellation:permits(access,'bookings.cancel')&&permits(access,'finance.write'),confirm:permits(access,'bookings.confirm'),cancel:permits(access,'bookings.cancel'),download,generate:permits(access,'documents.generate'),send:permits(access,'documents.send')}};
 }
 async function settlementResponse(user:any,access:StaffAccess,params:URLSearchParams){
  const data=await settlementOverview(user,permits(access,'finance.read'),params);
@@ -68,6 +70,8 @@ export async function api(request:Request,action:string){
   const user=await identity(),access=await staffAccess(user),can=(permission:Permission)=>permits(access,permission);let authorizationInput:any={};if(request.method==='POST'){try{authorizationInput=JSON.parse(raw)}catch{}}await authorizeStaffAction(access,action,request.method,authorizationInput);const authorization=authorizationFor(access,user.userId,actionPermissions(action,request.method,authorizationInput));
   if(access.internal&&['document-download','settlements','settlements-csv','settlement-detail'].includes(action)&&!can(action==='document-download'?'documents.read':'finance.read')&&(await partnerContext(user)).kind!=='MEMBER')throw new AppError('문서·정산 조회 권한이 필요합니다.',403);
   if(action==='document-download'&&request.method==='GET')return await downloadDocument(clean(url.searchParams.get('bookingId'),80),clean(url.searchParams.get('kind'),20),user,can('documents.read'));
+  if(action==='cancellation-queue'&&request.method==='GET')return Response.json(await cancellationQueue(url.searchParams),{headers:noStore});
+  if(action==='partner-cancellation'&&request.method==='GET')return Response.json({cancellations:await cancellationList(clean(url.searchParams.get('bookingId'),80),user,can('bookings.read'))},{headers:noStore});
   if(action==='partner-account'&&request.method==='GET'){const context=await partnerContext(user,can('bookings.create'));return Response.json(access.internal&&context.kind==='NONE'?{kind:'STAFF',canBook:false}:context,{headers:noStore});}
   if(action==='partner-team'&&request.method==='GET')return Response.json(await partnerTeam(user),{headers:noStore});
   if(action==='partners-admin'&&request.method==='GET')return Response.json(await listAgencies(),{headers:noStore});
@@ -86,6 +90,7 @@ export async function api(request:Request,action:string){
   if(action==='inquiries-admin')return Response.json({inquiries:(await db().prepare('SELECT id,contact_email,message,status,created_at FROM inquiries ORDER BY created_at DESC LIMIT 100').all()).results},{headers:noStore});
   let input:any;try{input=JSON.parse(raw)}catch{throw new AppError('입력 형식을 확인해 주세요.')}
   if(!input||typeof input!=='object'||Array.isArray(input))throw new AppError('입력 형식을 확인해 주세요.');
+  if(action==='partner-cancellation'||action==='cancellation-review'){const result=action==='partner-cancellation'?await partnerCancellation(input,user,can('bookings.create')):await reviewCancellation(input,user,authorization);return Response.json({...await reservationResponse(result.bookingId,user,access,can('bookings.read')),...result},{headers:noStore});}
   if(action==='partner-apply')return Response.json(await applyAgency(input,user),{headers:noStore});
   if(action==='partner-accept')return Response.json(await acceptPartnerInvite(input,user),{headers:noStore});
   if(action==='partner-team')return Response.json(await managePartnerTeam(input,user,url.origin),{headers:noStore});

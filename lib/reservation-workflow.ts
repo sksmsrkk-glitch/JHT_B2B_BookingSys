@@ -21,7 +21,7 @@ export async function reservationDetail(id:string,user:{userId:string;email:stri
  const booking=serializeBooking(row);
  return {booking,documents:await documentsForBooking(booking),...(admin?{email:await emailOverview(booking)}:{}),history:[{id:'created-'+id,fromStatus:null,toStatus:'REQUESTED',reason:'예약 요청 접수',createdAt:row.created_at,version:0},...events.results.map(e=>({id:e.id,fromStatus:e.from_status,toStatus:e.to_status,reason:e.reason,createdAt:e.created_at,version:e.version,...(admin?{actor:e.actor}:{})}))]};
 }
-export async function changeReservationStatus(input:any,actor:string,authorization?:AuthorizationGuard){
+export async function changeReservationStatus(input:any,actor:string,authorization?:AuthorizationGuard,cancellationReview?:{id:string;revision:number;fee:number;supplierResult:string;fingerprint:string;eventId:string}){
  const id=clean(input.bookingId,80),target=input.targetStatus as ReservationStatus,key=clean(input.requestKey,100),expected=input.expectedVersion;
  if(!id||!['CONFIRMED','REJECTED','CANCELLED'].includes(target)||typeof expected!=='number'||!Number.isSafeInteger(expected)||expected<0||typeof input.requestKey!=='string'||key.length<8||input.requestKey.length>100)throw new AppError('예약과 변경할 상태를 확인해 주세요.');
  if(input.reason!==undefined&&typeof input.reason!=='string'||typeof input.reason==='string'&&input.reason.length>1000)throw new AppError('처리 사유는 1,000자 이내로 입력해 주세요.');
@@ -32,12 +32,19 @@ export async function changeReservationStatus(input:any,actor:string,authorizati
  const row=await db().prepare('SELECT * FROM bookings WHERE id=?').bind(id).first<any>();if(!row)throw new AppError('예약을 찾을 수 없습니다.',404);
  if(row.status_version!==expected)throw new AppError('다른 관리자가 예약 상태를 변경했습니다. 새로고침 후 다시 확인해 주세요.',409);
  if(!transitions[row.status as ReservationStatus]?.includes(target))throw new AppError('현재 상태에서는 이 처리를 할 수 없습니다. 예약 상태를 다시 확인해 주세요.',409);
+ if(!cancellationReview&&await db().prepare("SELECT id FROM cancellation_requests WHERE booking_id=? AND status IN ('PENDING','AWAITING_CONSENT','CONSENTED')").bind(id).first())throw new AppError('대기 중인 취소 요청을 먼저 처리해 주세요.',409);
+ const requestGuard=cancellationReview?{sql:"EXISTS(SELECT 1 FROM cancellation_requests r WHERE r.id=? AND r.booking_id=bookings.id AND r.status='CONSENTED' AND r.revision=? AND r.base_version=bookings.status_version AND r.fee=?)",args:[cancellationReview.id,cancellationReview.revision,cancellationReview.fee]}:{sql:"NOT EXISTS(SELECT 1 FROM cancellation_requests r WHERE r.booking_id=bookings.id AND r.status IN ('PENDING','AWAITING_CONSENT','CONSENTED'))",args:[]};
  const eventId=crypto.randomUUID(),now=Date.now();
  // Event insertion and state change share one D1 transaction. A competing request
  // cannot change the same version; stock queries count only active booking states.
- const event=db().prepare(`INSERT INTO booking_status_events(id,booking_id,request_key,from_status,to_status,reason,actor,created_at,version) SELECT ?,id,?,status,?,?,?,?,? FROM bookings WHERE id=? AND status_version=? AND status=? ON CONFLICT DO NOTHING`).bind(eventId,key,target,reason,actor,now,expected+1,id,expected,row.status);
- const update=db().prepare('UPDATE bookings SET status=?,status_version=?,status_updated_at=?,status_reason=? WHERE id=? AND status_version=? AND status=? AND EXISTS(SELECT 1 FROM booking_status_events WHERE id=?)').bind(target,expected+1,now,reason,id,expected,row.status,eventId);
+ const event=db().prepare(`INSERT INTO booking_status_events(id,booking_id,request_key,from_status,to_status,reason,actor,created_at,version) SELECT ?,id,?,status,?,?,?,?,? FROM bookings WHERE id=? AND status_version=? AND status=? AND ${requestGuard.sql} ON CONFLICT DO NOTHING`).bind(eventId,key,target,reason,actor,now,expected+1,id,expected,row.status,...requestGuard.args);
+ const update=db().prepare('UPDATE bookings SET status=?,status_version=?,status_updated_at=?,status_reason=?,cancellation_fee=? WHERE id=? AND status_version=? AND status=? AND EXISTS(SELECT 1 FROM booking_status_events WHERE id=?)').bind(target,expected+1,now,reason,cancellationReview?.fee??0,id,expected,row.status,eventId);
  const statements=[event,update];
+ if(cancellationReview){const r=cancellationReview;statements.push(
+  db().prepare("INSERT INTO cancellation_events(id,request_id,request_key,fingerprint,operation,from_status,to_status,revision,fee,reason,supplier_result,actor,actor_kind,created_at) SELECT ?,id,?,?,'APPROVE',status,'APPROVED',revision+1,fee,?,supplier_result,?,'OP',? FROM cancellation_requests WHERE id=? AND revision=? AND status='CONSENTED' AND EXISTS(SELECT 1 FROM booking_status_events WHERE id=?)").bind(r.eventId,key,r.fingerprint,reason,actor,now,r.id,r.revision,eventId),
+  db().prepare("UPDATE cancellation_requests SET status='APPROVED',revision=revision+1,review_reason=?,updated_at=? WHERE id=? AND revision=? AND EXISTS(SELECT 1 FROM cancellation_events WHERE id=?)").bind(reason,now,r.id,r.revision,r.eventId)
+ );}
+
  if(target==='CONFIRMED')statements.push(enqueueDocuments(row,expected+1,(await issuerSettings()).issuer,now,eventId));
  else statements.push(voidDocuments(id,eventId),voidQueuedEmails(id,eventId));
  await authorizedBatch(db(),statements,authorization);

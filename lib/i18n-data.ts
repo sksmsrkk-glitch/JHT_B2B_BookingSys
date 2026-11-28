@@ -3,6 +3,46 @@ export type Locale=typeof locales[number]['id'];
 export const isLocale=(v:string):v is Locale=>locales.some(l=>l.id===v);
 // Columns: Korean source, English, Simplified Chinese, Japanese, Indonesian, Spanish.
 const rows=String.raw`
+검토 대기|Awaiting review|待审核|確認待ち|Menunggu tinjauan|Pendiente de revisión
+예약 검색|Search bookings|搜索预订|予約検索|Cari pemesanan|Buscar reservas
+
+처리 사유|Reason|处理原因|処理理由|Alasan|Motivo
+처리 사유 미기재|No reason provided|未填写处理原因|理由の記入なし|Alasan tidak diisi|No se indicó motivo
+
+공급사 검토 결과와 취소료를 확인해 주세요.|Check the supplier outcome and cancellation fee.|请检查供应商结果和取消费。|仕入先の結果と取消料を確認してください。|Periksa hasil pemasok dan biaya pembatalan.|Compruebe el resultado del proveedor y la tarifa.
+제안된 취소료를 확인하고 동의해 주세요.|Review and accept the proposed cancellation fee.|请确认并同意拟定取消费。|提示された取消料を確認して同意してください。|Tinjau dan setujui biaya pembatalan yang diusulkan.|Revise y acepte la tarifa propuesta.
+취소 요청을 찾을 수 없습니다.|Cancellation request not found.|未找到取消申请。|取消申請が見つかりません。|Permintaan pembatalan tidak ditemukan.|No se encontró la solicitud de cancelación.
+요청 키를 확인해 주세요.|Check the request key.|请检查请求标识。|リクエストキーを確認してください。|Periksa kunci permintaan.|Compruebe la clave de solicitud.
+처리 사유는 2~1,000자 이내로 입력해 주세요.|Enter a reason of 2 to 1,000 characters.|请填写2至1,000个字符的原因。|理由は2～1,000文字で入力してください。|Masukkan alasan 2 hingga 1.000 karakter.|Introduzca un motivo de 2 a 1.000 caracteres.
+
+취소 요청|Cancellation requests|取消申请|取消リクエスト|Permintaan pembatalan|Solicitudes de cancelación
+취소 요청 접수|Submit cancellation request|提交取消申请|取消を申請|Ajukan pembatalan|Enviar solicitud de cancelación
+취소 요청 검토 중|Cancellation under review|取消申请审核中|取消申請を確認中|Pembatalan sedang ditinjau|Cancelación en revisión
+취소료 동의 대기|Awaiting fee consent|等待同意取消费|取消料への同意待ち|Menunggu persetujuan biaya|Pendiente de aceptación de la tarifa
+취소료 동의 완료|Cancellation fee accepted|已同意取消费|取消料に同意済み|Biaya pembatalan disetujui|Tarifa de cancelación aceptada
+취소 요청 승인|Cancellation approved|取消申请已批准|取消申請承認済み|Pembatalan disetujui|Cancelación aprobada
+취소 요청 거절|Cancellation declined|取消申请已拒绝|取消申請却下|Pembatalan ditolak|Cancelación rechazada
+취소 요청 철회|Cancellation request withdrawn|取消申请已撤回|取消申請取下げ|Permintaan dibatalkan|Solicitud retirada
+요청만으로 예약과 재고는 변경되지 않습니다.|A request alone does not change the booking or inventory.|仅提交申请不会改变预订或库存。|申請だけでは予約・在庫は変更されません。|Permintaan saja tidak mengubah pemesanan atau stok.|La solicitud por sí sola no cambia la reserva ni el inventario.
+제안된 취소료|Proposed cancellation fee|拟定取消费|提示された取消料|Usulan biaya pembatalan|Tarifa de cancelación propuesta
+공급사 검토 결과|Supplier review outcome|供应商审核结果|仕入先の確認結果|Hasil tinjauan pemasok|Resultado de revisión del proveedor
+제안된 취소료와 처리 조건에 동의합니다.|I accept the proposed cancellation fee and conditions.|我同意拟定的取消费和处理条件。|提示された取消料と処理条件に同意します。|Saya menyetujui biaya dan ketentuan pembatalan.|Acepto la tarifa y las condiciones propuestas.
+취소료 동의|Accept cancellation fee|同意取消费|取消料に同意|Setujui biaya pembatalan|Aceptar tarifa de cancelación
+요청 철회|Withdraw request|撤回申请|申請を取り下げる|Tarik permintaan|Retirar solicitud
+요청 거절|Decline request|拒绝申请|申請を却下|Tolak permintaan|Rechazar solicitud
+취소료·조건 제안|Propose fee and conditions|提出费用与条件|取消料・条件を提示|Usulkan biaya dan ketentuan|Proponer tarifa y condiciones
+최종 취소 승인|Approve cancellation|最终批准取消|取消を最終承認|Setujui pembatalan akhir|Aprobar cancelación
+요청 처리 이력|Request history|申请处理记录|申請の処理履歴|Riwayat permintaan|Historial de solicitudes
+원예약 정책·공급사 결과·취소료를 검토했습니다.|I reviewed the original policy, supplier outcome and fee.|我已审核原预订政策、供应商结果和取消费。|元の予約規定・仕入先の結果・取消料を確認しました。|Saya telah meninjau kebijakan awal, hasil pemasok dan biaya.|He revisado la política original, el resultado del proveedor y la tarifa.
+승인 시 재고를 반환하고 동의된 취소료를 청구액에 반영합니다. 실제 환급은 별도입니다.|Approval releases inventory and applies the accepted cancellation fee. Actual refunds are separate.|批准后释放库存并按已同意的取消费计费，实际退款需另行处理。|承認すると在庫を戻し、同意済み取消料を請求に反映します。実際の返金は別途行います。|Persetujuan mengembalikan stok dan menerapkan biaya yang disetujui. Pengembalian dana diproses terpisah.|La aprobación libera inventario y aplica la tarifa aceptada. El reembolso real se procesa por separado.
+취소 요청 또는 예약 상태가 변경되었습니다.|The cancellation request or booking has changed.|取消申请或预订状态已改变。|取消申請または予約状態が変更されました。|Permintaan pembatalan atau pemesanan telah berubah.|La solicitud o la reserva ha cambiado.
+제안된 취소료에 동의했습니다.|The proposed cancellation fee was accepted.|已同意拟定取消费。|提示された取消料に同意しました。|Biaya pembatalan yang diusulkan telah disetujui.|Se aceptó la tarifa propuesta.
+파트너가 취소 요청을 철회했습니다.|The partner withdrew the cancellation request.|合作伙伴已撤回取消申请。|パートナーが取消申請を取り下げました。|Mitra menarik permintaan pembatalan.|El socio retiró la solicitud de cancelación.
+대기 중인 취소 요청을 먼저 처리해 주세요.|Process the pending cancellation request first.|请先处理待办取消申请。|保留中の取消申請を先に処理してください。|Proses permintaan pembatalan yang tertunda terlebih dahulu.|Procese primero la solicitud de cancelación pendiente.
+취소 요청이 이미 있거나 예약 상태가 변경되었습니다.|A cancellation request already exists or the booking has changed.|已有取消申请或预订状态已改变。|取消申請が既に存在するか予約状態が変更されました。|Permintaan pembatalan sudah ada atau pemesanan telah berubah.|Ya existe una solicitud o la reserva ha cambiado.
+동의할 취소료 제안이 변경되었습니다.|The fee proposal has changed.|取消费提案已改变。|同意対象の取消料提案が変更されました。|Usulan biaya telah berubah.|La propuesta de tarifa ha cambiado.
+파트너 취소료 동의와 최신 요청 상태를 확인해 주세요.|Check partner fee consent and the latest request status.|请确认合作伙伴同意取消费及最新申请状态。|パートナーの取消料同意と最新の申請状態を確認してください。|Periksa persetujuan biaya mitra dan status permintaan terbaru.|Compruebe la aceptación de la tarifa y el estado actual.
+
 중문 이름|Chinese name|中文姓名|中国語氏名|Nama Tionghoa|Nombre en chino
 영문 이름|Name in English|英文姓名|英字氏名|Nama dalam bahasa Inggris|Nombre en inglés
 성별|Gender|性别|性別|Jenis kelamin|Género
