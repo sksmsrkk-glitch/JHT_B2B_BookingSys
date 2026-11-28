@@ -6,11 +6,14 @@ export const quotes=sqliteTable('quotes',{
 export const bookings=sqliteTable('bookings',{
  id:text('id').primaryKey(),reference:text('reference').notNull().unique(),ownerId:text('owner_id').notNull(),
  quoteId:text('quote_id').notNull().unique(),idempotencyKey:text('idempotency_key').notNull(),fingerprint:text('fingerprint').notNull(),
- status:text('status').notNull(),productId:text('product_id').notNull(),productTitle:text('product_title').notNull(),
+ status:text('status').notNull(),statusVersion:integer('status_version').notNull().default(0),statusUpdatedAt:integer('status_updated_at').notNull().default(0),statusReason:text('status_reason').notNull().default(''),productId:text('product_id').notNull(),productTitle:text('product_title').notNull(),
  serviceDate:text('service_date').notNull(),travelers:integer('travelers').notNull(),currency:text('currency').notNull(),
  total:integer('total').notNull(),contactName:text('contact_name').notNull(),contactEmail:text('contact_email').notNull(),
  partnerReference:text('partner_reference').notNull(),note:text('note').notNull(),snapshot:text('snapshot').notNull(),createdAt:integer('created_at').notNull()
 },t=>[uniqueIndex('booking_idempotency').on(t.ownerId,t.idempotencyKey),index('booking_owner_date').on(t.ownerId,t.createdAt),index('booking_product_service').on(t.productId,t.serviceDate,t.status)]);
+export const bookingStatusEvents=sqliteTable('booking_status_events',{
+ id:text('id').primaryKey(),bookingId:text('booking_id').notNull(),requestKey:text('request_key').notNull(),fromStatus:text('from_status').notNull(),toStatus:text('to_status').notNull(),reason:text('reason').notNull(),actor:text('actor').notNull(),createdAt:integer('created_at').notNull(),version:integer('version').notNull()
+},t=>[uniqueIndex('booking_status_version').on(t.bookingId,t.version),uniqueIndex('booking_status_request').on(t.bookingId,t.requestKey)]);
 export const inquiries=sqliteTable('inquiries',{
  id:text('id').primaryKey(),ownerId:text('owner_id').notNull(),contactEmail:text('contact_email').notNull(),
  message:text('message').notNull(),status:text('status').notNull(),createdAt:integer('created_at').notNull(),

@@ -4,12 +4,13 @@ import {faq} from './catalog';
 import {listProducts,overview,edit,availability,pricedSelection,revision} from './commerce';
 import {AppError,clean,contact,digest,selection,outputText} from './booking-logic';
 import {allocationStatement,editSelling,sellingBookingGuard,sellingCalendar,sellingOverview} from './selling';
+import {changeReservationStatus,reservationDetail,serializeBooking as booking} from './reservation-workflow';
+import {reservationStatuses,statusLabel} from './reservation-status';
 
 const noStore={'Cache-Control':'private, no-store'};
 const db=()=>{if(!env.DB)throw new AppError('데이터베이스 연결을 확인해 주세요.',503);return env.DB};
 export const isAdmin=(email:string)=>String(env.ADMIN_EMAILS??'').toLowerCase().split(',').map(x=>x.trim()).includes(email.toLowerCase());
 async function identity(admin=false){const user=await getChatGPTUser();if(!user)throw new AppError('로그인이 필요합니다.',401);if(admin&&!isAdmin(user.email))throw new AppError('관리자 접근 권한이 없습니다.',403);return user;}
-function booking(row:any){const {owner_id,idempotency_key,fingerprint,quote_id,...safe}=row;return {...safe,snapshot:JSON.parse(row.snapshot),createdAt:row.created_at,serviceDate:row.service_date,productTitle:row.product_title,contactName:row.contact_name,contactEmail:row.contact_email,partnerReference:row.partner_reference};}
 async function rows(ownerId?:string){const query=ownerId?db().prepare('SELECT * FROM bookings WHERE owner_id=? ORDER BY created_at DESC LIMIT 200').bind(ownerId):db().prepare('SELECT * FROM bookings ORDER BY created_at DESC LIMIT 300');return (await query.all()).results.map(booking);}
 export async function api(request:Request,action:string){
  try{
@@ -25,14 +26,15 @@ export async function api(request:Request,action:string){
    const user=await getChatGPTUser();const catalog=await listProducts();return Response.json({catalog,user:user?{name:user.displayName,email:user.email,isAdmin:isAdmin(user.email)}:null,aiConnected:!!(env.OPENAI_API_KEY&&env.OPENAI_MODEL),modelConnected:!!env.OPENAI_MODEL,demo:true},{headers:noStore});
   }
   if(action==='availability')return Response.json(url.searchParams.get('optionId')?await sellingCalendar(clean(url.searchParams.get('productId'),80),clean(url.searchParams.get('from'),10),clean(url.searchParams.get('to'),10),clean(url.searchParams.get('optionId'),80),clean(url.searchParams.get('slotId'),80)||undefined,undefined,false):await availability(clean(url.searchParams.get('productId'),80),clean(url.searchParams.get('from'),10),clean(url.searchParams.get('to'),10)),{headers:noStore});
-  const user=await identity(action==='admin'||action==='inquiries-admin'||action==='settings'||action==='commerce'||action==='selling');
+  const user=await identity(action==='admin'||action==='inquiries-admin'||action==='settings'||action==='commerce'||action==='selling'||action==='booking-status');
+  if(action==='booking-detail'&&request.method==='GET')return Response.json(await reservationDetail(clean(url.searchParams.get('bookingId'),80),user,isAdmin(user.email)),{headers:noStore});
   if(action==='selling'&&request.method==='GET')return Response.json(await sellingOverview(clean(url.searchParams.get('productId'),80),clean(url.searchParams.get('from'),10),clean(url.searchParams.get('to'),10),clean(url.searchParams.get('optionId'),80)||undefined,clean(url.searchParams.get('slotId'),80)||undefined,clean(url.searchParams.get('poolId'),80)||undefined),{headers:noStore});
   if(action==='commerce'&&request.method==='GET')return Response.json(await overview(url.searchParams.get('productId')??undefined,url.searchParams.get('from')??undefined,url.searchParams.get('to')??undefined),{headers:noStore});
-  if(action==='bookings-get'||action==='admin'){
+  if((action==='bookings-get'||action==='admin')&&request.method==='GET'){
    let list=await rows(action==='admin'?undefined:user.userId);
    const q=clean(url.searchParams.get('q'),100).toLowerCase(),status=clean(url.searchParams.get('status'),30);
    if(q)list=list.filter((x:any)=>[x.reference,x.product_title,x.contact_name,x.partner_reference,x.snapshot.selection?.packageName,x.snapshot.selection?.optionName,x.snapshot.selection?.slotName].some(v=>String(v??'').toLowerCase().includes(q)));
-   if(status)list=list.filter((x:any)=>x.status===status);
+   if(status){if(!reservationStatuses.includes(status as any))throw new AppError('예약 상태 필터를 확인해 주세요.');list=list.filter((x:any)=>x.status===status);}
    return Response.json({bookings:list},{headers:noStore});
   }
   if(action==='settings')return Response.json({database:!!env.DB,aiConnected:!!(env.OPENAI_API_KEY&&env.OPENAI_MODEL),modelConfigured:!!env.OPENAI_MODEL,demo:true},{headers:noStore});
@@ -41,6 +43,10 @@ export async function api(request:Request,action:string){
   if(!input||typeof input!=='object'||Array.isArray(input))throw new AppError('입력 형식을 확인해 주세요.');
   if(action==='commerce')return Response.json(await edit(input,user.email),{headers:noStore});
   if(action==='selling')return Response.json(await editSelling(input,user.email),{headers:noStore});
+  if(action==='booking-status'){
+   const result=await changeReservationStatus(input,user.email);
+   return Response.json({...await reservationDetail(clean(input.bookingId,80),user,true),...result},{headers:noStore});
+  }
   if(action==='quote'){
    const snapshot=await pricedSelection(input),id=crypto.randomUUID(),now=Date.now(),expiresAt=now+600000;
    await db().prepare('INSERT INTO quotes (id,owner_id,product_id,snapshot,expires_at,created_at) VALUES (?,?,?,?,?,?)').bind(id,user.userId,snapshot.product.id,JSON.stringify(snapshot),expiresAt,now).run();
@@ -87,7 +93,7 @@ export async function api(request:Request,action:string){
    if(!answer){
     const mentionedRef=message.match(/JT-\d{8}-[A-Z0-9]{6}/i)?.[0]?.toUpperCase();
     const scoped=mentionedRef?safeBookings.filter(b=>b.reference===mentionedRef):safeBookings;
-    if(/내 예약|예약번호|booking status|my booking|JT-\d/i.test(message))answer=scoped.length?scoped.map(b=>`${b.reference} · ${b.product} · ${b.date} · 접수됨(OP 확인 대기) · ${b.travelers}명`).join('\n'):'본인 계정의 접수된 예약이 아직 없습니다. 상품에서 날짜와 인원을 선택하고 예약을 요청해 주세요.';
+    if(/내 예약|예약번호|booking status|my booking|JT-\d/i.test(message))answer=scoped.length?scoped.map(b=>`${b.reference} · ${b.product} · ${b.date} · ${statusLabel(b.status)} · ${b.travelers}명`).join('\n'):'본인 계정의 접수된 예약이 아직 없습니다. 상품에서 날짜와 인원을 선택하고 예약을 요청해 주세요.';
     else if(/확정|confirm/i.test(message))answer=faq[0].answer;
     else if(/취소|변경|cancel|change/i.test(message))answer=faq[1].answer;
     else if(/휴무|운영|holiday|opening/i.test(message))answer=faq[3].answer;

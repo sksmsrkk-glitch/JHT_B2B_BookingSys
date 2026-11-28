@@ -29,6 +29,13 @@
       "when": 1795856714791,
       "tag": "0003_slim_gideon",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1795859766533,
+      "tag": "0004_superb_dragon_man",
+      "breakpoints": true
     }
   ]
 }
