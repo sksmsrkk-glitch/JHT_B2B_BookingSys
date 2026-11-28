@@ -1,0 +1,4 @@
+'use client';
+import type {BookingRules} from '@/lib/product-rules';
+import {useI18n} from './i18n';
+export default function BookingRulesSummary({rules,timezone='Asia/Seoul'}:{rules?:BookingRules;timezone?:string}){const {t}=useI18n();return <div className="booking-rules-summary"><h4>{t('운영 시간대')}</h4><p>{timezone}</p>{rules?.cutoff.mode==='DAYS_BEFORE'&&<><h4>{t('예약 접수 마감')}</h4><p>{t('서비스 날짜')} − {rules.cutoff.days} {t('일')} · {rules.cutoff.time} ({timezone})</p></>}{rules?.cancellation.mode==='TIERS'&&<><h4>{t('기간별 취소료')}</h4><ul>{rules.cancellation.tiers.map((r,i)=><li key={i}>{t('서비스 날짜')} − {r.daysBefore} {t('일')} · {r.time} · {t('해당 시각 이전')} {r.feePercent}%</li>)}<li>{t('이후')} · {rules.cancellation.lateFeePercent}%</li></ul><p className="cm-hint">{t('취소료와 환급은 담당 OP의 확인 후 처리합니다.')}</p></>}</div>}

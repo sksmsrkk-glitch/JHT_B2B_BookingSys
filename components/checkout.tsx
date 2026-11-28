@@ -42,7 +42,7 @@ function LegacyCheckout({product:p,email,onClose,onSuccess}:{product:Product;ema
    <dl><dt>{t("지역")}</dt><dd>{t(p.region)}</dd><dt>{t("서비스 날짜")}</dt><dd>{date}</dd><dt>{t("여행자")}</dt><dd>{travelers}{t("명")}</dd>{p.unit!=='PERSON'&&<><dt>{p.unit==='VEHICLE'?t("차량"):t("그룹")}</dt><dd>{quantity}{p.unit==='VEHICLE'?t("대"):t("개")}</dd></>}</dl>
    <ul>{p.includes.map(x=><li key={x}><Check size={14}/>{t(x)}</li>)}</ul>
    {quote?.pricing&&<div className="cm-price-breakdown"><p>{t("상품 합계")} <strong>{money(quote.pricing.gross,quote.pricing.sourceCurrency)}</strong></p>{quote.pricing.discount>0&&<p>{t("할인 ·")} {quote.pricing.promotion?.name}<strong>−{money(quote.pricing.discount,quote.pricing.sourceCurrency)}</strong></p>}{quote.pricing.sourceCurrency!=='KRW'&&<small>{t("적용환율: 1")} {quote.pricing.sourceCurrency} = {quote.pricing.fx.rate} KRW</small>}<small>{t("적용 가능한 할인 중 최대 할인 1개만 반영합니다.")}</small></div>}
-   <div className="quote-total"><span>{t("요청 금액 (KRW)")}</span><strong>{quote?money(quote.total):t("조건 확인 필요")}</strong>{quote&&<small>{t("견적 유효시간:")} {new Date(quote.expiresAt).toLocaleTimeString(locale,{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Seoul'})}{t("까지")}</small>}</div>
+   <div className="quote-total"><span>{t("요청 금액 (KRW)")}</span><strong>{quote?money(quote.total):t("조건 확인 필요")}</strong>{quote&&<small>{t("견적 유효시간:")} {new Date(quote.expiresAt).toLocaleTimeString(locale,{hour:'2-digit',minute:'2-digit',timeZone:quote.timezone??p.timezone??'Asia/Seoul'})}{t("까지")} ({quote.timezone??p.timezone??'Asia/Seoul'})</small>}</div>
    <p className="policy-text">{t(p.policy)}</p></div></aside></div>
  </div></Modal>;
 }

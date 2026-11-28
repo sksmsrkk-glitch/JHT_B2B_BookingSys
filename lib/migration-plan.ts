@@ -1,9 +1,12 @@
+import {productTimezone,normalizeBookingRules} from './product-rules';
+import {normalizeProductContent} from './product-content';
 import {AppError,digest} from './booking-logic';
 import type {Product} from './catalog';
 import {currencies,dateValue,minor} from './commerce';
 import {mappedCsv,type MigrationFile,type MigrationEntity} from './migration-csv';
 import {normalizeModel} from './selling';
-import {productTextFields,validateTranslation,translationLocales} from './translation-fields';
+import {richImages,richPlainText,sanitizeProductHtml} from './rich-text';
+import {productTextFields,productTranslationSource,validateTranslation,translationLocales} from './translation-fields';
 
 export type MigrationIssue={file:string;record:number;message:string};
 export type ImportProduct=Product&{source:Record<string,string>};
@@ -29,10 +32,20 @@ export async function buildMigrationPlan(files:MigrationFile[]):Promise<Migratio
   const v=r.v,external=text(v.externalId,200,'원본 상품 ID',true),id=await ref('product',external),currency=text(v.currency,3,'통화',true);
   if(!(currency in currencies)||!['PERSON','GROUP','VEHICLE'].includes(v.unit))throw Error('지원하는 통화와 PERSON/GROUP/VEHICLE 요금 기준을 확인해 주세요.');
   const includes=list(v.includes),excludes=list(v.excludes);if([...includes,...excludes].some(x=>x.length>500)||includes.length>30||excludes.length>30)throw Error('포함/불포함 목록은 각각 최대 30개, 항목당 500자입니다.');
-  const p:ImportProduct={id,title:text(v.title,200,'상품명',true),subtitle:text(v.subtitle,200,'부제'),region:text(v.region,80,'지역',true),category:text(v.category,80,'분류'),unit:v.unit as Product['unit'],currency,price:amount(v.price,currency),maxPeople:num(v.maxPeople,100,1,100,'최대 인원'),maxLuggage:num(v.maxLuggage,0,0,100,'수하물'),duration:text(v.duration,80,'소요시간'),description:text(v.description,10000,'설명',true),policy:text(v.policy,3000,'취소/예약 정책',true),includes,excludes,meetingPoint:text(v.meetingPoint,500,'픽업'),videoUrl:text(v.videoUrl,500,'동영상 URL'),revision:1,status:'DRAFT',tone:'navy',tag:'',demo:false,source:{system:'BOOKINGMETA',externalId:external,country:v.country,city:v.city,poi:v.poi,itinerary:v.itinerary,instructions:v.instructions,bookingInfo:v.bookingInfo,timezone:v.timezone}};
+  const rawDescription=text(v.description,100000,'설명',true),descriptionHtml=/<[a-z][^>]*>/i.test(rawDescription);
+  const p:ImportProduct={id,title:text(v.title,200,'상품명',true),subtitle:text(v.subtitle,200,'부제'),region:text(v.region,80,'지역',true),category:text(v.category,80,'분류'),unit:v.unit as Product['unit'],currency,price:amount(v.price,currency),maxPeople:num(v.maxPeople,100,1,100,'최대 인원'),maxLuggage:num(v.maxLuggage,0,0,100,'수하물'),duration:text(v.duration,80,'소요시간'),description:descriptionHtml?(richPlainText(sanitizeProductHtml(rawDescription)).slice(0,10000)||text(v.title,200,'상품명',true)):text(rawDescription,10000,'설명',true),policy:text(v.policy,3000,'취소/예약 정책',true),includes,excludes,meetingPoint:text(v.meetingPoint,500,'픽업'),videoUrl:text(v.videoUrl,500,'동영상 URL'),revision:1,status:'DRAFT',tone:'navy',tag:'',demo:false,source:{system:'BOOKINGMETA',externalId:external,country:v.country,city:v.city,poi:v.poi,itinerary:v.itinerary,instructions:v.instructions,bookingInfo:v.bookingInfo,timezone:v.timezone}};
+  p.timezone=productTimezone(v.timezone);p.bookingRules=normalizeBookingRules(v.bookingRulesJson?JSON.parse(v.bookingRulesJson):undefined);
+  const extras=v.contentJson?JSON.parse(v.contentJson):{};for(const k of ['country','city','instructions','bookingInfo']){if(v[k]&&extras[k]&&extras[k]!==v[k])throw Error('상세 JSON과 개별 열의 값이 다릅니다: '+k);if(v[k])extras[k]=v[k]}
+  if(v.poi){if(extras.pois)throw Error('poi와 contentJson.pois 중 하나만 입력해 주세요.');extras.pois=v.poi.trim().startsWith('[')?JSON.parse(v.poi):list(v.poi).map(name=>({name}))}
+  if(v.itinerary&&/<[a-z][^>]*>/i.test(v.itinerary)){if(extras.richHtml)throw Error('itinerary HTML과 contentJson.richHtml 중 하나만 입력해 주세요.');extras.richHtml=v.itinerary}else if(v.itinerary){if(extras.itinerary)throw Error('itinerary와 contentJson.itinerary 중 하나만 입력해 주세요.');extras.itinerary=v.itinerary.trim().startsWith('[')?JSON.parse(v.itinerary):[{title:'일정 안내',description:v.itinerary}]}
+  if(descriptionHtml){if(extras.richHtml!==rawDescription)extras.richHtml=rawDescription+(extras.richHtml??'');issue(r,'설명 HTML은 본문으로 보존하고 요약 설명은 텍스트 앞부분으로 구성합니다. 공개 전 전체 본문과 대조해 주세요.',true)}
+  p.content=normalizeProductContent(extras);
+  const retainedImages=new Set(richImages(p.content.richHtml));if(richImages(extras.richHtml??'').some(url=>!retainedImages.has(url)))throw Error('본문 이미지 주소가 제거되었습니다. 원본 이미지를 확인하고 지원하는 HTTPS 절대 주소로 보정해 주세요. 이미지 누락 상태로 이전하지 않습니다.');
+  for(const url of richImages(p.content.richHtml)){if(url.startsWith('/'))throw Error('이전 본문 이미지는 원본 HTTPS 주소가 필요합니다.');const assetId=await migrationId('body-image',external+'/'+url);plan.assets.push({id:assetId,productId:p.id,sourceUrl:url,kind:'image',name:'본문 이미지',alt:'',sort:0,placement:'RICH_TEXT'});plan.references.push({entity:'body-asset',externalKey:external+'/'+url,targetId:assetId})}
+  if(p.content.richHtml)issue(r,'본문 HTML을 허용 요소로 정리하여 보존합니다. 본문 이미지 URL은 이전 대기 목록에 남으며 이미지 파일의 로컬 저장·연결은 별도 검증이 필요합니다.',true);
   if(p.videoUrl){const u=new URL(p.videoUrl);if(u.protocol!=='https:'||!['youtube.com','www.youtube.com','youtu.be','vimeo.com','www.vimeo.com'].includes(u.hostname))throw Error('상품 동영상 링크는 YouTube/Vimeo HTTPS 주소여야 합니다. 기타 영상은 media CSV에 보존해 주세요.');}
   if(/<\/?[a-z][^>]*>/i.test(p.description+p.policy))issue(r,'HTML을 텍스트로 표시합니다. 원본 HTML은 CSV 원본에 보존하며 공개 전 편집 검토가 필요합니다.',true);
-  if(Object.entries(p.source).some(([k,v])=>!['system','externalId'].includes(k)&&v))issue(r,'추가 콘텐츠/지역/시간대는 원본 확장 필드로 보존됩니다. 현재 판매 규칙에 자동 적용되지 않습니다.',true);
+  if(Object.entries(p.source).some(([k,v])=>!['system','externalId'].includes(k)&&v))issue(r,'추가 콘텐츠·지역·시간대는 원본 보존과 상세/운영 필드로 이전합니다. bookingInfo의 자연어 규칙은 자동 실행되지 않으므로 공개 전 대조해 주세요.',true);
   plan.products.push(p);
  }catch(e:any){issue(r,e.message);}
  const byExternal=new Map(plan.products.map(p=>[p.source.externalId,p]));
@@ -50,7 +63,7 @@ export async function buildMigrationPlan(files:MigrationFile[]):Promise<Migratio
    const pkg=m.packages.find((x:any)=>x.id===child('package',v.productExternalId,v.packageExternalId));if(!pkg)throw Error('패키지를 먼저 확인해 주세요.');
    if(!['PAX','UNIT'].includes(v.pricingMode))throw Error('PAX 또는 UNIT 요금 기준을 확인해 주세요.');
    const rates={adultPrice:amount(v.adultPrice,currency,v.pricingMode==='PAX')??0,childPrice:amount(v.childPrice,currency),infantPrice:amount(v.infantPrice,currency),unitPrice:amount(v.unitPrice,currency,v.pricingMode==='UNIT')??0};
-   pkg.options.push({id:await childRef('option',v),name:text(v.name,100,'옵션명',true),description:text(v.description,1000,'옵션 설명'),enabled:bool(v.enabled),poolId:child('pool',v.productExternalId,v.poolExternalId),slotIds:list(v.slotExternalIds).map(s=>child('slot',v.productExternalId,s)),pricingMode:v.pricingMode,...rates,childAllowed:rates.childPrice!==null,infantAllowed:rates.infantPrice!==null,unitsPerBooking:num(v.unitsPerBooking,1,1,100,'단위별 재고'),minAdults:num(v.minAdults,1,0,100,'최소 성인'),minPax:num(v.minPax,1,1,100,'최소 인원'),maxPax:num(v.maxPax,100,1,100,'최대 인원'),childMinAge:num(v.childMinAge,3,1,17,'아동 최소 나이'),childMaxAge:num(v.childMaxAge,12,1,17,'아동 최대 나이'),language:text(v.language,100,'서비스 언어'),pickup:text(v.pickup,500,'픽업')});
+   pkg.options.push({id:await childRef('option',v),name:text(v.name,100,'옵션명',true),description:text(v.description,1000,'옵션 설명'),enabled:bool(v.enabled),poolId:child('pool',v.productExternalId,v.poolExternalId),slotIds:list(v.slotExternalIds).map(s=>child('slot',v.productExternalId,s)),pricingMode:v.pricingMode,...rates,childAllowed:rates.childPrice!==null,infantAllowed:rates.infantPrice!==null,unitsPerBooking:num(v.unitsPerBooking,1,1,100,'단위별 재고'),minAdults:num(v.minAdults,1,0,100,'최소 성인'),minPax:num(v.minPax,1,1,100,'최소 인원'),maxPax:num(v.maxPax,100,1,100,'최대 인원'),childMinAge:num(v.childMinAge,3,1,17,'아동 최소 나이'),childMaxAge:num(v.childMaxAge,12,1,17,'아동 최대 나이'),language:text(v.language,100,'서비스 언어'),pickup:text(v.pickup,500,'픽업'),...(v.bookingRulesJson?{bookingRules:normalizeBookingRules(JSON.parse(v.bookingRulesJson))}:{})});
   }
  }catch(e:any){issue(r,e.message);}
  for(const p of plan.products)if(models.has(p.id))try{const document=normalizeModel(models.get(p.id),p.currency!);p.sellingModel=document;plan.models.push({productId:p.id,document});}catch(e:any){issue({file:p.source.externalId,record:0},'패키지/공유 재고 구조: '+e.message);}
@@ -71,7 +84,7 @@ export async function buildMigrationPlan(files:MigrationFile[]):Promise<Migratio
    issue(r,'미디어 URL을 이전 대기 목록에 보존합니다. 파일 저장/검증 완료 전 공개 미디어로 연결되지 않습니다.',true);
   }
   if(r.entity==='translations'){
-   if(!(translationLocales as readonly string[]).includes(v.locale))throw Error('지원 언어 코드를 확인해 주세요.');unique('translation',p.id+'/'+v.locale);const source=productTextFields(p),fields=validateTranslation(JSON.parse(v.fieldsJson),source);plan.translations.push({productId:p.id,locale:v.locale,sourceHash:await digest(source),fields});
+   if(!(translationLocales as readonly string[]).includes(v.locale))throw Error('지원 언어 코드를 확인해 주세요.');unique('translation',p.id+'/'+v.locale);const source=productTextFields(p),fields=validateTranslation(JSON.parse(v.fieldsJson),source);plan.translations.push({productId:p.id,locale:v.locale,sourceHash:await digest(productTranslationSource(p)),fields});
   }
  }catch(e:any){issue(r,e.message);}
  const poolDayKeys=new Set(plan.poolDays.map(d=>d.poolId+'/'+d.date));for(const d of plan.optionDays){const p=plan.products.find(p=>p.id===d.productId)!,o=p.sellingModel?.packages.flatMap(x=>x.options).find(o=>o.id===d.optionId);if(!o||!poolDayKeys.has(o.poolId+'/'+d.date))issue({file:p.source.externalId,record:0},'옵션 운영일에 대응하는 공유 재고일이 없습니다: '+d.date);}

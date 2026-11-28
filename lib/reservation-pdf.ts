@@ -1,3 +1,4 @@
+import {richPlainText,richImages} from './rich-text';
 import {PDFDocument,rgb,type PDFFont,type PDFPage} from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
 import {pdfFontBase64} from '@/assets/pdf-font';
@@ -24,8 +25,8 @@ export async function renderReservationPdf(kind:'confirmation'|'invoice',booking
  draw(kind==='invoice'?'INVOICE':'RESERVATION CONFIRMATION',M,y,22,navy);y-=34;paragraph(kind==='invoice'?'예약 금액 청구서':'예약 확정서',12,teal);y-=12;
  const s=booking.snapshot,sel=s.selection,pricing=s.pricing;
  field('문서 번호 / Document',number);field('발행일 / Issued',date(issuedAt)+' (KST)');field('예약 번호 / Reservation',booking.reference);field('파트너 담당자 / Bill to',booking.contact_name);field('이메일 / Email',booking.contact_email);if(booking.partner_reference)field('파트너 예약번호',booking.partner_reference);if(s.partner){field('업체 / Agency',s.partner.agencyName);field('계정 / Agent ID',s.partner.accountCode)}
- section('확정 예약 / Confirmed reservation');field('상품 / Product',booking.product_title);field('서비스 날짜 / Date',booking.service_date+' (Asia/Seoul)');
- if(sel){field('패키지 / Package',sel.packageName);field('판매 옵션 / Option',sel.optionName);field('시간 / Service time',sel.slotName+' '+sel.start+' - '+sel.end+' KST');field('인원 / Guests',`성인 ${sel.adults} / 아동 ${sel.children} / 유아 ${sel.infants} (총 ${booking.travelers}명)`);if(sel.pricingMode==='UNIT')field('예약 수량 / Units',sel.quantity);if(sel.language)field('서비스 언어 / Language',sel.language);if(sel.pickup)field('픽업 / Meeting',sel.pickup)}else{field('인원 / Guests',booking.travelers+'명');field('예약 수량 / Units',s.quantity);if(s.luggage)field('수하물 / Luggage',s.luggage);if(s.product.meetingPoint)field('픽업 / Meeting',s.product.meetingPoint)}
+ section('확정 예약 / Confirmed reservation');field('상품 / Product',booking.product_title);field('서비스 날짜 / Date',booking.service_date+' ('+(s.timezone??'Asia/Seoul')+')');
+ if(sel){field('패키지 / Package',sel.packageName);field('판매 옵션 / Option',sel.optionName);field('시간 / Service time',sel.slotName+' '+sel.start+' - '+sel.end+' '+(s.timezone??'Asia/Seoul'));field('인원 / Guests',`성인 ${sel.adults} / 아동 ${sel.children} / 유아 ${sel.infants} (총 ${booking.travelers}명)`);if(sel.pricingMode==='UNIT')field('예약 수량 / Units',sel.quantity);if(sel.language)field('서비스 언어 / Language',sel.language);if(sel.pickup)field('픽업 / Meeting',sel.pickup)}else{field('인원 / Guests',booking.travelers+'명');field('예약 수량 / Units',s.quantity);if(s.luggage)field('수하물 / Luggage',s.luggage);if(s.product.meetingPoint)field('픽업 / Meeting',s.product.meetingPoint)}
  if(kind==='invoice'){
   section('요금 내역 / Price breakdown');const currency=pricing?.sourceCurrency??booking.currency;
   if(pricing?.lines?.length){for(const item of pricing.lines)field(item.label+' '+item.count+' x '+cash(item.unitPrice,currency),cash(item.total,currency))}else field('기본 요금 '+s.quantity+' x '+cash(pricing?.unitPrice??s.product.price,currency),cash(pricing?.gross??booking.total,currency));
@@ -35,10 +36,16 @@ export async function renderReservationPdf(kind:'confirmation'|'invoice',booking
   paragraph('본 문서는 예약 금액 청구서이며 결제 완료 증빙 또는 세금계산서가 아닙니다.',9,gray);paragraph('결제 조건은 담당자에게 안내받은 내용을 확인해 주세요.',9,gray);
  }else{
   if(s.product.description){section('상품 안내 / Tour details');paragraph(s.product.description)}
+  if(s.product.content?.richHtml){section('상세 일정 / Detailed itinerary');paragraph(richPlainText(s.product.content.richHtml));if(richImages(s.product.content.richHtml).length)paragraph('본문 이미지 일정은 파트너 포털의 상품 상세에서 함께 확인해 주세요.',9,gray)}
+  if(s.product.content?.itinerary?.length){section('여행 일정 / Itinerary');for(const stop of s.product.content.itinerary){paragraph([stop.time,stop.title].filter(Boolean).join(' - '),11);paragraph(stop.description)}}
+  if(s.product.content?.instructions){section('이용 안내 / Instructions');paragraph(s.product.content.instructions)}
+  if(s.product.content?.bookingInfo){section('예약 시 확인 사항 / Booking information');paragraph(s.product.content.bookingInfo)}
   if(s.product.includes?.length){section('포함 사항 / Included');for(const item of s.product.includes)paragraph('- '+item)}
   if(s.product.excludes?.length){section('불포함 사항 / Excluded');for(const item of s.product.excludes)paragraph('- '+item)}
   section('예약 금액 / Booking amount');field('확정 금액 / Total',cash(booking.total,'KRW'));if(booking.note){section('파트너 요청 사항 / Requests');paragraph(booking.note);paragraph('요청 사항은 확정된 제공 조건과 다를 수 있으므로 담당자 안내를 확인해 주세요.',9,gray)}
  }
+ if(s.bookingRules?.cutoff?.mode==='DAYS_BEFORE'){section('예약 마감 / Booking cutoff');paragraph('Service date - '+s.bookingRules.cutoff.days+' days, '+s.bookingRules.cutoff.time+' ('+(s.timezone??'Asia/Seoul')+')',9,gray)}
+ if(s.bookingRules?.cancellation?.mode==='TIERS'){section('취소료 / Cancellation policy');for(const tier of s.bookingRules.cancellation.tiers)paragraph('Before service date - '+tier.daysBefore+' days, '+tier.time+': '+tier.feePercent+'%',9,gray);paragraph('Afterwards: '+s.bookingRules.cancellation.lateFeePercent+'%. Operator review required.',9,gray)}
  if(s.product.policy){section('예약 당시 정책 / Booking terms');paragraph(s.product.policy,9,gray)}
  y-=14;paragraph('예약 변경 또는 취소 시 파트너 예약 상세의 현재 상태를 확인해 주세요.',9,gray);paragraph('This document records the confirmed booking at issue. Check the current reservation status before use.',8,gray);
  const pages=pdf.getPages();for(let i=0;i<pages.length;i++){page=pages[i];page.drawLine({start:{x:M,y:44},end:{x:W-M,y:44},thickness:.6,color:line});draw(text(number),M,34,8,gray);const n=`${i+1} / ${pages.length}`;draw(n,W-M-font.widthOfTextAtSize(n,8),34,8,gray)}

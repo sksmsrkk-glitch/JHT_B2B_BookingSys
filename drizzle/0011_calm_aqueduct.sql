@@ -1,0 +1,1 @@
+ALTER TABLE `migration_assets` ADD `placement` text DEFAULT 'GALLERY' NOT NULL;

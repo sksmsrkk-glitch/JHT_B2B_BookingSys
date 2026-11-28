@@ -3,6 +3,21 @@ export type Locale=typeof locales[number]['id'];
 export const isLocale=(v:string):v is Locale=>locales.some(l=>l.id===v);
 // Columns: Korean source, English, Simplified Chinese, Japanese, Indonesian, Spanish.
 const rows=String.raw`
+일|days|天|日|hari|días
+해당 시각 이전|Before this cutoff|该时刻之前|この時刻より前|Sebelum batas ini|Antes de este límite
+운영 시간대|Operating timezone|运营时区|運営タイムゾーン|Zona waktu operasional|Zona horaria del servicio
+예약 접수 마감|Booking cutoff|预订截止时间|予約受付締切|Batas waktu pemesanan|Límite de reserva
+기간별 취소료|Cancellation fee schedule|分时段取消费|期間別キャンセル料|Jadwal biaya pembatalan|Tarifas de cancelación por plazo
+전까지|before|之前|より前|sebelum|antes de
+이후|afterwards|之后|以降|setelahnya|después
+취소료와 환급은 담당 OP의 확인 후 처리합니다.|Cancellation fees and refunds are processed after operator review.|取消费及退款经负责人确认后处理。|取消料と返金は担当者の確認後に処理します。|Biaya pembatalan dan pengembalian dana diproses setelah ditinjau operator.|Los cargos por cancelación y los reembolsos se procesan tras la revisión del operador.
+방문지|Places visited|参观地点|訪問地|Tempat yang dikunjungi|Lugares visitados
+지도 보기|View map|查看地图|地図を見る|Lihat peta|Ver mapa
+여행 일정|Itinerary|行程|旅程|Rencana perjalanan|Itinerario
+이용 안내·준비물|Instructions and what to bring|使用须知与准备物品|利用案内・持ち物|Petunjuk dan barang bawaan|Instrucciones y qué llevar
+예약 시 확인 사항|Before you book|预订须知|予約前の確認事項|Sebelum memesan|Antes de reservar
+일자별 요금|Rates by date|按日期价格|日付別料金|Harga menurut tanggal|Precios por fecha
+상품의 현지 시간 기준 예약 접수가 마감되었습니다.|Booking has closed according to the product’s local time.|按产品当地时间，预订已截止。|商品の現地時間で予約受付が終了しました。|Pemesanan telah ditutup menurut waktu setempat produk.|La reserva ha cerrado según la hora local del producto.
 상품 둘러보기|Explore tours|浏览产品|商品を探す|Jelajahi tur|Explorar tours
 예약 내역|My bookings|我的预订|予約一覧|Pemesanan saya|Mis reservas
 파트너 상담|Partner support|合作伙伴咨询|パートナー相談|Bantuan mitra|Soporte para socios

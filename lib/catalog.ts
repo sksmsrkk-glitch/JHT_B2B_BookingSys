@@ -1,6 +1,8 @@
 import type {SellingModel} from './selling-types';
+import type {BookingRules} from './product-rules';
+import type {ProductContent} from './product-content';
 export type Media={id:string;url:string;kind:'image'|'video';alt:string;name:string;sort?:number};
-export type Product={id:string;title:string;subtitle:string;region:string;category:string;unit:'PERSON'|'GROUP'|'VEHICLE';price:number|null;maxPeople:number;maxLuggage:number;duration:string;description:string;includes:string[];policy:string;revision:number;tone:string;tag:string;currency?:string;status?:'DRAFT'|'PUBLISHED'|'ARCHIVED';media?:Media[];videoUrl?:string;meetingPoint?:string;excludes?:string[];demo?:boolean;sellingModel?:SellingModel;source?:Record<string,string>};
+export type Product={id:string;title:string;subtitle:string;region:string;category:string;unit:'PERSON'|'GROUP'|'VEHICLE';price:number|null;maxPeople:number;maxLuggage:number;duration:string;description:string;includes:string[];policy:string;revision:number;tone:string;tag:string;currency?:string;status?:'DRAFT'|'PUBLISHED'|'ARCHIVED';media?:Media[];videoUrl?:string;meetingPoint?:string;excludes?:string[];demo?:boolean;sellingModel?:SellingModel;hasDailyPrice?:boolean;content?:ProductContent;timezone?:string;bookingRules?:BookingRules;source?:Record<string,string>};
 // Authoritative server catalog for this first slice. These are synthetic review products.
 export const catalog:Product[]=[
  {id:'seoul-airport',title:'서울 공항 프라이빗 이동',subtitle:'Incheon / Gimpo · Private transfer',region:'서울',category:'공항 이동',unit:'VEHICLE',price:120000,maxPeople:6,maxLuggage:6,duration:'편도 이동',description:'공항과 서울 시내를 잇는 우리 일행만의 이동. 선택한 차량의 승객·수하물 정원을 기준으로 예약을 요청합니다.',includes:['전용 차량 1대','기사 서비스','기본 통행료'],policy:'검토용 조건: 접수 후 OP가 운행 가능 여부와 추가요금을 확인합니다. 취소 조건은 확정 안내에서 확인해 주세요.',revision:1,tone:'navy',tag:'프라이빗'},

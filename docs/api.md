@@ -56,3 +56,7 @@ Sites 플랫폼의 사용자 ID를 인증 주체로 사용한다. POST는 같은
 ## 내부 직원 권한
 
 어드민 경로는 소유자 또는 [업무별 권한](staff-permissions.md)이 필요하다. 가격·재고 달력과 미리보기는 해당 read 권한별로 응답 필드를 제한한다. 문서/메일/정산 처리 버튼은 서버 capability를 따른다. 콘텐츠 저장은 보호된 가격/공개 필드 비교 전에 전역 revision을 검사하고, 실제 저장의 CAS와 직원 계정/역할 revision을 같은 트랜잭션에서 검증한다. 비공개 미디어 조회는 catalog.read, 업로드/정렬/숨김은 media.write가 필요하다.
+
+## 상품 운영 시각·본문
+
+가용성은 운영 timezone과 bookingCutoffAt을 포함하며 마감된 날짜/시간대의 available은 false다. 견적은 현지 규칙·마감 instant·정책을 보존하고 expiresAt을 제한한다. 예약 저장은 실제 DB 시각과 재고·계정·판매 revision을 같은 SQL에서 확인한다. 상품 content/rules는 서버에서 정규화하고 운영 시간대/마감은 catalog.write+inventory.write, 정률 정책은 catalog.write+pricing.write가 필요하다. 본문 HTML은 안전한 서식·이미지 참조로 정리하며 번역 필드에 원본 HTML/이미지 URL을 편집 가능한 값으로 넣지 않는다.

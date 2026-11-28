@@ -90,7 +90,7 @@ export const migrationReferences=sqliteTable('migration_references',{
  source:text('source').notNull(),entity:text('entity').notNull(),externalKey:text('external_key').notNull(),targetId:text('target_id').notNull(),batchId:text('batch_id').notNull()
 },t=>[uniqueIndex('migration_source_entity_key').on(t.source,t.entity,t.externalKey),index('migration_reference_target').on(t.targetId),index('migration_reference_batch').on(t.batchId)]);
 export const migrationAssets=sqliteTable('migration_assets',{
- id:text('id').primaryKey(),productId:text('product_id').notNull(),batchId:text('batch_id').notNull(),sourceUrl:text('source_url').notNull(),kind:text('kind').notNull(),name:text('name').notNull(),alt:text('alt').notNull(),sort:integer('sort').notNull(),status:text('status').notNull(),mediaId:text('media_id').notNull(),createdAt:integer('created_at').notNull()
+ id:text('id').primaryKey(),productId:text('product_id').notNull(),batchId:text('batch_id').notNull(),sourceUrl:text('source_url').notNull(),placement:text('placement').notNull().default('GALLERY'),kind:text('kind').notNull(),name:text('name').notNull(),alt:text('alt').notNull(),sort:integer('sort').notNull(),status:text('status').notNull(),mediaId:text('media_id').notNull(),createdAt:integer('created_at').notNull()
 },t=>[index('migration_asset_batch').on(t.batchId,t.status)]);
 export const staffRoles=sqliteTable('staff_roles',{
  id:text('id').primaryKey(),name:text('name').notNull(),description:text('description').notNull(),permissions:text('permissions').notNull(),status:text('status').notNull(),revision:integer('revision').notNull(),createdAt:integer('created_at').notNull(),updatedAt:integer('updated_at').notNull()

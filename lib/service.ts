@@ -1,6 +1,7 @@
 import {translateText,isLocale} from './i18n-data';
 import {staffAccess,permits,canUseAdmin,authorizationFor,type StaffAccess} from './staff-access';
 import {authorizeStaffAction} from './staff-authorization';
+import {assertBookingWindow} from './product-rules';
 import {actionPermissions,calendarFields,type Permission} from './permissions';
 import {isPlatformAdmin} from './access';
 import {env} from 'cloudflare:workers';
@@ -103,7 +104,7 @@ export async function api(request:Request,action:string){
    return Response.json({...await reservationResponse(clean(input.bookingId,80),user,access,true),...result},{headers:noStore});
   }
   if(action==='quote'){
-   const context=await requirePartner(user,can('bookings.create')),snapshot:any=await pricedSelection(input);snapshot.partner=context.kind==='MEMBER'?{agencyId:context.agency.id,agencyName:context.agency.name,agencyCode:context.agency.code,accountId:context.account.id,accountCode:context.account.code,accountName:context.account.name}:null;const id=crypto.randomUUID(),now=Date.now(),expiresAt=now+600000;
+   const context=await requirePartner(user,can('bookings.create')),snapshot:any=await pricedSelection(input);snapshot.partner=context.kind==='MEMBER'?{agencyId:context.agency.id,agencyName:context.agency.name,agencyCode:context.agency.code,accountId:context.account.id,accountCode:context.account.code,accountName:context.account.name}:null;const id=crypto.randomUUID(),now=Date.now(),expiresAt=Math.min(now+600000,snapshot.bookingCutoffAt??Infinity);
    await db().prepare('INSERT INTO quotes (id,owner_id,product_id,snapshot,expires_at,created_at,agency_id,agent_account_id) VALUES (?,?,?,?,?,?,?,?)').bind(id,user.userId,snapshot.product.id,JSON.stringify(snapshot),expiresAt,now,snapshot.partner?.agencyId??null,snapshot.partner?.accountId??null).run();
    return Response.json({quote:{id,...snapshot,expiresAt}},{headers:noStore});
   }
@@ -117,11 +118,12 @@ export async function api(request:Request,action:string){
    const q:any=await db().prepare('SELECT * FROM quotes WHERE id=? AND owner_id=?').bind(quoteId,user.userId).first();
    if(!q)throw new AppError('견적을 찾을 수 없습니다.',404);if((q.agency_id??null)!==(context.agency?.id??null)||(q.agent_account_id??null)!==(context.account?.id??null))throw new AppError('파트너 계정이 변경되었습니다. 견적을 다시 계산해 주세요.',409);if(q.expires_at<=Date.now())throw new AppError('견적이 만료되었습니다. 다시 계산해 주세요.',409);
    const snap=JSON.parse(q.snapshot),p=(await listProducts()).find(x=>x.id===q.product_id);
-   if(!p||p.price===null&&!snap.selection||p.revision!==snap.product.revision||snap.commerceRevision!==await revision())throw new AppError('상품 조건이 변경되었습니다. 다시 확인해 주세요.',409);
+   if(!p||p.revision!==snap.product.revision||snap.commerceRevision!==await revision())throw new AppError('상품 조건이 변경되었습니다. 다시 확인해 주세요.',409);
+   const window=assertBookingWindow({...p,bookingRules:snap.bookingRules??p.bookingRules},snap.serviceDate,snap.selection?.start??'24:00');
    const id=crypto.randomUUID(),ref='JT-'+new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(Date.now()).replaceAll('-','')+'-'+id.slice(0,6).toUpperCase();
    const guard=snap.selection?sellingBookingGuard(snap):{sql:`EXISTS(SELECT 1 FROM product_calendar c WHERE c.product_id=? AND c.date=? AND c.blackout=0 AND c.capacity-COALESCE((SELECT SUM(CAST(json_extract(b.snapshot,'$.quantity') AS INTEGER)) FROM bookings b WHERE b.product_id=c.product_id AND b.service_date=c.date AND b.status IN ('REQUESTED','CONFIRMED')),0)>=?)`,args:[p.id,snap.serviceDate,snap.quantity]};
    const accountGuard=activePartnerGuard(context,user.userId);
-   const insert=db().prepare(`INSERT INTO bookings (id,reference,owner_id,quote_id,idempotency_key,fingerprint,status,product_id,product_title,service_date,travelers,currency,total,contact_name,contact_email,partner_reference,note,snapshot,created_at,agency_id,agent_account_id) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,? WHERE (SELECT COALESCE(MAX(revision),0) FROM commerce_state WHERE id='global')=? AND ${guard.sql} AND ${accountGuard.sql} ON CONFLICT DO NOTHING`).bind(id,ref,user.userId,quoteId,key,fp,'REQUESTED',p.id,snap.product.title,snap.serviceDate,snap.travelers,'KRW',snap.total,details.contactName,details.contactEmail,details.partnerReference,details.note,JSON.stringify(snap),Date.now(),snap.partner?.agencyId??null,snap.partner?.accountId??null,snap.commerceRevision,...guard.args,...accountGuard.args);
+   const insert=db().prepare(`INSERT INTO bookings (id,reference,owner_id,quote_id,idempotency_key,fingerprint,status,product_id,product_title,service_date,travelers,currency,total,contact_name,contact_email,partner_reference,note,snapshot,created_at,agency_id,agent_account_id) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,? WHERE (SELECT COALESCE(MAX(revision),0) FROM commerce_state WHERE id='global')=? AND ${guard.sql} AND ${accountGuard.sql} AND CAST(strftime('%s','now') AS INTEGER)*1000<? ON CONFLICT DO NOTHING`).bind(id,ref,user.userId,quoteId,key,fp,'REQUESTED',p.id,snap.product.title,snap.serviceDate,snap.travelers,'KRW',snap.total,details.contactName,details.contactEmail,details.partnerReference,details.note,JSON.stringify(snap),Date.now(),snap.partner?.agencyId??null,snap.partner?.accountId??null,snap.commerceRevision,...guard.args,...accountGuard.args,window.cutoffAt);
    await db().batch(snap.selection?[insert,allocationStatement(id,snap)]:[insert]);
    const created:any=await db().prepare('SELECT * FROM bookings WHERE owner_id=? AND (idempotency_key=? OR quote_id=?) LIMIT 1').bind(user.userId,key,quoteId).first();
    if(!created)throw new AppError('재고가 소진되었거나 판매 조건이 변경되었습니다. 다시 계산해 주세요.',409);

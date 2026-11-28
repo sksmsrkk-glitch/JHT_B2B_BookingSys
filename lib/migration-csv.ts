@@ -1,10 +1,10 @@
 // Shared by the browser mapping preview and the server. No network or database access.
 export const migrationFields = {
- products:['externalId','title','subtitle','region','category','unit','currency','price','maxPeople','maxLuggage','duration','description','includes','excludes','policy','meetingPoint','videoUrl','country','city','poi','itinerary','instructions','bookingInfo','timezone'],
+ products:['externalId','title','subtitle','region','category','unit','currency','price','maxPeople','maxLuggage','duration','description','includes','excludes','policy','meetingPoint','videoUrl','country','city','poi','itinerary','instructions','bookingInfo','timezone','contentJson','bookingRulesJson'],
  pools:['productExternalId','externalId','name','scope','unit','unitLabel','countInfants'],
  slots:['productExternalId','poolExternalId','externalId','name','start','end','enabled'],
  packages:['productExternalId','externalId','name','description','enabled'],
- options:['productExternalId','packageExternalId','externalId','name','description','poolExternalId','slotExternalIds','pricingMode','adultPrice','childPrice','infantPrice','unitPrice','unitsPerBooking','minAdults','minPax','maxPax','childMinAge','childMaxAge','language','pickup','enabled'],
+ options:['productExternalId','packageExternalId','externalId','name','description','poolExternalId','slotExternalIds','pricingMode','adultPrice','childPrice','infantPrice','unitPrice','unitsPerBooking','minAdults','minPax','maxPax','childMinAge','childMaxAge','language','pickup','enabled','bookingRulesJson'],
  product_calendar:['productExternalId','date','price','capacity','blackout','note'],
  pool_calendar:['productExternalId','poolExternalId','date','capacity','blackout','note'],
  option_calendar:['productExternalId','optionExternalId','slotExternalId','date','adultPrice','childPrice','infantPrice','unitPrice','quota','blackout','note'],

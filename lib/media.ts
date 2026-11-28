@@ -14,7 +14,7 @@ export async function uploadMedia(request:Request){
   if(!Number.isSafeInteger(rev)||rev!==await revision())throw new AppError('다른 변경이 반영되었습니다. 새로고침해 주세요.',409);
   const mime=(request.headers.get('content-type')??'').split(';')[0],kind=mime.startsWith('image/')?'image':'video';
   if(!['image/jpeg','image/png','image/webp','image/avif','video/mp4','video/webm'].includes(mime))throw new AppError('JPG·PNG·WebP·AVIF 또는 MP4·WebM 파일을 선택해 주세요.');
-  const max=(kind==='image'?8:24)*1024*1024;if(Number(request.headers.get('content-length')??0)>max)throw new AppError('이미지 8MB, 동영상 24MB 한도를 확인해 주세요.',413);
+  const max=(kind==='image'?10:24)*1024*1024;if(Number(request.headers.get('content-length')??0)>max)throw new AppError('이미지 10MB, 동영상 24MB 한도를 확인해 주세요.',413);
   const reader=request.body?.getReader();if(!reader)throw new AppError('파일을 선택해 주세요.');let size=0;const chunks:Uint8Array[]=[];
   while(true){const r=await reader.read();if(r.done)break;size+=r.value.length;if(size>max){await reader.cancel();throw new AppError('파일 크기 한도를 초과했습니다.',413);}chunks.push(r.value);}
   const bytes=new Uint8Array(size);let at=0;for(const c of chunks){bytes.set(c,at);at+=c.length;}

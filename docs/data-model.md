@@ -1,6 +1,6 @@
 # 데이터 모델
 
-현재 D1의 31개 테이블은 `db/schema.ts`와 `drizzle/0000`부터 `0010`까지의 SQL이 기준이다. 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
+현재 D1의 31개 테이블은 `db/schema.ts`와 `drizzle/0000`부터 `0011`까지의 SQL이 기준이다. 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
 
 ```mermaid
 erDiagram
@@ -51,7 +51,7 @@ erDiagram
 | products | 정규화한 상품 콘텐츠 JSON·수정 버전 |
 | product_media | R2 미디어·형식·설명·순서·공개 상태 |
 | product_calendar | 기본 상품의 일자 요금·총 재고·Black-out |
-| selling_models | 상품별 패키지·옵션·재고 그룹·시간대 JSON |
+| selling_models | 상품별 패키지·옵션·재고 그룹·시간대·옵션별 예약 규칙 JSON |
 | pool_calendar | 공유 그룹의 일자 총량·Black-out |
 | option_calendar | 옵션/날짜/시간별 요금·판매 한도·Black-out |
 | stock_allocations | 예약 당시 그룹·차감량·시간 구간. 취소 후에도 기록 유지 |
@@ -63,7 +63,7 @@ erDiagram
 | chat_limits | 챗봇·번역 API 요청 제한 |
 | migration_jobs | 원본/계획 R2 키·계획 해시·검증 요약·상태·처리자·판매 버전·등록/되돌림 시각 |
 | migration_references | source/entity/external key 고유·내부 대상 ID·이전 배치 |
-| migration_assets | 미디어 원본 URL·종류·설명·순서·PENDING 상태. 실제 미디어 저장과 구분 |
+| migration_assets | GALLERY/RICH_TEXT 위치를 구분하는 placement· 미디어 원본 URL·종류·설명·순서·PENDING 상태. 실제 미디어 저장과 구분 |
 
 `agency_id`와 `agent_account_id`는 기존 예약을 위해 nullable로 추가했다. 업체 승인·초대 수락 시 해당 로그인 ID의 기존 미연결 예약만 업체에 연결한다. 다른 업체의 예약을 이전하지 않는다. 조회 시 미연결 기존 예약은 본인 소유 범위만 허용한다.
 

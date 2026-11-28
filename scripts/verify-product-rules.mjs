@@ -1,0 +1,22 @@
+import fs from 'node:fs/promises';import ts from 'typescript';import vm from 'node:vm';import assert from 'node:assert/strict';
+class AppError extends Error{constructor(message,status=400){super(message);this.status=status}}
+const context=vm.createContext({AppError,Intl,Date,Map,Set,JSON,Number,Object,Array,Math,structuredClone});
+async function load(file){const source=(await fs.readFile('lib/'+file+'.ts','utf8')).replace(/^import .*;\r?\n/gm,'').replaceAll('export ','');vm.runInContext(ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.None}}).outputText,context)}await load('product-rules');
+let passed=0;const check=(name,fn)=>{fn();passed++;console.log('PASS '+name)},{localInstant,bookingWindow,normalizeBookingRules,cancellationEstimate,productTimezone}=context;
+check('Korean local midnight resolves to preceding UTC date',()=>assert.equal(localInstant('2026-12-01','00:00','Asia/Seoul'),Date.parse('2026-11-30T15:00:00Z')));
+check('fractional-hour timezone keeps exact minute offset',()=>assert.equal(localInstant('2026-12-01','00:15','Asia/Kathmandu'),Date.parse('2026-11-30T18:30:00Z')));
+check('24:00 is the following local midnight',()=>assert.equal(localInstant('2026-12-01','24:00','Asia/Seoul'),Date.parse('2026-12-01T15:00:00Z')));
+check('DST repeated time chooses earlier occurrence conservatively',()=>assert.equal(localInstant('2026-11-01','01:30','America/New_York'),Date.parse('2026-11-01T05:30:00Z')));
+check('DST spring gap is rejected instead of shifting service time',()=>assert.throws(()=>localInstant('2026-03-08','02:30','America/New_York')));
+check('skipped civil date is rejected',()=>assert.throws(()=>localInstant('2011-12-30','12:00','Pacific/Apia')));
+check('invalid IANA zone is rejected',()=>assert.throws(()=>productTimezone('Invalid/Timezone')));
+const rules=normalizeBookingRules({cutoff:{mode:'DAYS_BEFORE',days:10,time:'17:00'},cancellation:{mode:'TIERS',tiers:[{daysBefore:7,time:'17:00',feePercent:0}],lateFeePercent:100}}),product={timezone:'Asia/Seoul',bookingRules:rules},cutoff=Date.parse('2026-12-10T08:00:00Z');
+check('ten-day local cutoff maps to expected instant',()=>assert.equal(bookingWindow(product,'2026-12-20','09:00',cutoff-1).cutoffAt,cutoff));
+check('booking is allowed immediately before cutoff and closed at cutoff',()=>{assert.equal(bookingWindow(product,'2026-12-20','09:00',cutoff-1).open,true);assert.equal(bookingWindow(product,'2026-12-20','09:00',cutoff).open,false)});
+check('configured cutoff cannot extend beyond service start',()=>assert.equal(bookingWindow({timezone:'Asia/Seoul',bookingRules:normalizeBookingRules({cutoff:{mode:'DAYS_BEFORE',days:0,time:'17:00'}})},'2026-12-20','09:00').cutoffAt,Date.parse('2026-12-20T00:00:00Z')));
+check('cancellation tier boundary moves to late fee without executing payment',()=>{const t=Date.parse('2026-12-13T08:00:00Z');assert.equal(cancellationEstimate(rules.cancellation,'2026-12-20','Asia/Seoul',t-1).feePercent,0);assert.equal(cancellationEstimate(rules.cancellation,'2026-12-20','Asia/Seoul',t).feePercent,100)});
+check('manual cancellation policy does not invent a fee',()=>assert.equal(cancellationEstimate(normalizeBookingRules().cancellation,'2026-12-20','Asia/Seoul').feePercent,null));
+check('decreasing fee tiers are rejected',()=>assert.throws(()=>normalizeBookingRules({cancellation:{mode:'TIERS',tiers:[{daysBefore:7,time:'17:00',feePercent:50},{daysBefore:3,time:'17:00',feePercent:0}],lateFeePercent:100}})));
+check('unknown rule keys cannot silently lose source behavior',()=>assert.throws(()=>normalizeBookingRules({maxAdvanceDays:30})));
+check('invalid calendar date is rejected',()=>assert.throws(()=>localInstant('2026-02-30','12:00','Asia/Seoul')));
+console.log(JSON.stringify({passed,scope:'Actual local-time, cutoff and cancellation domain; no network, payments or production writes'}));

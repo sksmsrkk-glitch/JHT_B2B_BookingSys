@@ -3,6 +3,8 @@ import {env} from 'cloudflare:workers';
 import {catalog,type Product} from './catalog';
 import {AppError,clean,selection} from './booking-logic';
 import {sellingModel,publicModel,quoteSelling,normalizeModel} from './selling';
+import {productTimezone,normalizeBookingRules,assertBookingWindow,bookingWindow} from './product-rules';
+import {normalizeProductContent} from './product-content';
 
 export const currencies:Record<string,number>={KRW:0,USD:2,EUR:2,JPY:0,CNY:2,THB:2,SGD:2,TWD:2,HKD:2};
 const db=()=>{if(!env.DB)throw new AppError('데이터베이스 연결이 필요합니다.',503);return env.DB};
@@ -13,13 +15,14 @@ export function minor(v:unknown,currency:string){if(!(currency in currencies)||t
 export const major=(v:number,currency:string)=>v/10**currencies[currency];
 export async function revision(){return Number((await db().prepare("SELECT revision FROM commerce_state WHERE id='global'").first<any>())?.revision??0);}
 export async function listProducts(admin=false):Promise<Product[]>{
- const [stored,media,models]=await Promise.all([db().prepare('SELECT id,document,revision FROM products ORDER BY updated_at DESC LIMIT 1000').all<any>(),db().prepare('SELECT id,product_id,kind,name,alt,sort FROM product_media WHERE deleted=0 ORDER BY sort,created_at LIMIT 5000').all<any>(),db().prepare('SELECT product_id,document FROM selling_models LIMIT 1000').all<any>()]);
+ const [stored,media,models,daily]=await Promise.all([db().prepare('SELECT id,document,revision FROM products ORDER BY updated_at DESC LIMIT 1000').all<any>(),db().prepare('SELECT id,product_id,kind,name,alt,sort FROM product_media WHERE deleted=0 ORDER BY sort,created_at LIMIT 5000').all<any>(),db().prepare('SELECT product_id,document FROM selling_models LIMIT 1000').all<any>(),db().prepare('SELECT product_id FROM product_calendar WHERE price IS NOT NULL GROUP BY product_id').all<any>()]);
  const merged=new Map(catalog.map(p=>[p.id,{...p,currency:'KRW',status:'PUBLISHED',demo:true} as Product]));
  for(const r of stored.results)merged.set(r.id,{...JSON.parse(r.document),revision:r.revision});
+ const dailyPrices=new Set(daily.results.map(d=>d.product_id));
  const modelByProduct=new Map(models.results.map(m=>[m.product_id,m]));
  const mediaByProduct=new Map<string,NonNullable<Product['media']>>();
  for(const m of media.results){const items=mediaByProduct.get(m.product_id)??[];items.push({id:m.id,url:'/api/media/'+m.id,kind:m.kind,name:m.name,alt:m.alt,sort:m.sort});mediaByProduct.set(m.product_id,items);}
- return [...merged.values()].filter(p=>admin||p.status==='PUBLISHED').map(p=>{const model=modelByProduct.get(p.id);return {...p,...(model?{sellingModel:admin?JSON.parse(model.document):publicModel(JSON.parse(model.document))}:{}),media:mediaByProduct.get(p.id)??[]};});
+ return [...merged.values()].filter(p=>admin||p.status==='PUBLISHED').map(p=>{const model=modelByProduct.get(p.id);return {...p,hasDailyPrice:dailyPrices.has(p.id),...(model?{sellingModel:admin?JSON.parse(model.document):publicModel(JSON.parse(model.document))}:{}),media:mediaByProduct.get(p.id)??[]};});
 }
 export async function findProduct(id:string,admin=false):Promise<Product>{
  const stored=await db().prepare('SELECT document,revision FROM products WHERE id=?').bind(id).first<any>();
@@ -53,7 +56,7 @@ export async function edit(input:any,actor:string,authorization?:AuthorizationGu
  const expected=integer(input.revision,0,Number.MAX_SAFE_INTEGER,'변경 버전');if(expected!==await revision())throw new AppError('편집 중 다른 변경이 반영되었습니다. 새로고침해 주세요.',409);
  if(input.op==='product-status'){
   const p=await findProduct(clean(input.productId,80),true),status=input.status;if(!['DRAFT','PUBLISHED','ARCHIVED'].includes(status))throw new AppError('상품 상태를 확인해 주세요.');
-  const {media,sellingModel,...document}=p;document.status=status;document.revision=p.revision+1;
+  const {media,sellingModel,hasDailyPrice,...document}=p;document.status=status;document.revision=p.revision+1;
   const s=db().prepare(`INSERT INTO products(id,document,revision,updated_at) SELECT ?,?,?,? WHERE ${cas} ON CONFLICT(id) DO UPDATE SET document=excluded.document,revision=excluded.revision,updated_at=excluded.updated_at`).bind(p.id,JSON.stringify(document),document.revision,Date.now(),expected);
   return {...await commit(expected,actor,input.op,`${p.title} · ${status}`,[s],'',[],authorization),product:document};
  }
@@ -67,6 +70,7 @@ export async function edit(input:any,actor:string,authorization?:AuthorizationGu
    const count:any=await db().prepare('SELECT (SELECT COUNT(*) FROM product_calendar WHERE product_id=?)+(SELECT COUNT(*) FROM option_calendar WHERE product_id=?) n').bind(id,id).first();if(count.n)throw new AppError('운영일이 등록된 상품의 통화·요금 기준은 변경할 수 없습니다. 새 상품을 생성해 주세요.',409);
   }
   const product:Product={id,title,subtitle:clean(v.subtitle,200),region,category:clean(v.category,80),unit:v.unit,price,currency,status,description,policy,maxPeople:integer(v.maxPeople,1,100,'최대 승객'),maxLuggage:integer(v.maxLuggage,0,100,'최대 수하물'),duration:clean(v.duration,80),includes:strings(v.includes),excludes:strings(v.excludes),meetingPoint:clean(v.meetingPoint,500),videoUrl:videoLink(v.videoUrl),tag:clean(v.tag,40),tone:['navy','green','blue','sand'].includes(v.tone)?v.tone:'navy',revision:(old?.revision??0)+1,demo:!!v.demo};
+  product.timezone=productTimezone(v.timezone??old?.timezone);product.bookingRules=normalizeBookingRules(v.bookingRules??old?.bookingRules);product.content=normalizeProductContent(v.content??old?.content);
   if(old?.source)product.source=old.source;
   const s=db().prepare(`INSERT INTO products(id,document,revision,updated_at) SELECT ?,?,?,? WHERE ${cas} ON CONFLICT(id) DO UPDATE SET document=excluded.document,revision=excluded.revision,updated_at=excluded.updated_at`).bind(id,JSON.stringify(product),product.revision,Date.now(),expected);
   const statements=[s];
@@ -138,14 +142,13 @@ export async function applyPricing(p:Product,date:string,grossMinor:number,rev:n
 export async function pricedSelection(input:any){
  const rev=await revision(),p=await findProduct(clean(input.productId,80));
  if(p.sellingModel?.enabled)return quoteSelling(input,p,rev);
- const base=selection(input,Date.now(),[p]);
- const date=base.serviceDate,row:any=await db().prepare(`SELECT c.*,${usedSql} AS used FROM product_calendar c WHERE product_id=? AND date=?`).bind(p.id,date).first();
- if(!row)throw new AppError('이 날짜는 판매 일정과 재고가 등록되지 않았습니다.',409);
+ const base=selection(input,Date.now(),[{...p,price:p.price??0}]),date=base.serviceDate,window=assertBookingWindow(p,date),row:any=await db().prepare(`SELECT c.*,${usedSql} AS used FROM product_calendar c WHERE product_id=? AND date=?`).bind(p.id,date).first();
+ if(!row){if(p.price===null)throw new AppError('이 상품은 담당자 견적 확인이 필요합니다.');throw new AppError('이 날짜는 판매 일정과 재고가 등록되지 않았습니다.',409);}
+ const currency=p.currency??'KRW',effectivePrice=row.price===null?p.price:major(row.price,currency);if(effectivePrice===null)throw new AppError('이 상품은 담당자 견적 확인이 필요합니다.');
  if(row.blackout)throw new AppError('Black-out으로 판매가 중지된 날짜입니다.',409);
  if(row.capacity-row.used<base.quantity)throw new AppError('선택한 날짜의 잔여 재고가 부족합니다.',409);
- const currency=p.currency??'KRW',unitMinor=row.price??minor(p.price,currency),grossMinor=unitMinor*base.quantity;
- const priced=await applyPricing(p,date,grossMinor,rev,major(unitMinor,currency));
- return {...base,...priced,commerceRevision:rev,calendarRevision:row.revision,availability:{remaining:row.capacity-row.used,unit:p.unit}};
+ const unitMinor=minor(effectivePrice,currency),grossMinor=unitMinor*base.quantity,priced=await applyPricing(p,date,grossMinor,rev,major(unitMinor,currency));
+ return {...base,product:structuredClone(p),...priced,timezone:window.timezone,bookingCutoffAt:window.cutoffAt,bookingRules:window.bookingRules,commerceRevision:rev,calendarRevision:row.revision,availability:{remaining:row.capacity-row.used,unit:p.unit}};
 }
 
-export async function availability(productId:string,from:string,to:string){const p=await findProduct(productId);return {productId:p.id,currency:p.currency??'KRW',unit:p.unit,days:(await calendar(p.id,from,to)).map(x=>({date:x.date,price:x.price??p.price,remaining:x.remaining,blackout:!!x.blackout,configured:x.configured,available:x.configured&&!x.blackout&&x.remaining>0&&x.date>=today()}))};}
+export async function availability(productId:string,from:string,to:string){const p=await findProduct(productId);return {productId:p.id,currency:p.currency??'KRW',unit:p.unit,timezone:productTimezone(p.timezone),days:(await calendar(p.id,from,to)).map(x=>{let window;try{window=bookingWindow(p,x.date)}catch{}const price=x.price??p.price;return {date:x.date,price,remaining:x.remaining,blackout:!!x.blackout,configured:x.configured,bookingCutoffAt:window?.cutoffAt??null,available:price!==null&&x.configured&&!x.blackout&&x.remaining>0&&!!window?.open}})};}

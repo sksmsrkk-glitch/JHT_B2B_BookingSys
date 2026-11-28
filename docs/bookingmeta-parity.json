@@ -535,15 +535,23 @@
         "lib/selling.ts",
         "lib/selling-types.ts",
         "components/selling-admin.tsx",
-        "components/selling-checkout.tsx"
+        "components/selling-checkout.tsx",
+        "lib/product-rules.ts",
+        "lib/product-content.ts",
+        "lib/rich-text.ts",
+        "lib/translation-fields.ts"
       ],
       "tests": [
-        "scripts/verify-selling.mjs"
+        "scripts/verify-selling.mjs",
+        "scripts/verify-product-rules.mjs",
+        "scripts/verify-rich-content.mjs",
+        "scripts/verify-product-operations.mjs"
       ],
-      "notes": "현재 한국 날짜 안의 시작/종료 시간과 지난 시간 차단만 지원한다. 복수일 이용·상품별 timezone·예약 cutoff 없음.",
+      "notes": "현재 한국 날짜 안의 시작/종료 시간과 지난 시간 차단만 지원한다. 복수일 이용·상품별 timezone·예약 cutoff 없음. v0.13: 본문/이미지/번역과 현지 마감·DST/자정·정률 안내의 검증을 추가. 유효기간형 상품·모든 전역 설정 등 전체 수용 조건은 아직 미충족이므로 partial 유지.",
       "externalDependencies": [],
       "retainedInDenominator": true,
-      "releaseAcceptance": null
+      "releaseAcceptance": null,
+      "implementationVersion": "0.13.0"
     },
     {
       "id": "SP-06",
@@ -684,18 +692,25 @@
       "code": [
         "lib/translations.ts",
         "lib/translation-fields.ts",
-        "components/translation-editor.tsx"
+        "components/translation-editor.tsx",
+        "lib/product-rules.ts",
+        "lib/product-content.ts",
+        "lib/rich-text.ts"
       ],
       "tests": [
         "scripts/verify-i18n.mjs",
-        "scripts/verify-tenancy-settlements.mjs"
+        "scripts/verify-tenancy-settlements.mjs",
+        "scripts/verify-product-rules.mjs",
+        "scripts/verify-rich-content.mjs",
+        "scripts/verify-product-operations.mjs"
       ],
-      "notes": "요청한 5개 외국어의 수동 검토 공개와 AI adapter 있음. 실제 AI는 미연결. 원본 전체 언어별 내용/정책의 완전성은 미검증.",
+      "notes": "요청한 5개 외국어의 수동 검토 공개와 AI adapter 있음. 실제 AI는 미연결. 원본 전체 언어별 내용/정책의 완전성은 미검증. v0.13: 본문/이미지/번역과 현지 마감·DST/자정·정률 안내의 검증을 추가. 유효기간형 상품·모든 전역 설정 등 전체 수용 조건은 아직 미충족이므로 partial 유지.",
       "externalDependencies": [
         "OpenAI key/model approval for live AI"
       ],
       "retainedInDenominator": true,
-      "releaseAcceptance": null
+      "releaseAcceptance": null,
+      "implementationVersion": "0.13.0"
     },
     {
       "id": "SP-12",
@@ -2489,16 +2504,24 @@
       "code": [
         "lib/i18n-data.ts",
         "components/i18n.tsx",
-        "lib/commerce.ts"
+        "lib/commerce.ts",
+        "lib/product-rules.ts",
+        "lib/product-content.ts",
+        "lib/rich-text.ts",
+        "lib/translation-fields.ts"
       ],
       "tests": [
         "scripts/verify-i18n.mjs",
-        "scripts/verify-commerce.mjs"
+        "scripts/verify-commerce.mjs",
+        "scripts/verify-product-rules.mjs",
+        "scripts/verify-rich-content.mjs",
+        "scripts/verify-product-operations.mjs"
       ],
-      "notes": "사용자 요청 6개 UI 언어, 9개 요금 통화와 KRW 정산. 원본 13개 언어/38개 통화 메뉴는 전체 번역·결제 지원 검증이 아니다.",
+      "notes": "사용자 요청 6개 UI 언어, 9개 요금 통화와 KRW 정산. 원본 13개 언어/38개 통화 메뉴는 전체 번역·결제 지원 검증이 아니다. v0.13: 본문/이미지/번역과 현지 마감·DST/자정·정률 안내의 검증을 추가. 유효기간형 상품·모든 전역 설정 등 전체 수용 조건은 아직 미충족이므로 partial 유지.",
       "externalDependencies": [],
       "retainedInDenominator": true,
-      "releaseAcceptance": null
+      "releaseAcceptance": null,
+      "implementationVersion": "0.13.0"
     },
     {
       "id": "SYS-02",
