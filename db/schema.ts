@@ -1,4 +1,5 @@
-import { sqliteTable, text, integer, uniqueIndex, index } from 'drizzle-orm/sqlite-core';
+import { sqliteTable, text, integer, uniqueIndex, index, check } from 'drizzle-orm/sqlite-core';
+import {sql} from 'drizzle-orm';
 export const quotes=sqliteTable('quotes',{
  id:text('id').primaryKey(),ownerId:text('owner_id').notNull(),productId:text('product_id').notNull(),
  snapshot:text('snapshot').notNull(),expiresAt:integer('expires_at').notNull(),createdAt:integer('created_at').notNull(),agencyId:text('agency_id'),agentAccountId:text('agent_account_id')
@@ -91,3 +92,15 @@ export const migrationReferences=sqliteTable('migration_references',{
 export const migrationAssets=sqliteTable('migration_assets',{
  id:text('id').primaryKey(),productId:text('product_id').notNull(),batchId:text('batch_id').notNull(),sourceUrl:text('source_url').notNull(),kind:text('kind').notNull(),name:text('name').notNull(),alt:text('alt').notNull(),sort:integer('sort').notNull(),status:text('status').notNull(),mediaId:text('media_id').notNull(),createdAt:integer('created_at').notNull()
 },t=>[index('migration_asset_batch').on(t.batchId,t.status)]);
+export const staffRoles=sqliteTable('staff_roles',{
+ id:text('id').primaryKey(),name:text('name').notNull(),description:text('description').notNull(),permissions:text('permissions').notNull(),status:text('status').notNull(),revision:integer('revision').notNull(),createdAt:integer('created_at').notNull(),updatedAt:integer('updated_at').notNull()
+});
+export const staffAccounts=sqliteTable('staff_accounts',{
+ id:text('id').primaryKey(),userId:text('user_id').unique(),email:text('email').notNull().unique(),name:text('name').notNull(),roleId:text('role_id').notNull(),status:text('status').notNull(),inviteHash:text('invite_hash').notNull(),inviteExpiresAt:integer('invite_expires_at').notNull(),revision:integer('revision').notNull(),requestKey:text('request_key').notNull().unique(),requestFingerprint:text('request_fingerprint').notNull(),createdAt:integer('created_at').notNull(),updatedAt:integer('updated_at').notNull()
+},t=>[index('staff_subject_status').on(t.userId,t.status)]);
+export const staffEvents=sqliteTable('staff_events',{
+ id:text('id').primaryKey(),targetId:text('target_id').notNull(),operation:text('operation').notNull(),actor:text('actor').notNull(),detail:text('detail').notNull(),createdAt:integer('created_at').notNull()
+},t=>[index('staff_event_target').on(t.targetId,t.createdAt)]);
+export const mutationGuards=sqliteTable('mutation_guards',{
+ id:text('id').primaryKey(),valid:integer('valid').notNull()
+},t=>[check('mutation_guard_valid',sql`${t.valid}=1`)]);

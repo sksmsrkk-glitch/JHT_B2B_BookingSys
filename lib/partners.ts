@@ -1,5 +1,8 @@
+import {authorizedBatch,authorizedRun,type AuthorizationGuard} from './authorization-transaction';
 import {env} from 'cloudflare:workers';
 import {AppError,clean,digest} from './booking-logic';
+import {staffAccess,permits,staffPermissionGuard} from './staff-access';
+import {isPlatformAdmin} from './access';
 export type PortalUser={userId:string;email:string;displayName?:string};
 const db=()=>{if(!env.DB)throw new AppError('데이터베이스 연결이 필요합니다.',503);return env.DB};
 const emailOf=(v:unknown)=>clean(v,160).toLowerCase();
@@ -7,19 +10,20 @@ const validEmail=(v:string)=>/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(v);
 const accountView=(r:any)=>({id:r.id,name:r.name,email:r.email,role:r.role,code:r.code,status:r.status,slot:r.slot,linked:!!r.user_id,inviteExpiresAt:r.invite_expires_at,createdAt:r.created_at});
 export async function partnerContext(user:PortalUser|null,admin=false):Promise<any>{
  if(!user)return {kind:'ANONYMOUS',canBook:false};
- if(admin)return {kind:'ADMIN',canBook:true};
+ if(admin&&isPlatformAdmin(user))return {kind:'ADMIN',canBook:true};
  const a=await db().prepare('SELECT * FROM partner_accounts WHERE user_id=?').bind(user.userId).first<any>();
- if(!a)return {kind:'NONE',canBook:false};
+ if(!a)return admin?{kind:'ADMIN',canBook:true}:{kind:'NONE',canBook:false};
  const g=await db().prepare('SELECT * FROM partner_agencies WHERE id=?').bind(a.agency_id).first<any>();
  return {kind:'MEMBER',canBook:g?.status==='APPROVED'&&a.status==='ACTIVE',account:{...accountView(a),code:g?.status==='APPROVED'?a.code:''},agency:{id:g.id,code:g.code,name:g.name,country:g.country,businessNumber:g.business_number,website:g.website,phone:g.phone,status:g.status,reason:g.reason,revision:g.revision,createdAt:g.created_at}};
 }
 export async function requirePartner(user:PortalUser,admin=false){const c=await partnerContext(user,admin);if(!c.canBook)throw new AppError('파트너 가입과 업체 승인이 필요합니다. 파트너 계정 화면을 확인해 주세요.',403);return c;}
 export async function bookingScope(user:PortalUser,admin=false,alias='b'){
  if(admin)return {sql:'1=1',args:[] as any[]};
- const c=await requirePartner(user),master=c.account.role==='MASTER';
+ const c=await partnerContext(user);if(c.kind!=='MEMBER'){const staff=await staffAccess(user);if(staff.internal&&(permits(staff,'bookings.read')||permits(staff,'bookings.create')))return {sql:`${alias}.owner_id=?`,args:[user.userId]};}
+ if(!c.canBook)throw new AppError('파트너 가입과 업체 승인이 필요합니다.',403);const master=c.account.role==='MASTER';
  return {sql:master?`(${alias}.agency_id=? OR (${alias}.agency_id IS NULL AND ${alias}.owner_id=?))`:`(${alias}.owner_id=? AND (${alias}.agency_id=? OR ${alias}.agency_id IS NULL))`,args:master?[c.agency.id,user.userId]:[user.userId,c.agency.id]};
 }
-export function activePartnerGuard(c:any,userId:string){return c.kind==='ADMIN'?{sql:'1=1',args:[] as any[]}:{sql:"EXISTS(SELECT 1 FROM partner_accounts pa JOIN partner_agencies pg ON pg.id=pa.agency_id WHERE pa.id=? AND pa.user_id=? AND pa.status='ACTIVE' AND pg.status='APPROVED')",args:[c.account.id,userId]};}
+export function activePartnerGuard(c:any,userId:string){return c.kind==='ADMIN'?staffPermissionGuard(userId,'bookings.create'):{sql:"EXISTS(SELECT 1 FROM partner_accounts pa JOIN partner_agencies pg ON pg.id=pa.agency_id WHERE pa.id=? AND pa.user_id=? AND pa.status='ACTIVE' AND pg.status='APPROVED')",args:[c.account.id,userId]};}
 export async function applyAgency(input:any,user:PortalUser){
  const name=clean(input.companyName,150),contactName=clean(input.contactName,80),country=clean(input.country,80),phone=clean(input.phone,80),website=clean(input.website,300),businessNumber=clean(input.businessNumber,80),email=emailOf(user.email);
  if(name.length<2||contactName.length<2||!country||!phone||!validEmail(email))throw new AppError('업체명·국가·담당자·전화번호를 확인해 주세요.');
@@ -37,17 +41,17 @@ export async function applyAgency(input:any,user:PortalUser){
  return partnerContext(user);
 }
 export async function listAgencies(){const agencies=(await db().prepare("SELECT g.*,a.name AS contact_name,a.email AS contact_email,a.code AS master_code,(SELECT COUNT(*) FROM partner_accounts s WHERE s.agency_id=g.id AND s.role='SUB') AS sub_count FROM partner_agencies g JOIN partner_accounts a ON a.agency_id=g.id AND a.role='MASTER' ORDER BY g.created_at DESC").all<any>()).results;return {agencies};}
-export async function reviewAgency(input:any,actor:PortalUser){
+export async function reviewAgency(input:any,actor:PortalUser,authorization?:AuthorizationGuard){
  const id=clean(input.agencyId,80),target=clean(input.status,30),reason=clean(input.reason,1000),revision=input.revision;
  if(!Number.isSafeInteger(revision)||!['APPROVED','REJECTED','SUSPENDED'].includes(target)||target!=='APPROVED'&&reason.length<2)throw new AppError('변경 상태·버전·처리 사유를 확인해 주세요.');
  const g=await db().prepare('SELECT * FROM partner_agencies WHERE id=?').bind(id).first<any>();if(!g)throw new AppError('업체를 찾을 수 없습니다.',404);
  const allowed:any={PENDING:['APPROVED','REJECTED'],APPROVED:['SUSPENDED'],SUSPENDED:['APPROVED'],REJECTED:[]};if(g.revision!==revision||!allowed[g.status]?.includes(target))throw new AppError('가입 신청 상태가 변경되었거나 허용되지 않는 전환입니다.',409);
  const e=crypto.randomUUID(),now=Date.now();
- await db().batch([
+ await authorizedBatch(db(),[
   db().prepare("INSERT INTO partner_events(id,agency_id,account_id,operation,actor,reason,created_at) SELECT ?,id,'',?,?,?,? FROM partner_agencies WHERE id=? AND revision=? AND status=?").bind(e,target,actor.email,reason,now,id,revision,g.status),
   db().prepare('UPDATE partner_agencies SET status=?,reason=?,revision=revision+1,updated_at=?,reviewed_by=? WHERE id=? AND revision=? AND EXISTS(SELECT 1 FROM partner_events WHERE id=?)').bind(target,reason,now,actor.email,id,revision,e),
   db().prepare("UPDATE bookings SET agency_id=?,agent_account_id=(SELECT a.id FROM partner_accounts a WHERE a.user_id=bookings.owner_id AND a.agency_id=?) WHERE agency_id IS NULL AND owner_id IN (SELECT user_id FROM partner_accounts WHERE agency_id=? AND user_id IS NOT NULL) AND EXISTS(SELECT 1 FROM partner_events WHERE id=?) AND EXISTS(SELECT 1 FROM partner_agencies WHERE id=? AND status='APPROVED')").bind(id,id,id,e,id)
- ]);
+ ],authorization);
  if(!await db().prepare('SELECT id FROM partner_events WHERE id=?').bind(e).first())throw new AppError('다른 관리자가 먼저 처리했습니다.',409);
  return listAgencies();
 }

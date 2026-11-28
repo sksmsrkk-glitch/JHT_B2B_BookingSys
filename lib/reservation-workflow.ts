@@ -1,3 +1,4 @@
+import {authorizedBatch,authorizedRun,type AuthorizationGuard} from './authorization-transaction';
 import {bookingScope} from './partners';
 import {env} from 'cloudflare:workers';
 import {AppError,clean} from './booking-logic';
@@ -20,7 +21,7 @@ export async function reservationDetail(id:string,user:{userId:string;email:stri
  const booking=serializeBooking(row);
  return {booking,documents:await documentsForBooking(booking),...(admin?{email:await emailOverview(booking)}:{}),history:[{id:'created-'+id,fromStatus:null,toStatus:'REQUESTED',reason:'예약 요청 접수',createdAt:row.created_at,version:0},...events.results.map(e=>({id:e.id,fromStatus:e.from_status,toStatus:e.to_status,reason:e.reason,createdAt:e.created_at,version:e.version,...(admin?{actor:e.actor}:{})}))]};
 }
-export async function changeReservationStatus(input:any,actor:string){
+export async function changeReservationStatus(input:any,actor:string,authorization?:AuthorizationGuard){
  const id=clean(input.bookingId,80),target=input.targetStatus as ReservationStatus,key=clean(input.requestKey,100),expected=input.expectedVersion;
  if(!id||!['CONFIRMED','REJECTED','CANCELLED'].includes(target)||typeof expected!=='number'||!Number.isSafeInteger(expected)||expected<0||typeof input.requestKey!=='string'||key.length<8||input.requestKey.length>100)throw new AppError('예약과 변경할 상태를 확인해 주세요.');
  if(input.reason!==undefined&&typeof input.reason!=='string'||typeof input.reason==='string'&&input.reason.length>1000)throw new AppError('처리 사유는 1,000자 이내로 입력해 주세요.');
@@ -39,7 +40,7 @@ export async function changeReservationStatus(input:any,actor:string){
  const statements=[event,update];
  if(target==='CONFIRMED')statements.push(enqueueDocuments(row,expected+1,(await issuerSettings()).issuer,now,eventId));
  else statements.push(voidDocuments(id,eventId),voidQueuedEmails(id,eventId));
- await db().batch(statements);
+ await authorizedBatch(db(),statements,authorization);
  const accepted=await db().prepare('SELECT * FROM booking_status_events WHERE booking_id=? AND request_key=?').bind(id,key).first<any>();
  if(!accepted)throw new AppError('다른 관리자가 예약 상태를 변경했습니다. 새로고침 후 다시 확인해 주세요.',409);
  if(!matches(accepted))throw new AppError('이미 처리된 요청과 내용이 다릅니다.',409);

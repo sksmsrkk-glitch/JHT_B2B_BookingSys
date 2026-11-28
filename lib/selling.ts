@@ -1,3 +1,4 @@
+import {authorizedBatch,authorizedRun,type AuthorizationGuard} from './authorization-transaction';
 import {env} from 'cloudflare:workers';
 import type {Product} from './catalog';
 import type {SellingModel,SaleOption,StockPool,TimeSlot,TourPackage} from './selling-types';
@@ -74,7 +75,7 @@ export async function sellingOverview(productId:string,from:string,to:string,opt
 // Both guards are repeated on every statement in the D1 batch, including the version update.
 function poolCapacityGuard(plan:any[],productId:string,poolId:string){return {sql:`AND NOT EXISTS(SELECT 1 FROM json_each(?) j WHERE json_extract(j.value,'$.capacity')<COALESCE((SELECT MAX((SELECT COALESCE(SUM(a.quantity),0) FROM stock_allocations a JOIN bookings b ON b.id=a.booking_id WHERE a.product_id=? AND a.pool_id=? AND a.date=json_extract(j.value,'$.date') AND ${active} AND a.start_minute<=pt.start_minute AND a.end_minute>pt.start_minute)) FROM stock_allocations pt JOIN bookings bp ON bp.id=pt.booking_id WHERE pt.product_id=? AND pt.pool_id=? AND pt.date=json_extract(j.value,'$.date') AND bp.status IN ('REQUESTED','CONFIRMED')),0))`,args:[JSON.stringify(plan),productId,poolId,productId,poolId]};}
 function optionQuotaGuard(plan:any[],productId:string,optionId:string){return {sql:`AND NOT EXISTS(SELECT 1 FROM json_each(?) j WHERE json_extract(j.value,'$.quota') IS NOT NULL AND json_extract(j.value,'$.quota')<(SELECT COALESCE(SUM(a.quantity),0) FROM stock_allocations a JOIN bookings b ON b.id=a.booking_id WHERE a.product_id=? AND a.option_id=? AND a.slot_id=json_extract(j.value,'$.slotId') AND a.date=json_extract(j.value,'$.date') AND ${active}))`,args:[JSON.stringify(plan),productId,optionId]};}
-export async function editSelling(input:any,actor:string){
+export async function editSelling(input:any,actor:string,authorization?:AuthorizationGuard){
  const expected=int(input.revision,0,Number.MAX_SAFE_INTEGER,'편집 버전');if(expected!==await revision())throw new AppError('다른 변경이 먼저 반영되었습니다. 새로고침해 주세요.',409);
  const productId=id(input.productId),p=await findProduct(productId,true),old=await sellingModel(productId,true),currency=p.currency??'KRW';
  if(input.op==='save-model'){
@@ -95,7 +96,7 @@ export async function editSelling(input:any,actor:string){
   const sg=structural.length?`AND NOT EXISTS(SELECT 1 FROM stock_allocations a JOIN bookings b ON b.id=a.booking_id JOIN json_each(?) j WHERE a.product_id=? AND a.date>=? AND ${active} AND ((json_extract(j.value,'$.optionId') IS NOT NULL AND a.option_id=json_extract(j.value,'$.optionId')) OR (json_extract(j.value,'$.poolId') IS NOT NULL AND a.pool_id=json_extract(j.value,'$.poolId') AND (json_extract(j.value,'$.slotId') IS NULL OR a.slot_id=json_extract(j.value,'$.slotId')))))`:'';
   const sargs=structural.length?[JSON.stringify(structural),productId,today()]:[];
   const s=db().prepare(`INSERT INTO selling_models(product_id,document,revision,updated_at) SELECT ?,?,?,? WHERE ${cas} ${guard} ${sg} ON CONFLICT(product_id) DO UPDATE SET document=excluded.document,revision=excluded.revision,updated_at=excluded.updated_at`).bind(productId,JSON.stringify(model),expected+1,Date.now(),expected,...args,...sargs);
-  return {...await commit(expected,actor,input.op,`${p.title} · ${model.packages.length}개 패키지 · ${optionEntries(model).length}개 옵션`,[s],guard+' '+sg,[...args,...sargs]),model};
+  return {...await commit(expected,actor,input.op,`${p.title} · ${model.packages.length}개 패키지 · ${optionEntries(model).length}개 옵션`,[s],guard+' '+sg,[...args,...sargs],authorization),model};
  }
  if(!old.enabled)throw new AppError('패키지 판매 설정을 먼저 저장해 주세요.');
  if(input.op==='pool-preview'||input.op==='pool-apply'){
@@ -105,7 +106,7 @@ export async function editSelling(input:any,actor:string){
   const plan=ds.map(date=>{const row=rows.find(r=>r.date===date),peak=peakUsed(used.filter(a=>a.date===date));const capacity=Object.hasOwn(patch,'capacity')?int(patch.capacity,0,100000,'공유 재고'):row?.capacity??0;if(capacity<peak)throw new AppError(`${date}: 이미 점유한 최대 ${peak}${pool.unitLabel}보다 적게 설정할 수 없습니다.`,409);return {date,capacity,blackout:Object.hasOwn(patch,'blackout')?Number(!!patch.blackout):row?.blackout??0,note:Object.hasOwn(patch,'note')?clean(patch.note,300):row?.note??'',used:peak,oldCapacity:row?.capacity??0};});
   if(input.op==='pool-preview')return {preview:plan,revision:expected,pool};const g=poolCapacityGuard(plan,productId,pool.id),json=JSON.stringify(plan);
   const s=db().prepare(`INSERT INTO pool_calendar(product_id,pool_id,date,capacity,blackout,note,revision) SELECT ?,?,json_extract(j.value,'$.date'),json_extract(j.value,'$.capacity'),json_extract(j.value,'$.blackout'),json_extract(j.value,'$.note'),? FROM json_each(?) j WHERE ${cas} ${g.sql} ON CONFLICT(product_id,pool_id,date) DO UPDATE SET capacity=excluded.capacity,blackout=excluded.blackout,note=excluded.note,revision=excluded.revision`).bind(productId,pool.id,expected+1,json,expected,...g.args);
-  return {...await commit(expected,actor,input.op,`${p.title} · ${pool.name} · ${ds.length}일`,[s],g.sql,g.args),affected:plan.length};
+  return {...await commit(expected,actor,input.op,`${p.title} · ${pool.name} · ${ds.length}일`,[s],g.sql,g.args,authorization),affected:plan.length};
  }
  if(input.op==='option-preview'||input.op==='option-apply'){
   const {option,pool}=choose(old,id(input.optionId),undefined,true),ds=dates(input.from,input.to,input.weekdays),slotIds=array(input.slotIds,24,'선택 시간대').map(id),patch=input.patch??{};unique(slotIds,'선택 시간대');if(!ds.length||!slotIds.length||slotIds.some(s=>!option.slotIds.includes(s)))throw new AppError('날짜·시간대를 확인해 주세요.');
@@ -118,7 +119,7 @@ export async function editSelling(input:any,actor:string){
   if(input.op==='option-preview')return {preview:plan.map(x=>({...x,...Object.fromEntries(['adultPrice','childPrice','infantPrice','unitPrice'].map(k=>[k,(x as any)[k]===null?null:major((x as any)[k],currency)]))})),revision:expected,option,pool};
   const g=optionQuotaGuard(plan,productId,option.id),json=JSON.stringify(plan);
   const s=db().prepare(`INSERT INTO option_calendar(product_id,option_id,date,slot_id,adult_price,child_price,infant_price,unit_price,quota,blackout,note,revision) SELECT ?,?,json_extract(j.value,'$.date'),json_extract(j.value,'$.slotId'),json_extract(j.value,'$.adultPrice'),json_extract(j.value,'$.childPrice'),json_extract(j.value,'$.infantPrice'),json_extract(j.value,'$.unitPrice'),json_extract(j.value,'$.quota'),json_extract(j.value,'$.blackout'),json_extract(j.value,'$.note'),? FROM json_each(?) j WHERE ${cas} ${g.sql} ON CONFLICT(product_id,option_id,date,slot_id) DO UPDATE SET adult_price=excluded.adult_price,child_price=excluded.child_price,infant_price=excluded.infant_price,unit_price=excluded.unit_price,quota=excluded.quota,blackout=excluded.blackout,note=excluded.note,revision=excluded.revision`).bind(productId,option.id,expected+1,json,expected,...g.args);
-  return {...await commit(expected,actor,input.op,`${p.title} · ${option.name} · ${plan.length}개 일자·시간대`,[s],g.sql,g.args),affected:plan.length};
+  return {...await commit(expected,actor,input.op,`${p.title} · ${option.name} · ${plan.length}개 일자·시간대`,[s],g.sql,g.args,authorization),affected:plan.length};
  }
  throw new AppError('지원하지 않는 패키지 관리 작업입니다.');
 }

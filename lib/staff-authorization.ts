@@ -1,0 +1,17 @@
+import {AppError} from './booking-logic';
+import {findProduct,revision} from './commerce';
+import {permits,type StaffAccess} from './staff-access';
+import {actionPermissions} from './permissions';
+export async function authorizeStaffAction(access:StaffAccess,action:string,method:string,input:any){
+ if(access.root)return;for(const p of actionPermissions(action,method,input))if(!permits(access,p))throw new AppError('이 작업을 수행할 직원 권한이 없습니다.',403);
+ if(!actionPermissions(action,method,input).length&&!['document-download','partner-account','partner-team','settlements','settlements-csv','settlement-detail','booking-detail','bookings-get','partner-apply','partner-accept','quote','bookings-post','handoff','chat'].includes(action))throw new AppError('등록되지 않은 작업 권한입니다.',403);
+ if(action==='commerce'&&method==='POST'&&input?.op==='save-product'){
+  // Validate the submitted global revision before reading protected fields.
+  // Every subsequent write uses that same monotonic revision in its SQL CAS.
+  if(input.revision!==await revision())throw new AppError('상품 조건이 변경되었습니다. 새로고침해 주세요.',409);
+  const p=input.product??{},old=p.id?await findProduct(p.id,true).catch((e:any)=>{if(e?.status===404)return null;throw e}):null;
+  if(!old&&p.sellingModel?.pools?.length&&p.sellingModel?.packages?.length&&(!permits(access,'pricing.write')||!permits(access,'inventory.write')))throw new AppError('패키지 요금·공유 재고 초기화 권한이 필요합니다.',403);
+  if(!permits(access,'catalog.publish')&&p.status!==(old?.status??'DRAFT'))throw new AppError('상품 공개·판매 중지 권한이 필요합니다.',403);
+  if(!permits(access,'pricing.write')&&(p.price!==(old?.price??null)||(p.currency??'KRW')!==(old?.currency??'KRW')||p.unit!==(old?.unit??'PERSON')))throw new AppError('가격·통화·요금 단위 편집 권한이 필요합니다.',403);
+ }
+}

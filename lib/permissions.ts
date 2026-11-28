@@ -1,0 +1,53 @@
+export const permissionLabels={
+ 'bookings.read':'전체 예약 조회','bookings.create':'내부 예약 접수','bookings.confirm':'예약 확정','bookings.cancel':'예약 반려·취소',
+ 'documents.read':'예약 문서 조회','documents.generate':'예약 문서 재발급','documents.send':'예약 문서 이메일 발송','documents.settings':'발행사·문서 설정',
+ 'catalog.read':'비공개 상품 조회','catalog.write':'상품 콘텐츠 편집','catalog.publish':'상품 공개·판매 중지','media.write':'상품 미디어 편집',
+ 'pricing.read':'일자 요금 조회','pricing.write':'요금 편집','inventory.read':'일자 재고 조회','inventory.write':'재고·Black-out 편집','promotions.read':'프로모션 조회','promotions.write':'프로모션 편집','fx.read':'환율 조회','fx.write':'환율 편집','audit.read':'상품 변경 이력 조회',
+ 'partners.manage':'여행사 가입·승인 관리','finance.read':'전체 정산 조회·내보내기','finance.write':'입금·환급 기록·정정',
+ 'inquiries.read':'파트너 문의 조회','settings.read':'연결 상태 조회','migrations.manage':'CSV 이전·원본·되돌림','staff.manage':'내부 직원·역할 관리'
+} as const;
+export type Permission=keyof typeof permissionLabels;
+export const permissionKeys=Object.keys(permissionLabels) as Permission[];
+export const permissionDependencies:Partial<Record<Permission,Permission[]>>={
+ 'bookings.confirm':['bookings.read'],'bookings.cancel':['bookings.read'],'documents.read':['bookings.read'],
+ 'documents.generate':['documents.read'],'documents.send':['documents.read'],'catalog.write':['catalog.read'],
+ 'catalog.publish':['catalog.read'],'media.write':['catalog.read'],'pricing.read':['catalog.read'],'pricing.write':['pricing.read'],
+ 'inventory.read':['catalog.read'],'inventory.write':['inventory.read'],'promotions.read':['catalog.read'],'promotions.write':['promotions.read'],'fx.read':['catalog.read'],'fx.write':['fx.read'],'audit.read':['catalog.read'],
+ 'finance.write':['finance.read'],'documents.settings':['settings.read'],'migrations.manage':['catalog.write','pricing.write','inventory.write']
+};
+export function expandedPermissions(values:Permission[]){const result=new Set(values);const add=(p:Permission)=>{for(const d of permissionDependencies[p]??[]){result.add(d);add(d)}};values.forEach(add);return [...result];}
+export function validatePermissions(values:unknown):Permission[]{
+ if(!Array.isArray(values)||values.some(v=>typeof v!=='string'||!Object.hasOwn(permissionLabels,v))||new Set(values).size!==values.length)throw Error('권한 목록을 확인해 주세요.');
+ const required=expandedPermissions(values as Permission[]);if(required.length!==values.length)throw Error('편집·처리에 필요한 조회 권한도 선택해 주세요.');return values as Permission[];
+}
+export const rolePresets={
+ product:expandedPermissions(['catalog.write','catalog.publish','media.write','pricing.write','inventory.write','promotions.write','fx.write','audit.read']),
+ operator:expandedPermissions(['bookings.read','bookings.create','bookings.confirm','bookings.cancel','documents.read','documents.generate','documents.send','inquiries.read']),
+ finance:expandedPermissions(['finance.read','finance.write','bookings.read','documents.read']),
+ readonly:expandedPermissions(['bookings.read','catalog.read','documents.read','finance.read','pricing.read','inventory.read','promotions.read','fx.read','audit.read']),
+ administrator:[...permissionKeys]
+} as const;
+export const sectionPermissions:Record<string,Permission[]>={bookings:['bookings.read'],products:['catalog.read'],variants:['catalog.read'],pricing:['pricing.read'],inventory:['inventory.read'],promotions:['promotions.read'],fx:['fx.read'],audit:['audit.read'],partners:['partners.manage'],settlements:['finance.read'],inquiries:['inquiries.read'],settings:['settings.read'],migrations:['migrations.manage'],staff:['staff.manage']};
+
+export function calendarFields<T extends Record<string,any>>(rows:T[],pricing:boolean,inventory:boolean):T[]{
+ if(!pricing&&!inventory)return [];if(pricing&&inventory)return rows;
+ const hidden=new Set([...(pricing?[]:['price','oldPrice','adultPrice','childPrice','infantPrice','unitPrice','overrides']),...(inventory?[]:['capacity','oldCapacity','used','remaining','blackout','oldBlackout','note','poolCapacity','poolUsed','poolRemaining','poolConfigured','poolBlackout','quota','optionUsed','available'])]);
+ return rows.map(row=>Object.fromEntries(Object.entries(row).filter(([key])=>!hidden.has(key))) as T);
+}
+
+export function actionPermissions(action:string,method:string,input:any):Permission[]{
+ const fixed:Record<string,Permission[]>={admin:['bookings.read'],'inquiries-admin':['inquiries.read'],settings:['settings.read'],'document-settings':['documents.settings'],'document-generate':['documents.generate'],'mail-send':['documents.send'],'mail-check':['documents.send'],'mail-connect':['documents.settings'],'partners-admin':['partners.manage'],'settlement-post':['finance.write'],'settlement-void':['finance.write'],'translation-admin':method==='GET'?['catalog.read']:input?.op==='publish'?['catalog.write','catalog.publish']:['catalog.write']};
+ if(fixed[action])return fixed[action];
+ if(action==='booking-status')return [input?.targetStatus==='CONFIRMED'?'bookings.confirm':'bookings.cancel'];
+ if(action==='commerce'){
+  if(method==='GET')return ['catalog.read'];
+  const op=input?.op;if(op==='save-product')return ['catalog.write'];if(op==='product-status')return ['catalog.publish'];if(op==='save-promotion')return ['promotions.write'];if(op==='save-fx')return ['fx.write'];if(op==='media-update')return ['media.write'];
+  if(op==='calendar-preview'||op==='calendar-apply'){const patch=input?.patch??{};return [...(Object.hasOwn(patch,'price')?['pricing.write'] as Permission[]:[]),...(['capacity','blackout','note'].some(k=>Object.hasOwn(patch,k))?['inventory.write'] as Permission[]:[])].length?([...(Object.hasOwn(patch,'price')?['pricing.write']:[]),...(['capacity','blackout','note'].some(k=>Object.hasOwn(patch,k))?['inventory.write']:[])] as Permission[]):['inventory.write'];}
+  return ['catalog.write'];
+ }
+ if(action==='selling'){
+  if(method==='GET')return ['catalog.read'];if(input?.op==='save-model')return ['catalog.write','pricing.write','inventory.write'];
+  const patch=input?.patch??{},prices=['adultPrice','childPrice','infantPrice','unitPrice'].some(k=>Object.hasOwn(patch,k)),stock=['capacity','quota','blackout','note'].some(k=>Object.hasOwn(patch,k));return [...(prices?['pricing.write'] as Permission[]:[]),...(stock||!prices?['inventory.write'] as Permission[]:[])];
+ }
+ return [];
+}

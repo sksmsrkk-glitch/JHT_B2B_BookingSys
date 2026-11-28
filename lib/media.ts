@@ -1,4 +1,4 @@
-import {isPlatformAdmin} from './access';
+import {staffAccess,permits,staffPermissionGuard} from './staff-access';
 import {env} from 'cloudflare:workers';
 import {getChatGPTUser} from '@/app/chatgpt-auth';
 import {AppError,clean} from './booking-logic';
@@ -7,7 +7,7 @@ const privateHeaders={'Cache-Control':'private, no-store','X-Content-Type-Option
 export async function uploadMedia(request:Request){
  try{
   const user=await getChatGPTUser();if(!user)throw new AppError('로그인이 필요합니다.',401);
-  if(!isPlatformAdmin(user))throw new AppError('관리자 권한이 필요합니다.',403);
+  const access=await staffAccess(user);if(!permits(access,'media.write'))throw new AppError('상품 미디어 편집 권한이 필요합니다.',403);
   if(request.headers.get('origin')!==new URL(request.url).origin)throw new AppError('잘못된 요청 출처입니다.',403);
   if(!env.BUCKET||!env.DB)throw new AppError('미디어 저장소 연결이 필요합니다.',503);
   const url=new URL(request.url),p=await findProduct(clean(url.searchParams.get('productId'),80),true),rev=Number(url.searchParams.get('revision'));
@@ -25,7 +25,11 @@ export async function uploadMedia(request:Request){
   const count:any=await env.DB.prepare('SELECT COUNT(*) n FROM product_media WHERE product_id=? AND deleted=0').bind(p.id).first();if(count.n>=20)throw new AppError('상품당 미디어는 최대 20개입니다.');
   await env.BUCKET.put(objectKey,bytes,{httpMetadata:{contentType:mime}});
   const s=env.DB.prepare("INSERT INTO product_media(id,product_id,object_key,kind,mime,name,alt,sort,deleted,created_at) SELECT ?,?,?,?,?,?,?,?,0,? WHERE (SELECT COALESCE(MAX(revision),0) FROM commerce_state WHERE id='global')=?").bind(id,p.id,objectKey,kind,mime,name,name,count.n,Date.now(),rev);
-  const result=await commit(rev,user.email,'upload-media',`${p.title} · ${kind} · ${name}`,[s]);
+  let result;try{result=await commit(rev,user.email,'upload-media',`${p.title} · ${kind} · ${name}`,[s],'',[],staffPermissionGuard(user.userId,'media.write',access))}catch(error){
+   // Delete only this upload, and only after confirming no committed row owns it.
+   // An uncertain database response must never remove a referenced media object.
+   try{if(!await env.DB.prepare('SELECT id FROM product_media WHERE id=?').bind(id).first())await env.BUCKET.delete(objectKey)}catch{}throw error;
+  }
   return Response.json({...result,media:{id,url:'/api/media/'+id,kind,name,alt:name}},{headers:privateHeaders});
  }catch(error){
   // Drain small rejected uploads so the HTTP connection remains reusable.
@@ -37,7 +41,7 @@ export async function uploadMedia(request:Request){
 export async function readMedia(request:Request,id:string){
  if(!env.DB||!env.BUCKET)return new Response('Unavailable',{status:503});
  const row:any=await env.DB.prepare('SELECT * FROM product_media WHERE id=? AND deleted=0').bind(id).first();if(!row)return new Response('Not found',{status:404});
- const user=await getChatGPTUser(),admin=isPlatformAdmin(user);
+ const user=await getChatGPTUser(),admin=permits(await staffAccess(user),'catalog.read');
  try{await findProduct(row.product_id,!!admin)}catch{return new Response('Not found',{status:404});}
  const head=await env.BUCKET.head(row.object_key);if(!head)return new Response('Not found',{status:404});
  const headers:Record<string,string>={'Content-Type':row.mime,'Cache-Control':'private, max-age=300','X-Content-Type-Options':'nosniff','Accept-Ranges':'bytes','Content-Security-Policy':"default-src 'none'"};

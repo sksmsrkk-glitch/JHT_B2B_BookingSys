@@ -4,6 +4,9 @@ Sites 플랫폼의 사용자 ID를 인증 주체로 사용한다. POST는 같은
 
 | 경로 | 메서드 | 범위·내용 |
 | --- | --- | --- |
+| /api/session | GET | 본인 로그인·직원 권한·파트너 범위만 반환하는 경량 세션 조회 |
+| /api/admin/staff | GET/POST | staff.manage. 역할·초대·재발급·역할/상태 변경·이력. 실행자 권한 내 위임 |
+| /api/staff/invitations/accept | POST | 유효 토큰·이메일·활성 역할 확인 후 stable subject 연결 |
 | /api/bootstrap | GET | 공개 카탈로그·본인 로그인/파트너 상태·locale=ko/en/zh-CN/ja/id/es |
 | /api/availability | GET | 공개 상품의 일자/시간대 판매 가능 조건. 운영 메모 제외 |
 | /api/media/:id | GET | 공개 상품 미디어·형식·범위 요청 검사 |
@@ -49,3 +52,7 @@ Sites 플랫폼의 사용자 ID를 인증 주체로 사용한다. POST는 같은
 - 문서: 예약당 작업 1개, 확정 버전·lease·R2 원본·SHA256.
 - 번역: 현재 원문 해시·수정 버전·검토 상태. 지난 원문 번역은 새 원문에 사용하지 않음.
 - 이메일: 앱과 Google 브리지에 발송 ID 보존. UNKNOWN은 상태 확인 전에 자동 재발송하지 않음.
+
+## 내부 직원 권한
+
+어드민 경로는 소유자 또는 [업무별 권한](staff-permissions.md)이 필요하다. 가격·재고 달력과 미리보기는 해당 read 권한별로 응답 필드를 제한한다. 문서/메일/정산 처리 버튼은 서버 capability를 따른다. 콘텐츠 저장은 보호된 가격/공개 필드 비교 전에 전역 revision을 검사하고, 실제 저장의 CAS와 직원 계정/역할 revision을 같은 트랜잭션에서 검증한다. 비공개 미디어 조회는 catalog.read, 업로드/정렬/숨김은 media.write가 필요하다.

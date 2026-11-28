@@ -2363,15 +2363,23 @@
       "status": "partial",
       "code": [
         "lib/access.ts",
-        "app/chatgpt-auth.ts"
+        "app/chatgpt-auth.ts",
+        "lib/staff-access.ts",
+        "lib/staff-management.ts",
+        "lib/permissions.ts",
+        "lib/authorization-transaction.ts",
+        "components/staff-admin.tsx"
       ],
       "tests": [
-        "scripts/verify-tenancy-settlements.mjs"
+        "scripts/verify-tenancy-settlements.mjs",
+        "scripts/verify-staff.mjs",
+        "scripts/verify-authorization.mjs"
       ],
-      "notes": "플랫폼 subject admin allowlist만 있음. 직원 마스터/UI·역할별 활성 상태 관리 없음. 원본 비밀번호 UI와 별도 플랫폼 로그인 구조다.",
+      "notes": "v0.12: 직원 이름/이메일/역할/상태, 초대·재발급·수락·중지·이력과 stable subject 기반 권한을 구현. 로컬 API 47개/트랜잭션 10개 검증. 원본 비밀번호 방식은 플랫폼 로그인으로 대체하며 운영 배포 후 수용 증거를 별도 기록한다.",
       "externalDependencies": [],
       "retainedInDenominator": true,
-      "releaseAcceptance": null
+      "releaseAcceptance": null,
+      "implementationVersion": "0.12.0"
     },
     {
       "id": "ACC-02",
@@ -2391,15 +2399,23 @@
       "code": [
         "lib/access.ts",
         "lib/service.ts",
-        "lib/partners.ts"
+        "lib/partners.ts",
+        "lib/staff-access.ts",
+        "lib/staff-management.ts",
+        "lib/permissions.ts",
+        "lib/authorization-transaction.ts",
+        "components/staff-admin.tsx"
       ],
       "tests": [
-        "scripts/verify-tenancy-settlements.mjs"
+        "scripts/verify-tenancy-settlements.mjs",
+        "scripts/verify-staff.mjs",
+        "scripts/verify-authorization.mjs"
       ],
-      "notes": "JHT admin와 파트너 Master/Sub 범위는 있으나 직원 기능별 RBAC는 없다.",
+      "notes": "v0.12: 현재 구현된 업무의 28개 권한, API/달력 필드/문서/미디어/메뉴·버튼 제한, 권한 회수와 저장 경합 차단을 구현. 아직 없는 배정 등 모든 원본 업무의 권한까지 완성한 것은 아니므로 partial 유지.",
       "externalDependencies": [],
       "retainedInDenominator": true,
-      "releaseAcceptance": null
+      "releaseAcceptance": null,
+      "implementationVersion": "0.12.0"
     },
     {
       "id": "ACC-03",

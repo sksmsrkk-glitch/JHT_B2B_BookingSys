@@ -1,4 +1,7 @@
 import {translateText,isLocale} from './i18n-data';
+import {staffAccess,permits,canUseAdmin,authorizationFor,type StaffAccess} from './staff-access';
+import {authorizeStaffAction} from './staff-authorization';
+import {actionPermissions,calendarFields,type Permission} from './permissions';
 import {isPlatformAdmin} from './access';
 import {env} from 'cloudflare:workers';
 import {getChatGPTUser} from '@/app/chatgpt-auth';
@@ -17,12 +20,29 @@ import {checkMailConnection,mailConnection,reconcileBookingEmail,sendBookingEmai
 const noStore={'Cache-Control':'private, no-store'};
 const db=()=>{if(!env.DB)throw new AppError('데이터베이스 연결을 확인해 주세요.',503);return env.DB};
 export const isAdmin=(_email:string,userId='')=>isPlatformAdmin({userId});
-async function identity(admin=false){const user=await getChatGPTUser();if(!user)throw new AppError('로그인이 필요합니다.',401);if(admin&&!isAdmin(user.email,user.userId))throw new AppError('관리자 접근 권한이 없습니다.',403);return user;}
+async function identity(){const user=await getChatGPTUser();if(!user)throw new AppError('로그인이 필요합니다.',401);return user;}
 async function rows(user:any,admin=false){const scope=!admin&&isAdmin(user.email,user.userId)?{sql:'b.owner_id=?',args:[user.userId]}:await bookingScope(user,admin);return (await db().prepare('SELECT b.* FROM bookings b WHERE '+scope.sql+' ORDER BY b.created_at DESC LIMIT '+(admin?'300':'200')).bind(...scope.args).all()).results.map(booking);}
 async function bookingPage(user:any,admin:boolean,params:URLSearchParams){
- const scope=!admin&&isAdmin(user.email,user.userId)?{sql:'b.owner_id=?',args:[user.userId]}:await bookingScope(user,admin),page=Number(params.get('page')||1),q=clean(params.get('q'),100),status=clean(params.get('status'),30);if(!Number.isSafeInteger(page)||page<1||page>100000)throw new AppError('페이지를 확인해 주세요.');if(status&&!reservationStatuses.includes(status as any))throw new AppError('예약 상태 필터를 확인해 주세요.');
+ const scope=await bookingScope(user,admin),page=Number(params.get('page')||1),q=clean(params.get('q'),100),status=clean(params.get('status'),30);if(!Number.isSafeInteger(page)||page<1||page>100000)throw new AppError('페이지를 확인해 주세요.');if(status&&!reservationStatuses.includes(status as any))throw new AppError('예약 상태 필터를 확인해 주세요.');
  let where=scope.sql;const args:any[]=[...scope.args];if(q){where+=" AND (b.reference LIKE ? OR b.product_title LIKE ? OR b.contact_name LIKE ? OR b.partner_reference LIKE ? OR json_extract(b.snapshot,'$.selection.packageName') LIKE ? OR json_extract(b.snapshot,'$.selection.optionName') LIKE ? OR json_extract(b.snapshot,'$.selection.slotName') LIKE ?)";args.push(...Array(7).fill('%'+q+'%'));}if(status){where+=' AND b.status=?';args.push(status)}
  const [count,items]=await db().batch<any>([db().prepare('SELECT COUNT(*) AS total FROM bookings b WHERE '+where).bind(...args),db().prepare('SELECT b.* FROM bookings b WHERE '+where+' ORDER BY b.created_at DESC,b.id LIMIT 50 OFFSET ?').bind(...args,(page-1)*50)]);return {bookings:items.results.map(booking),page,pageSize:50,total:count.results[0].total};
+}
+async function reservationResponse(id:string,user:any,access:StaffAccess,admin:boolean){
+ const result=await reservationDetail(id,user,admin);let download=!access.internal||permits(access,'documents.read');
+ if(!download){const partner=await partnerContext(user);if(partner.kind==='MEMBER'&&partner.canBook){const scope=await bookingScope(user);download=!!await db().prepare('SELECT b.id FROM bookings b WHERE b.id=? AND '+scope.sql).bind(id,...scope.args).first();}}
+ return {...result,email:permits(access,'documents.send')?result.email:undefined,capabilities:{confirm:permits(access,'bookings.confirm'),cancel:permits(access,'bookings.cancel'),download,generate:permits(access,'documents.generate'),send:permits(access,'documents.send')}};
+}
+async function settlementResponse(user:any,access:StaffAccess,params:URLSearchParams){
+ const data=await settlementOverview(user,permits(access,'finance.read'),params);
+ if(access.internal&&!permits(access,'documents.read')){
+  const partner=await partnerContext(user),allowed=new Set<string>();
+  if(partner.kind==='MEMBER'&&partner.canBook){const scope=await bookingScope(user),rows=await db().prepare('SELECT b.id FROM bookings b WHERE b.id IN(SELECT value FROM json_each(?)) AND '+scope.sql).bind(JSON.stringify(data.rows.map((r:any)=>r.id)),...scope.args).all<any>();for(const r of rows.results)allowed.add(r.id);}
+  data.rows=data.rows.map((r:any)=>({...r,invoiceUrl:allowed.has(r.id)?r.invoiceUrl:null}));
+ }
+ return {...data,canViewAll:permits(access,'finance.read'),canManage:permits(access,'finance.write')};
+}
+function calendarResponse(data:any,access:StaffAccess){
+ const result={...data};for(const key of ['calendar','days','poolDays','preview'])if(Array.isArray(data[key]))result[key]=calendarFields(data[key],key==='poolDays'?false:permits(access,'pricing.read'),permits(access,'inventory.read'));return result;
 }
 export async function api(request:Request,action:string){
  try{
@@ -34,23 +54,27 @@ export async function api(request:Request,action:string){
    if(!request.headers.get('content-type')?.includes('application/json'))throw new AppError('JSON 요청이 필요합니다.',415);
   }
   const url=new URL(request.url);
-  if(action==='bootstrap'){
-   const user=await getChatGPTUser();const {catalog}=await translatedCatalog(clean(url.searchParams.get('locale'),10)||'ko');return Response.json({catalog,user:user?{id:user.userId,name:user.displayName,email:user.email,isAdmin:isAdmin(user.email,user.userId)}:null,partner:await partnerContext(user,user?isAdmin(user.email,user.userId):false),aiConnected:!!(env.OPENAI_API_KEY&&env.OPENAI_MODEL),modelConnected:!!env.OPENAI_MODEL,demo:true},{headers:noStore});
+  if(action==='bootstrap'||action==='session'){
+   const user=await getChatGPTUser(),access=await staffAccess(user),context=await partnerContext(user,permits(access,'bookings.create'));
+   const session={user:user?{id:user.userId,name:user.displayName,email:user.email,isAdmin:canUseAdmin(access),isStaff:access.internal,isRoot:access.root,permissions:access.permissions,staffRole:access.roleName}:null,partner:access.internal&&context.kind==='NONE'?{kind:'STAFF',canBook:false}:context};
+   if(action==='session')return Response.json(session,{headers:noStore});
+   const {catalog}=await translatedCatalog(clean(url.searchParams.get('locale'),10)||'ko');return Response.json({catalog,...session,aiConnected:!!(env.OPENAI_API_KEY&&env.OPENAI_MODEL),modelConnected:!!env.OPENAI_MODEL,demo:true},{headers:noStore});
   }
   if(action==='availability')return Response.json(url.searchParams.get('optionId')?await sellingCalendar(clean(url.searchParams.get('productId'),80),clean(url.searchParams.get('from'),10),clean(url.searchParams.get('to'),10),clean(url.searchParams.get('optionId'),80),clean(url.searchParams.get('slotId'),80)||undefined,undefined,false):await availability(clean(url.searchParams.get('productId'),80),clean(url.searchParams.get('from'),10),clean(url.searchParams.get('to'),10)),{headers:noStore});
-  const user=await identity(['admin','inquiries-admin','settings','commerce','selling','booking-status','document-generate','document-settings','mail-send','mail-check','mail-connect','partners-admin','settlement-post','settlement-void','translation-admin'].includes(action));
-  if(action==='document-download'&&request.method==='GET')return await downloadDocument(clean(url.searchParams.get('bookingId'),80),clean(url.searchParams.get('kind'),20),user,isAdmin(user.email,user.userId));
-  if(action==='partner-account'&&request.method==='GET')return Response.json(await partnerContext(user,isAdmin(user.email,user.userId)),{headers:noStore});
+  const user=await identity(),access=await staffAccess(user),can=(permission:Permission)=>permits(access,permission);let authorizationInput:any={};if(request.method==='POST'){try{authorizationInput=JSON.parse(raw)}catch{}}await authorizeStaffAction(access,action,request.method,authorizationInput);const authorization=authorizationFor(access,user.userId,actionPermissions(action,request.method,authorizationInput));
+  if(access.internal&&['document-download','settlements','settlements-csv','settlement-detail'].includes(action)&&!can(action==='document-download'?'documents.read':'finance.read')&&(await partnerContext(user)).kind!=='MEMBER')throw new AppError('문서·정산 조회 권한이 필요합니다.',403);
+  if(action==='document-download'&&request.method==='GET')return await downloadDocument(clean(url.searchParams.get('bookingId'),80),clean(url.searchParams.get('kind'),20),user,can('documents.read'));
+  if(action==='partner-account'&&request.method==='GET'){const context=await partnerContext(user,can('bookings.create'));return Response.json(access.internal&&context.kind==='NONE'?{kind:'STAFF',canBook:false}:context,{headers:noStore});}
   if(action==='partner-team'&&request.method==='GET')return Response.json(await partnerTeam(user),{headers:noStore});
   if(action==='partners-admin'&&request.method==='GET')return Response.json(await listAgencies(),{headers:noStore});
-  if(action==='settlements'&&request.method==='GET')return Response.json(await settlementOverview(user,isAdmin(user.email,user.userId),url.searchParams),{headers:noStore});
-  if(action==='settlements-csv'&&request.method==='GET')return await settlementCsv(user,isAdmin(user.email,user.userId),url.searchParams);
-  if(action==='settlement-detail'&&request.method==='GET')return Response.json(await bookingSettlement(clean(url.searchParams.get('bookingId'),80),user,isAdmin(user.email,user.userId)),{headers:noStore});
+  if(action==='settlements'&&request.method==='GET')return Response.json(await settlementResponse(user,access,url.searchParams),{headers:noStore});
+  if(action==='settlements-csv'&&request.method==='GET')return await settlementCsv(user,can('finance.read'),url.searchParams);
+  if(action==='settlement-detail'&&request.method==='GET')return Response.json(await bookingSettlement(clean(url.searchParams.get('bookingId'),80),user,can('finance.read')),{headers:noStore});
   if(action==='translation-admin'&&request.method==='GET')return Response.json(await translationEditor(clean(url.searchParams.get('productId'),80),clean(url.searchParams.get('locale'),10)),{headers:noStore});
   if(action==='document-settings'&&request.method==='GET')return Response.json({...await issuerSettings(),mail:mailConnection()},{headers:noStore});
-  if(action==='booking-detail'&&request.method==='GET')return Response.json(await reservationDetail(clean(url.searchParams.get('bookingId'),80),user,isAdmin(user.email,user.userId)),{headers:noStore});
-  if(action==='selling'&&request.method==='GET')return Response.json(await sellingOverview(clean(url.searchParams.get('productId'),80),clean(url.searchParams.get('from'),10),clean(url.searchParams.get('to'),10),clean(url.searchParams.get('optionId'),80)||undefined,clean(url.searchParams.get('slotId'),80)||undefined,clean(url.searchParams.get('poolId'),80)||undefined),{headers:noStore});
-  if(action==='commerce'&&request.method==='GET')return Response.json(await overview(url.searchParams.get('productId')??undefined,url.searchParams.get('from')??undefined,url.searchParams.get('to')??undefined),{headers:noStore});
+  if(action==='booking-detail'&&request.method==='GET')return Response.json(await reservationResponse(clean(url.searchParams.get('bookingId'),80),user,access,can('bookings.read')),{headers:noStore});
+  if(action==='selling'&&request.method==='GET'){const data=await sellingOverview(clean(url.searchParams.get('productId'),80),clean(url.searchParams.get('from'),10),clean(url.searchParams.get('to'),10),clean(url.searchParams.get('optionId'),80)||undefined,clean(url.searchParams.get('slotId'),80)||undefined,clean(url.searchParams.get('poolId'),80)||undefined);return Response.json(calendarResponse(data,access),{headers:noStore});}
+  if(action==='commerce'&&request.method==='GET'){const data=await overview(url.searchParams.get('productId')??undefined,url.searchParams.get('from')??undefined,url.searchParams.get('to')??undefined);return Response.json({...data,promotions:can('promotions.read')?data.promotions:[],rates:can('fx.read')?data.rates:[],audit:can('audit.read')?data.audit:[],calendar:calendarFields(data.calendar,can('pricing.read'),can('inventory.read'))},{headers:noStore});}
   if((action==='bookings-get'||action==='admin')&&request.method==='GET'){
    return Response.json(await bookingPage(user,action==='admin',url.searchParams),{headers:noStore});
   }
@@ -61,30 +85,30 @@ export async function api(request:Request,action:string){
   if(action==='partner-apply')return Response.json(await applyAgency(input,user),{headers:noStore});
   if(action==='partner-accept')return Response.json(await acceptPartnerInvite(input,user),{headers:noStore});
   if(action==='partner-team')return Response.json(await managePartnerTeam(input,user,url.origin),{headers:noStore});
-  if(action==='partners-admin')return Response.json(await reviewAgency(input,user),{headers:noStore});
-  if(action==='settlement-post'){const result=await recordSettlement(input,user);return Response.json({...await bookingSettlement(clean(input.bookingId,80),user,true),...result},{headers:noStore});}
-  if(action==='settlement-void'){const result=await voidSettlement(input,user);return Response.json({...await bookingSettlement(result.bookingId,user,true),...result},{headers:noStore});}
-  if(action==='translation-admin')return Response.json(await editTranslation(input,user.email),{headers:noStore});
-  if(action==='commerce')return Response.json(await edit(input,user.email),{headers:noStore});
-  if(action==='selling')return Response.json(await editSelling(input,user.email),{headers:noStore});
-  if(action==='document-settings')return Response.json(await saveIssuer(input),{headers:noStore});
-  if(action==='document-generate'){await ensureDocuments(clean(input.bookingId,80));return Response.json(await reservationDetail(clean(input.bookingId,80),user,true),{headers:noStore});}
+  if(action==='partners-admin')return Response.json(await reviewAgency(input,user,authorization),{headers:noStore});
+  if(action==='settlement-post'){const result=await recordSettlement(input,user,authorization);return Response.json({...await bookingSettlement(clean(input.bookingId,80),user,true),...result},{headers:noStore});}
+  if(action==='settlement-void'){const result=await voidSettlement(input,user,authorization);return Response.json({...await bookingSettlement(result.bookingId,user,true),...result},{headers:noStore});}
+  if(action==='translation-admin')return Response.json(await editTranslation(input,user.email,authorization),{headers:noStore});
+  if(action==='commerce')return Response.json(calendarResponse(await edit(input,user.email,authorization),access),{headers:noStore});
+  if(action==='selling')return Response.json(calendarResponse(await editSelling(input,user.email,authorization),access),{headers:noStore});
+  if(action==='document-settings')return Response.json(await saveIssuer(input,authorization),{headers:noStore});
+  if(action==='document-generate'){await ensureDocuments(clean(input.bookingId,80),authorization);return Response.json(await reservationResponse(clean(input.bookingId,80),user,access,true),{headers:noStore});}
   if(action==='mail-connect')return Response.json(await checkMailConnection(url.origin),{headers:noStore});
   if(action==='mail-send'||action==='mail-check'){
-   const result=action==='mail-send'?await sendBookingEmail(input,url.origin):await reconcileBookingEmail(input,url.origin);
-   return Response.json({...await reservationDetail(clean(input.bookingId,80),user,true),...result},{headers:noStore});
+   const result=action==='mail-send'?await sendBookingEmail(input,url.origin,authorization):await reconcileBookingEmail(input,url.origin);
+   return Response.json({...await reservationResponse(clean(input.bookingId,80),user,access,true),...result},{headers:noStore});
   }
   if(action==='booking-status'){
-   const result=await changeReservationStatus(input,user.email);
-   return Response.json({...await reservationDetail(clean(input.bookingId,80),user,true),...result},{headers:noStore});
+   const result=await changeReservationStatus(input,user.email,authorization);
+   return Response.json({...await reservationResponse(clean(input.bookingId,80),user,access,true),...result},{headers:noStore});
   }
   if(action==='quote'){
-   const context=await requirePartner(user,isAdmin(user.email,user.userId)),snapshot:any=await pricedSelection(input);snapshot.partner=context.kind==='MEMBER'?{agencyId:context.agency.id,agencyName:context.agency.name,agencyCode:context.agency.code,accountId:context.account.id,accountCode:context.account.code,accountName:context.account.name}:null;const id=crypto.randomUUID(),now=Date.now(),expiresAt=now+600000;
+   const context=await requirePartner(user,can('bookings.create')),snapshot:any=await pricedSelection(input);snapshot.partner=context.kind==='MEMBER'?{agencyId:context.agency.id,agencyName:context.agency.name,agencyCode:context.agency.code,accountId:context.account.id,accountCode:context.account.code,accountName:context.account.name}:null;const id=crypto.randomUUID(),now=Date.now(),expiresAt=now+600000;
    await db().prepare('INSERT INTO quotes (id,owner_id,product_id,snapshot,expires_at,created_at,agency_id,agent_account_id) VALUES (?,?,?,?,?,?,?,?)').bind(id,user.userId,snapshot.product.id,JSON.stringify(snapshot),expiresAt,now,snapshot.partner?.agencyId??null,snapshot.partner?.accountId??null).run();
    return Response.json({quote:{id,...snapshot,expiresAt}},{headers:noStore});
   }
   if(action==='bookings-post'){
-   const context=await requirePartner(user,isAdmin(user.email,user.userId));
+   const context=await requirePartner(user,can('bookings.create'));
    const details=contact(input),quoteId=clean(input.quoteId,80),key=clean(request.headers.get('idempotency-key'),100);
    if(!key||!quoteId)throw new AppError('견적과 중복 방지 키가 필요합니다.');
    const fp=await digest({quoteId,...details});
@@ -105,13 +129,13 @@ export async function api(request:Request,action:string){
    return Response.json({booking:booking(created),replayed:created.id!==id},{status:created.id===id?201:200,headers:noStore});
   }
   if(action==='handoff'){
-   await requirePartner(user,isAdmin(user.email,user.userId));
+   await requirePartner(user,can('bookings.create'));
    const message=clean(input.message,4000),key=clean(input.requestKey,100);if(message.length<5||!key)throw new AppError('문의 내용을 입력해 주세요.');
    const id=crypto.randomUUID();await db().prepare('INSERT INTO inquiries (id,owner_id,contact_email,message,status,created_at,request_key) VALUES (?,?,?,?,?,?,?) ON CONFLICT DO NOTHING').bind(id,user.userId,user.email,message,'OPEN',Date.now(),key).run();
    const row:any=await db().prepare('SELECT id,message FROM inquiries WHERE owner_id=? AND request_key=?').bind(user.userId,key).first();if(row.message!==message)throw new AppError('이미 접수된 문의와 내용이 다릅니다.',409);return Response.json({id:row.id,message:'OP 문의 목록에 접수했습니다. 이메일을 별도로 발송한 상태는 아닙니다.'},{headers:noStore});
   }
   if(action==='chat'){
-   await requirePartner(user,isAdmin(user.email,user.userId));
+   await requirePartner(user,can('bookings.create'));
    const message=clean(input.message,1500);if(!message)throw new AppError('질문을 입력해 주세요.');
    const bucket=Math.floor(Date.now()/60000),limitId=user.userId+':'+bucket;
    const count:any=await db().prepare('INSERT INTO chat_limits (id,count,expires_at) VALUES (?,1,?) ON CONFLICT(id) DO UPDATE SET count=count+1 RETURNING count').bind(limitId,Date.now()+3600000).first();

@@ -1,9 +1,11 @@
 # 데이터 모델
 
-현재 D1의 27개 테이블은 `db/schema.ts`와 `drizzle/0000`부터 `0008`까지의 SQL이 기준이다. 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
+현재 D1의 31개 테이블은 `db/schema.ts`와 `drizzle/0000`부터 `0010`까지의 SQL이 기준이다. 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
 
 ```mermaid
 erDiagram
+  STAFF_ROLES ||--o{ STAFF_ACCOUNTS : authorizes
+  STAFF_ACCOUNTS ||--o{ STAFF_EVENTS : audits
   PARTNER_AGENCIES ||--|{ PARTNER_ACCOUNTS : contains
   PARTNER_AGENCIES ||--o{ PARTNER_EVENTS : records
   PARTNER_AGENCIES ||--o{ BOOKINGS : owns
@@ -31,6 +33,10 @@ erDiagram
 
 | 테이블 | 주요 내용·무결성 |
 | --- | --- |
+| staff_roles | 역할명·설명·권한 목록·ACTIVE/INACTIVE·CAS revision. 필요한 조회 권한 검증 |
+| staff_accounts | 로그인 subject·이메일 고유·역할·INVITED/ACTIVE/SUSPENDED·초대 해시/만료·버전·중복 요청 키 |
+| staff_events | 직원·역할 변경/초대/수락 이력. 실행자와 대상의 조건 검사를 통과한 변경만 기록 |
+| mutation_guards | CHECK(valid=1) 트랜잭션 권한 단언. 성공하면 같은 batch에서 제거, 실패하면 전체 롤백 |
 | partner_agencies | 업체·신청자·국가·상태·사유·버전. 신청자 ID와 업체 코드 고유 |
 | partner_accounts | MASTER/SUB·플랫폼 사용자 ID·이메일·고유 계정 코드·활성 상태·초대 해시/기한. 업체/slot 고유 |
 | partner_events | 가입·승인·중지 이력 |

@@ -1,6 +1,6 @@
 # JHT B2B Booking System
 
-정호여행사 파트너 포털 · **v0.11.0 · 2026-11-28 KST**
+정호여행사 파트너 포털 · **v0.12.0 · 2026-11-28 KST**
 
 [프론트](https://jungho-partner-desk.sksmsrkk.chatgpt.site) · [가입·계정](https://jungho-partner-desk.sksmsrkk.chatgpt.site/partner) · [정산·인보이스](https://jungho-partner-desk.sksmsrkk.chatgpt.site/settlements) · [어드민](https://jungho-partner-desk.sksmsrkk.chatgpt.site/admin) · [GitHub](https://github.com/sksmsrkk-glitch/JHT_B2B_BookingSys)
 
@@ -15,6 +15,10 @@
 - [BookingMeta 관찰과 구현 대응](docs/benchmark.md)
 - [CSV 이전 계약·10종 템플릿·현재 한계](docs/migration.md)
 - [98% 목표의 검증 기준과 구현 순서](docs/parity-plan.md) · [109개 기능 계약 원장](docs/bookingmeta-parity.json)
+
+## v0.12 추가 내용
+
+**직원·역할 권한**에서 업무 역할 28개 권한·5종 구성, 직원 초대·수락·역할 변경·이용 중지·이력을 관리한다. 플랫폼 사용자 ID로 직원을 연결하고 요청마다 현재 계정·역할 상태를 확인한다. 콘텐츠·공개·요금·재고·문서 발급/발송·정산 기록을 분리하며, 변경 트랜잭션도 권한·버전 변경을 검사한다. 업체 Master/Sub를 겸임하면 파트너 화면의 기존 업체 범위를 유지한다. 내부 계정은 업체당 Sub 20개와 별도로 최대 200개이며, 초대 이메일 자동 발송은 연결하지 않았다. [설정·사용법](docs/staff-permissions.md)
 
 ## v0.11 추가 내용
 
@@ -64,7 +68,7 @@ flowchart LR
  I --> K[권한별 문서·정산]
 ```
 
-역할은 서버가 플랫폼 사용자 ID와 소속 업체로 판정한다. 브라우저의 role·업체 ID·가격을 신뢰하지 않는다. 운영자는 ADMIN_USER_IDS만으로 판정하며 이메일 일치로 권한을 얻을 수 없다.
+역할은 서버가 플랫폼 사용자 ID와 소속 업체로 판정한다. 브라우저의 role·업체 ID·가격을 신뢰하지 않는다. 소유자는 ADMIN_USER_IDS, 내부 직원은 활성 계정·역할·기능별 권한으로 판정하며 이메일 일치로 권한을 얻을 수 없다.
 
 ## 기술·저장소
 
@@ -110,11 +114,11 @@ npm run dev
 
 변수 이름은 .env.example을 참고한다. 키는 브라우저·hosting.json·Git에 넣지 않는다. ADMIN_EMAILS는 이전 버전 설정이며 운영자 권한 판정에 사용하지 않는다.
 
-D1 마이그레이션은 0000–0008 순서로 유지한다. 적용된 SQL은 수정하지 않는다. Sites가 Worker 업로드 전에 미적용 스키마를 적용한다. 로컬 DB와 운영 DB는 별개이며 가상 검증 데이터를 운영에 배포하지 않는다.
+D1 마이그레이션은 0000–0010 순서로 유지한다. 적용된 SQL은 수정하지 않는다. Sites가 Worker 업로드 전에 미적용 스키마를 적용한다. 로컬 DB와 운영 DB는 별개이며 가상 검증 데이터를 운영에 배포하지 않는다.
 
 ## 검증
 
-로컬 Worker+D1+R2에서 **224개 검사**: 예약 25, 운영 관리 35, 패키지 37, 상태 처리 25, 문서 16, 메일 브리지 VM 10, 업체/정산/번역 권한 22, 다국어 11, CSV 이전 43. TypeScript와 빌드도 확인한다. 자체 검사 수는 원본 기능 완료율이 아니다.
+v0.11에서 로컬 Worker+D1+R2 **224개 검사**가 통과했다: 예약 25, 운영 관리 35, 패키지 37, 상태 처리 25, 문서 16, 메일 브리지 VM 10, 업체/정산/번역 권한 22, 다국어 11, CSV 이전 43. TypeScript와 빌드도 확인한다. v0.12는 직원 API 47개와 실제 권한 SQL/트랜잭션 10개를 추가했다. 최종 코드에서 문서/메일 통합 16개를 제외한 **265개 검사**가 통과했다. 로컬 모의 메일 설정을 포함한 재실행 명령은 자동 승인 검토에서 거절되어 이번 릴리스의 메일 통합 재검증은 미완료다. 문서 생성·동일 PDF·권한 검사까지는 앞선 부분 실행에서 통과했다. 자체 검사 수는 원본 기능 완료율이 아니다.
 
 ```sh
 # 로컬 합성 Worker를 먼저 실행. ADMIN_USER_IDS=qa-admin
