@@ -111,3 +111,16 @@ export const cancellationRequests=sqliteTable('cancellation_requests',{
 export const cancellationEvents=sqliteTable('cancellation_events',{
  id:text('id').primaryKey(),requestId:text('request_id').notNull(),requestKey:text('request_key').notNull(),fingerprint:text('fingerprint').notNull(),operation:text('operation').notNull(),fromStatus:text('from_status').notNull(),toStatus:text('to_status').notNull(),revision:integer('revision').notNull(),fee:integer('fee'),reason:text('reason').notNull(),supplierResult:text('supplier_result').notNull(),actor:text('actor').notNull(),actorKind:text('actor_kind').notNull(),createdAt:integer('created_at').notNull()
 },t=>[uniqueIndex('cancellation_event_request').on(t.requestId,t.requestKey),uniqueIndex('cancellation_event_revision').on(t.requestId,t.revision)]);
+
+export const suppliers=sqliteTable('suppliers',{
+ id:text('id').primaryKey(),code:text('code').notNull().unique(),name:text('name').notNull(),contractName:text('contract_name').notNull(),currency:text('currency').notNull(),country:text('country').notNull(),city:text('city').notNull(),contacts:text('contacts').notNull(),note:text('note').notNull(),status:text('status').notNull(),revision:integer('revision').notNull(),createdAt:integer('created_at').notNull(),updatedAt:integer('updated_at').notNull()
+},t=>[index('supplier_status_name').on(t.status,t.name)]);
+export const supplierResources=sqliteTable('supplier_resources',{
+ id:text('id').primaryKey(),supplierId:text('supplier_id').notNull(),name:text('name').notNull(),category:text('category').notNull(),city:text('city').notNull(),supplierSku:text('supplier_sku').notNull(),productCode:text('product_code').notNull(),status:text('status').notNull(),revision:integer('revision').notNull(),createdAt:integer('created_at').notNull(),updatedAt:integer('updated_at').notNull()
+},t=>[index('supplier_resource_parent').on(t.supplierId,t.updatedAt),uniqueIndex('supplier_sku_unique').on(t.supplierId,t.supplierSku).where(sql`supplier_sku<>''`)]);
+export const supplierResourceLinks=sqliteTable('supplier_resource_links',{
+ resourceId:text('resource_id').notNull(),productId:text('product_id').notNull(),optionId:text('option_id').notNull()
+},t=>[uniqueIndex('supplier_resource_target').on(t.resourceId,t.productId,t.optionId),index('supplier_link_product').on(t.productId,t.optionId)]);
+export const supplierEvents=sqliteTable('supplier_events',{
+ id:text('id').primaryKey(),targetId:text('target_id').notNull(),supplierId:text('supplier_id').notNull(),operation:text('operation').notNull(),actor:text('actor').notNull(),requestKey:text('request_key').notNull(),fingerprint:text('fingerprint').notNull(),reason:text('reason').notNull(),beforeJson:text('before_json').notNull(),afterJson:text('after_json').notNull(),createdAt:integer('created_at').notNull()
+},t=>[uniqueIndex('supplier_event_request').on(t.actor,t.requestKey),index('supplier_event_parent').on(t.supplierId,t.createdAt)]);

@@ -4,6 +4,7 @@ Sites 플랫폼의 사용자 ID를 인증 주체로 사용한다. POST는 같은
 
 | 경로 | 메서드 | 범위·내용 |
 | --- | --- | --- |
+| /api/admin/suppliers | GET/POST | suppliers.read/write. 50건 목록·필터, supplierId 상세/상품/100건 이력, save-supplier/save-resource. 개정·요청 키·SKU 유일성·부모/카탈로그/권한 트랜잭션 검사 |
 | /api/session | GET | 본인 로그인·직원 권한·파트너 범위만 반환하는 경량 세션 조회 |
 | /api/admin/migration-assets | POST | migrations.manage 및 media.write. copy/link/reset/finalize, 파일 lease·자산/상품/권한 CAS·SHA-256·저장 검증 |
 | /api/admin/staff | GET/POST | staff.manage. 역할·초대·재발급·역할/상태 변경·이력. 실행자 권한 내 위임 |

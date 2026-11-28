@@ -1,9 +1,13 @@
 # 데이터 모델
 
-현재 D1의 33개 테이블은 `db/schema.ts`와 `drizzle/0000`부터 `0014`까지의 SQL이 기준이다. 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
+현재 D1의 37개 테이블은 `db/schema.ts`와 `drizzle/0000`부터 `0015`까지의 SQL이 기준이다. 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
 
 ```mermaid
 erDiagram
+  SUPPLIERS ||--o{ SUPPLIER_RESOURCES : contains
+  SUPPLIERS ||--o{ SUPPLIER_EVENTS : audits
+  SUPPLIER_RESOURCES ||--o{ SUPPLIER_RESOURCE_LINKS : maps
+  PRODUCTS ||--o{ SUPPLIER_RESOURCE_LINKS : referenced_by
   STAFF_ROLES ||--o{ STAFF_ACCOUNTS : authorizes
   STAFF_ACCOUNTS ||--o{ STAFF_EVENTS : audits
   PARTNER_AGENCIES ||--|{ PARTNER_ACCOUNTS : contains
@@ -74,3 +78,7 @@ erDiagram
 취소 승인 시 원 total과 스냅샷은 유지하고 별도 cancellation_fee에 동의된 KRW 금액을 보존한다. cancellation_requests의 부분 고유 인덱스가 예약별 열린 요청 하나를 보장한다. 기준 예약 버전과 개정 번호는 동의 이후 조건 변경·경합을 막는다. 상세는 [취소 요청 계약](cancellations.md)에 있다.
 
 미디어 이전은 migration_assets의 revision/lease/error·sha256/bytes/mime/method·verified_at/linked_revision으로 진행 상태를 보존한다. migration_jobs.assets_finalized_at은 배치 전체 파일의 연결 완료 시각이다. product_media.placement는 갤러리/본문 전용 파일을 구분하며 파일 접근 권한은 같은 상품 공개 상태를 따른다.
+
+## 공급사 · v0.18
+
+`suppliers`는 고정 코드·명칭·계약명·통화·위치·연락처 JSON·메모·상태·개정을, `supplier_resources`는 공급사 상품과 외부 SKU·상품 코드·상태·개정을 보존한다. `supplier_resource_links`의 resource/product/option 조합은 유일하며 빈 option은 기본 상품이다. `supplier_events`는 실행자/요청 키 유일성·제출 지문·사유·전후 JSON을 기록한다. FK 선언 대신 같은 트랜잭션에서 부모·카탈로그·개정을 확인하며 기존 연결이 상품 변경 후 무효가 되면 조회 시 재검토 표시한다. 차량/기사 자원 모델이나 실제 매입 원장이 아니다.

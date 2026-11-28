@@ -1374,7 +1374,7 @@
       "status": "missing",
       "code": [],
       "tests": [],
-      "notes": "배정 양식의 자원 선택은 관찰됨. 자원 마스터의 전체 필드·가용성 정책은 추가 확인 필요.",
+      "notes": "Re-observation: Supplier Resource List concerns supplier product/SKU, not evidence of a physical vehicle/driver/guide master. Individual assignment has manual driver/guide/contact/plate/language/IM/group/pickup-time inputs; actual availability/capacity/overlap/save result unverified. v0.18 supplier catalog is separate; dispatch remains missing.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -1657,10 +1657,18 @@
       ],
       "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
       "sourceTransactionResultVerified": false,
-      "status": "missing",
-      "code": [],
-      "tests": [],
-      "notes": "",
+      "status": "partial",
+      "code": [
+        "lib/suppliers.ts",
+        "lib/supplier-types.ts",
+        "components/supplier-admin.tsx",
+        "app/api/admin/suppliers/route.ts",
+        "db/schema.ts"
+      ],
+      "tests": [
+        "scripts/verify-suppliers.mjs"
+      ],
+      "notes": "v0.18: supplier identity/contact/currency/location/status CRUD and search, supplier product/SKU-to-JHT option mapping, revisions/idempotency/atomic audit/role checks implemented. Local synthetic 51 checks pass. Settlement method/payables, supplier account/notifications/voucher and booking assignment reference remain missing; original save/sync result unverified. docs/suppliers.md.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
