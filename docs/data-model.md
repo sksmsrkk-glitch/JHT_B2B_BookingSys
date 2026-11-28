@@ -1,9 +1,12 @@
 # 데이터 모델
 
-현재 D1의 47개 테이블은 `db/schema.ts`와 `drizzle/0000`부터 `0018`까지의 SQL이 기준이다. 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
+현재 D1의 50개 테이블은 `db/schema.ts`와 `drizzle/0000`부터 `0019`까지의 SQL이 기준이다. 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
 
 ```mermaid
 erDiagram
+  ORDER_QUOTES ||--o| ORDERS : submitted_once
+  ORDERS ||--|{ ORDER_ITEMS : contains
+  BOOKINGS ||--o| ORDER_ITEMS : explicit_line
   BOOKINGS ||--o{ CHANGE_REQUESTS : requests
   CHANGE_REQUESTS ||--|{ CHANGE_EVENTS : versioned_consent
   BOOKINGS ||--o| BOOKING_ORIGINALS : first_submission
@@ -105,3 +108,7 @@ booking_originals는 최초 변경 시 원접수 행을 비공개로 보존하�
 ## 변경 요청 · v0.21
 
 change_requests는 최초 요청 조건·예약 기준 버전·현재 제안·조건 해시·유효기간·동의 입력을 저장한다. 열린 요청은 예약당 하나이고 생성 키는 사용자별 유일하다. change_events는 요청별 버전/키가 유일하며 각 제안의 당시 내용·동의 작업·최종 amendmentId를 기록한다. 0018_sad_bloodaxe.sql은 두 테이블과 조회/유일 인덱스를 추가한다.
+
+## 여러 항목 주문 · v0.22
+
+order_quotes는 소유자·업체/계정·개정·만료와 항목별 원본 견적을 보존한다. orders는 JO 참조·소유자/업체·원본 합계·공통 연락처·소유자별 중복 키/견적 유일성을 저장한다. order_items는 주문 내 position/line key와 유일한 자식 booking ID를 연결한다. 주문 상태/현재합계/청구/수납은 자식에서 파생하고 이중 원장을 만들지 않는다. 0019_bored_starjammers.sql에 3개 테이블과 유일/조회 인덱스를 추가했다.

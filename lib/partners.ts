@@ -50,7 +50,8 @@ export async function reviewAgency(input:any,actor:PortalUser,authorization?:Aut
  await authorizedBatch(db(),[
   db().prepare("INSERT INTO partner_events(id,agency_id,account_id,operation,actor,reason,created_at) SELECT ?,id,'',?,?,?,? FROM partner_agencies WHERE id=? AND revision=? AND status=?").bind(e,target,actor.email,reason,now,id,revision,g.status),
   db().prepare('UPDATE partner_agencies SET status=?,reason=?,revision=revision+1,updated_at=?,reviewed_by=? WHERE id=? AND revision=? AND EXISTS(SELECT 1 FROM partner_events WHERE id=?)').bind(target,reason,now,actor.email,id,revision,e),
-  db().prepare("UPDATE bookings SET agency_id=?,agent_account_id=(SELECT a.id FROM partner_accounts a WHERE a.user_id=bookings.owner_id AND a.agency_id=?) WHERE agency_id IS NULL AND owner_id IN (SELECT user_id FROM partner_accounts WHERE agency_id=? AND user_id IS NOT NULL) AND EXISTS(SELECT 1 FROM partner_events WHERE id=?) AND EXISTS(SELECT 1 FROM partner_agencies WHERE id=? AND status='APPROVED')").bind(id,id,id,e,id)
+  db().prepare("UPDATE bookings SET agency_id=?,agent_account_id=(SELECT a.id FROM partner_accounts a WHERE a.user_id=bookings.owner_id AND a.agency_id=?) WHERE agency_id IS NULL AND owner_id IN (SELECT user_id FROM partner_accounts WHERE agency_id=? AND user_id IS NOT NULL) AND EXISTS(SELECT 1 FROM partner_events WHERE id=?) AND EXISTS(SELECT 1 FROM partner_agencies WHERE id=? AND status='APPROVED')").bind(id,id,id,e,id),
+  db().prepare("UPDATE orders SET agency_id=?,agent_account_id=(SELECT a.id FROM partner_accounts a WHERE a.user_id=orders.owner_id AND a.agency_id=?) WHERE agency_id IS NULL AND owner_id IN (SELECT user_id FROM partner_accounts WHERE agency_id=? AND user_id IS NOT NULL) AND EXISTS(SELECT 1 FROM partner_events WHERE id=?) AND EXISTS(SELECT 1 FROM partner_agencies WHERE id=? AND status='APPROVED')").bind(id,id,id,e,id)
  ],authorization);
  if(!await db().prepare('SELECT id FROM partner_events WHERE id=?').bind(e).first())throw new AppError('다른 관리자가 먼저 처리했습니다.',409);
  return listAgencies();
@@ -87,7 +88,8 @@ export async function acceptPartnerInvite(input:any,user:PortalUser){
  if(await db().prepare('SELECT id FROM partner_accounts WHERE user_id=?').bind(user.userId).first())throw new AppError('이미 파트너 계정이 연결되어 있습니다.',409);
  const now=Date.now();try{await db().batch([
   db().prepare("UPDATE partner_accounts SET user_id=?,status='ACTIVE',invite_hash='',invite_expires_at=0,updated_at=? WHERE id=? AND user_id IS NULL AND status='INVITED' AND invite_hash=? AND invite_expires_at>? AND EXISTS(SELECT 1 FROM partner_agencies WHERE id=agency_id AND status='APPROVED')").bind(user.userId,now,a.id,hash,now),
-  db().prepare("UPDATE bookings SET agency_id=?,agent_account_id=? WHERE owner_id=? AND agency_id IS NULL AND EXISTS(SELECT 1 FROM partner_accounts WHERE id=? AND user_id=? AND status='ACTIVE')").bind(a.agency_id,a.id,user.userId,a.id,user.userId)
+  db().prepare("UPDATE bookings SET agency_id=?,agent_account_id=? WHERE owner_id=? AND agency_id IS NULL AND EXISTS(SELECT 1 FROM partner_accounts WHERE id=? AND user_id=? AND status='ACTIVE')").bind(a.agency_id,a.id,user.userId,a.id,user.userId),
+  db().prepare("UPDATE orders SET agency_id=?,agent_account_id=? WHERE owner_id=? AND agency_id IS NULL AND EXISTS(SELECT 1 FROM partner_accounts WHERE id=? AND user_id=? AND status='ACTIVE')").bind(a.agency_id,a.id,user.userId,a.id,user.userId)
  ])}catch{throw new AppError('초대를 수락하지 못했습니다. 계정 연결 상태를 확인해 주세요.',409)}
  const c=await partnerContext(user);if(!c.canBook)throw new AppError('초대 상태가 변경되었습니다.',409);return c;
 }

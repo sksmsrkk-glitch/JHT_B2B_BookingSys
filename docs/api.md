@@ -83,3 +83,13 @@ Sites 플랫폼의 사용자 ID를 인증 주체로 사용한다. POST는 같은
 - POST /api/admin/changes: preview/decline은 bookings.amend, propose/approve는 finance.write 추가. preview 합의 총액도 finance.write 필요. requestId/revision/중복 키를 검사하며 최종 승인은 내부에서 생성한 최신 견적과 저장된 동의 입력만 적용한다. 클라이언트가 내부 요청 문맥이나 동의 지문을 지정할 수 없다.
 
 세부 상태·CAS·만료·원자 적용 계약: [변경 요청](change-requests.md).
+
+## v0.22 여러 항목 주문
+
+- POST /api/orders/quote: 승인 계정/내부 접수 권한, 1~20개 고유 line key와 판매 선택으로 서버 견적.
+- POST /api/orders: owner 견적 + 항목별 입력 + 공통 연락처 + requestKey. 새 접수 201/동일 재전송 200. 모든 항목을 한 트랜잭션에서 검사/저장한다.
+- GET /api/orders: 본인/업체 범위, 페이지50/검색/파생 상태 필터.
+- GET /api/admin/orders: bookings.read 전체 목록.
+- GET /api/orders/detail?orderId=: 주문 범위 및 documents.read/finance.read 보호. 내부 전체 예약 조회 권한을 문서·수납 조회로 확대하지 않는다.
+
+개별 booking-detail 응답의 order는 부모 ID/참조/위치/항목 수다. [주문 계약](orders.md)에 남은 통합 처리 범위를 명시했다.

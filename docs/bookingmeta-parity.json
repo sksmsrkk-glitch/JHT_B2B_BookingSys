@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.0",
+  "schemaVersion": "1.1",
   "dateKST": "2026-11-29",
   "baseline": {
     "repository": "booking-platform",
@@ -10,19 +10,19 @@
   },
   "measurement": {
     "draftOnly": true,
-    "denominator": 109,
+    "denominator": 110,
     "modules": 17,
     "statusCounts": {
       "unverified": 5,
-      "partial": 41,
+      "partial": 42,
       "missing": 51,
       "implemented": 12
     },
     "percentClaim": null,
     "formula": "Only implemented contracts may contribute numerator after review, regression/UAT and deployed-version linkage; partial/missing/unverified remain zero. Retain unknown and external-dependent records in denominator unless user explicitly approves a scope change.",
     "important": "These are draft code-audit statuses, not released parity acceptance results. Do not present implemented/denominator as a confirmed BookingMeta completion percentage.",
-    "requiredFor98": "At least 98% of the frozen contract baseline must meet reviewed acceptance with deployed evidence, and every critical gate must pass. No rounding a lower ratio up to 98; no silently excluding blocked external integrations.",
-    "lastEvidenceVersion": "0.21.0"
+    "requiredFor98": "At least 108 of 110 retained contracts (>=98%) must meet reviewed acceptance with deployed evidence, and every critical gate must pass. Do not round up or silently exclude incomplete external integrations.",
+    "lastEvidenceVersion": "0.22.0"
   },
   "criticalGates": [
     {
@@ -2912,7 +2912,51 @@
       ],
       "retainedInDenominator": true,
       "releaseAcceptance": null
+    },
+    {
+      "id": "BOOK-10",
+      "module": "Bookings",
+      "surfaces": [
+        "frontend",
+        "admin"
+      ],
+      "acceptance": "장바구니에 명시적 주문 항목을 담고 조건·합계·여행자 입력·공유 재고·중복/권한을 검사해 한 주문으로 접수하며 주문/항목의 조회·처리·문서·정산 상태를 일관되게 연결한다.",
+      "sourceRefs": [
+        "MS-03-PUBLIC-TICKET-CART-ENTRY",
+        "MS-04-SMART-ORDER-BLOCK-AND-ROWS",
+        "MS-05-SMART-CREATE-PICKER",
+        "MS-S8"
+      ],
+      "sourceEvidence": "Read-only UI observation; cart insertion/save/payment/source grouping formula unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "partial",
+      "code": [
+        "lib/orders.ts",
+        "lib/order-types.ts",
+        "components/order-cart.tsx",
+        "components/orders.tsx",
+        "components/checkout.tsx",
+        "components/selling-checkout.tsx"
+      ],
+      "tests": [
+        "scripts/verify-orders.mjs"
+      ],
+      "notes": "v0.22 parent order + explicit line IDs, up to20 items, atomic shared-stock transaction, scope/replay/intake checks and per-item workflow/PDF/ledger aggregate. Server-persisted cart, whole-order actions, consolidated order documents, supplier cost/payment/margin and original source outcome remain incomplete/unverified. Multiple products/dates and independent line statuses are JHT choices, not verified source behavior.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
     }
   ],
-  "note": "109 business contracts. UI observation is distinct from source transaction verification. Current code-audit statuses are a baseline, not a certified completion percentage. Subsequent implementation must link a tested deployed release before acceptance promotion."
+  "note": "110 retained business contracts after explicit v1.1 scope addition. UI observation is distinct from source transaction verification. Draft statuses do not establish released parity percentage.",
+  "scopeChanges": [
+    {
+      "version": "1.1",
+      "dateKST": "2026-11-29",
+      "from": 109,
+      "to": 110,
+      "added": "BOOK-10",
+      "reason": "Read-only re-observation confirmed a public Add to cart entry and Smart SKU row creation picker. Earlier baseline lacked a distinct cart/order-line contract. No existing contract removed and no completion numerator increased.",
+      "evidence": "2026-11-29/multi-sku-readonly.json: MS-03, MS-04, MS-05, MS-08"
+    }
+  ]
 }

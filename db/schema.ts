@@ -157,3 +157,13 @@ export const changeRequests=sqliteTable('change_requests',{
 export const changeEvents=sqliteTable('change_events',{
  id:text('id').primaryKey(),requestId:text('request_id').notNull(),requestKey:text('request_key').notNull(),fingerprint:text('fingerprint').notNull(),operation:text('operation').notNull(),fromStatus:text('from_status').notNull(),toStatus:text('to_status').notNull(),revision:integer('revision').notNull(),reason:text('reason').notNull(),data:text('data').notNull(),actor:text('actor').notNull(),actorKind:text('actor_kind').notNull(),createdAt:integer('created_at').notNull()
 },t=>[uniqueIndex('change_event_key').on(t.requestId,t.requestKey),uniqueIndex('change_event_revision').on(t.requestId,t.revision)]);
+
+export const orderQuotes=sqliteTable('order_quotes',{
+ id:text('id').primaryKey(),ownerId:text('owner_id').notNull(),agencyId:text('agency_id'),agentAccountId:text('agent_account_id'),document:text('document').notNull(),commerceRevision:integer('commerce_revision').notNull(),expiresAt:integer('expires_at').notNull(),createdAt:integer('created_at').notNull()
+});
+export const orders=sqliteTable('orders',{
+ id:text('id').primaryKey(),reference:text('reference').notNull().unique(),ownerId:text('owner_id').notNull(),agencyId:text('agency_id'),agentAccountId:text('agent_account_id'),quoteId:text('quote_id').notNull().unique(),requestKey:text('request_key').notNull(),fingerprint:text('fingerprint').notNull(),originalTotal:integer('original_total').notNull(),contact:text('contact').notNull(),createdAt:integer('created_at').notNull()
+},t=>[uniqueIndex('order_owner_request').on(t.ownerId,t.requestKey),index('order_agency_created').on(t.agencyId,t.createdAt)]);
+export const orderItems=sqliteTable('order_items',{
+ orderId:text('order_id').notNull(),bookingId:text('booking_id').notNull().unique(),position:integer('position').notNull(),lineKey:text('line_key').notNull()
+},t=>[uniqueIndex('order_item_position').on(t.orderId,t.position),uniqueIndex('order_item_key').on(t.orderId,t.lineKey)]);

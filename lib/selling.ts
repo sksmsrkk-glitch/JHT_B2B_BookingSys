@@ -5,7 +5,7 @@ import type {SellingModel,SaleOption,StockPool,TimeSlot,TourPackage} from './sel
 import {AppError,clean} from './booking-logic';
 import {assertBookingWindow,bookingWindow,normalizeBookingRules} from './product-rules';
 import {normalizeBookingRequirements,effectiveBookingRequirements} from './booking-requirements';
-import {commit,dateValue,dates,findProduct,major,minor,revision,today,applyPricing} from './commerce';
+import {commit,dateValue,dates,findProduct,major,minor,revision,today,applyPricing,type BatchPricingContext} from './commerce';
 const db=()=>{if(!env.DB)throw new AppError('데이터베이스 연결이 필요합니다.',503);return env.DB};
 const active="b.status IN ('REQUESTED','CONFIRMED')";
 const cas="(SELECT COALESCE(MAX(revision),0) FROM commerce_state WHERE id='global')=?";
@@ -55,13 +55,13 @@ export function peakUsed(rows:any[],start=0,end=1440){const changes=new Map<numb
 async function allocations(productId:string,from:string,to:string,poolId?:string,excludeBookingId=''){return (await db().prepare(`SELECT a.* FROM stock_allocations a JOIN bookings b ON b.id=a.booking_id WHERE a.product_id=? AND a.date>=? AND a.date<=? AND ${active} AND a.booking_id<>?${poolId?' AND a.pool_id=?':''}`).bind(productId,from,to,excludeBookingId,...(poolId?[poolId]:[])).all<any>()).results;}
 const timeInterval=(pool:StockPool,slot:TimeSlot)=>pool.scope==='DAY'?{start:0,end:1440}:{start:minute(slot.start),end:minute(slot.end,true)};
 function windowFor(product:Product,date:string,start:string){try{return bookingWindow(product,date,start)}catch{return null}}
-export async function sellingCalendar(productId:string,from:string,to:string,optionId?:string,slotId?:string,poolId?:string,admin=true,excludeBookingId=''){
+export async function sellingCalendar(productId:string,from:string,to:string,optionId?:string,slotId?:string,poolId?:string,admin=true,excludeBookingId='',context?:{product:Product;revision:number;optionRows:any[];poolRows:any[];used:any[]}){
  const ds=dates(from,to);if(ds.length>62)throw new AppError('조회 기간은 최대 62일입니다.');
- const product=await findProduct(productId,admin),model=product.sellingModel??await sellingModel(productId,admin),currency=product.currency??'KRW';
+ const product=context?.product??await findProduct(productId,admin),model=product.sellingModel??await sellingModel(productId,admin),currency=product.currency??'KRW';
  const selected=optionId?choose(model,optionId,slotId,admin):undefined;
  const pool=poolId?model.pools.find(p=>p.id===poolId):selected?.pool;
  if(poolId&&!pool)throw new AppError('재고 그룹을 찾을 수 없습니다.',404);
- const [optionRows,poolRows,used]=await Promise.all([db().prepare('SELECT * FROM option_calendar WHERE product_id=? AND date>=? AND date<=?'+(optionId?' AND option_id=?':'')).bind(productId,from,to,...(optionId?[optionId]:[])).all<any>(),db().prepare('SELECT * FROM pool_calendar WHERE product_id=? AND date>=? AND date<=?'+(pool?' AND pool_id=?':'')).bind(productId,from,to,...(pool?[pool.id]:[])).all<any>(),allocations(productId,from,to,pool?.id,excludeBookingId)]);
+ const matches=(r:any)=>r.product_id===productId&&r.date>=from&&r.date<=to;const [optionRows,poolRows,used]=context?[{results:context.optionRows.filter(r=>matches(r)&&(!optionId||r.option_id===optionId))},{results:context.poolRows.filter(r=>matches(r)&&(!pool||r.pool_id===pool.id))},context.used.filter(r=>matches(r)&&(!pool||r.pool_id===pool.id)&&r.booking_id!==excludeBookingId)]:await Promise.all([db().prepare('SELECT * FROM option_calendar WHERE product_id=? AND date>=? AND date<=?'+(optionId?' AND option_id=?':'')).bind(productId,from,to,...(optionId?[optionId]:[])).all<any>(),db().prepare('SELECT * FROM pool_calendar WHERE product_id=? AND date>=? AND date<=?'+(pool?' AND pool_id=?':'')).bind(productId,from,to,...(pool?[pool.id]:[])).all<any>(),allocations(productId,from,to,pool?.id,excludeBookingId)]);
  const poolDays=pool?ds.map(date=>{const row=poolRows.results.find(r=>r.pool_id===pool.id&&r.date===date),peak=peakUsed(used.filter(a=>a.pool_id===pool.id&&a.date===date));return {date,poolId:pool.id,capacity:row?.capacity??0,blackout:!!row?.blackout,note:admin?(row?.note??''):'',used:peak,remaining:Math.max(0,(row?.capacity??0)-peak),configured:!!row};}):[];
  const slots=selected?selected.pool.slots.filter(s=>selected.option.slotIds.includes(s.id)&&(!slotId||s.id===slotId)&&(admin||s.enabled)):[];
  const days=selected?ds.flatMap(date=>slots.map(slot=>{
@@ -71,7 +71,7 @@ export async function sellingCalendar(productId:string,from:string,to:string,opt
   const window=windowFor({...product,bookingRules:option.bookingRules??product.bookingRules},date,slot.start);
   return {date,slotId:slot.id,slotName:slot.name,start:slot.start,end:slot.end,adultPrice:row?.adult_price===null||row?.adult_price===undefined?option.adultPrice:major(row.adult_price,currency),childPrice:option.childAllowed?(row?.child_price===null||row?.child_price===undefined?option.childPrice:major(row.child_price,currency)):null,infantPrice:option.infantAllowed?(row?.infant_price===null||row?.infant_price===undefined?option.infantPrice:major(row.infant_price,currency)):null,unitPrice:row?.unit_price===null||row?.unit_price===undefined?option.unitPrice:major(row.unit_price,currency),overrides:{adultPrice:row?.adult_price===null||row?.adult_price===undefined?null:major(row.adult_price,currency),childPrice:row?.child_price===null||row?.child_price===undefined?null:major(row.child_price,currency),infantPrice:row?.infant_price===null||row?.infant_price===undefined?null:major(row.infant_price,currency),unitPrice:row?.unit_price===null||row?.unit_price===undefined?null:major(row.unit_price,currency)},quota:row?.quota??null,optionUsed,poolCapacity:pd?.capacity??0,poolUsed:peak,poolRemaining,remaining,configured:!!row,poolConfigured:!!pd,blackout:!!row?.blackout,poolBlackout:!!pd?.blackout,note:admin?(row?.note??''):'',bookingCutoffAt:window?.cutoffAt??null,available:model.enabled&&!!row&&!!pd&&!row.blackout&&!pd.blackout&&remaining>0&&!!window?.open};
  })):[];
- return {product,model,revision:await revision(),currency,option: selected?.option,package:selected?.pkg,pool,days,poolDays};
+ return {product,model,revision:context?.revision??await revision(),currency,option: selected?.option,package:selected?.pkg,pool,days,poolDays};
 }
 export async function sellingOverview(productId:string,from:string,to:string,optionId?:string,slotId?:string,poolId?:string){return sellingCalendar(productId,from,to,optionId,slotId,poolId,true);}
 
@@ -127,7 +127,7 @@ export async function editSelling(input:any,actor:string,authorization?:Authoriz
  throw new AppError('지원하지 않는 패키지 관리 작업입니다.');
 }
 
-export async function quoteSelling(input:any,product:Product,rev:number,excludeBookingId=''){
+export async function quoteSelling(input:any,product:Product,rev:number,excludeBookingId='',context?:BatchPricingContext){
  const m=product.sellingModel!;if(!m.enabled)throw new AppError('패키지 판매가 중지되었습니다.',409);
  const {pkg,option,pool,slot}=choose(m,id(input.optionId),id(input.slotId));if(input.packageId!==pkg.id)throw new AppError('패키지와 옵션의 소속이 일치하지 않습니다.');
  const date=dateValue(input.serviceDate),window=assertBookingWindow({...product,bookingRules:option.bookingRules??product.bookingRules},date,slot!.start);
@@ -136,11 +136,11 @@ export async function quoteSelling(input:any,product:Product,rev:number,excludeB
  if(children&&!option.childAllowed||infants&&!option.infantAllowed)throw new AppError('이 옵션에서 선택할 수 없는 인원 구분입니다.');
  const quantity=option.pricingMode==='UNIT'?int(input.quantity,1,100,'예약 수량'):travelers;
  const stockQuantity=pool.unit==='PERSON'?adults+children+(pool.countInfants?infants:0):(option.pricingMode==='UNIT'?quantity:1)*option.unitsPerBooking;
- const result=await sellingCalendar(product.id,date,date,option.id,slot!.id,undefined,false,excludeBookingId),day=result.days[0];
+ const result=await sellingCalendar(product.id,date,date,option.id,slot!.id,undefined,false,excludeBookingId,context?{...context,product}:undefined),day=result.days[0];
  if(!day?.available||day.remaining<stockQuantity)throw new AppError(day?.blackout||day?.poolBlackout?'선택한 날짜·시간대는 Black-out 상태입니다.':'선택한 시간대의 요금·재고가 미설정되었거나 잔여 수량이 부족합니다.',409);
  const currency=product.currency??'KRW';
  const lines=option.pricingMode==='PAX'?[{type:'ADULT',label:'성인',count:adults,unitPrice:day.adultPrice},{type:'CHILD',label:'아동',count:children,unitPrice:day.childPrice},{type:'INFANT',label:'유아',count:infants,unitPrice:day.infantPrice}].filter(x=>x.count>0):[{type:'UNIT',label:'예약 수량',count:quantity,unitPrice:day.unitPrice}];
- const breakdown=lines.map(x=>({...x,total:major(minor(x.unitPrice,currency)*x.count,currency)})),grossMinor=lines.reduce((sum,x)=>sum+minor(x.unitPrice,currency)*x.count,0),priced=await applyPricing(product,date,grossMinor,rev,undefined,breakdown);
+ const breakdown=lines.map(x=>({...x,total:major(minor(x.unitPrice,currency)*x.count,currency)})),grossMinor=lines.reduce((sum,x)=>sum+minor(x.unitPrice,currency)*x.count,0),priced=await applyPricing(product,date,grossMinor,rev,undefined,breakdown,context);
  const interval=timeInterval(pool,slot!);
  const {sellingModel:config,...productSnapshot}=product;
  return {product:productSnapshot,serviceDate:date,quantity,travelers,luggage:0,timezone:window.timezone,bookingCutoffAt:window.cutoffAt,bookingRules:window.bookingRules,bookingRequirements:effectiveBookingRequirements(product,option),commerceRevision:rev,...priced,selection:{packageId:pkg.id,packageName:pkg.name,optionId:option.id,optionName:option.name,slotId:slot!.id,slotName:slot!.name,start:slot!.start,end:slot!.end,adults,children,infants,quantity,pricingMode:option.pricingMode,language:option.language,pickup:option.pickup,childMinAge:option.childMinAge,childMaxAge:option.childMaxAge},stock:{poolId:pool.id,poolName:pool.name,scope:pool.scope,unit:pool.unit,unitLabel:pool.unitLabel,quantity:stockQuantity,startMinute:interval.start,endMinute:interval.end,optionId:option.id,slotId:slot!.id},availability:{remaining:day.remaining,unit:pool.unit,unitLabel:pool.unitLabel}};

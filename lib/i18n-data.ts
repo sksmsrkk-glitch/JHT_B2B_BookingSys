@@ -3,6 +3,37 @@ export type Locale=typeof locales[number]['id'];
 export const isLocale=(v:string):v is Locale=>locales.some(l=>l.id===v);
 // Columns: Korean source, English, Simplified Chinese, Japanese, Indonesian, Spanish.
 const rows=String.raw`
+예약 확정서 PDF|Booking confirmation PDF|预订确认书 PDF|予約確認書 PDF|PDF konfirmasi pemesanan|PDF de confirmación de reserva
+주문함|Cart|购物车|カート|Keranjang|Carrito
+주문함에 추가|Add to cart|加入购物车|カートに追加|Tambahkan ke keranjang|Añadir al carrito
+여러 상품·옵션을 한 주문번호로 접수합니다. 모든 항목이 함께 접수되거나 전체가 접수되지 않습니다.|Submit multiple products and options under one order number. All items are submitted together or none are submitted.|多个商品和选项使用同一订单号提交。所有项目一起提交，或全部不提交。|複数の商品・オプションを1つの注文番号で受け付けます。全項目を一括で受け付けるか、すべて受付なしとなります。|Ajukan beberapa produk dan opsi dengan satu nomor pesanan. Semua item diajukan bersama atau tidak ada yang diajukan.|Envíe varios productos y opciones con un solo número de pedido. Se aceptan todos los artículos juntos o ninguno.
+견적은 재고를 보장하지 않습니다. 접수 시 항목들의 공유 재고를 함께 검사합니다.|A quote does not guarantee availability. Shared inventory across items is checked at submission.|报价不保证库存。提交时会一起检查所有项目的共享库存。|見積もりは在庫を保証しません。受付時に全項目の共有在庫を確認します。|Penawaran tidak menjamin stok. Stok bersama seluruh item diperiksa saat pengajuan.|La cotización no garantiza disponibilidad. El inventario compartido se comprueba al enviar.
+주문함이 비어 있습니다. 상품에서 조건을 선택해 추가해 주세요.|Your cart is empty. Choose product options and add them.|购物车为空。请选择商品条件后添加。|カートは空です。商品の条件を選択して追加してください。|Keranjang kosong. Pilih opsi produk lalu tambahkan.|El carrito está vacío. Seleccione las opciones de un producto y añádalo.
+항목 삭제|Remove item|删除项目|項目を削除|Hapus item|Eliminar artículo
+주문 전체 다시 계산|Recalculate entire order|重新计算整个订单|注文全体を再計算|Hitung ulang seluruh pesanan|Recalcular todo el pedido
+주문 합계|Order total|订单合计|注文合計|Total pesanan|Total del pedido
+모든 항목의 조건과 합계를 확인했으며 접수 후 OP 확인이 필요함에 동의합니다.|I reviewed all items and the total, and understand operations must confirm the request.|我已确认所有项目条件和合计，并同意提交后仍需操作员确认。|全項目の条件と合計を確認し、受付後に担当者の確認が必要なことに同意します。|Saya telah memeriksa semua item dan total, serta memahami pengajuan perlu dikonfirmasi tim operasi.|He revisado todos los artículos y el total, y entiendo que operaciones debe confirmar la solicitud.
+주문 전체 접수|Submit entire order|提交整个订单|注文全体を申し込む|Ajukan seluruh pesanan|Enviar todo el pedido
+주문 항목이 변경되었습니다. 전체 금액을 다시 계산해 주세요.|Order items changed. Recalculate the entire order.|订单项目已变更，请重新计算全部金额。|注文項目が変更されました。全体の金額を再計算してください。|Item pesanan berubah. Hitung ulang seluruh pesanan.|Los artículos cambiaron. Recalcule todo el pedido.
+상품 계속 선택|Continue selecting products|继续选择商品|商品選択を続ける|Lanjut memilih produk|Seguir seleccionando productos
+주문 상세|Order details|订单详情|注文詳細|Detail pesanan|Detalles del pedido
+최초 주문 금액|Original order amount|原订单金额|初回注文金額|Nilai pesanan awal|Importe original del pedido
+현재 항목 금액 합계|Current item amounts|当前项目金额合计|現在の項目金額合計|Total nilai item saat ini|Importes actuales de los artículos
+현재 청구 합계|Current total charge|当前应收合计|現在の請求合計|Total tagihan saat ini|Cargo total actual
+수납 잔액 합계|Total net receipts|实收净额合计|実収残高合計|Total penerimaan bersih|Total de cobros netos
+항목별 미수 합계|Total item balances due|各项目未收金额合计|項目別未収合計|Total sisa tagihan per item|Total pendiente por artículo
+항목별 환급 대기 합계|Total item refunds due|各项目待退款合计|項目別返金待ち合計|Total pengembalian per item|Total de reembolsos pendientes por artículo
+예약 상태·문서·수납은 항목별로 처리되며 주문 화면에 합산됩니다.|Booking status, documents and receipts are managed per item and summarized here.|预订状态、文档及收款按项目处理，并在订单中汇总。|予約状態・書類・入金は項目別に処理され、この注文画面に集計されます。|Status pemesanan, dokumen, dan penerimaan dikelola per item lalu dirangkum di sini.|Los estados, documentos y cobros se gestionan por artículo y se resumen aquí.
+여러 항목 주문|Multi-item orders|多项目订单|複数項目の注文|Pesanan multi-item|Pedidos de varios artículos
+주문·예약 검색|Search orders and bookings|搜索订单及预订|注文・予約を検索|Cari pesanan dan pemesanan|Buscar pedidos y reservas
+개 항목| items|个项目|項目| item| artículos
+접수된 여러 항목 주문이 없습니다.|No multi-item orders submitted.|尚无已提交的多项目订单。|受付済みの複数項目注文はありません。|Belum ada pesanan multi-item.|No hay pedidos de varios artículos.
+주문번호|Order number|订单号|注文番号|Nomor pesanan|Número de pedido
+주문 접수 대기|Order awaiting review|订单待审核|注文の確認待ち|Pesanan menunggu peninjauan|Pedido pendiente de revisión
+일부 예약 확정|Partially confirmed|部分预订已确认|一部予約確定|Dikonfirmasi sebagian|Confirmado parcialmente
+주문 예약 확정|Order confirmed|订单已确认|注文予約確定|Pesanan dikonfirmasi|Pedido confirmado
+일부 항목 취소·반려|Some items cancelled or rejected|部分项目已取消或拒绝|一部項目が取消・却下|Sebagian item dibatalkan atau ditolak|Algunos artículos cancelados o rechazados
+전체 항목 종료|All items closed|所有项目已关闭|全項目終了|Semua item ditutup|Todos los artículos cerrados
 파트너가 해당 버전의 변경 조건과 차액에 동의했습니다.|The partner accepted this version of the changes and price difference.|合作方已同意此版本的变更条件及差额。|パートナーがこの版の変更条件と差額に同意しました。|Mitra menyetujui versi perubahan dan selisih harga ini.|El socio aceptó esta versión de los cambios y la diferencia de precio.
 파트너가 변경 요청을 철회했습니다.|The partner withdrew the change request.|合作方已撤回变更申请。|パートナーが変更依頼を撤回しました。|Mitra menarik permintaan perubahan.|El socio retiró la solicitud de cambio.
 파트너가 변경 제안을 거절했습니다.|The partner declined the proposed changes.|合作方已拒绝变更提案。|パートナーが変更提案を辞退しました。|Mitra menolak usulan perubahan.|El socio rechazó los cambios propuestos.

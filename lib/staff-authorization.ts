@@ -6,7 +6,7 @@ import {normalizeBookingRules,productTimezone} from './product-rules';
 import {normalizeBookingRequirements} from './booking-requirements';
 export async function authorizeStaffAction(access:StaffAccess,action:string,method:string,input:any){
  if(access.root)return;for(const p of actionPermissions(action,method,input))if(!permits(access,p))throw new AppError('이 작업을 수행할 직원 권한이 없습니다.',403);
- if(!actionPermissions(action,method,input).length&&!['document-download','partner-account','partner-team','settlements','settlements-csv','settlement-detail','booking-detail','partner-cancellation','partner-change','bookings-get','partner-apply','partner-accept','quote','bookings-post','handoff','chat'].includes(action))throw new AppError('등록되지 않은 작업 권한입니다.',403);
+ if(!actionPermissions(action,method,input).length&&!['document-download','partner-account','partner-team','settlements','settlements-csv','settlement-detail','booking-detail','partner-cancellation','partner-change','order-quote','orders-post','orders-get','order-detail','bookings-get','partner-apply','partner-accept','quote','bookings-post','handoff','chat'].includes(action))throw new AppError('등록되지 않은 작업 권한입니다.',403);
  if(action==='commerce'&&method==='POST'&&input?.op==='save-product'){
   // Validate the submitted global revision before reading protected fields.
   // Every subsequent write uses that same monotonic revision in its SQL CAS.

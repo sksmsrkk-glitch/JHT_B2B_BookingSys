@@ -130,33 +130,54 @@ export async function edit(input:any,actor:string,authorization?:AuthorizationGu
 }
 
 function roundedRatio(n:bigint,d:bigint){return Number((n+d/BigInt(2))/d);}
-export async function applyPricing(p:Product,date:string,grossMinor:number,rev:number,unitPrice?:number,lines?:any[]){
+export async function applyPricing(p:Product,date:string,grossMinor:number,rev:number,unitPrice?:number,lines?:any[],context?:BatchPricingContext){
  const currency=p.currency??'KRW';
- const promos=(await db().prepare('SELECT document FROM promotions').all<any>()).results.map(x=>JSON.parse(x.document));
- const bookingDate=today(),eligible=promos.filter(x=>x.enabled&&(!x.productIds.length||x.productIds.includes(p.id))&&date>=x.start&&date<=x.end&&bookingDate>=x.bookingStart&&bookingDate<=x.bookingEnd&&x.weekdays.includes(new Date(date).getUTCDay())&&(x.type==='PERCENT'||x.currency===currency));
+ const promos=context?.promotions??(await db().prepare('SELECT document FROM promotions').all<any>()).results.map(x=>JSON.parse(x.document));
+ const bookingDate=context?.bookingDate??today(),eligible=promos.filter(x=>x.enabled&&(!x.productIds.length||x.productIds.includes(p.id))&&date>=x.start&&date<=x.end&&bookingDate>=x.bookingStart&&bookingDate<=x.bookingEnd&&x.weekdays.includes(new Date(date).getUTCDay())&&(x.type==='PERCENT'||x.currency===currency));
  const discounts=eligible.map(promo=>({promo,amount:Math.min(grossMinor,promo.type==='PERCENT'?roundedRatio(BigInt(grossMinor)*BigInt(Math.round(promo.value*100)),BigInt(10000)):minor(promo.value,currency))})).sort((a,b)=>b.amount-a.amount||a.promo.id.localeCompare(b.promo.id));
  const best=discounts[0],discountMinor=best?.amount??0,netMinor=grossMinor-discountMinor;
  let fx:any={currency:'KRW',rate:1,source:'기준 통화',from:bookingDate,to:bookingDate};
  if(currency!=='KRW'){
-  const r:any=await db().prepare('SELECT document FROM exchange_rates WHERE currency=?').bind(currency).first();if(!r)throw new AppError('해당 통화의 환율을 먼저 등록해 주세요.',409);fx=JSON.parse(r.document);
+  const r:any=context?context.rates.find(x=>x.currency===currency):await db().prepare('SELECT document FROM exchange_rates WHERE currency=?').bind(currency).first();if(!r)throw new AppError('해당 통화의 환율을 먼저 등록해 주세요.',409);fx=context?r:JSON.parse(r.document);
   if(bookingDate<fx.from||bookingDate>fx.to)throw new AppError('환율 유효기간이 만료되었거나 아직 시작되지 않았습니다.',409);
  }
  const total=roundedRatio(BigInt(netMinor)*BigInt(Math.round(fx.rate*1000000)),BigInt(10**currencies[currency])*BigInt(1000000));
  if(!Number.isSafeInteger(total)||total>10000000000)throw new AppError('예약 금액이 허용 범위를 초과합니다.');
 
- if(rev!==await revision())throw new AppError('판매 조건이 변경되었습니다. 다시 계산해 주세요.',409);
+ if(!context&&rev!==await revision())throw new AppError('판매 조건이 변경되었습니다. 다시 계산해 주세요.',409);
  return {currency:'KRW',total,pricing:{sourceCurrency:currency,unitPrice,gross:major(grossMinor,currency),discount:major(discountMinor,currency),net:major(netMinor,currency),promotion:best?{id:best.promo.id,name:best.promo.name,type:best.promo.type,value:best.promo.value}:null,fx,lines,rule:'일자 요금 우선 → 단일 최대 할인 → KRW 환산·원 단위 반올림'}};
 }
-export async function pricedSelection(input:any,excludeBookingId=''){
- const rev=await revision(),p=await findProduct(clean(input.productId,80));
- if(p.sellingModel?.enabled)return quoteSelling(input,p,rev,excludeBookingId);
- const base=selection(input,Date.now(),[{...p,price:p.price??0}]),date=base.serviceDate,window=assertBookingWindow(p,date),row:any=await db().prepare(`SELECT c.*,${usedSql.replace("b.status IN ('REQUESTED','CONFIRMED')","b.status IN ('REQUESTED','CONFIRMED') AND b.id<>?")} AS used FROM product_calendar c WHERE product_id=? AND date=?`).bind(excludeBookingId,p.id,date).first();
+export async function pricedSelection(input:any,excludeBookingId='',context?:BatchPricingContext){
+ if(context&&excludeBookingId)throw new AppError('신규 주문 견적 문맥을 확인해 주세요.',500);const rev=context?.revision??await revision(),p=context?context.products.get(clean(input.productId,80)):await findProduct(clean(input.productId,80));if(!p)throw new AppError('상품을 찾을 수 없습니다.',404);
+ if(p.sellingModel?.enabled)return quoteSelling(input,p,rev,excludeBookingId,context);
+ const base=selection(input,Date.now(),[{...p,price:p.price??0}]),date=base.serviceDate,window=assertBookingWindow(p,date),row:any=context?context.legacyRows.find(c=>c.product_id===p.id&&c.date===date):await db().prepare(`SELECT c.*,${usedSql.replace("b.status IN ('REQUESTED','CONFIRMED')","b.status IN ('REQUESTED','CONFIRMED') AND b.id<>?")} AS used FROM product_calendar c WHERE product_id=? AND date=?`).bind(excludeBookingId,p.id,date).first();
  if(!row){if(p.price===null)throw new AppError('이 상품은 담당자 견적 확인이 필요합니다.');throw new AppError('이 날짜는 판매 일정과 재고가 등록되지 않았습니다.',409);}
  const currency=p.currency??'KRW',effectivePrice=row.price===null?p.price:major(row.price,currency);if(effectivePrice===null)throw new AppError('이 상품은 담당자 견적 확인이 필요합니다.');
  if(row.blackout)throw new AppError('Black-out으로 판매가 중지된 날짜입니다.',409);
  if(row.capacity-row.used<base.quantity)throw new AppError('선택한 날짜의 잔여 재고가 부족합니다.',409);
- const unitMinor=minor(effectivePrice,currency),grossMinor=unitMinor*base.quantity,priced=await applyPricing(p,date,grossMinor,rev,major(unitMinor,currency));
+ const unitMinor=minor(effectivePrice,currency),grossMinor=unitMinor*base.quantity,priced=await applyPricing(p,date,grossMinor,rev,major(unitMinor,currency),undefined,context);
  return {...base,product:structuredClone(p),...priced,timezone:window.timezone,bookingCutoffAt:window.cutoffAt,bookingRules:window.bookingRules,bookingRequirements:effectiveBookingRequirements(p),commerceRevision:rev,calendarRevision:row.revision,availability:{remaining:row.capacity-row.used,unit:p.unit}};
 }
 
 export async function availability(productId:string,from:string,to:string){const p=await findProduct(productId);return {productId:p.id,currency:p.currency??'KRW',unit:p.unit,timezone:productTimezone(p.timezone),days:(await calendar(p.id,from,to)).map(x=>{let window;try{window=bookingWindow(p,x.date)}catch{}const price=x.price??p.price;return {date:x.date,price,remaining:x.remaining,blackout:!!x.blackout,configured:x.configured,bookingCutoffAt:window?.cutoffAt??null,available:price!==null&&x.configured&&!x.blackout&&x.remaining>0&&!!window?.open}})};}
+
+export type BatchPricingContext={revision:number;products:Map<string,Product>;promotions:any[];rates:any[];legacyRows:any[];optionRows:any[];poolRows:any[];used:any[];bookingDate:string};
+// Private server-side context for one new-order quotation. Every row is limited
+// to the requested product/date keys; the quote INSERT repeats this revision.
+export async function orderPricingContext(inputs:any[]):Promise<BatchPricingContext>{
+ const wants=inputs.map(i=>({productId:clean(i.productId,80),date:clean(i.serviceDate,10)})),ids=JSON.stringify([...new Set(wants.map(i=>i.productId))]),dates=JSON.stringify(wants),inIds=" IN (SELECT value FROM json_each(?))",wanted=(alias:string)=>" JOIN(SELECT DISTINCT json_extract(value,'$.productId') AS pid,json_extract(value,'$.date') AS date FROM json_each(?)) w ON w.pid="+alias+".product_id AND w.date="+alias+".date";
+ const r=await db().batch<any>([
+  db().prepare("SELECT COALESCE((SELECT revision FROM commerce_state WHERE id='global'),0) AS revision"),
+  db().prepare('SELECT id,document,revision FROM products WHERE id'+inIds).bind(ids),
+  db().prepare('SELECT product_id,document FROM selling_models WHERE product_id'+inIds).bind(ids),
+  db().prepare("SELECT id,product_id,kind,name,alt,sort FROM product_media WHERE deleted=0 AND placement='GALLERY' AND product_id"+inIds+' ORDER BY product_id,sort,created_at').bind(ids),
+  db().prepare('SELECT DISTINCT product_id FROM product_calendar WHERE price IS NOT NULL AND product_id'+inIds).bind(ids),
+  db().prepare('SELECT document FROM promotions'),db().prepare('SELECT document FROM exchange_rates'),
+  db().prepare('SELECT c.*,'+usedSql+' AS used FROM product_calendar c '+wanted('c')).bind(dates),
+  db().prepare('SELECT c.* FROM option_calendar c '+wanted('c')).bind(dates),
+  db().prepare('SELECT c.* FROM pool_calendar c '+wanted('c')).bind(dates),
+  db().prepare("SELECT a.* FROM stock_allocations a JOIN bookings b ON b.id=a.booking_id "+wanted('a')+" WHERE b.status IN ('REQUESTED','CONFIRMED')").bind(dates)
+ ]);
+ const products=new Map<string,Product>();for(const id of new Set(wants.map(i=>i.productId))){const stored=r[1].results.find(p=>p.id===id),base=catalog.find(p=>p.id===id),p:Product|undefined=stored?{...JSON.parse(stored.document),revision:stored.revision}:base?{...base,currency:'KRW',status:'PUBLISHED',demo:true}:undefined;if(!p||p.status!=='PUBLISHED')continue;const m=r[2].results.find(x=>x.product_id===id);products.set(id,{...p,hasDailyPrice:r[4].results.some(x=>x.product_id===id),...(m?{sellingModel:publicModel(JSON.parse(m.document))}:{}),media:r[3].results.filter(x=>x.product_id===id).slice(0,20).map(x=>({id:x.id,url:'/api/media/'+x.id,kind:x.kind,name:x.name,alt:x.alt,sort:x.sort}))});}
+ return {revision:r[0].results[0].revision,products,promotions:r[5].results.map(x=>JSON.parse(x.document)),rates:r[6].results.map(x=>JSON.parse(x.document)),legacyRows:r[7].results,optionRows:r[8].results,poolRows:r[9].results,used:r[10].results,bookingDate:today()};
+}
