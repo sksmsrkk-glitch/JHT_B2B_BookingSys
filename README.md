@@ -1,6 +1,6 @@
 # JHT B2B Booking System
 
-정호여행사 파트너 포털 · **v0.10.0 · 2026-11-28 KST**
+정호여행사 파트너 포털 · **v0.11.0 · 2026-11-28 KST**
 
 [프론트](https://jungho-partner-desk.sksmsrkk.chatgpt.site) · [가입·계정](https://jungho-partner-desk.sksmsrkk.chatgpt.site/partner) · [정산·인보이스](https://jungho-partner-desk.sksmsrkk.chatgpt.site/settlements) · [어드민](https://jungho-partner-desk.sksmsrkk.chatgpt.site/admin) · [GitHub](https://github.com/sksmsrkk-glitch/JHT_B2B_BookingSys)
 
@@ -13,12 +13,21 @@
 - [API와 서버 권한 경계](docs/api.md)
 - [운영자·Master·Sub 사용 순서](docs/operations.md)
 - [BookingMeta 관찰과 구현 대응](docs/benchmark.md)
+- [CSV 이전 계약·10종 템플릿·현재 한계](docs/migration.md)
+- [98% 목표의 검증 기준과 구현 순서](docs/parity-plan.md) · [109개 기능 계약 원장](docs/bookingmeta-parity.json)
+
+## v0.11 추가 내용
+
+어드민 **CSV 상품 이전**에서 여러 CSV의 유형·열을 매핑하고, 원문 보존·서버 사전 검증·관계/통화/날짜 검사·검토 후 초안 등록·중복 방지·변경 전 되돌림을 제공한다. 상품·패키지·옵션·시간대·공유 재고·달력·번역·미디어 원본 목록의 10종 입력 계약을 준비했다. 실제 BookingMeta CSV 형식과 153개 상품의 대사는 아직 미검증이며, 실제 상품을 운영 DB에 가져온 상태가 아니다. 미디어 URL은 이전 대기로 보존하고 파일 자체는 별도 등록한다.
+
+BookingMeta 17개 영역을 109개 업무 계약으로 분해했다. 현재 전체 98% 달성 상태가 아니며, 부분·미확인·외부 연결 대기를 숨기지 않는다. 추가 구현·검증·배포 결과를 이 원장에 연결한다. 미공개 미디어의 운영자 판정도 플랫폼 사용자 ID로 통일했고, 카탈로그 결합은 상품별 반복 검색 대신 Map을 사용하도록 개선했다. 원본 대비 성능 동등성은 아직 측정하지 않았다.
 
 ## 기능
 
 | 영역 | 구현 |
 | --- | --- |
 | 상품 | 등록·편집·초안 복제·공개/초안/보관, 설명·일정·포함/불포함·픽업·정책 |
+| CSV 이전 | 10종 표준 입력·열 매핑·원문/미매핑 보존·검증 보고·새 상품 초안 등록·원본 ID 참조·되돌림 |
 | 미디어 | 이미지·동영상 R2 저장, 설명·순서·숨기기, 외부 YouTube/Vimeo 주소 |
 | 패키지·옵션 | 복수 패키지·판매 옵션, 성인·아동·유아 요금, 차량·팀 수량 요금, 인원·나이·언어 조건 |
 | 요금·재고 | 일자별·기간/요일 bulk, 옵션/시간대 한도, Black-out, 패키지 간 시간/하루 공유 재고 |
@@ -101,11 +110,11 @@ npm run dev
 
 변수 이름은 .env.example을 참고한다. 키는 브라우저·hosting.json·Git에 넣지 않는다. ADMIN_EMAILS는 이전 버전 설정이며 운영자 권한 판정에 사용하지 않는다.
 
-D1 마이그레이션은 0000–0007 순서로 유지한다. 적용된 SQL은 수정하지 않는다. Sites가 Worker 업로드 전에 미적용 스키마를 적용한다. 로컬 DB와 운영 DB는 별개이며 가상 검증 데이터를 운영에 배포하지 않는다.
+D1 마이그레이션은 0000–0008 순서로 유지한다. 적용된 SQL은 수정하지 않는다. Sites가 Worker 업로드 전에 미적용 스키마를 적용한다. 로컬 DB와 운영 DB는 별개이며 가상 검증 데이터를 운영에 배포하지 않는다.
 
 ## 검증
 
-로컬 Worker+D1+R2에서 **180개 검사**: 예약 25, 운영 관리 34, 패키지 37, 상태 처리 25, 문서 16, 메일 브리지 VM 10, 업체/정산/번역 권한 22, 다국어 11. TypeScript와 빌드도 확인한다.
+로컬 Worker+D1+R2에서 **224개 검사**: 예약 25, 운영 관리 35, 패키지 37, 상태 처리 25, 문서 16, 메일 브리지 VM 10, 업체/정산/번역 권한 22, 다국어 11, CSV 이전 43. TypeScript와 빌드도 확인한다. 자체 검사 수는 원본 기능 완료율이 아니다.
 
 ```sh
 # 로컬 합성 Worker를 먼저 실행. ADMIN_USER_IDS=qa-admin

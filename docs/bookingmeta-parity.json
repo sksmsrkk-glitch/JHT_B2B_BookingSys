@@ -1,0 +1,2790 @@
+{
+  "schemaVersion": "1.0",
+  "dateKST": "2026-11-28",
+  "baseline": {
+    "repository": "booking-platform",
+    "commit": "483a8b2054ed752145fd171d3c4922ac97a1409d",
+    "version": "0.10.0",
+    "workingChangesExcluded": true,
+    "note": "Root ongoing CSV migration, media authorization fix and new features require separate review/test/deployment before status promotion."
+  },
+  "measurement": {
+    "draftOnly": true,
+    "denominator": 109,
+    "modules": 17,
+    "statusCounts": {
+      "implemented": 12,
+      "partial": 33,
+      "missing": 59,
+      "unverified": 5
+    },
+    "percentClaim": null,
+    "formula": "Only implemented contracts may contribute numerator after review, regression/UAT and deployed-version linkage; partial/missing/unverified remain zero. Retain unknown and external-dependent records in denominator unless user explicitly approves a scope change.",
+    "important": "These are draft code-audit statuses, not released parity acceptance results. Do not present implemented/denominator as a confirmed BookingMeta completion percentage.",
+    "requiredFor98": "At least 98% of the frozen contract baseline must meet reviewed acceptance with deployed evidence, and every critical gate must pass. No rounding a lower ratio up to 98; no silently excluding blocked external integrations."
+  },
+  "criticalGates": [
+    {
+      "id": "G-SECURITY",
+      "requirement": "Platform subject authentication, tenant/role/sub scopes, draft media/PDF/download/export authorization, CSRF and forged-header checks pass on current deployment.",
+      "state": "requires current release evidence; v0.10 media-email mismatch was reported to Root"
+    },
+    {
+      "id": "G-INVENTORY",
+      "requirement": "Parallel bookings, shared pools/slots, cancellation/rejection/changes and resource assignment cannot oversell or double-release.",
+      "state": "booking/shared stock subset has existing local checks; amendments/resources missing"
+    },
+    {
+      "id": "G-MONEY",
+      "requirement": "Integer minor units, frozen offers, cancellation adjustments, receipts/refunds/supplier balances and idempotent external reconciliation match ledger totals.",
+      "state": "receipt/refund subset tested; adjustments/supplier/payment missing"
+    },
+    {
+      "id": "G-MIGRATION",
+      "requirement": "Actual source CSV export profile is mapped; row/ID/relationship/price/calendar/media/translation/raw-field counts reconcile; rollback and safe cutover are demonstrated.",
+      "state": "not yet verified against actual source export"
+    },
+    {
+      "id": "G-PERFORMANCE",
+      "requirement": "Measure payload and cold/warm p50/p95 for catalog/detail/availability/quote/booking/list/PDF using a representative 153-product synthetic profile and larger growth profile; test safe local concurrency and define budgets. Original production only ordinary single-user observation, no load tests.",
+      "state": "not measured; no source performance-equivalence claim"
+    },
+    {
+      "id": "G-RECOVERY",
+      "requirement": "Backup/restore, failed job retry/unknown result reconciliation, operator ownership and migration rollback are exercised with synthetic data.",
+      "state": "partial PDF/mail retry checks; complete recovery drill absent"
+    },
+    {
+      "id": "G-UX",
+      "requirement": "Six required languages, core desktop/mobile and keyboard/error recovery flow succeed with migrated representative content, without clipping or missing semantic fields.",
+      "state": "language/static/core desktop subset tested; full migrated/mobile/UAT not complete"
+    }
+  ],
+  "contracts": [
+    {
+      "id": "DASH-01",
+      "module": "Dashboard",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "운영 대시보드에 접근하여 원본에서 추가 확인한 위젯·기준 기간·집계 정의와 조회 범위를 재현한다.",
+      "sourceRefs": [
+        "F063"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "unverified",
+      "code": [],
+      "tests": [],
+      "notes": "원본 근거는 진입 화면과 레이블뿐이다. 구체 KPI·산식·위젯은 관찰 범위 밖이며 목표 계약 보완이 필요하다. JHT에는 독립 운영 대시보드가 없다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "PROD-01",
+      "module": "Product",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "공개 상품 검색에서 키워드·국가·상품군/하위 분류를 조합하고 선택 조건 해제·초기화·페이지 이동 시 결과와 조건이 일치한다.",
+      "sourceRefs": [
+        "FE2601",
+        "FE2602",
+        "FE2603",
+        "FE2604"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "partial",
+      "code": [
+        "app/partner-desk.tsx",
+        "lib/commerce.ts"
+      ],
+      "tests": [],
+      "notes": "현재는 키워드·지역의 브라우저 필터. 원본 표시 153개/16페이지는 당시 UI 값이다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "PROD-02",
+      "module": "Product",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "상품의 공개/초안/판매 중지·삭제 상태를 권한·참조 무결성과 함께 저장하고 비공개/삭제 상품을 공개 목록·상세·가용성에서 노출하지 않는다.",
+      "sourceRefs": [
+        "F060",
+        "F061",
+        "F009",
+        "F094"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "partial",
+      "code": [
+        "lib/commerce.ts",
+        "components/commerce-admin.tsx"
+      ],
+      "tests": [
+        "scripts/verify-commerce.mjs"
+      ],
+      "notes": "PUBLISHED/DRAFT/ARCHIVED와 공개 차단은 구현됨. 원본 Delete의 soft/hard 의미·복구·참조 보존과 JHT 대응 삭제 계약은 미확인/미완료다. 기존 예약이 참조하는 상품을 무조건 물리 삭제하는 의미로 해석하지 않는다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "PROD-03",
+      "module": "Product",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "상품명·설명·포함/불포함·이용 지침·픽업·정책·일정을 등록하고 공개 상세에서 동일 내용과 순서를 읽는다.",
+      "sourceRefs": [
+        "F104",
+        "FE2605",
+        "FE2606"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "partial",
+      "code": [
+        "lib/commerce.ts",
+        "components/commerce-admin.tsx",
+        "components/product-details.tsx"
+      ],
+      "tests": [
+        "scripts/verify-commerce.mjs"
+      ],
+      "notes": "텍스트 필드는 있으나 복수일 구조화 일정·지침 구획·일정별 장소/미디어가 없다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "PROD-04",
+      "module": "Product",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "상품 국가·도시·POI·상품 분류와 하위 분류를 구조적으로 저장하고 검색·상세에서 일관되게 사용한다.",
+      "sourceRefs": [
+        "F060",
+        "F104",
+        "FE2602"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "partial",
+      "code": [
+        "lib/catalog.ts",
+        "lib/commerce.ts",
+        "components/commerce-admin.tsx"
+      ],
+      "tests": [],
+      "notes": "현재 region/category는 문자열이며 국가/도시/POI 관계 모델이 없다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "PROD-05",
+      "module": "Product",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "CSV 상품 이전 시 열 매핑·행 오류·외부 ID 관계·원문/미매핑 보존·중복 재실행·초안 등록·결과 대사를 제공한다.",
+      "sourceRefs": [
+        "F131",
+        "USER-CSV-MIGRATION"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "v0.10 기준. Root의 현재 CSV 구현 작업은 이 기준선에서 완료로 세지 않는다. 실제 BookingMeta CSV 형식과 내보내기 범위는 미확인이다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "PROD-06",
+      "module": "Product",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "수동 상품 정렬값을 저장하고 관리자 목록과 공개 노출의 정렬 규칙에 일관되게 적용한다.",
+      "sourceRefs": [
+        "F060",
+        "F144"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "PROD-07",
+      "module": "Product",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "최대 6단계 태그 그룹·트리·상품/패키지 연결을 관리하고 주문 당시 분류를 고정한다.",
+      "sourceRefs": [
+        "F001",
+        "F002",
+        "F066",
+        "F003"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "6단계·자동 부여는 원본 UI 안내의 주장이다. 순환/깊이/권한·소급 변경 방지는 독립 목표 검증 규칙이다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "PROD-08",
+      "module": "Product",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "상품별 공급사 가격/재고 동기화 활성 상태를 관리하고 채널·상품 매핑·권한 없는 전송을 차단한다.",
+      "sourceRefs": [
+        "F060",
+        "F061",
+        "F131"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "토글 UI와 실제 공급사 동기화 결과를 분리해 검증해야 한다.",
+      "externalDependencies": [
+        "supplier API contract",
+        "channel credentials"
+      ],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "PROD-09",
+      "module": "Product",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "상품 동기화 로그를 OTA/스토어·상태·작업 유형·SKU·기간으로 조회하고 결과 불명·실패·성공을 구분한다.",
+      "sourceRefs": [
+        "F062"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "원본 목록 0건은 성공/미사용을 증명하지 않는다. 실제 타입·상태 코드는 미확인이다.",
+      "externalDependencies": [
+        "supplier/channel integration"
+      ],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "PROD-10",
+      "module": "Product",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "관리 상품을 공급사·운영자·분류·판매량·POI·지역·가격/통화·품절/다음달 재고 조건으로 검색한다.",
+      "sourceRefs": [
+        "F060",
+        "F004",
+        "F133"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "partial",
+      "code": [
+        "lib/commerce.ts",
+        "components/commerce-admin.tsx"
+      ],
+      "tests": [],
+      "notes": "현재 관리자 검색은 상품명/지역/분류/ID 및 상품 상태만 지원한다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "PROD-11",
+      "module": "Product",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "이미지·동영상을 등록하고 순서·설명·숨김·형식/크기 제한을 관리하며 미공개 파일은 운영자에게만 제공한다.",
+      "sourceRefs": [
+        "F104",
+        "FE2605"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "partial",
+      "code": [
+        "lib/media.ts",
+        "lib/commerce.ts",
+        "components/commerce-admin.tsx",
+        "components/product-details.tsx"
+      ],
+      "tests": [
+        "scripts/verify-commerce.mjs"
+      ],
+      "notes": "업로드 형식/크기·순서/숨김은 구현됨. v0.10 readMedia만 ADMIN_EMAILS로 운영자 판정하므로 초안 파일 권한 계약이 미완료다. Root가 stable subject로 수정 중이며 현재 배포 검증 후 승격해야 한다. 원본 POI gallery import는 PROD-04의 확장 공백이다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "PROD-12",
+      "module": "Product",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "신규 상품을 빈 템플릿·분류/언어·시스템 템플릿 검색 또는 기존 상품 Copy에서 생성하고 새 ID·독립 초안·미디어/SKU 관계를 검증한다.",
+      "sourceRefs": [
+        "F094",
+        "F095",
+        "F096",
+        "F132"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "partial",
+      "code": [
+        "components/commerce-admin.tsx",
+        "lib/commerce.ts"
+      ],
+      "tests": [
+        "scripts/verify-commerce.mjs"
+      ],
+      "notes": "현재 빈 상품과 기존 상품 복제 초안은 있으나 도시/키워드 시스템 템플릿 검색·언어/상품군별 템플릿과 복제 구조 전체 검증은 없다. 원본 템플릿 검색은 빈 결과였다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "SP-01",
+      "module": "Smart Product",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "복수 패키지·SKU/옵션을 안정적인 ID로 등록·수정하고 프론트 선택과 예약 스냅샷에 같은 ID·이름이 연결된다.",
+      "sourceRefs": [
+        "F093",
+        "F098",
+        "F101",
+        "FE2605"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "implemented",
+      "code": [
+        "lib/selling.ts",
+        "lib/selling-types.ts",
+        "components/selling-admin.tsx",
+        "components/selling-checkout.tsx"
+      ],
+      "tests": [
+        "scripts/verify-selling.mjs"
+      ],
+      "notes": "원본 옵션 등록 결과는 미검증. JHT 독립 통합 검사 근거다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "SP-02",
+      "module": "Smart Product",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "원본 요금 카테고리별 나이/허용 조건·가격을 유지하고 지원하지 않는 Student/Senior/Youth 등의 분류를 성인으로 합치지 않는다.",
+      "sourceRefs": [
+        "F098",
+        "F103",
+        "F006"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "partial",
+      "code": [
+        "lib/selling.ts",
+        "lib/selling-types.ts",
+        "components/selling-admin.tsx",
+        "components/selling-checkout.tsx"
+      ],
+      "tests": [
+        "scripts/verify-selling.mjs"
+      ],
+      "notes": "현재 성인/아동/유아만 지원. 추가 연령 열은 배정 표에서 관찰됐고 실제 판매가 산식은 추가 확인 대상이다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "SP-03",
+      "module": "Smart Product",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "옵션·일자·요일·시간대별 가격/한도/black-out을 미리보기 후 일괄 적용하고 기존 예약의 사용량보다 재고를 줄이지 못한다.",
+      "sourceRefs": [
+        "F101",
+        "USER-DETAILED-INVENTORY"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "implemented",
+      "code": [
+        "lib/selling.ts",
+        "lib/selling-types.ts",
+        "components/selling-admin.tsx",
+        "components/selling-checkout.tsx"
+      ],
+      "tests": [
+        "scripts/verify-selling.mjs"
+      ],
+      "notes": "bulk·동시성 조건은 사용자 요구와 JHT 독립 안전 규칙이며 원본 서버 검증 사실이 아니다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "SP-04",
+      "module": "Smart Product",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "서로 다른 패키지에서 하루/겹치는 시간 재고 그룹을 공유하고 접수·취소·반려 및 병렬 요청의 잔여 수량이 일치한다.",
+      "sourceRefs": [
+        "F101",
+        "USER-SHARED-INVENTORY"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "implemented",
+      "code": [
+        "lib/selling.ts",
+        "lib/selling-types.ts",
+        "components/selling-admin.tsx",
+        "components/selling-checkout.tsx"
+      ],
+      "tests": [
+        "scripts/verify-selling.mjs",
+        "scripts/verify-reservation-status.mjs"
+      ],
+      "notes": "공유 재고 상세 의미는 사용자가 추가한 명시 요구사항. 원본의 같은 구현 방식은 미확인이다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "SP-05",
+      "module": "Smart Product",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "이용일/유효기간·시간대·현지 시간대·예약 마감 조건을 적용하고 경계일·자정·일광절약시간의 가용성을 설명한다.",
+      "sourceRefs": [
+        "F101",
+        "F102",
+        "FE2605",
+        "FE2606"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "partial",
+      "code": [
+        "lib/selling.ts",
+        "lib/selling-types.ts",
+        "components/selling-admin.tsx",
+        "components/selling-checkout.tsx"
+      ],
+      "tests": [
+        "scripts/verify-selling.mjs"
+      ],
+      "notes": "현재 한국 날짜 안의 시작/종료 시간과 지난 시간 차단만 지원한다. 복수일 이용·상품별 timezone·예약 cutoff 없음.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "SP-06",
+      "module": "Smart Product",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "패키지별 Confirmation Type·Redeem method·Transfer Service를 설정하고 예약/문서/이용 처리에 반영한다.",
+      "sourceRefs": [
+        "F098",
+        "F101"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "원본 선택 필드가 관찰됐지만 전체 선택지와 서버 처리 의미는 미확인이다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "SP-07",
+      "module": "Smart Product",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "예약 제한·확정 방식·취소 규칙을 버전 있는 구조 데이터로 관리하고 견적·동의·취소 비용 계산에 고정한다.",
+      "sourceRefs": [
+        "F102",
+        "F103"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "partial",
+      "code": [
+        "lib/catalog.ts",
+        "lib/booking-logic.ts",
+        "lib/commerce.ts",
+        "components/commerce-admin.tsx"
+      ],
+      "tests": [],
+      "notes": "정책은 현재 자유 텍스트다. 자동 취소료 계산/시간 구간·한도는 없다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "SP-08",
+      "module": "Smart Product",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "AddOn을 가격·수량·적용 대상·재고 영향과 함께 설정하고 예약 합계/명세에 반영한다.",
+      "sourceRefs": [
+        "F103"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "원본 AddOn 탭 존재만 확인. 실제 계산·동기화·재고 조건은 발견 과제로 남긴다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "SP-09",
+      "module": "Smart Product",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "SKU custom name·연령·remarks·언어·duration 등 서비스 상세와 예약 입력 조건을 저장하고 사용자와 OP에게 맞는 정보를 제공한다.",
+      "sourceRefs": [
+        "F103"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "partial",
+      "code": [
+        "lib/selling-types.ts",
+        "lib/selling.ts",
+        "lib/selling-types.ts",
+        "components/selling-admin.tsx",
+        "components/selling-checkout.tsx"
+      ],
+      "tests": [],
+      "notes": "이름/설명/언어/픽업과 아동 나이는 있으나 나머지 사용자 정의 서비스 필드가 없다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "SP-10",
+      "module": "Smart Product",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "SKU의 Supplier Connect·Order Notification·Automation 설정을 실제 공급사/알림 작업과 연결하고 실패/불명 상태를 추적한다.",
+      "sourceRefs": [
+        "F103"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "unverified",
+      "code": [],
+      "tests": [],
+      "notes": "탭은 관찰됐지만 조건·실행 의미가 미확인. JHT 대응 모듈도 없으며 외부 연동을 미완료로 유지한다.",
+      "externalDependencies": [
+        "supplier API contract",
+        "notification provider"
+      ],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "SP-11",
+      "module": "Smart Product",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "상품/패키지/SKU/미디어 설명의 언어 버전을 관리하고 원문 변경으로 지난 번역을 최신 번역처럼 공개하지 않는다.",
+      "sourceRefs": [
+        "F105",
+        "USER-FIVE-LANGUAGES"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "partial",
+      "code": [
+        "lib/translations.ts",
+        "lib/translation-fields.ts",
+        "components/translation-editor.tsx"
+      ],
+      "tests": [
+        "scripts/verify-i18n.mjs",
+        "scripts/verify-tenancy-settlements.mjs"
+      ],
+      "notes": "요청한 5개 외국어의 수동 검토 공개와 AI adapter 있음. 실제 AI는 미연결. 원본 전체 언어별 내용/정책의 완전성은 미검증.",
+      "externalDependencies": [
+        "OpenAI key/model approval for live AI"
+      ],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "SP-12",
+      "module": "Smart Product",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "상품별 픽업/귀환·일정·이용 지침을 옵션 상세와 구분해 보존하고 예약 시점의 서비스 상세를 문서에 고정한다.",
+      "sourceRefs": [
+        "F103",
+        "F104",
+        "FE2605",
+        "FE2606"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "partial",
+      "code": [
+        "lib/catalog.ts",
+        "lib/selling-types.ts",
+        "components/product-details.tsx",
+        "lib/reservation-pdf.ts"
+      ],
+      "tests": [],
+      "notes": "현재 단일 serviceDate와 pickup 자유 텍스트. 구조화 return time·다일 itinerary·사용 지침 구획 미지원.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "SP-13",
+      "module": "Smart Product",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "원본 AI Order 진입의 입력·출력·허용 실행 범위를 추가 관찰해 계약을 확정하고 검토/접수 흐름을 구현·검증한다.",
+      "sourceRefs": [
+        "F093",
+        "F094"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "unverified",
+      "code": [],
+      "tests": [],
+      "notes": "현재 근거는 AI Order 버튼 존재뿐이다. 입력 추출·자동 예약 등 구체 동작을 추측하지 않는다. JHT의 기본 B2B 상담 챗봇을 같은 기능으로 세지 않는다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "BOOK-01",
+      "module": "Bookings",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "프론트 예약 접수를 서버 견적·중복 방지 키로 저장하고 어드민에서 같은 예약번호·옵션·인원·금액을 조회한다.",
+      "sourceRefs": [
+        "FE2610",
+        "FE2611",
+        "F064",
+        "F074"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "implemented",
+      "code": [
+        "lib/service.ts",
+        "lib/reservation-workflow.ts",
+        "app/partner-desk.tsx"
+      ],
+      "tests": [
+        "scripts/verify-booking.mjs",
+        "scripts/verify-selling.mjs"
+      ],
+      "notes": "원본 인증 이후 접수 결과는 관찰되지 않았으며 JHT 첫 연결 흐름의 검증이다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "BOOK-02",
+      "module": "Bookings",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "사용자가 보낸 가격/업체/역할을 신뢰하지 않고 가격·환율·정책·소속을 서버에서 결정해 만료 있는 견적과 예약 스냅샷으로 고정한다.",
+      "sourceRefs": [
+        "FE2609",
+        "FE2610",
+        "F100"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "implemented",
+      "code": [
+        "lib/service.ts",
+        "lib/commerce.ts",
+        "lib/partners.ts"
+      ],
+      "tests": [
+        "scripts/verify-booking.mjs",
+        "scripts/verify-commerce.mjs",
+        "scripts/verify-tenancy-settlements.mjs"
+      ],
+      "notes": "보호 규칙과 10분 만료는 JHT 독립 설계다. 원본과 같은 TTL이라고 주장하지 않는다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "BOOK-03",
+      "module": "Bookings",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "예약 목록을 예약일/서비스일·상태·상품군·업체/공급사·담당·결제/배정·여행자/태그 조건으로 필터하고 전체 결과를 페이지 이동한다.",
+      "sourceRefs": [
+        "F064",
+        "F067",
+        "F068",
+        "F069",
+        "F070",
+        "F071",
+        "F072",
+        "F073",
+        "F082",
+        "F005",
+        "F086",
+        "F136",
+        "F140"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "partial",
+      "code": [
+        "lib/service.ts",
+        "lib/reservation-workflow.ts",
+        "app/partner-desk.tsx"
+      ],
+      "tests": [
+        "scripts/verify-tenancy-settlements.mjs"
+      ],
+      "notes": "50개 페이지와 텍스트/상태 검색 있음. 나머지 고급 필터와 운영 분류는 없다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "BOOK-04",
+      "module": "Bookings",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "예약 상세에서 주문·여정·Agent/Supplier·여행자/항공·금액·문서·이력과 각 갱신 상태를 확인한다.",
+      "sourceRefs": [
+        "F097",
+        "F100"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "partial",
+      "code": [
+        "lib/service.ts",
+        "lib/reservation-workflow.ts",
+        "app/partner-desk.tsx",
+        "components/booking-status.tsx"
+      ],
+      "tests": [
+        "scripts/verify-reservation-status.mjs",
+        "scripts/verify-documents.mjs"
+      ],
+      "notes": "기본 예약·스냅샷·상태 이력·문서는 있으나 공급사/항공·개별 여행자·원가/배정 등 공백이 있다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "BOOK-05",
+      "module": "Bookings",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "권한 있는 운영자가 확정·반려·취소를 버전/중복 검사와 사유·처리자 이력으로 처리하고 프론트 상태와 재고 점유에 반영한다.",
+      "sourceRefs": [
+        "F064",
+        "F138",
+        "F081",
+        "F084",
+        "USER-RESERVATION-STATUS"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "implemented",
+      "code": [
+        "lib/reservation-workflow.ts",
+        "lib/reservation-status.ts",
+        "components/booking-status.tsx"
+      ],
+      "tests": [
+        "scripts/verify-reservation-status.mjs"
+      ],
+      "notes": "서비스 완료·변경 요청·취소 요청은 SB-01/BOOK-06/BOOK-07에서 별도 평가한다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "BOOK-06",
+      "module": "Bookings",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "예약 변경 요청·담당자 검토·고객 동의·가격/재고 재검증·개정 확정/거절·문서 갱신을 원본 예약 이력으로 연결한다.",
+      "sourceRefs": [
+        "F137",
+        "F082",
+        "F100"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "메신저/일반 문의는 구조화 예약 개정 기능으로 세지 않는다. 원본 변경 저장/금액 재계산 결과도 미검증이다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "BOOK-07",
+      "module": "Bookings",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "파트너 취소 요청을 별도 상태로 접수하고 OP가 조건·취소료·공급사 결과를 검토해 승인/거절하며 재고와 청구를 일관되게 조정한다.",
+      "sourceRefs": [
+        "F083",
+        "F138",
+        "F102"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "현재 관리자 직접 취소는 있지만 파트너 요청·취소료/부분 취소·거절 흐름은 없다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "BOOK-08",
+      "module": "Bookings",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "예약별 및 전체 Email/Export/Settlement/WeChat 로그를 필터하고 원인·문서 버전·재시도·불명 결과를 조회한다.",
+      "sourceRefs": [
+        "F075",
+        "F076",
+        "F077",
+        "F078"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "partial",
+      "code": [
+        "lib/reservation-mail.ts",
+        "components/reservation-documents.tsx",
+        "lib/settlements.ts"
+      ],
+      "tests": [
+        "scripts/verify-documents.mjs",
+        "scripts/verify-mail-bridge.mjs"
+      ],
+      "notes": "예약별 이메일 작업과 수납 원장 일부만 있다. 전체 로그·export job·WeChat은 없다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "BOOK-09",
+      "module": "Bookings",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "White-label 주문/설정/가져오기를 외부 주문 ID·채널·상품 매핑으로 처리하고 중복 접수·잘못된 소속·오류를 격리한다.",
+      "sourceRefs": [
+        "F106",
+        "F107",
+        "F108",
+        "F109",
+        "F099"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "원본 메뉴·가져오기 화면만 관찰됐으며 계약·실제 처리 형식 미확인이다.",
+      "externalDependencies": [
+        "white-label partner/export contract"
+      ],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "BOOK-10",
+      "module": "Bookings",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "과거 예약 조회의 기간·보관/아카이브 범위를 정의하고 운영 예약과 같은 권한·상태·문서 참조로 누락 없이 검색한다.",
+      "sourceRefs": [
+        "F079"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "partial",
+      "code": [
+        "lib/service.ts",
+        "app/partner-desk.tsx"
+      ],
+      "tests": [
+        "scripts/verify-tenancy-settlements.mjs"
+      ],
+      "notes": "전체 예약 페이지 조회는 있으나 별도 과거/아카이브 조회·기간 필터·보관 정책은 없다. 원본 History Bookings의 실제 데이터 분할/보관 의미도 미확인이다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "SB-01",
+      "module": "Smart Bookings",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "서비스 완료·No Show와 취소를 구분하고 완료 처리의 권한·근거·되돌림 이력을 조회한다.",
+      "sourceRefs": [
+        "F085",
+        "F139",
+        "F082"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "현재 상태는 REQUESTED/CONFIRMED/REJECTED/CANCELLED뿐이다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "SB-02",
+      "module": "Smart Bookings",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "예약별 담당 OP·운영 메모·표식·보류/다음 조치·기한을 저장하고 미처리 큐에 표시한다.",
+      "sourceRefs": [
+        "F082",
+        "F100"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "원본 Operation and Mark·Pending·Operated by는 관찰됨. SLA/기한은 새 운영 규칙으로 추가 확정이 필요하다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "SB-03",
+      "module": "Smart Bookings",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "상품별 필요한 여행자 명세·항공편·공항 방향·주소·연락처·여정/귀환 정보를 검증하고 OP 상세와 배정에 전달한다.",
+      "sourceRefs": [
+        "F100",
+        "FE2606",
+        "FE2607",
+        "FE2608"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "partial",
+      "code": [
+        "components/checkout.tsx",
+        "components/selling-checkout.tsx",
+        "lib/booking-logic.ts"
+      ],
+      "tests": [
+        "scripts/verify-booking.mjs"
+      ],
+      "notes": "현재 대표 연락처·인원/수하물·메모만 있다. 개별 여행자/항공/주소 서비스권역 미지원.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "SB-04",
+      "module": "Smart Bookings",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "정보 미완성·원가 이하·초과 판매·미배정·미동기화·변경 여부 같은 예외를 근거와 함께 필터하고 담당자가 해결한다.",
+      "sourceRefs": [
+        "F082"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "원본 체크박스 존재가 서버 검사의 실제 의미를 확정하지 않는다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "SB-05",
+      "module": "Smart Bookings",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "공급사 주문번호·수락/거절·확정 근거·담당·매입 조건을 예약과 독립적으로 기록하고 미확인 예약을 자동 확정하지 않는다.",
+      "sourceRefs": [
+        "F082",
+        "F100"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "현재 운영자 확정 클릭은 있지만 공급사 발주/회신 모델은 없다.",
+      "externalDependencies": [
+        "supplier booking workflow or API"
+      ],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "SB-06",
+      "module": "Smart Bookings",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "선택한 예약 검색 결과를 권한별 템플릿·필드·언어로 내보내고 생성 작업·완료/실패·다운로드 이력을 조회한다.",
+      "sourceRefs": [
+        "F082",
+        "F076",
+        "F051"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "정산 CSV는 FIN-05의 기능이며 일반 예약/배정 export와 같지 않다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "BUF-01",
+      "module": "Order Buffer",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "Ctrip Transfer API 주문을 채널/외부 ID/SKU 매핑으로 수신·조회·접수하고 오류와 중복을 구분한다.",
+      "sourceRefs": [
+        "F007"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "원본 화면 관찰만 있고 실제 API 계약/콜백/시험 계정 없음.",
+      "externalDependencies": [
+        "Ctrip API contract",
+        "credentials",
+        "test account"
+      ],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "BUF-02",
+      "module": "Order Buffer",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "Ctrip Transfer VBK 주문을 관련 채널 계약에 맞춰 조회·가져오고 원본 ID 및 처리 상태를 추적한다.",
+      "sourceRefs": [
+        "F010"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "원본 화면만 관찰. VBK의 실제 처리 의미는 계약 확인 필요.",
+      "externalDependencies": [
+        "Ctrip VBK contract",
+        "credentials"
+      ],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "BUF-03",
+      "module": "Order Buffer",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "Fliggy Transfer API 주문과 Invoice Application을 외부 참조로 연결해 오류·중복·회신 상태를 대사한다.",
+      "sourceRefs": [
+        "F011",
+        "F114"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "화면/탭 관찰이며 실제 주문·인보이스 API 결과는 미확인.",
+      "externalDependencies": [
+        "Fliggy API contract",
+        "credentials"
+      ],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "BUF-04",
+      "module": "Order Buffer",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "Douyin Trip/Calendar Ticket 및 과거 선판매 가져오기를 검증·중복 방지하고 가져오기 이력으로 추적한다.",
+      "sourceRefs": [
+        "F012",
+        "F115",
+        "F126",
+        "F127"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "메뉴·탭·가져오기 양식 관찰만 확인.",
+      "externalDependencies": [
+        "Douyin API/export contract",
+        "credentials"
+      ],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "BUF-05",
+      "module": "Order Buffer",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "RedNote Trip 주문을 연결 채널·외부 주문번호·상태·통합 오류로 조회하고 정합성 있게 접수한다.",
+      "sourceRefs": [
+        "F013"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "실제 API 계약/시험 수신 결과는 미확인.",
+      "externalDependencies": [
+        "RedNote API contract",
+        "credentials"
+      ],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "BUF-06",
+      "module": "Order Buffer",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "외부 주문 작업의 성공/실패/결과 불명을 분리하고 대사 후 권한 있는 수동 해결·재처리를 중복 없이 수행한다.",
+      "sourceRefs": [
+        "F007",
+        "F011",
+        "F012",
+        "F013"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "unverified",
+      "code": [],
+      "tests": [],
+      "notes": "오류 열·Actions 존재는 확인됐지만 원본 재시도·불명 처리 정책은 미확인. 이 수용 조건은 독립 목표 규칙이며 미완료로 유지한다.",
+      "externalDependencies": [
+        "channel status/reconciliation API"
+      ],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "DISP-01",
+      "module": "Order Assignment",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "차량·기사·가이드·공급사를 자원 ID·정원·언어·가용 시간·활성 상태로 관리한다.",
+      "sourceRefs": [
+        "F006",
+        "F145"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "배정 양식의 자원 선택은 관찰됨. 자원 마스터의 전체 필드·가용성 정책은 추가 확인 필요.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "DISP-02",
+      "module": "Order Assignment",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "상품/서비스 날짜로 배정 대상 예약을 조회하고 성인/아동/유아 및 추가 연령·실제 여행자 수를 주문 수와 구분해 합산한다.",
+      "sourceRefs": [
+        "F006",
+        "F066"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "그룹 판매를 1명으로 합산하지 않는 기준은 원본 UI 안내에도 존재한다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "DISP-03",
+      "module": "Order Assignment",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "예약을 개별·일괄 선택해 배정 미리보기·확정·해제·대체하고 최신 예약/자원 버전을 검사한다.",
+      "sourceRefs": [
+        "F006",
+        "F145"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "원본 Bulk assign·Assign 양식 관찰. 미리보기·CAS·해제 원자성은 독립 목표 검증 조건이다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "DISP-04",
+      "module": "Order Assignment",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "배정 시 좌석/수하물 용량과 겹치는 자원 시간·준비/이동 구간 충돌을 검출하고 병렬 배정의 중복 점유를 차단한다.",
+      "sourceRefs": [
+        "F006",
+        "F145"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "unverified",
+      "code": [],
+      "tests": [],
+      "notes": "원본 충돌 검사 결과는 미관찰. JHT 새 구현에 필요한 독립 보호 규칙이며 구현도 아직 없다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "DISP-05",
+      "module": "Order Assignment",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "날짜·태그 그룹/1~6단계·배정/주문 상태·공급사/가이드로 배차 통계를 조회하고 주간 이동 시 인원 합계를 유지한다.",
+      "sourceRefs": [
+        "F066",
+        "F087",
+        "F088",
+        "F089"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "DISP-06",
+      "module": "Order Assignment",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "일자별 배차 비고·배정 변경/전달 이력을 저장하고 해당 업무 접근 권한으로 조회한다.",
+      "sourceRefs": [
+        "F090",
+        "F145"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "일자 비고 양식은 관찰. 전달·버전 추적의 전체 의미는 독립 목표 설계다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "RED-01",
+      "module": "Redeem",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "confirmation No.로 이용 대상을 찾고 상품·SKU/수량·좌석·회차·기발행/기검표 수를 확인한다.",
+      "sourceRefs": [
+        "F065",
+        "F080"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "RED-02",
+      "module": "Redeem",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "권한·유효기간·남은 사용 수량을 검사해 이용 확정하고 중복/병렬 검표를 차단하며 결과를 예약/문서에 반영한다.",
+      "sourceRefs": [
+        "F065",
+        "F080"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "Confirm 실행·유효성/되돌림 정책은 원본 미검증. 보호 규칙은 독립 수용 기준이다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "RED-03",
+      "module": "Redeem",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "검표 기록을 주문·상품·업체·기간·상태로 조회하고 마지막 사용·스캔/조회 시각과 처리자를 추적한다.",
+      "sourceRefs": [
+        "F080"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "TRANS-01",
+      "module": "Transfer management",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "채널/판매처의 차량 모델과 내부 차량/SKU 모델을 명시적으로 매핑하고 잘못된 참조를 차단한다.",
+      "sourceRefs": [
+        "F008"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "원본 매핑 화면만 관찰. 실제 채널 모델 목록·규격은 미확인.",
+      "externalDependencies": [
+        "channel vehicle model contract"
+      ],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "TRANS-02",
+      "module": "Transfer management",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "운송 규칙의 시간대·요금/무료 조건·기사/배정 언어·추가서비스 조건을 저장하고 SKU 연결 수와 버전을 관리한다.",
+      "sourceRefs": [
+        "F014",
+        "F123"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "원본 All day/Specify Timeslot, Charge/No charge 등 양식은 확인, 저장/견적 적용 미검증.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "TRANS-03",
+      "module": "Transfer management",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "공항 방향·공항 코드·주소/서비스 지역·차량 정원·수하물·야간/지역 추가요금으로 서버 견적을 계산하고 예외를 명시한다.",
+      "sourceRefs": [
+        "F123",
+        "FE2606",
+        "FE2607",
+        "FE2608",
+        "FE2609",
+        "FE2610"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "partial",
+      "code": [
+        "lib/booking-logic.ts",
+        "lib/selling.ts",
+        "components/checkout.tsx"
+      ],
+      "tests": [
+        "scripts/verify-booking.mjs"
+      ],
+      "notes": "정원/수하물과 날짜 요금만 있음. 실제 지오코딩·권역·요금 규칙·주소 경고 차단 의미는 원본도 미확인.",
+      "externalDependencies": [
+        "geocoding or approved region dataset if required"
+      ],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "TRANS-04",
+      "module": "Transfer management",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "운송 견적 요청/응답 로그를 채널·공항·이용 시간·요청 기간·서비스 유형으로 조회하되 비밀값/민감 원문을 보호한다.",
+      "sourceRefs": [
+        "F015"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "원본 Request body/Response body/Log 열 관찰. 원문을 무조건 저장하는 방식은 복제하지 않는다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "SUP-01",
+      "module": "Supplier",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "공급사 ID·명칭·연락·정산 통화/방법·활성 상태를 등록·수정·검색하고 상품/예약과 참조한다.",
+      "sourceRefs": [
+        "F016",
+        "F141"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "SUP-02",
+      "module": "Supplier",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "공급사 API 연결·수락 가능한 주문/상품 범위·자격 상태를 설정하고 안전한 연결 확인 및 비밀값 분리를 제공한다.",
+      "sourceRefs": [
+        "F017"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "원본 Supplier API 메뉴/목록 관찰만 확인. API 사양·자격증명·계약 미확인.",
+      "externalDependencies": [
+        "supplier API contract",
+        "credentials"
+      ],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "SUP-03",
+      "module": "Supplier",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "티켓 발행 묶음을 공급사/리소스/배치/주문번호/업로드일로 관리하고 Available/Issued/All 및 만료 대상을 구분한다.",
+      "sourceRefs": [
+        "F018",
+        "F110",
+        "F111"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "표/탭 관찰만 있음. 티켓 업로드·발행·상태 변경 결과 미검증.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "SUP-04",
+      "module": "Supplier",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "Ticket Availability에서 템플릿/상품 재고·잔여·총 판매·부족/만료 상태를 조회하고 티켓 발행과 재고를 대사한다.",
+      "sourceRefs": [
+        "F019"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "이는 JHT 옵션 수량 재고와 다른 티켓 리소스 모델이다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "SUP-05",
+      "module": "Supplier",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "공급사 Inner API 제품의 외부 ID·내부 상품/SKU 매핑·Active/Inactive 상태를 유지하고 검색·확장 조회한다.",
+      "sourceRefs": [
+        "F020",
+        "F112"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "외부 제품의 실제 조회/반영은 별도 API 의존.",
+      "externalDependencies": [
+        "supplier Inner API product contract"
+      ],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "SUP-06",
+      "module": "Supplier",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "공급사 동기화 이벤트의 종류·확정/작업 상태·상품/SKU·통지/처리 시각·담당자를 조회하고 중복/실패를 대사한다.",
+      "sourceRefs": [
+        "F021"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "원본 작업 상태 코드와 재처리 의미는 미확인.",
+      "externalDependencies": [
+        "supplier event/callback contract"
+      ],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "AGENT-01",
+      "module": "Agent",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "여행사가 가입 신청하고 운영자가 승인/반려/중지하며 승인 전 예약을 차단하고 최초 신청자를 Master로 활성화한다.",
+      "sourceRefs": [
+        "F022",
+        "F124",
+        "USER-AGENCY-APPROVAL"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "implemented",
+      "code": [
+        "lib/partners.ts",
+        "components/partner-accounts.tsx"
+      ],
+      "tests": [
+        "scripts/verify-tenancy-settlements.mjs"
+      ],
+      "notes": "원본 등록/업체 UI와 사용자 승인 요구를 연결한 독립 구현. 원본 최초 Master 자동 부여 결과는 미검증.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "AGENT-02",
+      "module": "Agent",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "Master가 이메일/일회용 초대로 Sub 최대 20개를 관리하고 수락·중지·재활성·만료·링크 재생성을 처리한다.",
+      "sourceRefs": [
+        "F022",
+        "F026",
+        "USER-MASTER-SUB-20"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "implemented",
+      "code": [
+        "lib/partners.ts",
+        "components/partner-accounts.tsx"
+      ],
+      "tests": [
+        "scripts/verify-tenancy-settlements.mjs"
+      ],
+      "notes": "20개 한도는 사용자 명시 요구이며 원본 서버 한도 시험은 수행하지 않았다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "AGENT-03",
+      "module": "Agent",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "Master는 소속 업체 전체, Sub는 본인 예약만 조회하며 상세·PDF·정산/CSV·상담에 같은 범위를 적용한다.",
+      "sourceRefs": [
+        "F022",
+        "F026",
+        "USER-MASTER-SUB-20"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "implemented",
+      "code": [
+        "lib/partners.ts",
+        "lib/service.ts",
+        "lib/reservation-documents.ts",
+        "lib/settlements.ts"
+      ],
+      "tests": [
+        "scripts/verify-tenancy-settlements.mjs"
+      ],
+      "notes": "원본 역할별 서버 범위는 미검증. JHT tenant/subject 검증 근거다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "AGENT-04",
+      "module": "Agent",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "업체 가격 그룹/전용 요금·멤버·상태·통화를 관리하고 가격 일괄 적용 및 서버 견적 우선순위를 일관되게 반영한다.",
+      "sourceRefs": [
+        "F023",
+        "F125"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "일반 상품 프로모션은 업체별 가격 정책을 대체하지 않는다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "AGENT-05",
+      "module": "Agent",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "B2C End User 가격 계획과 B2B 업체 요금 계획을 구분하고 공개 가격/승인 업체 가격의 노출 경계를 유지한다.",
+      "sourceRefs": [
+        "F113"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "B2C 자체 판매 범위는 원본 UI에서 관찰됐지만 현재 포털은 승인 B2B 접수만 지원한다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "AGENT-06",
+      "module": "Agent",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "업체 잔액/입출금 거래를 통화·거래 유형·수납 계정·기간/참조로 조회하고 원장·예약 배분·신용 한도 정책을 구분한다.",
+      "sourceRefs": [
+        "F024",
+        "F025"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "partial",
+      "code": [
+        "lib/settlements.ts",
+        "components/settlement-dashboard.tsx"
+      ],
+      "tests": [
+        "scripts/verify-tenancy-settlements.mjs"
+      ],
+      "notes": "현재 예약별 KRW 수납 원장만 있음. 업체 선불잔액·신용/차감·수납 계정·다중 통화 거래는 없다. 원본 신용 한도 정책도 미확인.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "AGENT-07",
+      "module": "Agent",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "업체/포털 사용자 목록을 업체명·가격 그룹·정산 통화·상태·이름/이메일/등록일로 조회하고 계정 소속을 감사한다.",
+      "sourceRefs": [
+        "F022",
+        "F026"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "partial",
+      "code": [
+        "lib/partners.ts",
+        "components/partner-accounts.tsx"
+      ],
+      "tests": [
+        "scripts/verify-tenancy-settlements.mjs"
+      ],
+      "notes": "기본 승인 업체/Sub 목록은 있으나 가격 그룹·정산 통화·포털 사용자 고급 검색은 없다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "STAT-01",
+      "module": "Statistic",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "주문/수량/청구/순수입/원가/이익/이익률을 정의된 통화·상태·기준 시각으로 집계하고 행 합계와 전체 집계를 대사한다.",
+      "sourceRefs": [
+        "F027",
+        "F092"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "원본 UI는 미결제/결제 시간 초과 제외 안내가 있으나 전체 산식과 binding 처리는 미확인. 정산 미수 요약과 구분한다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "STAT-02",
+      "module": "Statistic",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "통계를 예약/서비스/결제/거래 시각·상품/업체/공급사/직원/태그·정산 상태로 필터하고 결과를 내보낸다.",
+      "sourceRefs": [
+        "F027",
+        "F092"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "STAT-03",
+      "module": "Statistic",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "상품을 다중 선택해 여행자 수를 주간/월간·이용일 기준으로 표시하고 취소/그룹/중복 합산 규칙을 적용한다.",
+      "sourceRefs": [
+        "F028",
+        "F142",
+        "F143"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "원본 뷰 전환은 관찰, 실제 집계 결과/정책은 미검증.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "STAT-04",
+      "module": "Statistic",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "과거 주문 통계를 운영 조회와 구분해 같은 필터·산식·권한으로 재현하고 기준 기간을 명시한다.",
+      "sourceRefs": [
+        "F029"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "FIN-01",
+      "module": "Finance",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "확정 시 확정서·인보이스 PDF를 발급하고 어드민/파트너가 권한에 맞게 같은 저장 원본과 문서 버전을 내려받는다.",
+      "sourceRefs": [
+        "F046",
+        "F100",
+        "USER-PDF-INVOICE"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "implemented",
+      "code": [
+        "lib/reservation-documents.ts",
+        "lib/reservation-pdf.ts",
+        "components/reservation-documents.tsx"
+      ],
+      "tests": [
+        "scripts/verify-documents.mjs",
+        "scripts/verify-tenancy-settlements.mjs"
+      ],
+      "notes": "원본 PDF 생성 결과는 미검증. JHT PDF 4종/9쪽 렌더링과 동일 원본 검증 근거다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "FIN-02",
+      "module": "Finance",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "운영자가 실제 확인한 입금을 예약별로 금액/일자/방법/참조와 기록하고 중복·초과 수납 및 잔액이 음수가 되는 정정을 차단한다.",
+      "sourceRefs": [
+        "F025",
+        "F030",
+        "USER-SETTLEMENT-DASHBOARD"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "implemented",
+      "code": [
+        "lib/settlements.ts",
+        "components/settlement-dashboard.tsx"
+      ],
+      "tests": [
+        "scripts/verify-tenancy-settlements.mjs"
+      ],
+      "notes": "현금 이동을 실행하지 않는 수동 원장 계약이다. 입금 자동 확인은 포함하지 않는다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "FIN-03",
+      "module": "Finance",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "운영자가 확인한 환급을 기수납 한도 안에서 기록하고 원본·사유 있는 정정 이력과 순수납/환급 대기를 대사한다.",
+      "sourceRefs": [
+        "F025",
+        "F030",
+        "USER-SETTLEMENT-DASHBOARD"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "implemented",
+      "code": [
+        "lib/settlements.ts",
+        "components/settlement-dashboard.tsx"
+      ],
+      "tests": [
+        "scripts/verify-tenancy-settlements.mjs"
+      ],
+      "notes": "실제 환불/송금은 실행하지 않는다. 취소료 청구 조정은 FIN-04에서 별도 평가한다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "FIN-04",
+      "module": "Finance",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "부분 변경/취소·취소료·수수료·대변/추가 청구를 원본 인보이스와 분리한 조정 원장으로 보존하고 청구/수납 잔액에 반영한다.",
+      "sourceRefs": [
+        "F030",
+        "F100",
+        "F102"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "현재 확정 외 상태는 청구 0으로 계산한다. 원본 부분 취소/수수료의 상세 산식은 미확인이다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "FIN-05",
+      "module": "Finance",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "업체·기간·예약 상태·수납 상태·정산 통화/예정일·계정으로 청구/수납/미수/환급·인보이스를 조회하고 권한별 CSV로 내보낸다.",
+      "sourceRefs": [
+        "F030",
+        "F025",
+        "USER-SETTLEMENT-DASHBOARD"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "partial",
+      "code": [
+        "lib/settlements.ts",
+        "components/settlement-dashboard.tsx"
+      ],
+      "tests": [
+        "scripts/verify-tenancy-settlements.mjs"
+      ],
+      "notes": "현재 서비스일·업체·수납 상태, KRW, SQL 전체 합계·50개 페이지·CSV 1만 건. 나머지 필터/다중 통화 없음.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "FIN-06",
+      "module": "Finance",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "공급사 매입·지급/대사·업체/공급사 정산 상태와 결제 계정/게이트웨이 결과를 판매 수납과 분리한다.",
+      "sourceRefs": [
+        "F030",
+        "F043",
+        "F027"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "매입/마진·공급사 지급·실결제 모두 미구현. 설정이나 모의 성공을 실결제 완료로 세지 않는다.",
+      "externalDependencies": [
+        "supplier settlement agreement",
+        "payment provider contract",
+        "credentials"
+      ],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "PAGE-01",
+      "module": "Page Management",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "웹 페이지의 섹션·배너·추천상품·콘텐츠/링크·노출 순서를 관리하고 공개 사이트에 반영한다.",
+      "sourceRefs": [
+        "F032",
+        "F040"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "원본 Web Page 화면이 관찰됐지만 전체 편집 구성/저장 결과는 미검증이다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "PAGE-02",
+      "module": "Page Management",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "모바일 페이지 구성/노출을 별도로 관리하고 작은 화면에서도 같은 상품/예약 데이터와 필수 입력을 유지한다.",
+      "sourceRefs": [
+        "F031",
+        "F091"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "partial",
+      "code": [
+        "app/partner-desk.tsx",
+        "app/globals.css"
+      ],
+      "tests": [],
+      "notes": "반응형 UI는 있으나 모바일 CMS 구성/공개 버전은 없다. 브라우저 모바일 기능 동등성 검증도 미완료.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "PAGE-03",
+      "module": "Page Management",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "페이지와 상품 콘텐츠를 저장·미리보기·발행 상태로 구분하고 검토 중 변경이 기존 공개 버전에 섞이지 않게 한다.",
+      "sourceRefs": [
+        "F031",
+        "F032",
+        "F040",
+        "F104"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "partial",
+      "code": [
+        "lib/commerce.ts",
+        "components/commerce-admin.tsx"
+      ],
+      "tests": [
+        "scripts/verify-commerce.mjs"
+      ],
+      "notes": "상품 상태는 있지만 현재 공개 상품 편집은 바로 반영된다. 사이트 CMS/별도 published revision이 없다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "MKT-01",
+      "module": "Marketing",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "쿠폰의 정액/정률·대상·유효기간·코드 규칙·사용/잔여 한도·상태를 등록하고 언어별 설명을 관리한다.",
+      "sourceRefs": [
+        "F033",
+        "F034"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "partial",
+      "code": [
+        "lib/commerce.ts",
+        "components/commerce-admin.tsx"
+      ],
+      "tests": [
+        "scripts/verify-commerce.mjs"
+      ],
+      "notes": "정액/정률 자동 프로모션은 있으나 쿠폰 코드/발급·사용 한도 모델은 없다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "MKT-02",
+      "module": "Marketing",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "견적/예약에서 쿠폰을 검증·원자적으로 사용/해제하고 중복·한도 초과·취소/재시도에 일관된 할인/사용량을 유지한다.",
+      "sourceRefs": [
+        "F033",
+        "F034",
+        "F035"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "쿠폰 UI는 관찰했으나 원본 사용/취소 서버 정책은 미확인. 보호 규칙은 독립 수용 기준이다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "MKT-03",
+      "module": "Marketing",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "쿠폰 사용 기록을 시간·코드·고객·할인·주문으로 조회하고 예약 할인 및 잔여 수량과 대사한다.",
+      "sourceRefs": [
+        "F035"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "MKT-04",
+      "module": "Marketing",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "제휴자/추천 계정·상태·프로모션 코드·그룹·연결 고객/주문·매출/보상을 관리하고 권한별 조회한다.",
+      "sourceRefs": [
+        "F036"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "MKT-05",
+      "module": "Marketing",
+      "surfaces": [
+        "admin"
+      ],
+      "acceptance": "제휴 수수료 그룹·멤버·적용 규칙·발생/정산 이력을 예약/금액 스냅샷과 연결한다.",
+      "sourceRefs": [
+        "F037",
+        "F036"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "원본 수수료 생성/정산 산식은 미검증이다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "ACC-01",
+      "module": "Account",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "내부 직원 계정을 이름/이메일/역할/활성 상태로 관리하고 계정 중지·역할 변경을 서버 요청 권한에 즉시 반영한다.",
+      "sourceRefs": [
+        "F038",
+        "F128"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "partial",
+      "code": [
+        "lib/access.ts",
+        "app/chatgpt-auth.ts"
+      ],
+      "tests": [
+        "scripts/verify-tenancy-settlements.mjs"
+      ],
+      "notes": "플랫폼 subject admin allowlist만 있음. 직원 마스터/UI·역할별 활성 상태 관리 없음. 원본 비밀번호 UI와 별도 플랫폼 로그인 구조다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "ACC-02",
+      "module": "Account",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "상품·OP·배정·재무·내보내기·발송·설정 권한을 역할별로 관리하고 모든 API·문서·미디어에 동일하게 검사한다.",
+      "sourceRefs": [
+        "F039",
+        "F129"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "partial",
+      "code": [
+        "lib/access.ts",
+        "lib/service.ts",
+        "lib/partners.ts"
+      ],
+      "tests": [
+        "scripts/verify-tenancy-settlements.mjs"
+      ],
+      "notes": "JHT admin와 파트너 Master/Sub 범위는 있으나 직원 기능별 RBAC는 없다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "ACC-03",
+      "module": "Account",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "공급사 역할/계정과 기술지원 접근을 명시적 허용·기간·범위·감사 아래 관리한다.",
+      "sourceRefs": [
+        "F116",
+        "F038",
+        "F128"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "기술지원 활성 버튼/공급사 역할 탭만 관찰. 원본 접근 모델/기간/감사 의미는 미확인이다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "ACC-04",
+      "module": "Account",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "회원 가입·로그인·세션 만료·복구 및 게스트 이메일 인증 경로를 역할/업체 신청과 구분해 제공하고 실패/재시도/보호를 검증한다.",
+      "sourceRefs": [
+        "FE2611",
+        "FE2612",
+        "S-F06",
+        "S-F07"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "partial",
+      "code": [
+        "app/chatgpt-auth.ts",
+        "components/partner-accounts.tsx"
+      ],
+      "tests": [
+        "scripts/verify-tenancy-settlements.mjs"
+      ],
+      "notes": "현재 Sites 플랫폼 로그인+업체 신청. 원본 계정/비밀번호/이미지 코드·게스트 OTP/복구는 지원하지 않는다. 플랫폼 인증 대체가 허용되는 계약인지 별도 명시 필요.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "SYS-01",
+      "module": "System Setting",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "운영 언어·기준 통화/표시 환율·서비스 현지 시간대·표시 형식/전역 설정을 관리하고 예약 원본 금액·시각과 분리한다.",
+      "sourceRefs": [
+        "F042",
+        "F044",
+        "F135",
+        "FE2601"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "partial",
+      "code": [
+        "lib/i18n-data.ts",
+        "components/i18n.tsx",
+        "lib/commerce.ts"
+      ],
+      "tests": [
+        "scripts/verify-i18n.mjs",
+        "scripts/verify-commerce.mjs"
+      ],
+      "notes": "사용자 요청 6개 UI 언어, 9개 요금 통화와 KRW 정산. 원본 13개 언어/38개 통화 메뉴는 전체 번역·결제 지원 검증이 아니다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "SYS-02",
+      "module": "System Setting",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "사이트 도메인/제목·로고·favicon·슬로건·저작권·인증·서비스 연락처/연락 채널을 저장하고 웹/모바일에 반영한다.",
+      "sourceRefs": [
+        "F040",
+        "F091"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "JHT 브랜드는 소스 고정이며 운영 설정 UI가 없다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "SYS-03",
+      "module": "System Setting",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "공지의 콘텐츠·노출 기간·활성/중지·대상을 관리하고 공개/승인 사용자에게 적절히 노출한다.",
+      "sourceRefs": [
+        "F041",
+        "F117"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "원본 Enabled/Disabled 탭은 관찰, 일정/대상 정책 전체는 미확인이다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "SYS-04",
+      "module": "System Setting",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "이메일 발송 계정/서비스·템플릿·수신 대상·발송 ID·재시도/불명 대사를 설정하고 실제 성공을 제공자 결과로 확인한다.",
+      "sourceRefs": [
+        "F045",
+        "F118",
+        "F075"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "partial",
+      "code": [
+        "lib/reservation-mail.ts",
+        "components/document-settings.tsx",
+        "public/mail-bridge/Code.gs"
+      ],
+      "tests": [
+        "scripts/verify-mail-bridge.mjs",
+        "scripts/verify-documents.mjs"
+      ],
+      "notes": "코드와 서명 모의 검증은 있으나 실제 Google 승인·웹 앱 배포·연결 대기.",
+      "externalDependencies": [
+        "Google account approval",
+        "Apps Script deployment",
+        "mail bridge secret"
+      ],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "SYS-05",
+      "module": "System Setting",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "Agent/Customer·Supplier·Internal Finance 대상별 바우처 제목/본문·언어·첨부·템플릿 버전을 관리한다.",
+      "sourceRefs": [
+        "F046",
+        "F047",
+        "F048",
+        "F119",
+        "F120",
+        "F121"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "partial",
+      "code": [
+        "lib/reservation-documents.ts",
+        "lib/reservation-pdf.ts",
+        "components/document-settings.tsx"
+      ],
+      "tests": [
+        "scripts/verify-documents.mjs"
+      ],
+      "notes": "현재 발행사 정보와 고정 PDF 2종만 있음. 대상별 사용자 편집 템플릿/첨부 없음.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "SYS-06",
+      "module": "System Setting",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "예약/공급사 등 내보내기 템플릿의 필드·순서·언어·권한·버전을 설정하고 export job에서 선택한다.",
+      "sourceRefs": [
+        "F051",
+        "F122"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "SYS-07",
+      "module": "System Setting",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "픽업·샌딩·편도 이동·현지 대절별 Welcome Board 템플릿을 관리하고 최신 배정/예약 정보로 생성한다.",
+      "sourceRefs": [
+        "F052",
+        "F053",
+        "F054",
+        "F055"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "원본 경로/메뉴·설정 화면만 관찰. 출력 서식 전체와 실제 발행은 미검증이다.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "SYS-08",
+      "module": "System Setting",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "예약번호 규칙을 관리하되 발급한 번호 불변·고유성·병렬 생성·과거 조회 호환을 유지한다.",
+      "sourceRefs": [
+        "F056"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "partial",
+      "code": [
+        "lib/service.ts"
+      ],
+      "tests": [
+        "scripts/verify-booking.mjs"
+      ],
+      "notes": "현재 JT-날짜-임의식별자 고정 규칙. 사용자 편집/채널별 규칙 없음.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "SYS-09",
+      "module": "System Setting",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "이용약관을 언어/대상·버전·활성 상태로 관리하고 예약/가입 동의 시 적용 버전과 시각을 보존한다.",
+      "sourceRefs": [
+        "F057",
+        "F130"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "partial",
+      "code": [
+        "components/checkout.tsx",
+        "components/selling-checkout.tsx",
+        "lib/service.ts"
+      ],
+      "tests": [],
+      "notes": "예약 정책 동의 UI는 있지만 전역 약관 편집/개정·동의 증적 모델 없음.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "SYS-10",
+      "module": "System Setting",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "운송 서비스 지역을 관리하고 주소/공항/상품·추가요금과 일관된 지역 판정을 제공한다.",
+      "sourceRefs": [
+        "F058",
+        "FE2608"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "원본 지도·주소 판정·경고/차단 의미는 미확인.",
+      "externalDependencies": [
+        "approved service-region data or geocoding"
+      ],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "SYS-11",
+      "module": "System Setting",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "시스템 메시지의 이벤트·수신 대상·열람 상태·권한/보관을 관리한다.",
+      "sourceRefs": [
+        "F059"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "메뉴/화면 관찰만 있어 실제 이벤트·열람 의미는 추가 확인 필요.",
+      "externalDependencies": [],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "SYS-12",
+      "module": "System Setting",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "WeChat Notice 템플릿·예약 이벤트·발송 로그/결과·중복을 연결하고 미연결/실패/불명 상태를 구분한다.",
+      "sourceRefs": [
+        "F049",
+        "F078"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "실제 API·템플릿 승인·수신 결과는 미검증이다.",
+      "externalDependencies": [
+        "WeChat API contract",
+        "approved templates",
+        "credentials"
+      ],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    },
+    {
+      "id": "SYS-13",
+      "module": "System Setting",
+      "surfaces": [
+        "admin",
+        "frontend"
+      ],
+      "acceptance": "WeChat Notice Auth/구독 권한을 수신자·허용 범위·해지 상태와 연결하고 허용된 통지만 발송한다.",
+      "sourceRefs": [
+        "F050"
+      ],
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceTransactionResultVerified": false,
+      "status": "missing",
+      "code": [],
+      "tests": [],
+      "notes": "원본 구독/권한 의미는 UI만 관찰.",
+      "externalDependencies": [
+        "WeChat authorization/subscription contract"
+      ],
+      "retainedInDenominator": true,
+      "releaseAcceptance": null
+    }
+  ],
+  "note": "109 business contracts. UI observation is distinct from source transaction verification. Current code-audit statuses are a baseline, not a certified completion percentage. Subsequent implementation must link a tested deployed release before acceptance promotion."
+}

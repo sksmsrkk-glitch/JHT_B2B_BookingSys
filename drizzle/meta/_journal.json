@@ -57,6 +57,13 @@
       "when": 1795864076993,
       "tag": "0007_wonderful_hellion",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1795867088991,
+      "tag": "0008_silky_terror",
+      "breakpoints": true
     }
   ]
 }

@@ -15,7 +15,10 @@ export async function listProducts(admin=false):Promise<Product[]>{
  const [stored,media,models]=await Promise.all([db().prepare('SELECT id,document,revision FROM products ORDER BY updated_at DESC LIMIT 1000').all<any>(),db().prepare('SELECT id,product_id,kind,name,alt,sort FROM product_media WHERE deleted=0 ORDER BY sort,created_at LIMIT 5000').all<any>(),db().prepare('SELECT product_id,document FROM selling_models LIMIT 1000').all<any>()]);
  const merged=new Map(catalog.map(p=>[p.id,{...p,currency:'KRW',status:'PUBLISHED',demo:true} as Product]));
  for(const r of stored.results)merged.set(r.id,{...JSON.parse(r.document),revision:r.revision});
- return [...merged.values()].filter(p=>admin||p.status==='PUBLISHED').map(p=>{const model=models.results.find(m=>m.product_id===p.id);return {...p,...(model?{sellingModel:admin?JSON.parse(model.document):publicModel(JSON.parse(model.document))}:{}),media:media.results.filter(m=>m.product_id===p.id).map(m=>({id:m.id,url:'/api/media/'+m.id,kind:m.kind,name:m.name,alt:m.alt,sort:m.sort}))};});
+ const modelByProduct=new Map(models.results.map(m=>[m.product_id,m]));
+ const mediaByProduct=new Map<string,NonNullable<Product['media']>>();
+ for(const m of media.results){const items=mediaByProduct.get(m.product_id)??[];items.push({id:m.id,url:'/api/media/'+m.id,kind:m.kind,name:m.name,alt:m.alt,sort:m.sort});mediaByProduct.set(m.product_id,items);}
+ return [...merged.values()].filter(p=>admin||p.status==='PUBLISHED').map(p=>{const model=modelByProduct.get(p.id);return {...p,...(model?{sellingModel:admin?JSON.parse(model.document):publicModel(JSON.parse(model.document))}:{}),media:mediaByProduct.get(p.id)??[]};});
 }
 export async function findProduct(id:string,admin=false):Promise<Product>{
  const stored=await db().prepare('SELECT document,revision FROM products WHERE id=?').bind(id).first<any>();
@@ -57,6 +60,7 @@ export async function edit(input:any,actor:string){
    const count:any=await db().prepare('SELECT (SELECT COUNT(*) FROM product_calendar WHERE product_id=?)+(SELECT COUNT(*) FROM option_calendar WHERE product_id=?) n').bind(id,id).first();if(count.n)throw new AppError('운영일이 등록된 상품의 통화·요금 기준은 변경할 수 없습니다. 새 상품을 생성해 주세요.',409);
   }
   const product:Product={id,title,subtitle:clean(v.subtitle,200),region,category:clean(v.category,80),unit:v.unit,price,currency,status,description,policy,maxPeople:integer(v.maxPeople,1,100,'최대 승객'),maxLuggage:integer(v.maxLuggage,0,100,'최대 수하물'),duration:clean(v.duration,80),includes:strings(v.includes),excludes:strings(v.excludes),meetingPoint:clean(v.meetingPoint,500),videoUrl:videoLink(v.videoUrl),tag:clean(v.tag,40),tone:['navy','green','blue','sand'].includes(v.tone)?v.tone:'navy',revision:(old?.revision??0)+1,demo:!!v.demo};
+  if(old?.source)product.source=old.source;
   const s=db().prepare(`INSERT INTO products(id,document,revision,updated_at) SELECT ?,?,?,? WHERE ${cas} ON CONFLICT(id) DO UPDATE SET document=excluded.document,revision=excluded.revision,updated_at=excluded.updated_at`).bind(id,JSON.stringify(product),product.revision,Date.now(),expected);
   const statements=[s];
   if(!old&&v.sellingModel?.pools?.length&&v.sellingModel?.packages?.length){

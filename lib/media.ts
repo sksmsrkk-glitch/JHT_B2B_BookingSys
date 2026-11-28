@@ -37,7 +37,7 @@ export async function uploadMedia(request:Request){
 export async function readMedia(request:Request,id:string){
  if(!env.DB||!env.BUCKET)return new Response('Unavailable',{status:503});
  const row:any=await env.DB.prepare('SELECT * FROM product_media WHERE id=? AND deleted=0').bind(id).first();if(!row)return new Response('Not found',{status:404});
- const user=await getChatGPTUser(),admin=user&&String(env.ADMIN_EMAILS??'').toLowerCase().split(',').map(x=>x.trim()).includes(user.email.toLowerCase());
+ const user=await getChatGPTUser(),admin=isPlatformAdmin(user);
  try{await findProduct(row.product_id,!!admin)}catch{return new Response('Not found',{status:404});}
  const head=await env.BUCKET.head(row.object_key);if(!head)return new Response('Not found',{status:404});
  const headers:Record<string,string>={'Content-Type':row.mime,'Cache-Control':'private, max-age=300','X-Content-Type-Options':'nosniff','Accept-Ranges':'bytes','Content-Security-Policy':"default-src 'none'"};

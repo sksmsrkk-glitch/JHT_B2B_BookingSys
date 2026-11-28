@@ -1,6 +1,6 @@
 # 데이터 모델
 
-현재 D1 스키마는 `db/schema.ts`와 `drizzle/0000`부터 `0007`까지의 SQL이 기준이다. 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
+현재 D1의 27개 테이블은 `db/schema.ts`와 `drizzle/0000`부터 `0008`까지의 SQL이 기준이다. 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
 
 ```mermaid
 erDiagram
@@ -22,6 +22,9 @@ erDiagram
   PRODUCTS ||--o| SELLING_MODELS : configures
   SELLING_MODELS ||--o{ OPTION_CALENDAR : schedules
   SELLING_MODELS ||--o{ POOL_CALENDAR : shares
+  MIGRATION_JOBS ||--o{ MIGRATION_REFERENCES : maps
+  MIGRATION_JOBS ||--o{ MIGRATION_ASSETS : preserves
+  MIGRATION_REFERENCES }o--|| PRODUCTS : identifies
 ```
 
 위 관계는 논리적인 업무 관계이며 모두 SQL 외래 키로 선언한 것은 아니다. 업무 API와 조건부 트랜잭션에서 무결성을 검사한다.
@@ -52,6 +55,9 @@ erDiagram
 | commerce_audit | 상품·판매 조건·미디어 변경 이력 |
 | inquiries | 담당자 문의·요청 키·상태 |
 | chat_limits | 챗봇·번역 API 요청 제한 |
+| migration_jobs | 원본/계획 R2 키·계획 해시·검증 요약·상태·처리자·판매 버전·등록/되돌림 시각 |
+| migration_references | source/entity/external key 고유·내부 대상 ID·이전 배치 |
+| migration_assets | 미디어 원본 URL·종류·설명·순서·PENDING 상태. 실제 미디어 저장과 구분 |
 
 `agency_id`와 `agent_account_id`는 기존 예약을 위해 nullable로 추가했다. 업체 승인·초대 수락 시 해당 로그인 ID의 기존 미연결 예약만 업체에 연결한다. 다른 업체의 예약을 이전하지 않는다. 조회 시 미연결 기존 예약은 본인 소유 범위만 허용한다.
 

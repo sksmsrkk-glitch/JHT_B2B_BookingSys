@@ -36,6 +36,7 @@ Sites 플랫폼의 사용자 ID를 인증 주체로 사용한다. POST는 같은
 | /api/admin/mail-connection | POST | Google 발송 계정·한도 검사 |
 | /api/admin/inquiries | GET | 운영자 문의 목록 |
 | /api/admin/settings | GET | 연결 플래그. 비밀 값 제외 |
+| /api/admin/migrations | GET/POST | 운영자 CSV 템플릿·이력·비공개 원문·검증 배치·초안 등록·되돌림. 제한된 별도 업로드 경로 |
 
 정산 조회의 `from`, `to`는 서비스일 YYYY-MM-DD이며 최대 366일이다. `agencyId`는 운영자만 업체 필터로 사용한다. `paymentStatus`는 UNPAID/PARTIAL/PAID/REFUND_DUE/CANCELLED/NOT_INVOICED다. `page`는 1부터 시작한다. 모든 합계는 필터 범위 전체의 SQL 집계다.
 

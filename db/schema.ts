@@ -82,3 +82,12 @@ export const settlementEntries=sqliteTable('settlement_entries',{
 export const productTranslations=sqliteTable('product_translations',{
  productId:text('product_id').notNull(),locale:text('locale').notNull(),sourceHash:text('source_hash').notNull(),fields:text('fields').notNull(),status:text('status').notNull(),revision:integer('revision').notNull(),createdAt:integer('created_at').notNull(),updatedAt:integer('updated_at').notNull(),updatedBy:text('updated_by').notNull(),model:text('model').notNull()
 },t=>[uniqueIndex('product_translation_locale').on(t.productId,t.locale)]);
+export const migrationJobs=sqliteTable('migration_jobs',{
+ id:text('id').primaryKey(),fingerprint:text('fingerprint').notNull().unique(),status:text('status').notNull(),sourceKey:text('source_key').notNull(),planKey:text('plan_key').notNull(),planHash:text('plan_hash').notNull(),sourceBytes:integer('source_bytes').notNull(),summary:text('summary').notNull(),report:text('report').notNull(),actor:text('actor').notNull(),createdAt:integer('created_at').notNull(),expectedRevision:integer('expected_revision').notNull(),appliedRevision:integer('applied_revision').notNull(),appliedAt:integer('applied_at').notNull(),rolledBackAt:integer('rolled_back_at').notNull()
+});
+export const migrationReferences=sqliteTable('migration_references',{
+ source:text('source').notNull(),entity:text('entity').notNull(),externalKey:text('external_key').notNull(),targetId:text('target_id').notNull(),batchId:text('batch_id').notNull()
+},t=>[uniqueIndex('migration_source_entity_key').on(t.source,t.entity,t.externalKey),index('migration_reference_target').on(t.targetId),index('migration_reference_batch').on(t.batchId)]);
+export const migrationAssets=sqliteTable('migration_assets',{
+ id:text('id').primaryKey(),productId:text('product_id').notNull(),batchId:text('batch_id').notNull(),sourceUrl:text('source_url').notNull(),kind:text('kind').notNull(),name:text('name').notNull(),alt:text('alt').notNull(),sort:integer('sort').notNull(),status:text('status').notNull(),mediaId:text('media_id').notNull(),createdAt:integer('created_at').notNull()
+},t=>[index('migration_asset_batch').on(t.batchId,t.status)]);
