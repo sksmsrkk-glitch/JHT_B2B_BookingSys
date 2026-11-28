@@ -1,0 +1,378 @@
+export const locales=[{id:'ko',name:'한국어'},{id:'en',name:'English'},{id:'zh-CN',name:'中文'},{id:'ja',name:'日本語'},{id:'id',name:'Bahasa Indonesia'},{id:'es',name:'Español'}] as const;
+export type Locale=typeof locales[number]['id'];
+export const isLocale=(v:string):v is Locale=>locales.some(l=>l.id===v);
+// Columns: Korean source, English, Simplified Chinese, Japanese, Indonesian, Spanish.
+const rows=String.raw`
+상품 둘러보기|Explore tours|浏览产品|商品を探す|Jelajahi tur|Explorar tours
+예약 내역|My bookings|我的预订|予約一覧|Pemesanan saya|Mis reservas
+파트너 상담|Partner support|合作伙伴咨询|パートナー相談|Bantuan mitra|Soporte para socios
+어드민|Admin|管理后台|管理画面|Admin|Administración
+파트너 로그인|Partner login|合作伙伴登录|パートナーログイン|Masuk mitra|Acceso para socios
+로그인|Sign in|登录|ログイン|Masuk|Iniciar sesión
+로그아웃|Sign out|退出登录|ログアウト|Keluar|Cerrar sesión
+언어|Language|语言|言語|Bahasa|Idioma
+닫기|Close|关闭|閉じる|Tutup|Cerrar
+전체|All|全部|すべて|Semua|Todos
+검색|Search|搜索|検索|Cari|Buscar
+상품 검색|Search tours|搜索产品|商品検索|Cari tur|Buscar tours
+상품명 또는 지역 검색|Search tour or destination|搜索产品或目的地|商品名・地域で検索|Cari tur atau tujuan|Buscar tour o destino
+여행의 시작부터,|From the first idea,|从旅行的起点，|旅の始まりから、|Dari awal perjalanan,|Desde la primera idea,
+믿을 수 있는 파트너.|your trusted Korea partner.|您值得信赖的韩国伙伴。|信頼できる韓国のパートナー。|mitra Korea tepercaya Anda.|su socio de confianza en Corea.
+상품 선택부터 예약 요청까지 한곳에서.|Choose tours and request bookings in one place.|产品选择与预订申请，一站完成。|商品選びから予約申請まで一か所で。|Pilih tur dan ajukan pemesanan di satu tempat.|Elija tours y solicite reservas en un solo lugar.
+정호여행사와 함께 다음 여정을 준비하세요.|Plan your next journey with Jung Ho Travel.|与正浩旅行社一起规划下一段旅程。|Jung Ho Travelと次の旅を準備しましょう。|Rencanakan perjalanan bersama Jung Ho Travel.|Planifique su próximo viaje con Jung Ho Travel.
+여행 상품 살펴보기|Explore experiences|探索旅行体验|旅行商品を見る|Lihat pengalaman|Explorar experiencias
+한 번의 예약 접수|One booking request|统一预订申请|一度の予約申請|Satu permintaan pemesanan|Una solicitud de reserva
+담당 OP 확인|Operator review|运营人员确认|担当者による確認|Pemeriksaan operator|Revisión del operador
+파트너 추천 여행|Experiences for your clients|为您的客户精选体验|お客様におすすめの旅|Pengalaman untuk klien Anda|Experiencias para sus clientes
+이동부터 하루의 경험까지, 필요한 상품을 선택하세요.|From transfers to day tours, choose the right experience.|从接送到一日游，选择所需产品。|送迎から日帰りツアーまで、必要な商品をお選びください。|Dari antar jemput hingga tur harian, pilih pengalaman yang tepat.|Desde traslados hasta excursiones, elija la experiencia adecuada.
+개의 상품| tours| 个产品| 件の商品| tur| tours
+견적 문의|Request a quote|询价|見積もり相談|Minta penawaran|Solicitar presupuesto
+성인/단위 기준|Per adult / unit|每位成人／单位|大人・単位あたり|Per dewasa / unit|Por adulto / unidad
+차량당|Per vehicle|每辆车|車両あたり|Per kendaraan|Por vehículo
+그룹당|Per group|每组|グループあたり|Per grup|Por grupo
+1인당|Per person|每人|1名あたり|Per orang|Por persona
+부터| from| 起| から| mulai| desde
+검색 결과가 없습니다|No results found|未找到结果|検索結果がありません|Tidak ada hasil|No se encontraron resultados
+다른 상품명이나 지역을 검색해 주세요.|Try another tour or destination.|请尝试其他产品或地区。|別の商品名や地域で検索してください。|Coba tur atau tujuan lain.|Pruebe otro tour o destino.
+상품을 불러오는 중입니다.|Loading tours.|正在加载产品。|商品を読み込み中です。|Memuat tur.|Cargando tours.
+단체 일정이나 특별한 조건이 있으신가요?|Planning a group or a custom itinerary?|需要团体行程或特殊安排？|団体旅行や特別な条件をご希望ですか？|Merencanakan grup atau jadwal khusus?|¿Planea un grupo o un itinerario a medida?
+원하시는 일정과 인원을 남겨 주시면 담당 OP가 확인합니다.|Send your dates and group size for operator review.|请提供日期和人数，运营人员将进行确认。|ご希望の日程と人数を担当者にお知らせください。|Kirim tanggal dan jumlah peserta untuk ditinjau operator.|Envíe fechas y número de viajeros para su revisión.
+파트너 문의|Contact our team|联系运营团队|担当者に問い合わせ|Hubungi tim kami|Contactar al equipo
+새로고침|Refresh|刷新|更新|Muat ulang|Actualizar
+예약 상세|Booking details|预订详情|予約詳細|Detail pemesanan|Detalles de la reserva
+상세|Details|详情|詳細|Detail|Detalles
+예약 내역 보기|View bookings|查看预订|予約一覧を見る|Lihat pemesanan|Ver reservas
+접수 대기|Requested|待确认|受付待ち|Diajukan|Solicitada
+예약 확정|Confirmed|已确认|予約確定|Dikonfirmasi|Confirmada
+반려|Rejected|已拒绝|却下|Ditolak|Rechazada
+취소|Cancelled|已取消|キャンセル|Dibatalkan|Cancelada
+담당 OP가 운영 조건을 확인하고 있습니다.|Our operator is reviewing the service conditions.|运营人员正在确认服务条件。|担当者が提供条件を確認中です。|Operator sedang meninjau ketentuan layanan.|El operador está revisando las condiciones.
+담당 OP가 예약을 확정했습니다. 안내받은 일정과 조건을 확인해 주세요.|Your booking is confirmed. Please check the agreed itinerary and conditions.|预订已确认，请核对行程和约定条件。|予約が確定しました。案内された日程と条件をご確認ください。|Pemesanan dikonfirmasi. Periksa jadwal dan ketentuan yang disepakati.|Su reserva está confirmada. Revise el itinerario y las condiciones.
+예약 요청이 반려되었습니다. 사유를 확인하고 필요한 경우 새로 예약해 주세요.|Your request was rejected. Check the reason before making a new booking.|预订申请已被拒绝，请核对原因后重新申请。|予約申請が却下されました。理由を確認し、必要に応じて再予約してください。|Permintaan ditolak. Periksa alasan sebelum memesan kembali.|La solicitud fue rechazada. Revise el motivo antes de volver a reservar.
+예약이 취소되었습니다. 취소 사유와 안내를 확인해 주세요.|Your booking is cancelled. Please check the reason and instructions.|预订已取消，请查看取消原因和说明。|予約がキャンセルされました。理由と案内をご確認ください。|Pemesanan dibatalkan. Periksa alasan dan petunjuk.|La reserva está cancelada. Revise el motivo y las instrucciones.
+예약 상태와 서비스 날짜, 금액을 확인하세요. 상태는 15초마다 자동 갱신됩니다.|Check booking status, service dates and amounts. Status refreshes every 15 seconds.|查看预订状态、服务日期和金额。状态每15秒更新。|予約状況・利用日・金額を確認できます。15秒ごとに更新されます。|Lihat status, tanggal layanan, dan jumlah. Status diperbarui setiap 15 detik.|Consulte estado, fechas e importes. El estado se actualiza cada 15 segundos.
+아직 예약 내역이 없습니다|No bookings yet|暂无预订|予約はまだありません|Belum ada pemesanan|Aún no hay reservas
+여행 상품을 선택하고 첫 예약 요청을 남겨 주세요.|Choose a tour to request your first booking.|请选择产品并提交首次预订申请。|商品を選んで最初の予約を申請してください。|Pilih tur untuk mengajukan pemesanan pertama.|Elija un tour para solicitar su primera reserva.
+선택에서 접수까지, 함께 준비하는 여정.|From selection to request, travel together.|从选择到申请，与您同行。|商品選びから予約申請まで、ご一緒に。|Dari pilihan hingga pengajuan, bersama Anda.|De la selección a la solicitud, juntos.
+상품 선택 및 예약 접수|Choose a tour and request a booking|选择产品并申请预订|商品選択・予約申請|Pilih tur dan ajukan pemesanan|Elegir tour y solicitar reserva
+패키지 선택 및 예약 접수|Choose a package and request a booking|选择套餐并申请预订|パッケージ選択・予約申請|Pilih paket dan ajukan pemesanan|Elegir paquete y solicitar reserva
+상품 설명·일정·미디어 보기|Description, itinerary and media|产品说明、行程和媒体|商品説明・日程・メディア|Deskripsi, jadwal, dan media|Descripción, itinerario y contenido
+상품 설명·미디어·예약 정책|Description, media and booking policy|产品说明、媒体和预订政策|商品説明・メディア・予約条件|Deskripsi, media, dan kebijakan|Descripción, contenido y política
+상품 소개 동영상 열기|Watch product video|观看产品视频|紹介動画を見る|Tonton video produk|Ver vídeo del producto
+미팅·픽업|Meeting / pickup|集合／接送|集合・お迎え|Pertemuan / penjemputan|Encuentro / recogida
+포함 사항|Included|包含项目|含まれるもの|Termasuk|Incluido
+불포함 사항|Not included|不包含项目|含まれないもの|Tidak termasuk|No incluido
+예약 정책|Booking policy|预订政策|予約条件|Kebijakan pemesanan|Política de reserva
+여행 조건|Travel details|旅行条件|旅行条件|Detail perjalanan|Datos del viaje
+서비스 날짜|Service date|服务日期|利用日|Tanggal layanan|Fecha del servicio
+여행자 수|Travelers|旅客人数|旅行者数|Peserta|Viajeros
+차량 수|Vehicles|车辆数|車両数|Kendaraan|Vehículos
+그룹 수|Groups|团队数|グループ数|Grup|Grupos
+수하물 수|Luggage|行李数|荷物数|Bagasi|Equipaje
+조건 확인·금액 계산|Check availability and price|查询库存与价格|条件確認・料金計算|Cek ketersediaan dan harga|Consultar disponibilidad y precio
+선택 조건·금액 확인|Check selection and price|确认选择和价格|選択条件・金額の確認|Cek pilihan dan harga|Comprobar selección y precio
+파트너 담당자|Partner contact|合作伙伴联系人|パートナー担当者|Kontak mitra|Contacto del socio
+담당자 이름|Contact name|联系人姓名|担当者名|Nama kontak|Nombre del contacto
+안내받을 이메일|Contact email|联系邮箱|連絡用メール|Email kontak|Correo de contacto
+이름|Name|姓名|氏名|Nama|Nombre
+파트너 예약번호|Partner reference|合作伙伴预订编号|パートナー予約番号|Referensi mitra|Referencia del socio
+자사 참조번호|Your reference|贵公司参考编号|自社参照番号|Referensi Anda|Su referencia
+요청 사항|Special requests|特殊要求|ご要望|Permintaan khusus|Solicitudes especiales
+선택|Optional|选填|任意|Opsional|Opcional
+상품 조건을 확인했으며, 예약 접수와 확정이 별도임에 동의합니다.|I reviewed the conditions and understand that a request is separate from confirmation.|我已核对条件，并理解申请与确认属于不同步骤。|条件を確認し、予約申請と確定が別の手続きであることに同意します。|Saya telah memeriksa ketentuan dan memahami pengajuan berbeda dari konfirmasi.|He revisado las condiciones y entiendo que solicitar no equivale a confirmar.
+선택한 패키지·옵션·인원과 정책을 확인했으며 접수와 확정이 별도임에 동의합니다.|I reviewed the package, option, travelers and policy, and understand confirmation is separate.|我已核对套餐、选项、人数及政策，并理解确认是独立步骤。|パッケージ・オプション・人数・条件を確認し、申請と確定が別であることに同意します。|Saya memeriksa paket, opsi, peserta dan kebijakan serta memahami konfirmasi terpisah.|He revisado paquete, opción, viajeros y política; entiendo que la confirmación es independiente.
+예약 요청 접수|Request booking|提交预订申请|予約を申請|Ajukan pemesanan|Solicitar reserva
+선택 내용|Your selection|您的选择|選択内容|Pilihan Anda|Su selección
+선택 내역|Your selection|您的选择|選択内容|Pilihan Anda|Su selección
+지역|Destination|目的地|地域|Tujuan|Destino
+여행자|Travelers|旅客|旅行者|Peserta|Viajeros
+차량|Vehicle|车辆|車両|Kendaraan|Vehículo
+그룹|Group|团队|グループ|Grup|Grupo
+명| people| 人| 名| orang| personas
+대| vehicles| 辆| 台| kendaraan| vehículos
+개| units| 个| 個| unit| unidades
+요청 금액 (KRW)|Booking amount (KRW)|预订金额（KRW）|申請金額（KRW）|Jumlah pemesanan (KRW)|Importe de la reserva (KRW)
+조건 확인 필요|Check conditions first|请先确认条件|条件の確認が必要です|Periksa ketentuan dahulu|Compruebe las condiciones
+상품 합계|Subtotal|产品小计|商品合計|Subtotal|Subtotal
+할인|Discount|优惠|割引|Diskon|Descuento
+휴무|Closed|休息|休業|Tutup|Cerrado
+마감|Unavailable|不可预订|受付終了|Tidak tersedia|No disponible
+잔여|Available|剩余|残り|Tersedia|Disponible
+검토용 상품|Demo product|演示产品|デモ商品|Produk demo|Producto de demostración
+예약 요청 상품|Booking request|预订申请产品|予約申請商品|Permintaan pemesanan|Solicitud de reserva
+패키지 예약|Package booking|套餐预订|パッケージ予約|Pemesanan paket|Reserva de paquete
+패키지와 여행 조건|Package and travel details|套餐和旅行条件|パッケージ・旅行条件|Paket dan detail perjalanan|Paquete y datos del viaje
+패키지|Package|套餐|パッケージ|Paket|Paquete
+판매 옵션|Option|选项|販売オプション|Opsi|Opción
+옵션|Option|选项|オプション|Opsi|Opción
+시간대 (한국 시간)|Time slot (Korea time)|时段（韩国时间）|時間帯（韓国時間）|Jadwal (waktu Korea)|Horario (hora de Corea)
+시간대|Time slot|时段|時間帯|Jadwal|Horario
+한국 시간|Korea time|韩国时间|韓国時間|Waktu Korea|Hora de Corea
+성인|Adults|成人|大人|Dewasa|Adultos
+아동|Children|儿童|子供|Anak|Niños
+유아|Infants|婴幼儿|幼児|Bayi|Bebés
+예약 수량|Units|预订数量|予約数量|Jumlah unit|Unidades
+총|Total|总计|合計|Total|Total
+서비스 언어|Service language|服务语言|サービス言語|Bahasa layanan|Idioma del servicio
+날짜|Date|日期|日付|Tanggal|Fecha
+시간|Time|时间|時間|Waktu|Hora
+상품|Product|产品|商品|Produk|Producto
+인원|Travelers|人数|人数|Peserta|Viajeros
+예약 금액|Booking amount|预订金额|予約金額|Jumlah pemesanan|Importe de la reserva
+담당자|Contact|联系人|担当者|Kontak|Contacto
+파트너 참조|Partner reference|合作伙伴参考号|パートナー参照番号|Referensi mitra|Referencia del socio
+미기재|Not provided|未填写|未記入|Tidak diisi|No indicado
+없음|None|无|なし|Tidak ada|Ninguno
+예약 당시 조건|Terms at booking|预订时的条件|予約時の条件|Ketentuan saat pemesanan|Condiciones de la reserva
+예약 당시 선택·요금|Original selection and pricing|原始选择和价格|予約時の選択・料金|Pilihan dan harga saat pemesanan|Selección y precios originales
+예약 당시 재고|Reserved resources|预订库存|予約時の在庫|Sumber daya dipesan|Recursos reservados
+차감 기준|allocation basis|扣减基准|引当基準|dasar alokasi|base de asignación
+예약 당시 환율|Exchange rate at booking|预订时汇率|予約時の為替レート|Kurs saat pemesanan|Tipo de cambio de la reserva
+예약 요청 금액|Requested amount|申请金额|申請金額|Jumlah diajukan|Importe solicitado
+성인 / 아동 / 유아|Adults / children / infants|成人／儿童／婴幼儿|大人・子供・幼児|Dewasa / anak / bayi|Adultos / niños / bebés
+상태 변경 이력|Status history|状态记录|状態変更履歴|Riwayat status|Historial de estados
+처리 사유 미기재|No reason provided|未填写原因|理由の記載なし|Alasan tidak diberikan|Sin motivo indicado
+확정서·인보이스|Confirmation and invoice|确认书和发票|確認書・請求書|Konfirmasi dan invoice|Confirmación y factura
+예약 확정서|Booking confirmation|预订确认书|予約確認書|Konfirmasi pemesanan|Confirmación de reserva
+인보이스|Invoice|发票|請求書|Invoice|Factura
+발급 완료|Issued|已签发|発行済み|Diterbitkan|Emitido
+발급 전|Not issued|未签发|未発行|Belum diterbitkan|Sin emitir
+발급 대기|Queued|待签发|発行待ち|Menunggu|En cola
+PDF 생성 중|Generating PDF|正在生成PDF|PDF作成中|Membuat PDF|Generando PDF
+발급 실패|Issue failed|签发失败|発行失敗|Gagal diterbitkan|Error de emisión
+사용 중지|Voided|已作废|無効|Tidak berlaku|Anulado
+발행일|Issued on|签发日期|発行日|Tanggal terbit|Fecha de emisión
+예약을 확정하면 확정서와 인보이스 PDF가 자동 발급됩니다.|PDF confirmation and invoice are issued when your booking is confirmed.|预订确认后将自动签发确认书和发票PDF。|予約確定時に確認書と請求書PDFが自動発行されます。|PDF konfirmasi dan invoice diterbitkan saat pemesanan dikonfirmasi.|Los PDF se emiten al confirmar la reserva.
+취소·반려된 예약의 문서는 현재 사용할 수 없습니다.|Documents for cancelled or rejected bookings are unavailable.|已取消或拒绝的预订文件不可用。|キャンセル・却下された予約の書類は利用できません。|Dokumen pemesanan yang dibatalkan atau ditolak tidak tersedia.|Los documentos de reservas canceladas o rechazadas no están disponibles.
+처리 사유:|Reason:|原因：|理由：|Alasan:|Motivo:
+파트너 계정|Partner account|合作伙伴账户|パートナーアカウント|Akun mitra|Cuenta de socio
+가입 신청|Apply for access|申请加入|利用申請|Ajukan akses|Solicitar acceso
+업체명|Company name|公司名称|会社名|Nama perusahaan|Nombre de la empresa
+국가|Country|国家|国|Negara|País
+전화번호|Phone number|电话号码|電話番号|Nomor telepon|Teléfono
+웹사이트|Website|网站|ウェブサイト|Situs web|Sitio web
+사업자등록번호|Business registration number|营业登记编号|事業者登録番号|Nomor registrasi usaha|Número de registro comercial
+가입 신청 제출|Submit application|提交申请|申請を送信|Kirim pengajuan|Enviar solicitud
+승인 대기|Awaiting approval|等待审核|承認待ち|Menunggu persetujuan|Pendiente de aprobación
+승인됨|Approved|已批准|承認済み|Disetujui|Aprobado
+거절됨|Rejected|已拒绝|却下|Ditolak|Rechazado
+이용 중지|Suspended|已停用|利用停止|Ditangguhkan|Suspendido
+업체 승인 후 예약·문서·정산을 이용할 수 있습니다.|Booking, documents and settlement are available after agency approval.|公司审核通过后可使用预订、文件和结算功能。|会社承認後に予約・書類・精算をご利用いただけます。|Pemesanan, dokumen dan penyelesaian tersedia setelah perusahaan disetujui.|Reservas, documentos y liquidaciones disponibles tras la aprobación.
+업체 전체 예약|All company bookings|公司全部预订|会社の全予約|Semua pemesanan perusahaan|Todas las reservas de la empresa
+본인 예약만 조회|Your bookings only|仅查看本人预订|自分の予約のみ|Hanya pemesanan Anda|Solo sus reservas
+Sub 계정 관리|Sub account management|子账户管理|サブアカウント管理|Kelola sub akun|Gestión de subcuentas
+Sub 계정 초대|Invite sub account|邀请子账户|サブアカウントを招待|Undang sub akun|Invitar subcuenta
+초대 이메일|Invitation email|邀请邮箱|招待先メール|Email undangan|Correo de invitación
+초대 링크 만들기|Create invitation link|生成邀请链接|招待リンクを作成|Buat tautan undangan|Crear enlace de invitación
+초대 링크|Invitation link|邀请链接|招待リンク|Tautan undangan|Enlace de invitación
+초대 수락|Accept invitation|接受邀请|招待を承諾|Terima undangan|Aceptar invitación
+초대 코드|Invitation code|邀请码|招待コード|Kode undangan|Código de invitación
+초대 대기|Invited|待接受邀请|招待中|Diundang|Invitada
+사용 중|Active|使用中|利用中|Aktif|Activa
+이용 재개|Reactivate|恢复使用|利用再開|Aktifkan kembali|Reactivar
+초대 링크 재생성|Renew invitation link|重新生成邀请链接|招待リンク再作成|Perbarui tautan undangan|Renovar enlace de invitación
+Sub ID는 업체당 최대 20개입니다.|Each agency can create up to 20 sub accounts.|每家公司最多可创建20个子账户。|1社につき最大20個のサブIDを作成できます。|Setiap perusahaan dapat membuat hingga 20 sub akun.|Cada empresa puede crear hasta 20 subcuentas.
+계정 ID|Account ID|账户ID|アカウントID|ID akun|ID de cuenta
+이메일|Email|邮箱|メール|Email|Correo
+상태|Status|状态|状態|Status|Estado
+작업|Actions|操作|操作|Tindakan|Acciones
+복사|Copy|复制|コピー|Salin|Copiar
+복사했습니다.|Copied.|已复制。|コピーしました。|Disalin.|Copiado.
+초대 링크를 상대방에게 안전하게 전달해 주세요. 7일 후 만료됩니다.|Share the invitation link securely with the invited person. It expires in 7 days.|请将邀请链接安全地发送给受邀人。链接7天后过期。|招待した相手に安全にリンクを共有してください。7日で期限切れになります。|Bagikan tautan dengan aman kepada penerima. Berlaku 7 hari.|Comparta el enlace de forma segura con la persona invitada. Caduca en 7 días.
+로그인한 이메일로 초대를 수락합니다.|Accept the invitation using the signed-in email.|使用当前登录邮箱接受邀请。|ログイン中のメールで招待を承諾します。|Terima undangan dengan email yang masuk.|Acepte la invitación con el correo de la sesión.
+로그인 후 가입 신청을 진행해 주세요.|Sign in before applying.|请先登录后申请。|ログインしてから申請してください。|Masuk sebelum mengajukan akses.|Inicie sesión antes de solicitar acceso.
+정산·인보이스|Settlement and invoices|结算和发票|精算・請求書|Penyelesaian dan invoice|Liquidaciones y facturas
+서비스일 기준으로 청구·수납·미수·환급 대기를 확인합니다.|Review charges, receipts, balances and refunds by service date.|按服务日期查看应收、收款、未收和待退款金额。|利用日を基準に請求・入金・未収・返金待ちを確認します。|Tinjau tagihan, penerimaan, saldo, dan refund berdasarkan tanggal layanan.|Consulte cargos, cobros, saldos y reembolsos por fecha del servicio.
+시작일|From|开始日期|開始日|Dari|Desde
+종료일|To|结束日期|終了日|Sampai|Hasta
+업체|Agency|公司|会社|Perusahaan|Agencia
+정산 상태|Payment status|结算状态|精算状態|Status pembayaran|Estado de pago
+조회|Apply filters|查询|検索|Terapkan filter|Aplicar filtros
+CSV 다운로드|Download CSV|下载CSV|CSVダウンロード|Unduh CSV|Descargar CSV
+청구 합계|Total charged|应收合计|請求合計|Total tagihan|Total facturado
+순수납|Net receipts|净收款|純入金額|Penerimaan bersih|Cobros netos
+미수액|Outstanding|未收款|未収額|Belum dibayar|Pendiente de cobro
+환급 대기|Refund due|待退款|返金待ち|Refund terutang|Reembolso pendiente
+미납|Unpaid|未付款|未入金|Belum dibayar|Sin pagar
+일부 수납|Partially paid|部分付款|一部入金|Dibayar sebagian|Pago parcial
+수납 완료|Paid|已付款|入金済み|Lunas|Pagado
+청구 전|Not invoiced|未开票|請求前|Belum ditagih|Sin facturar
+예약번호|Booking reference|预订编号|予約番号|Referensi pemesanan|Referencia de reserva
+청구액|Charge|应收金额|請求額|Tagihan|Cargo
+순수납액|Net received|净收金额|純入金額|Diterima bersih|Cobro neto
+인보이스 PDF|Invoice PDF|发票PDF|請求書PDF|PDF invoice|Factura PDF
+정산 상세|Settlement details|结算详情|精算詳細|Detail penyelesaian|Detalles de liquidación
+입금 기록|Record receipt|记录收款|入金を記録|Catat penerimaan|Registrar cobro
+환급 기록|Record refund|记录退款|返金を記録|Catat refund|Registrar reembolso
+금액 (KRW)|Amount (KRW)|金额（KRW）|金額（KRW）|Jumlah (KRW)|Importe (KRW)
+처리일|Transaction date|处理日期|処理日|Tanggal transaksi|Fecha de operación
+처리 방법|Method|处理方式|方法|Metode|Método
+은행 이체|Bank transfer|银行转账|銀行振込|Transfer bank|Transferencia bancaria
+카드|Card|银行卡|カード|Kartu|Tarjeta
+현금|Cash|现金|現金|Tunai|Efectivo
+기타|Other|其他|その他|Lainnya|Otro
+참조번호|Reference|参考编号|参照番号|Referensi|Referencia
+메모|Note|备注|メモ|Catatan|Nota
+기록 저장|Save record|保存记录|記録を保存|Simpan catatan|Guardar registro
+정정|Void record|作废记录|記録を訂正|Batalkan catatan|Anular registro
+정정 사유|Correction reason|更正原因|訂正理由|Alasan koreksi|Motivo de corrección
+정정 완료|Voided|已作废|訂正済み|Dibatalkan|Anulado
+이전|Previous|上一页|前へ|Sebelumnya|Anterior
+다음|Next|下一页|次へ|Berikutnya|Siguiente
+해당 기간의 정산 내역이 없습니다.|No settlement records for this period.|该期间暂无结算记录。|この期間の精算履歴はありません。|Tidak ada catatan untuk periode ini.|No hay registros para este periodo.
+이 화면은 입금·환급 기록입니다. 실제 결제·송금·환불을 실행하지 않습니다.|This is a receipts and refunds ledger. It does not execute payments, transfers or refunds.|此页面仅记录收款和退款，不执行实际支付、转账或退款。|この画面は入金・返金の記録です。実際の決済・送金・返金は行いません。|Ini adalah buku penerimaan dan refund. Tidak menjalankan pembayaran, transfer, atau refund.|Este es un registro de cobros y reembolsos. No ejecuta pagos, transferencias ni devoluciones.
+원문 보기|View original|查看原文|原文を見る|Lihat teks asli|Ver original
+번역 미등록 · 원문을 표시합니다.|Translation unavailable. Showing the original.|尚无翻译，显示原文。|翻訳未登録のため原文を表示します。|Terjemahan belum tersedia. Menampilkan teks asli.|Traducción no disponible. Se muestra el original.
+검토된 번역|Reviewed translation|已审核翻译|確認済みの翻訳|Terjemahan ditinjau|Traducción revisada
+서울|Seoul|首尔|ソウル|Seoul|Seúl
+부산|Busan|釜山|釜山|Busan|Busan
+제주|Jeju|济州|済州|Jeju|Jeju
+공항 이동|Airport transfer|机场接送|空港送迎|Antar jemput bandara|Traslado al aeropuerto
+데이 투어|Day tour|一日游|日帰りツアー|Tur harian|Excursión de un día
+맞춤 여행|Tailor-made tour|定制旅行|オーダーメイド旅行|Tur khusus|Viaje a medida
+서울 공항 프라이빗 이동|Seoul private airport transfer|首尔私人机场接送|ソウル空港プライベート送迎|Antar jemput bandara pribadi Seoul|Traslado privado al aeropuerto de Seúl
+서울의 하루, 시티 하이라이트|A day in Seoul: city highlights|首尔一日精华游|ソウルの一日・市内ハイライト|Sehari di Seoul: sorotan kota|Un día en Seúl: lo mejor de la ciudad
+부산 프라이빗 데이 투어|Busan private day tour|釜山私人一日游|釜山プライベート日帰りツアー|Tur harian pribadi Busan|Excursión privada de un día en Busan
+제주 맞춤 단체 여정|Jeju tailor-made group itinerary|济州定制团体行程|済州オーダーメイド団体旅行|Jadwal grup khusus Jeju|Itinerario de grupo a medida en Jeju
+프라이빗|Private|私人|プライベート|Pribadi|Privado
+문화·산책|Culture and walks|文化与漫步|文化・散策|Budaya dan jalan kaki|Cultura y paseos
+소규모 그룹|Small group|小团|少人数グループ|Grup kecil|Grupo pequeño
+편도 이동|One-way transfer|单程接送|片道送迎|Transfer satu arah|Traslado de ida
+약 7시간|About 7 hours|约7小时|約7時間|Sekitar 7 jam|Unas 7 horas
+약 8시간|About 8 hours|约8小时|約8時間|Sekitar 8 jam|Unas 8 horas
+일정 협의|On request|行程协商|日程応相談|Sesuai permintaan|A consultar
+전용 차량 1대|One private vehicle|一辆专车|専用車1台|Satu kendaraan pribadi|Un vehículo privado
+기사 서비스|Driver service|司机服务|ドライバーサービス|Layanan pengemudi|Servicio de conductor
+기본 통행료|Basic tolls|基本通行费|基本通行料|Tol dasar|Peajes básicos
+가이드 동행|Guide service|导游陪同|ガイド同行|Layanan pemandu|Servicio de guía
+일정 내 입장료|Itinerary admission fees|行程内门票|日程内の入場料|Tiket masuk sesuai jadwal|Entradas del itinerario
+투어 운영|Tour operation|行程运营|ツアー運営|Operasional tur|Operación del tour
+그룹 전용 차량|Private group vehicle|团队专车|グループ専用車|Kendaraan pribadi grup|Vehículo privado del grupo
+기본 투어 운영|Basic tour operation|基本行程运营|基本ツアー運営|Operasional tur dasar|Operación básica del tour
+맞춤 일정 상담|Custom itinerary consultation|定制行程咨询|旅程の個別相談|Konsultasi jadwal khusus|Asesoramiento de itinerario
+조건별 견적 검토|Quote review for your requirements|按需求审核报价|条件に応じた見積確認|Tinjauan penawaran sesuai kebutuhan|Revisión de presupuesto según requisitos
+로그인이 필요합니다.|Sign-in is required.|请先登录。|ログインが必要です。|Harap masuk.|Es necesario iniciar sesión.
+파트너 가입과 업체 승인이 필요합니다. 파트너 계정 화면을 확인해 주세요.|Agency approval is required. Please check your partner account.|需要公司审核通过，请查看合作伙伴账户。|会社の承認が必要です。パートナーアカウントをご確認ください。|Persetujuan perusahaan diperlukan. Periksa akun mitra.|Se requiere aprobación de la agencia. Revise su cuenta de socio.
+처리 중 문제가 발생했습니다.|The request could not be completed.|请求处理失败。|処理を完了できませんでした。|Permintaan tidak dapat diselesaikan.|No se pudo completar la solicitud.
+저장|Save|保存|保存|Simpan|Guardar
+처리 중|Processing|处理中|処理中|Memproses|Procesando
+로그인한 계정|Signed-in account|当前登录账户|ログイン中のアカウント|Akun yang masuk|Cuenta de la sesión
+다시 신청|Apply again|重新申请|再申請|Ajukan kembali|Volver a solicitar
+이력을 불러오는 중입니다.|Loading history.|正在加载记录。|履歴を読み込み中です。|Memuat riwayat.|Cargando historial.
+요청이 접수되었습니다.|Your request was submitted.|申请已提交。|申請を受け付けました。|Permintaan terkirim.|Solicitud enviada.
+기록을 저장했습니다.|Record saved.|记录已保存。|記録を保存しました。|Catatan disimpan.|Registro guardado.
+복귀|Back|返回|戻る|Kembali|Volver
+파트너 참조번호|Partner reference|合作伙伴参考号|パートナー参照番号|Referensi mitra|Referencia del socio
+예약 요청이 접수되었습니다|Booking request received|已收到预订申请|予約申請を受け付けました|Permintaan pemesanan diterima|Solicitud de reserva recibida
+예약 상태를 확인해 주세요|Please check your booking status|请查看预订状态|予約状態をご確認ください|Periksa status pemesanan Anda|Consulte el estado de la reserva
+예약 접수 결과|Booking request result|预订申请结果|予約申請結果|Hasil pengajuan pemesanan|Resultado de la solicitud
+상품 화면으로 돌아가기|Back to tours|返回产品列表|商品一覧に戻る|Kembali ke tur|Volver a tours
+파트너 상담 열기|Open partner support|打开合作伙伴咨询|パートナー相談を開く|Buka bantuan mitra|Abrir soporte para socios
+인원 / 요청 금액|Travelers / amount|人数／金额|人数・申請金額|Peserta / jumlah|Viajeros / importe
+파트너 로그인이 필요합니다|Partner sign-in required|需要合作伙伴登录|パートナーログインが必要です|Masuk mitra diperlukan|Se requiere acceso de socio
+본인 계정으로 접수한 예약을 확인할 수 있습니다.|View bookings available to your account.|查看您账户权限内的预订。|アカウントの権限内の予約を確認できます。|Lihat pemesanan sesuai akses akun Anda.|Consulte las reservas autorizadas para su cuenta.
+공개된 상품을 선택하고 예약을 신청할 수 있습니다.|Choose a published product and request a booking.|选择已发布的产品并申请预订。|公開商品を選んで予約を申請できます。|Pilih produk yang diterbitkan dan ajukan pemesanan.|Elija un producto publicado y solicite una reserva.
+예약 요청 후 OP 확인이 필요합니다. 운영일·요금·재고가 등록된 날짜에 접수할 수 있으며 실제 공급사 예약·결제는 별도입니다.|Requests need operator confirmation. Bookable dates require configured rates and inventory. Supplier booking and payment are handled separately.|申请需运营人员确认。仅可预订已设置价格和库存的日期。供应商预订和支付另行处理。|申請後に担当者の確認が必要です。料金・在庫設定済みの日のみ受付可能です。仕入先予約と決済は別途行います。|Permintaan memerlukan konfirmasi operator. Tanggal tersedia harus memiliki tarif dan stok. Pemesanan pemasok dan pembayaran ditangani terpisah.|Las solicitudes requieren confirmación del operador. Las fechas deben tener tarifas e inventario. Reservas con proveedores y pagos se gestionan por separado.
+이 화면은 플랫폼의 예약 상태를 표시합니다. 결제·환불 및 외부 공급사 동기화는 별도 운영 업무입니다.|This shows the portal booking status. Payment, refunds and supplier updates are managed separately.|此处显示平台预订状态。支付、退款及供应商同步另行处理。|この画面はポータルの予約状態を表示します。決済・返金・仕入先連携は別途管理します。|Ini menampilkan status pemesanan portal. Pembayaran, refund, dan pemasok dikelola terpisah.|Esta pantalla muestra el estado de la reserva. Pagos, reembolsos y proveedores se gestionan por separado.
+픽업 위치, 서비스 언어 등 필요한 조건을 남겨 주세요.|Add pickup location, service language and other requests.|请填写接送地点、服务语言等要求。|お迎え場所・サービス言語などの条件を記入してください。|Tambahkan lokasi jemput, bahasa layanan, dan permintaan lain.|Indique recogida, idioma del servicio y otras solicitudes.
+운영일을 확인하고 있습니다.|Checking operating dates.|正在查询营业日期。|営業日を確認中です。|Memeriksa tanggal operasional.|Consultando fechas de operación.
+Black-out · 판매 중지일입니다.|Blackout date. Sales are closed.|该日期暂停销售。|販売停止日です。|Tanggal blackout. Penjualan ditutup.|Fecha bloqueada. Venta cerrada.
+선택일 재고가 소진되었거나 판매 기간이 아닙니다.|The date is sold out or outside the sales period.|所选日期库存已售罄或不在销售期内。|選択日は売り切れ、または販売期間外です。|Tanggal habis terjual atau di luar periode penjualan.|La fecha está agotada o fuera del periodo de venta.
+선택일의 요금·재고가 아직 등록되지 않았습니다.|Rates and inventory are not configured for this date.|所选日期尚未设置价格和库存。|選択日の料金・在庫は未設定です。|Tarif dan stok tanggal ini belum diatur.|No se han configurado tarifas e inventario para esta fecha.
+판매 가능 날짜 보기|View available dates|查看可预订日期|販売日を表示|Lihat tanggal tersedia|Ver fechas disponibles
+잔여 |Available |剩余 |残り |Tersedia |Disponible 
+할인 ·|Discount ·|优惠 ·|割引 ·|Diskon ·|Descuento ·
+적용환율: 1|Exchange rate: 1|适用汇率：1|適用為替：1|Kurs: 1|Tipo de cambio: 1
+적용 가능한 할인 중 최대 할인 1개만 반영합니다.|Only the largest eligible discount applies.|仅适用符合条件的最大一项优惠。|適用可能な最大の割引1件のみを反映します。|Hanya diskon terbesar yang berlaku.|Solo se aplica el mayor descuento disponible.
+견적 유효시간:|Quote expires:|报价有效期：|見積有効期限：|Penawaran berlaku hingga:|El presupuesto vence:
+까지| until| 截止| まで| hingga| hasta
+까지 유효| valid until| 前有效| まで有効| berlaku hingga| válido hasta
+선택 가능한 패키지·옵션·시간대가 없습니다. 담당 OP에게 문의해 주세요.|No selectable package, option or time slot. Contact our operator.|暂无可选套餐、选项或时段，请联系运营人员。|選択できるパッケージ・オプション・時間帯がありません。担当者へお問い合わせください。|Tidak ada paket, opsi atau jadwal tersedia. Hubungi operator.|No hay paquetes, opciones u horarios disponibles. Contacte al operador.
+성인 (|Adult (|成人（|大人（|Dewasa (|Adulto (
+아동 (|Child (|儿童（|子供（|Anak (|Niño (
+유아 (|Infant (|婴幼儿（|幼児（|Bayi (|Bebé (
+세 이상)| years and over)|岁以上）|歳以上）| tahun ke atas)| años o más)
+세)| years)|岁）|歳）| tahun)| años)
+세 미만)| years under)|岁以下）|歳未満）| tahun ke bawah)| años, menor de)
+성인 최소|Minimum adults|最低成人人数|大人の最低人数|Minimum dewasa|Mínimo de adultos
+명 · 총| people · total|人 · 总计|名・合計| orang · total| personas · total
+미팅·픽업:|Meeting / pickup:|集合／接送：|集合・お迎え：|Pertemuan / jemput:|Encuentro / recogida:
+시간대별 재고를 확인하고 있습니다.|Checking time-slot availability.|正在查询时段库存。|時間帯別の在庫を確認中です。|Memeriksa stok per jadwal.|Consultando disponibilidad por horario.
+선택한 날짜·시간대는 Black-out입니다.|The selected date or slot is closed.|所选日期或时段暂停销售。|選択した日・時間帯は販売停止です。|Tanggal atau jadwal dipilih ditutup.|La fecha u horario seleccionado está bloqueado.
+선택한 날짜·시간대는 판매 준비 중입니다.|The selected date or slot is not on sale yet.|所选日期或时段尚未开放销售。|選択した日・時間帯は販売準備中です。|Tanggal atau jadwal belum dijual.|La fecha u horario aún no está a la venta.
+선택한 시간대가 품절되었거나 접수가 종료되었습니다.|This slot is sold out or booking has closed.|该时段已售罄或已截止预订。|時間帯が満席、または受付終了です。|Jadwal habis terjual atau pemesanan ditutup.|El horario está agotado o cerrado.
+판매일 보기|View selling dates|查看销售日期|販売日を見る|Lihat tanggal penjualan|Ver fechas de venta
+· 아동|· Children|· 儿童|・子供|· Anak|· Niños
+· 유아|· Infants|· 婴幼儿|・幼児|· Bayi|· Bebés
+성인 1명|One adult|每位成人|大人1名|Satu dewasa|Un adulto
+아동 1명|One child|每位儿童|子供1名|Satu anak|Un niño
+유아 1명|One infant|每位婴幼儿|幼児1名|Satu bayi|Un bebé
+수량 1개|One unit|每单位|1単位|Satu unit|Una unidad
+수량|Quantity|数量|数量|Jumlah|Cantidad
+돌아가기|Back|返回|戻る|Kembali|Volver
+(한국 시간)|(Korea time)|（韩国时间）|（韓国時間）|(waktu Korea)|(hora de Corea)
+ · 예약 수량 | · Units | · 预订数量 |・予約数量 | · Jumlah unit | · Unidades 
+명 /| people /|人 /|名 /| orang /| personas /
+· 어드민과 파트너 화면에서 동일한 문서를 제공합니다.|· The admin and partner screens share the same documents.|· 管理后台和合作伙伴页面提供相同文件。|・管理画面とパートナー画面で同じ書類を提供します。|· Layar admin dan mitra menggunakan dokumen yang sama.|· Administración y socios comparten los mismos documentos.
+확정서와 인보이스를 생성하고 있습니다. 잠시 후 자동으로 갱신됩니다.|Generating confirmation and invoice. The page will refresh automatically.|正在生成确认书和发票，页面将自动更新。|確認書と請求書を作成中です。自動更新されます。|Membuat konfirmasi dan invoice. Halaman diperbarui otomatis.|Generando confirmación y factura. La página se actualizará automáticamente.
+문서 발급을 완료하지 못했습니다. 담당자가 발급 상태를 확인할 수 있습니다.|Document generation is incomplete. Your operator can check the issue status.|文件尚未签发完成，运营人员可查询签发状态。|書類の発行が完了していません。担当者が状態を確認できます。|Penerbitan belum selesai. Operator dapat memeriksa status.|La emisión está incompleta. El operador puede revisar el estado.
+정호여행사 홈|Jung Ho Travel home|正浩旅行社首页|Jung Ho Travelホーム|Beranda Jung Ho Travel|Inicio de Jung Ho Travel
+한국 여행 풍경 일러스트|Korea travel landscape|韩国旅行风景插图|韓国の旅行風景|Ilustrasi pemandangan Korea|Ilustración de paisajes de Corea
+연결됨|Connected|已连接|接続済み|Terhubung|Conectado
+연결 대기|Awaiting connection|等待连接|接続待ち|Menunggu koneksi|Pendiente de conexión
+AI 안내 · 담당 OP 인계|AI support · operator handoff|AI咨询 · 转交运营人员|AI案内・担当者への引継ぎ|Bantuan AI · alih ke operator|Soporte IA · derivación al operador
+기본 안내 · AI 연결 대기|Basic support · AI not connected|基础咨询 · AI尚未连接|基本案内・AI接続待ち|Bantuan dasar · AI belum terhubung|Soporte básico · IA sin conectar
+상담 닫기|Close support|关闭咨询|相談を閉じる|Tutup bantuan|Cerrar soporte
+나|You|您|あなた|Anda|Usted
+확인 중입니다.|Checking.|正在确认。|確認中です。|Memeriksa.|Consultando.
+담당 OP 문의 목록에 접수했습니다.|Submitted to the operator queue.|已提交至运营咨询列表。|担当者の問い合わせ一覧に登録しました。|Dikirim ke antrean operator.|Enviado a la cola del operador.
+담당자에게 전달할 내용|Message for your operator|给运营人员的留言|担当者へのメッセージ|Pesan untuk operator|Mensaje para el operador
+예약번호, 여행 기간, 인원과 요청 사항|Booking reference, dates, travelers and requests|预订编号、日期、人数和要求|予約番号・日程・人数・ご要望|Referensi, tanggal, peserta dan permintaan|Referencia, fechas, viajeros y solicitudes
+문의 접수|Submit inquiry|提交咨询|問い合わせを送信|Kirim pertanyaan|Enviar consulta
+상담 질문|Support question|咨询问题|相談内容|Pertanyaan bantuan|Pregunta de soporte
+상품이나 예약에 대해 질문하세요|Ask about a tour or booking|咨询产品或预订|商品や予約についてご質問ください|Tanyakan tur atau pemesanan|Pregunte por un tour o reserva
+질문 보내기|Send question|发送问题|質問を送信|Kirim pertanyaan|Enviar pregunta
+담당 OP에게 문의 남기기|Leave a message for an operator|给运营人员留言|担当者に問い合わせる|Tinggalkan pesan untuk operator|Dejar un mensaje al operador
+안녕하세요. 정호여행사 파트너 상담입니다. 상품과 예약 요청 방법을 안내하고, 필요한 문의를 OP에게 전달할 수 있습니다.|Welcome to Jung Ho Travel partner support. We can explain products and booking requests and send your inquiry to an operator.|欢迎使用正浩旅行社合作伙伴咨询。我们可介绍产品和预订申请，并将咨询转交运营人员。|Jung Ho Travelパートナー相談へようこそ。商品・予約申請のご案内と担当者への問い合わせができます。|Selamat datang di bantuan mitra Jung Ho Travel. Kami menjelaskan produk dan pengajuan pemesanan serta meneruskan pertanyaan ke operator.|Bienvenido al soporte de Jung Ho Travel. Podemos explicar productos y solicitudes de reserva y enviar su consulta a un operador.
+공항과 서울 시내를 잇는 우리 일행만의 이동. 선택한 차량의 승객·수하물 정원을 기준으로 예약을 요청합니다.|Private transport between the airport and central Seoul. Request a booking within the chosen vehicle's passenger and luggage limits.|提供机场与首尔市区之间的私人接送。请按所选车辆的乘客与行李容量申请预订。|空港とソウル市内を結ぶ専用送迎です。選択車両の乗客・荷物定員内でご予約ください。|Transportasi pribadi antara bandara dan pusat Seoul. Ajukan sesuai kapasitas penumpang dan bagasi kendaraan.|Transporte privado entre el aeropuerto y Seúl. Solicite dentro de los límites de pasajeros y equipaje del vehículo.
+궁궐과 오래된 골목, 도시의 풍경을 함께 보는 하루. 파트너의 인원과 서비스 날짜를 기준으로 접수합니다.|A day exploring palaces, historic lanes and city views. Requests are based on your group size and service date.|一天探索宫殿、古老街巷和城市景观。按人数和服务日期提交申请。|宮殿・古い路地・街の風景を楽しむ一日。人数と利用日を基準に受け付けます。|Sehari menjelajahi istana, gang bersejarah dan pemandangan kota. Pengajuan sesuai jumlah peserta dan tanggal layanan.|Un día entre palacios, calles históricas y paisajes urbanos. Solicitudes según grupo y fecha del servicio.
+바다와 로컬 명소를 작은 그룹으로 둘러보는 일정. 그룹 수와 실제 여행자 수를 별도로 기록합니다.|Explore the coast and local sights in a small group. Group count and traveler count are recorded separately.|小团游览海岸和当地景点。团队数与实际旅客人数分别记录。|少人数で海辺と地元の名所を巡ります。グループ数と実際の人数は別に記録します。|Jelajahi pantai dan tempat lokal dalam grup kecil. Jumlah grup dan peserta dicatat terpisah.|Explore la costa y lugares locales en grupo pequeño. Grupos y viajeros se registran por separado.
+여행 기간·인원·숙박·가이드 조건에 맞춰 설계하는 단체 일정. 담당 OP에게 견적 문의를 남겨 주세요.|A group itinerary tailored to dates, travelers, accommodation and guide needs. Ask your operator for a quote.|根据日期、人数、住宿和导游需求定制团体行程。请向运营人员询价。|日程・人数・宿泊・ガイド条件に合わせた団体旅行です。担当者に見積をご相談ください。|Jadwal grup sesuai tanggal, peserta, akomodasi dan pemandu. Minta penawaran kepada operator.|Itinerario de grupo según fechas, viajeros, alojamiento y guía. Solicite presupuesto al operador.
+검토용 조건: 접수 후 OP가 운행 가능 여부와 추가요금을 확인합니다. 취소 조건은 확정 안내에서 확인해 주세요.|Demo terms: after your request, the operator checks availability and additional fees. Check cancellation terms in the confirmation.|演示条件：申请后由运营人员确认可用性及附加费用。取消条件请以确认通知为准。|デモ条件：申請後に運行可否と追加料金を確認します。取消条件は確定案内をご確認ください。|Ketentuan demo: operator memeriksa ketersediaan dan biaya tambahan setelah pengajuan. Periksa ketentuan pembatalan dalam konfirmasi.|Condiciones de demostración: el operador revisa disponibilidad y cargos adicionales. Consulte la cancelación en la confirmación.
+검토용 조건: 운영 가능 날짜·언어·관광지 휴무는 OP 확인이 필요합니다. 접수만으로 투어가 확정되지는 않습니다.|Demo terms: available dates, language and attraction closures require operator review. A request does not confirm the tour.|演示条件：运营日期、语言及景点休息日需运营人员确认。提交申请不代表行程已确认。|デモ条件：営業日・言語・観光地の休業日は担当者の確認が必要です。申請だけでは確定しません。|Ketentuan demo: tanggal, bahasa dan penutupan objek wisata perlu diperiksa operator. Pengajuan belum mengonfirmasi tur.|Condiciones de demostración: fechas, idioma y cierres requieren revisión del operador. La solicitud no confirma el tour.
+검토용 조건: 그룹당 최대 6명입니다. 픽업 위치와 세부 일정은 OP가 확인한 뒤 안내합니다.|Demo terms: up to 6 travelers per group. Pickup and itinerary are provided after operator review.|演示条件：每组最多6人。接送地点与详细行程经运营人员确认后通知。|デモ条件：1グループ最大6名。お迎え場所と詳細日程は担当者確認後にご案内します。|Ketentuan demo: maksimal 6 peserta per grup. Penjemputan dan jadwal diberikan setelah pemeriksaan operator.|Condiciones de demostración: máximo 6 viajeros por grupo. Recogida e itinerario tras la revisión del operador.
+가격 미설정 상품입니다. 무료 예약으로 처리하지 않고 견적 문의로 접수합니다.|No price is configured. Submit a quote inquiry; this is not a free booking.|此产品尚未定价，请提交询价，并非免费预订。|価格未設定商品です。無料予約ではなく見積相談として受け付けます。|Harga belum diatur. Kirim permintaan penawaran; ini bukan pemesanan gratis.|Sin precio configurado. Solicite presupuesto; no es una reserva gratuita.
+
+상품 상세|Product details|产品详情|商品詳細|Detail produk|Detalles del producto
+예약 확정은 언제인가요?|When is a booking confirmed?|何时确认预订？|予約はいつ確定しますか？|Kapan pemesanan dikonfirmasi?|¿Cuándo se confirma una reserva?
+공항 이동 정원 안내|Airport transfer capacity|机场接送人数限制|空港送迎の定員|Kapasitas antar jemput bandara|Capacidad del traslado al aeropuerto
+예약 접수는 요청이 저장된 상태입니다. OP가 공급사와 운영 조건을 확인한 뒤 별도로 확정 안내를 드립니다.|A request has been saved. The operator checks the supplier and service conditions before confirming separately.|申请已保存。运营人员确认供应商及服务条件后，将另行发送确认通知。|予約申請が保存された状態です。担当者が仕入先・提供条件を確認後、別途確定をご案内します。|Permintaan telah disimpan. Operator memeriksa pemasok dan ketentuan layanan sebelum mengonfirmasi secara terpisah.|La solicitud está guardada. El operador revisa proveedor y condiciones antes de confirmar por separado.
+파트너 상담에서 예약번호와 변경 내용을 남겨 주세요. 취소료·차액·공급사 처리 결과를 확인한 뒤 안내합니다. 챗봇은 예약을 직접 변경하거나 취소하지 않습니다.|Send the reference and requested change in partner support. The operator checks fees, price differences and supplier results. The chatbot cannot change or cancel bookings.|请在合作伙伴咨询中提供预订编号和变更要求。运营人员核对费用、差额及供应商处理结果后回复。聊天机器人不能直接变更或取消预订。|パートナー相談に予約番号と変更内容をご記入ください。取消料・差額・仕入先の結果を確認後にご案内します。チャットボットは予約変更・取消を行いません。|Kirim referensi dan perubahan melalui bantuan mitra. Operator memeriksa biaya, selisih harga dan hasil pemasok. Chatbot tidak mengubah atau membatalkan pemesanan.|Envíe referencia y cambios al soporte. El operador revisa gastos, diferencias y respuesta del proveedor. El chatbot no modifica ni cancela reservas.
+관리자가 예약을 확정하면 확정서와 인보이스 PDF를 자동 발급합니다. 내 예약 상세에서 같은 원본 파일을 내려받을 수 있습니다. 이메일 발송은 OP가 수신자와 첨부 문서를 확인한 뒤 진행합니다.|Confirmation and invoice PDFs are issued after admin confirmation. Download the same originals from booking details. The operator reviews the recipient and attachments before emailing.|管理员确认预订后自动签发确认书和发票PDF。可在预订详情下载相同原件。运营人员核对收件人和附件后发送邮件。|管理者の予約確定後、確認書と請求書PDFを発行します。予約詳細で同じ原本をダウンロードできます。担当者が宛先と添付を確認してメール送信します。|PDF konfirmasi dan invoice diterbitkan setelah admin mengonfirmasi. Unduh dokumen asli yang sama dari detail pemesanan. Operator meninjau penerima dan lampiran sebelum mengirim email.|Los PDF se emiten al confirmar el administrador. Descargue los mismos originales desde la reserva. El operador revisa destinatario y adjuntos antes de enviarlos.
+관광지 운영일·운영시간은 최종 일정과 공식 안내를 대조해야 합니다. 필요한 경우 OP에게 관광지 검증을 요청해 주세요. 현재 상담은 실시간 휴무 검증을 수행하지 않습니다.|Attraction dates and hours must be checked against the final itinerary and official notices. Ask the operator to verify if needed. This support does not check closures in real time.|景点营业日期和时间需与最终行程及官方公告核对。必要时请运营人员核查。此咨询不实时验证休息日。|観光地の営業日・時間は最終日程と公式案内との照合が必要です。担当者へ確認をご依頼ください。この相談では休業日のリアルタイム検証は行いません。|Tanggal dan jam objek wisata perlu dicocokkan dengan jadwal akhir dan pengumuman resmi. Minta operator memverifikasi. Bantuan ini tidak memeriksa penutupan langsung.|Los horarios deben cotejarse con el itinerario y avisos oficiales. Solicite verificación al operador. Este soporte no verifica cierres en tiempo real.
+AI 연결 대기 · 등록된 상품/정책을 바탕으로 기본 안내합니다.|AI not connected. Basic guidance uses the registered products and policies.|AI尚未连接，基于已登记产品和政策提供基础说明。|AI接続待ち。登録済み商品・条件に基づく基本案内です。|AI belum terhubung. Panduan dasar menggunakan produk dan kebijakan terdaftar.|IA sin conectar. La orientación básica usa productos y políticas registrados.
+상품과 예약 접수, 변경·취소 요청 방법을 안내할 수 있습니다. 확인되지 않은 운영 조건이나 맞춤 단체 견적은 아래 담당자 문의 버튼으로 남겨 주세요.|We can explain products, booking requests and how to request changes or cancellations. Use the operator inquiry button for unverified conditions or custom group quotes.|可介绍产品、预订申请以及变更和取消申请方式。未确认的服务条件或定制团体报价，请通过运营咨询按钮提交。|商品・予約申請・変更取消の依頼方法をご案内します。未確認の条件や団体見積は担当者への問い合わせをご利用ください。|Kami menjelaskan produk, pengajuan pemesanan serta permintaan perubahan atau pembatalan. Gunakan tombol operator untuk ketentuan belum terverifikasi atau penawaran grup khusus.|Podemos explicar productos y solicitudes de reserva, cambios o cancelación. Use el botón del operador para condiciones no verificadas o presupuestos de grupo.
+상담하려면 파트너 로그인이 필요합니다.|Sign in to contact partner support.|请登录后咨询。|相談にはパートナーログインが必要です。|Masuk untuk menghubungi bantuan mitra.|Inicie sesión para consultar al soporte.
+초대가 만료되었거나 로그인 이메일이 초대받은 이메일과 다릅니다.|The invitation expired or the signed-in email does not match the recipient.|邀请已过期，或登录邮箱与受邀邮箱不符。|招待の期限切れ、またはログイン中のメールが招待先と異なります。|Undangan kedaluwarsa atau email masuk berbeda dengan penerima.|La invitación caducó o el correo no coincide con el destinatario.
+이미 파트너 계정이 연결되어 있습니다.|A partner account is already linked.|已关联合作伙伴账户。|パートナーアカウントは接続済みです。|Akun mitra sudah ditautkan.|Ya hay una cuenta de socio vinculada.
+초대 링크를 확인해 주세요.|Check the invitation link.|请检查邀请链接。|招待リンクをご確認ください。|Periksa tautan undangan.|Revise el enlace de invitación.
+Master 계정 권한이 필요합니다.|Master account access is required.|需要Master账户权限。|Masterアカウントの権限が必要です。|Akses akun Master diperlukan.|Se requiere acceso de cuenta Master.
+이미 등록되거나 초대된 이메일입니다.|This email is already registered or invited.|此邮箱已注册或已被邀请。|登録済み、または招待済みのメールです。|Email sudah terdaftar atau diundang.|Este correo ya está registrado o invitado.
+파트너에게 이메일 발송|Email partner|向合作伙伴发送邮件|パートナーにメール送信|Kirim email ke mitra|Enviar correo al socio
+발송 상태 확인|Check delivery status|查询发送状态|送信状態を確認|Periksa status pengiriman|Consultar estado del envío
+
+ 선택| select| 选择| 選択| pilih| seleccionar
+ 예약 선택| booking selection| 预订选择| 予約選択| pilihan pemesanan| selección de reserva
+주 메뉴|Main menu|主菜单|メインメニュー|Menu utama|Menú principal
+단위|Unit|单位|単位|Unit|Unidad
+선택 조건 재고|Selected resource usage|所选条件使用库存|選択条件の在庫使用|Penggunaan stok pilihan|Uso de recursos seleccionado
+사용|used|使用|使用|digunakan|utilizado
+Incheon / Gimpo · Private transfer|Incheon / Gimpo · Private transfer|仁川／金浦 · 私人接送|仁川・金浦・プライベート送迎|Incheon / Gimpo · Transfer pribadi|Incheon / Gimpo · Traslado privado
+Seoul · Culture & city walk|Seoul · Culture & city walk|首尔 · 文化与城市漫步|ソウル・文化と街歩き|Seoul · Budaya dan jalan kota|Seúl · Cultura y paseo urbano
+Busan · Coast & local stories|Busan · Coast & local stories|釜山 · 海岸与当地故事|釜山・海岸と地元の物語|Busan · Pantai dan cerita lokal|Busan · Costa e historias locales
+Jeju · Tailor-made itinerary|Jeju · Tailor-made itinerary|济州 · 定制行程|済州・オーダーメイド旅程|Jeju · Jadwal khusus|Jeju · Itinerario a medida
+
+`;
+export const messages:Record<string,Record<string,string>>={};
+for(const row of rows.trim().split('\n').filter(row=>row.trim())){const v=row.split('|');if(v.length!==6)throw Error('Invalid language row: '+v[0]);const m=Object.fromEntries(['ko','en','zh-CN','ja','id','es'].map((l,i)=>[l,v[i]]));messages[v[0]]=m;messages[v[1]]=m;}
+export function translateText(source:string,locale:Locale){if(locale==='ko')return messages[source]?.ko??source;const normalized=source.trim().replace(/\s+/g,' ');return messages[source]?.[locale]??messages[normalized]?.[locale]??source;}

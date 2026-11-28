@@ -1,0 +1,158 @@
+# 시스템 아키텍처 · v0.10
+
+2026-11-28 KST. 이 문서는 저장소의 현재 구현을 설명한다. BookingMeta의 원본 소스나 데이터베이스를 복제한 시스템이 아니라, 관찰한 업무 흐름을 바탕으로 새로 작성한 독립 구현이다.
+
+## 전체 구성
+
+```mermaid
+flowchart LR
+  V[일반 방문자] --> PUBLIC[상품 목록·상세·언어 선택]
+  P[파트너 담당자] --> AUTH[Sites 플랫폼 로그인]
+  AUTH --> APPLY[업체 가입 신청]
+  OP[JHT 운영자] --> ADMIN[어드민]
+  ADMIN --> APPROVE[가입 승인·중지]
+  APPROVE --> MASTER[업체 Master]
+  MASTER --> INVITE[Sub 초대 · 최대 20개]
+  INVITE --> SUB[Sub 계정]
+  MASTER --> PORTAL[예약·문서·정산]
+  SUB --> PORTAL
+  PUBLIC --> UI[React 19 · Vinext]
+  PORTAL --> UI
+  ADMIN --> UI
+  UI --> API[Cloudflare Worker API]
+  API --> ACL[서버 권한·업체 범위·입력 검증]
+  ACL --> D1[(D1 · 업무 데이터)]
+  ACL --> PDF[pdf-lib · 한글 글꼴]
+  PDF --> R2[(R2 · PDF·이미지·동영상)]
+  ACL --> TRANSLATE[번역 초안·검토·공개]
+  TRANSLATE -. 키 연결 후 .-> OPENAI[OpenAI Responses API]
+  ACL --> MAIL[명시적 이메일 발송]
+  MAIL -. Google 승인·연결 후 .-> GAS[Apps Script · HMAC 검증]
+  GAS -.-> WORKSPACE[ceo Google Workspace 발송]
+```
+
+프론트와 어드민은 같은 Worker·D1·R2를 사용한다. 브라우저 저장소에는 언어 선호만 보관한다. 업체·권한·예약·입금 기록·번역·문서는 서버가 원본이다.
+
+## 인증과 권한
+
+- 플랫폼이 제공하는 안정적인 사용자 ID를 계정에 연결한다. 자체 비밀번호·별도 OAuth 서버를 만들지 않는다.
+- `ADMIN_USER_IDS`에 등록된 플랫폼 사용자 ID만 JHT 운영자가 된다. 이메일·클라이언트 role·업체 ID 입력으로 승격되지 않는다. `ADMIN_EMAILS`는 이전 버전 설정이며 운영자 권한 판정에 사용하지 않는다.
+- 업체 신청자는 최초 Master 후보가 된다. 업체가 PENDING 또는 REJECTED이면 예약 API를 이용할 수 없으며, APPROVED 이후 Master ID가 표시된다.
+- Sub 초대는 32바이트 암호학적 임의 토큰, 서버의 해시, 7일 유효기간으로 관리한다. 토큰은 URL fragment로 전달되며 수락 화면 진입 시 주소창에서 제거한다. 초대받은 이메일의 로그인과 유효한 토큰이 함께 필요하다. 수락 후 플랫폼 사용자 ID로 권한을 판정한다.
+- Sub ID 생성은 서버의 단일 조건부 INSERT로 20개를 제한한다. 중지된 Sub도 20개 한도에 포함하며 기존 ID를 재활성화할 수 있다. 초대 재생성 시 이전 링크는 무효화된다.
+- 업체 중지 또는 계정 중지는 예약·PDF·챗봇·정산 조회와 신규 예약을 차단한다. 기존 예약과 재고 점유를 임의로 삭제하거나 취소하지 않는다.
+
+| 작업 | 미승인/비로그인 | 승인 Master | 활성 Sub | JHT 운영자 |
+| --- | --- | --- | --- | --- |
+| 공개 상품·상세·검토 번역 | 가능 | 가능 | 가능 | 가능 |
+| 업체 가입 신청 | 로그인 후 가능 | 중복 불가 | 중복 불가 | 승인 관리 |
+| 예약 접수 | 불가 | 본인 접수 | 본인 접수 | 가능 |
+| 예약·확정서·인보이스 조회 | 불가 | 소속 업체 전체 | 본인 예약 | 전체 |
+| 정산·CSV·원장 조회 | 불가 | 소속 업체 전체 | 본인 예약 | 전체 |
+| Sub 초대·중지 | 불가 | 최대 20개 | 불가 | 업체 승인·중지 |
+| 예약 확정·반려·취소 | 불가 | 불가 | 불가 | 가능 |
+| 입금·환급 기록·정정 | 불가 | 불가 | 불가 | 가능 |
+| 번역 생성·검토 공개·문서 발송 | 불가 | 불가 | 불가 | 가능 |
+
+업체 ID와 계정 ID는 견적 생성 시 서버에서 결정한다. 예약 접수에서는 견적 소유자·당시 업체·계정·현재 활성 상태를 재검증한다. Master가 Sub의 예약을 열람할 수 있어도 Sub의 견적으로 대신 접수할 수는 없다. 목록뿐 아니라 상세, 변경 이력, PDF, 정산 상세, CSV, 챗봇 조회에 같은 범위를 적용한다.
+
+## 사용자 흐름
+
+```mermaid
+sequenceDiagram
+  participant Agent as 여행사 담당자
+  participant Portal as JHT Portal
+  participant Admin as JHT 운영자
+  participant DB as D1
+  Agent->>Portal: 로그인 후 업체 가입 신청
+  Portal->>DB: PENDING 업체·최초 계정 저장
+  Admin->>Portal: 신청 내용 검토·승인
+  Portal->>DB: APPROVED · 버전 검사·이력
+  Portal-->>Agent: Master ID 활성화
+  Agent->>Portal: Sub 이름·이메일 등록
+  Portal->>DB: 20개 제한·토큰 해시 저장
+  Portal-->>Agent: 7일 유효 초대 링크 1회 표시
+  Agent->>Portal: 초대받은 담당자가 로그인·수락
+  Portal->>DB: 토큰·이메일 검증 후 사용자 ID 연결
+  Portal-->>Agent: 활성 Sub · 본인 예약 범위
+```
+
+```mermaid
+flowchart TD
+  CAT[공개 상품·상세] --> LANG[한국어·영어·중국어·일본어·인도네시아어·스페인어]
+  LANG --> SELECT[패키지·옵션·날짜·시간·인원 선택]
+  SELECT --> CHECK[로그인·업체 승인·계정 활성 검증]
+  CHECK --> QUOTE[서버 요금·할인·환율·재고 계산]
+  QUOTE --> REQUEST[예약 접수 · 재고 점유]
+  REQUEST --> OP[어드민의 같은 예약 목록]
+  OP --> CONFIRM[확정]
+  OP --> TERMINAL[반려 또는 취소]
+  CONFIRM --> DOCS[확정서·인보이스 자동 생성]
+  DOCS --> STORE[동일 PDF 원본 R2 저장]
+  STORE --> DOWNLOAD[권한별 어드민·프론트 다운로드]
+  STORE --> EMAIL[수신자·첨부 검토 후 명시적 발송]
+  CONFIRM --> FINANCE[청구·수납·미수 대시보드]
+  CONFIRM --> TERMINAL
+  TERMINAL --> RELEASE[예약 점유 해제 · PDF 신규 다운로드 차단]
+  RELEASE --> REFUND[수납 잔액이 있으면 환급 대기]
+```
+
+## 상품·요금·재고
+
+상품의 기본 판매가 방식과 복수 패키지 방식이 공존한다. 패키지별 판매 옵션은 성인·아동·유아 요금 또는 차량·팀 수량 요금을 갖는다. 옵션은 재고 그룹과 시간대를 참조한다. 여러 패키지가 같은 그룹을 사용하면 재고를 공유한다.
+
+시간 공유는 겹치는 시간의 최대 동시 점유량을 검사하고, 하루 공유는 날짜 전체 점유량을 합산한다. 일자별 요금·재고·옵션 한도·Black-out과 기간·요일 bulk를 지원한다. 프로모션은 정률 또는 정액 중 최대 할인 1개를 적용한 뒤 예약 당시 환율로 KRW를 계산한다. 금융 집계는 KRW만 합산한다.
+
+REQUESTED와 CONFIRMED가 재고를 점유한다. REJECTED와 CANCELLED는 점유 합산에서 제외한다. 원래 할당량을 증가시키는 방식이 아니므로 중복 취소에 재고가 과다 복원되지 않는다. 예약 상태·이력·문서 작업 생성은 D1 batch로 처리한다.
+
+## 정산과 인보이스
+
+`settlement_entries`는 실제 금융 실행과 분리된 수동 기록 원장이다. 운영자가 RECEIPT 또는 REFUND를 기록하고, 잘못된 기록은 사유를 남겨 무효화한다. 원본 행은 보존한다. 같은 요청 키는 중복 기록하지 않으며 조건부 SQL로 동시 초과 수납·초과 환급을 방지한다.
+
+| 값 | 계산 |
+| --- | --- |
+| 청구액 | CONFIRMED 예약의 원래 KRW 금액, 그 외 0 |
+| 순수납액 | 유효 RECEIPT 합계 − 유효 REFUND 합계 |
+| 미수액 | max(청구액 − 순수납액, 0) |
+| 환급 대기 | max(순수납액 − 청구액, 0) |
+
+상태는 NOT_INVOICED, UNPAID, PARTIAL, PAID, REFUND_DUE, CANCELLED다. 예약 취소가 수납 기록을 삭제하거나 실제 환불을 실행하지 않는다. 금액이 남아 있으면 환급 대기로 표시한다. 목록·합계·CSV는 서비스일 기준이며, 원장에는 실제 처리일을 별도로 저장한다. 기간은 최대 366일, 목록은 50건 페이지, 합계는 해당 범위 전체에 대한 SQL 집계다. CSV는 10,000건 초과를 오류로 알려 주며 수식 주입을 방지한다.
+
+PDF는 예약 당시 상품·선택·가격·할인·환율·정책 및 발행사 정보를 고정한 원본이다. 이후 상품·발행사·수납 상태가 바뀌어도 원본 PDF는 덮어쓰지 않는다. 인보이스는 청구 문서이며 수납 완료 증명·세금계산서로 표시하지 않는다. 취소 후 이미 수신한 첨부 파일은 회수되지 않으므로 현재 예약 상태를 확인한다.
+
+## 다국어와 AI 번역
+
+화면 언어는 `ko`, `en`, `zh-CN`(간체), `ja`, `id`, `es`다. 주요 프론트 UI는 정적 사전을 사용하며 언어 선호만 localStorage에 저장한다. 상품 본문·패키지·옵션·포함/불포함·픽업·정책·이미지 설명은 상품별 번역 필드로 관리한다.
+
+```mermaid
+flowchart LR
+  SOURCE[상품 원문] --> HASH[텍스트 필드 해시]
+  HASH --> MANUAL[언어별 수동 입력]
+  HASH -. 키·모델 연결 후 .-> AI[AI 번역 초안]
+  MANUAL --> DRAFT[DRAFT]
+  AI --> AIDRAFT[AI_DRAFT]
+  DRAFT --> REVIEW[운영자 원문·조건 검토]
+  AIDRAFT --> REVIEW
+  REVIEW --> READY[REVIEWED 공개]
+  READY --> GUARD{현재 원문 해시 일치?}
+  GUARD -->|예| VIEW[프론트 언어별 표시]
+  GUARD -->|아니요| STALE[원문 표시·번역 재검토]
+```
+
+AI는 서버의 OpenAI Responses API와 엄격한 JSON Schema를 사용한다. 가격·재고·계정·예약 ID를 번역 요청에 포함하지 않는다. 응답의 키·길이·누락과 완료 상태를 검증하고 초안으로 저장한다. 검토 공개된 번역만 방문자에게 제공하며, 원문 텍스트가 변경되면 이전 번역을 숨긴다. API 실패나 키 미연결 시 원문은 보존된다. AI 키 생성의 로컬 저장 승인이 완료되지 않아 현재 실제 AI 호출은 연결 대기다. 수동 번역과 기본 데모의 검토 번역은 동작한다.
+
+공식 계약: [Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create), [Structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs). 실제 API 연결은 승인된 서버 키와 지원 모델을 설정한 뒤 검증해야 한다.
+
+## 파일 저장과 이메일
+
+- D1: 업체·계정·초대 해시·상품·가격·재고·예약·상태 이력·문서 작업·수납 원장·번역.
+- R2: 비공개 PDF 원본과 상품 이미지·동영상. 공개 미디어도 상품 공개 상태를 서버에서 검사한다.
+- PDF: pdf-lib + 원본 NanumGothic TrueType. 글꼴 라이선스는 `public/licenses`에 보존한다. 글꼴 미지원 문자는 명확한 실패로 표시하며 예약 확정 자체는 보존한다.
+- 이메일: Apps Script가 HMAC-SHA256·5분 유효시간·실행 계정·PDF 해시·발송 ID를 검사한다. 불확실한 발송은 자동 재시도하지 않는다. Google 발송 권한·웹 앱 배포·Sites 비밀키 연결은 아직 완료되지 않았다.
+- 이메일 플러그인의 연결과 배포된 Worker의 발송 권한은 서로 다르다. 원래 Gmail 받은편지함을 사이트에 노출하지 않는다.
+
+## 구현 경계
+
+지원: 공개 상품/가입, 승인 후 업체 권한, 복수 패키지·공유 재고, 수동 확정·취소, PDF, 파트너 정산 원장, CSV, 6개 UI 언어, 검토 번역 관리, 이메일 발송 코드.
+
+연결 대기: AI 실호출, Google 실제 이메일 발송. 별도 범위: 공급사 실재고·발주 API, 매입·마진·공급사 지급 정산, 결제 대행·실제 송금·환불, 세금계산서, 자체 ID/비밀번호 로그인. 현재 예약 한 건은 한 패키지·옵션·시간대를 선택하며 시간은 같은 한국 날짜 안에서 운영한다.

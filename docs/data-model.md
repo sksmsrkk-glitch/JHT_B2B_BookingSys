@@ -1,0 +1,58 @@
+# 데이터 모델
+
+현재 D1 스키마는 `db/schema.ts`와 `drizzle/0000`부터 `0007`까지의 SQL이 기준이다. 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
+
+```mermaid
+erDiagram
+  PARTNER_AGENCIES ||--|{ PARTNER_ACCOUNTS : contains
+  PARTNER_AGENCIES ||--o{ PARTNER_EVENTS : records
+  PARTNER_AGENCIES ||--o{ BOOKINGS : owns
+  PARTNER_ACCOUNTS ||--o{ QUOTES : creates
+  PARTNER_ACCOUNTS ||--o{ BOOKINGS : submits
+  QUOTES ||--o| BOOKINGS : accepted_as
+  PRODUCTS ||--o{ BOOKINGS : snapshots
+  BOOKINGS ||--o{ BOOKING_STATUS_EVENTS : changes
+  BOOKINGS ||--o| BOOKING_DOCUMENTS : issues
+  BOOKINGS ||--o{ BOOKING_EMAILS : sends
+  BOOKINGS ||--o{ SETTLEMENT_ENTRIES : records
+  BOOKINGS ||--o{ STOCK_ALLOCATIONS : reserves
+  PRODUCTS ||--o{ PRODUCT_TRANSLATIONS : translates
+  PRODUCTS ||--o{ PRODUCT_MEDIA : displays
+  PRODUCTS ||--o{ PRODUCT_CALENDAR : prices_and_stock
+  PRODUCTS ||--o| SELLING_MODELS : configures
+  SELLING_MODELS ||--o{ OPTION_CALENDAR : schedules
+  SELLING_MODELS ||--o{ POOL_CALENDAR : shares
+```
+
+위 관계는 논리적인 업무 관계이며 모두 SQL 외래 키로 선언한 것은 아니다. 업무 API와 조건부 트랜잭션에서 무결성을 검사한다.
+
+| 테이블 | 주요 내용·무결성 |
+| --- | --- |
+| partner_agencies | 업체·신청자·국가·상태·사유·버전. 신청자 ID와 업체 코드 고유 |
+| partner_accounts | MASTER/SUB·플랫폼 사용자 ID·이메일·고유 계정 코드·활성 상태·초대 해시/기한. 업체/slot 고유 |
+| partner_events | 가입·승인·중지 이력 |
+| quotes | 소유자·업체/계정·상품/가격 스냅샷·10분 기한 |
+| bookings | 예약번호·소유자·업체/계정·원래 견적·금액·상태 버전·연락처·선택 스냅샷. owner/요청 키 및 quote 고유 |
+| booking_status_events | 예약/버전·예약/요청 키 고유. 상태 변경과 같은 batch |
+| booking_documents | 예약당 작업 1개·확정 버전·문서 ID·발행사/예약 스냅샷·R2 키·SHA256·생성 lease |
+| booking_emails | 문서 발송 요청·수신자·본문·작업 lease·SENT/FAILED/UNKNOWN. 예약/요청 키 및 순번 고유 |
+| document_settings | 새 문서의 발행사 정보·수정 버전 |
+| settlement_entries | 입금/환급·KRW 금액·처리일·방법·참조·메모·요청 fingerprint·정정 이력 |
+| product_translations | 상품/언어 고유·원문 해시·텍스트 필드·초안/검토 상태·수정 버전 |
+| products | 정규화한 상품 콘텐츠 JSON·수정 버전 |
+| product_media | R2 미디어·형식·설명·순서·공개 상태 |
+| product_calendar | 기본 상품의 일자 요금·총 재고·Black-out |
+| selling_models | 상품별 패키지·옵션·재고 그룹·시간대 JSON |
+| pool_calendar | 공유 그룹의 일자 총량·Black-out |
+| option_calendar | 옵션/날짜/시간별 요금·판매 한도·Black-out |
+| stock_allocations | 예약 당시 그룹·차감량·시간 구간. 취소 후에도 기록 유지 |
+| promotions | 정률/정액·대상·기간·요일·사용 여부 |
+| exchange_rates | 외화 1단위당 KRW·유효기간·출처 |
+| commerce_state | 전역 판매 조건 버전 |
+| commerce_audit | 상품·판매 조건·미디어 변경 이력 |
+| inquiries | 담당자 문의·요청 키·상태 |
+| chat_limits | 챗봇·번역 API 요청 제한 |
+
+`agency_id`와 `agent_account_id`는 기존 예약을 위해 nullable로 추가했다. 업체 승인·초대 수락 시 해당 로그인 ID의 기존 미연결 예약만 업체에 연결한다. 다른 업체의 예약을 이전하지 않는다. 조회 시 미연결 기존 예약은 본인 소유 범위만 허용한다.
+
+인덱스는 업체/서비스일/상태, 소유자/생성일, 재고 그룹/일자/시간, 정산 예약/유효 여부, 번역 상품/언어를 포함한다. 가격은 소수 단위 계산 후 확정 KRW 정수로 보존한다. 민감한 토큰·원장·DB 파일은 Git에 저장하지 않는다.

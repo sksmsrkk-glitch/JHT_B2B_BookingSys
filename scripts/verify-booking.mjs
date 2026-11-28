@@ -1,3 +1,4 @@
+import {ensureTestPartner} from './test-partners.mjs';
 import assert from 'node:assert/strict';
 const origin=process.env.TEST_ORIGIN??'http://127.0.0.1:8787';
 if(!/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(origin))throw Error('Only a local test Worker is allowed');
@@ -5,7 +6,7 @@ const run=crypto.randomUUID().slice(0,8),a={id:'qa-a-'+run,email:'a@example.test
 const date=new Date(Date.now()+86400000*10).toISOString().slice(0,10);
 let passed=0;
 async function check(name,fn){await fn();passed++;console.log('PASS '+name)}
-async function call(path,user,body,key,extra={}){
+async function call(path,user,body,key,extra={}){await ensureTestPartner(origin,user);
  const headers={...(user?{'oai-authenticated-user-id':user.id,'oai-authenticated-user-email':user.email}:{}),...(body!==undefined?{'Content-Type':'application/json',Origin:origin}:{}),...(key?{'Idempotency-Key':key}:{}),...extra};
  const r=await fetch(origin+path,{method:body===undefined?'GET':'POST',headers,body:body===undefined?undefined:JSON.stringify(body)});const data=await r.json();return {status:r.status,data};
 }

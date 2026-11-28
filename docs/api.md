@@ -1,0 +1,50 @@
+# API와 서버 권한
+
+Sites 플랫폼의 사용자 ID를 인증 주체로 사용한다. POST는 같은 origin의 JSON 요청이어야 한다. 클라이언트 role·업체 ID·가격을 권한이나 요금의 근거로 삼지 않는다. 응답에 요청 fingerprint·초대 해시·서버 키·R2 키를 반환하지 않는다.
+
+| 경로 | 메서드 | 범위·내용 |
+| --- | --- | --- |
+| /api/bootstrap | GET | 공개 카탈로그·본인 로그인/파트너 상태·locale=ko/en/zh-CN/ja/id/es |
+| /api/availability | GET | 공개 상품의 일자/시간대 판매 가능 조건. 운영 메모 제외 |
+| /api/media/:id | GET | 공개 상품 미디어·형식·범위 요청 검사 |
+| /api/partner/account | GET | 본인 업체·역할·활성 상태 |
+| /api/partner/apply | POST | 로그인한 최초 업체 신청·반려 후 재신청 |
+| /api/partner/team | GET/POST | 활성 Master의 Sub 목록·초대·중지/활성·링크 재생성 |
+| /api/partner/invitations/accept | POST | 유효 토큰·초대 이메일 확인 후 로그인 ID에 연결 |
+| /api/quotes | POST | 승인/활성 계정. 서버 계산·업체/계정 고정·10분 견적 |
+| /api/bookings | GET/POST | Master 업체 전체 / Sub 본인 조회. 접수는 견적 소유자만 |
+| /api/bookings/detail | GET | 같은 업체/소유 범위 상세·상태 이력·문서 상태 |
+| /api/bookings/document | GET | 같은 범위. 확정/문서 버전 검사 후 PDF |
+| /api/settlements | GET | 같은 범위의 전체 집계·50건 페이지·인보이스 링크 |
+| /api/settlements/detail | GET | 같은 범위의 예약별 수납 원장 |
+| /api/settlements/csv | GET | 같은 범위 CSV·필터·10,000건 제한 |
+| /api/chat | POST | 승인/활성 계정. 조회 가능한 예약만 상담 컨텍스트에 포함 |
+| /api/handoff | POST | 승인/활성 계정의 OP 문의 |
+| /api/admin/partners | GET/POST | 운영자 신청 목록·버전 검사 승인/반려/중지 |
+| /api/admin/bookings | GET | 운영자 예약 목록·검색·상태 필터 |
+| /api/admin/bookings/status | POST | 운영자 확정/반려/취소·예상 버전·요청 키 |
+| /api/admin/bookings/documents | POST | 운영자 문서 재시도·기존 확정 예약 발급 |
+| /api/admin/bookings/email | POST | 운영자 수신자 고정·동일 PDF 2개 명시적 발송 |
+| /api/admin/bookings/email/check | POST | 불확실 발송 결과 조회·재전송 없음 |
+| /api/admin/settlements | POST | 운영자 수동 입금/환급 기록·잔액·중복 검사 |
+| /api/admin/settlements/void | POST | 운영자 사유 있는 정정·원본 보존 |
+| /api/admin/translations | GET/POST | 운영자 원문·언어별 초안·AI 생성·검토 공개·버전 |
+| /api/admin/commerce | GET/POST | 상품·일자 요금/재고·할인·환율·이력 |
+| /api/admin/selling | GET/POST | 패키지·옵션·공유 그룹·시간대·판매일 |
+| /api/admin/media | POST | 미디어 저장·형식·크기 검사 |
+| /api/admin/document-settings | GET/POST | 발행사 정보·새 문서부터 반영 |
+| /api/admin/mail-connection | POST | Google 발송 계정·한도 검사 |
+| /api/admin/inquiries | GET | 운영자 문의 목록 |
+| /api/admin/settings | GET | 연결 플래그. 비밀 값 제외 |
+
+정산 조회의 `from`, `to`는 서비스일 YYYY-MM-DD이며 최대 366일이다. `agencyId`는 운영자만 업체 필터로 사용한다. `paymentStatus`는 UNPAID/PARTIAL/PAID/REFUND_DUE/CANCELLED/NOT_INVOICED다. `page`는 1부터 시작한다. 모든 합계는 필터 범위 전체의 SQL 집계다.
+
+## 일관성
+
+- 예약: 사용자/요청 키·견적 고유 제약, fingerprint, 판매 버전·활성 계정·현재 재고 검사.
+- 상태: 예상 버전·허용 전환·요청 키·상태와 이력을 같은 batch로 저장.
+- 초대: 소속 Master, 원자적 20개 제한, 이메일·ID·업체 slot 고유 제약.
+- 정산: 요청 키/fingerprint, 잔액 조건부 INSERT, 사유 있는 정정 이력.
+- 문서: 예약당 작업 1개, 확정 버전·lease·R2 원본·SHA256.
+- 번역: 현재 원문 해시·수정 버전·검토 상태. 지난 원문 번역은 새 원문에 사용하지 않음.
+- 이메일: 앱과 Google 브리지에 발송 ID 보존. UNKNOWN은 상태 확인 전에 자동 재발송하지 않음.

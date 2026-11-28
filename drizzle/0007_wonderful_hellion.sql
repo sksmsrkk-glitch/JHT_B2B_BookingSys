@@ -1,0 +1,1 @@
+CREATE INDEX `booking_agency_service` ON `bookings` (`agency_id`,`service_date`,`status`);

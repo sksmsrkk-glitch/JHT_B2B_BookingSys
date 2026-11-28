@@ -1,16 +1,16 @@
 import { sqliteTable, text, integer, uniqueIndex, index } from 'drizzle-orm/sqlite-core';
 export const quotes=sqliteTable('quotes',{
  id:text('id').primaryKey(),ownerId:text('owner_id').notNull(),productId:text('product_id').notNull(),
- snapshot:text('snapshot').notNull(),expiresAt:integer('expires_at').notNull(),createdAt:integer('created_at').notNull()
+ snapshot:text('snapshot').notNull(),expiresAt:integer('expires_at').notNull(),createdAt:integer('created_at').notNull(),agencyId:text('agency_id'),agentAccountId:text('agent_account_id')
 });
 export const bookings=sqliteTable('bookings',{
  id:text('id').primaryKey(),reference:text('reference').notNull().unique(),ownerId:text('owner_id').notNull(),
  quoteId:text('quote_id').notNull().unique(),idempotencyKey:text('idempotency_key').notNull(),fingerprint:text('fingerprint').notNull(),
  status:text('status').notNull(),statusVersion:integer('status_version').notNull().default(0),statusUpdatedAt:integer('status_updated_at').notNull().default(0),statusReason:text('status_reason').notNull().default(''),productId:text('product_id').notNull(),productTitle:text('product_title').notNull(),
  serviceDate:text('service_date').notNull(),travelers:integer('travelers').notNull(),currency:text('currency').notNull(),
- total:integer('total').notNull(),contactName:text('contact_name').notNull(),contactEmail:text('contact_email').notNull(),
+ total:integer('total').notNull(),agencyId:text('agency_id'),agentAccountId:text('agent_account_id'),contactName:text('contact_name').notNull(),contactEmail:text('contact_email').notNull(),
  partnerReference:text('partner_reference').notNull(),note:text('note').notNull(),snapshot:text('snapshot').notNull(),createdAt:integer('created_at').notNull()
-},t=>[uniqueIndex('booking_idempotency').on(t.ownerId,t.idempotencyKey),index('booking_owner_date').on(t.ownerId,t.createdAt),index('booking_product_service').on(t.productId,t.serviceDate,t.status)]);
+},t=>[uniqueIndex('booking_idempotency').on(t.ownerId,t.idempotencyKey),index('booking_owner_date').on(t.ownerId,t.createdAt),index('booking_agency_service').on(t.agencyId,t.serviceDate,t.status),index('booking_product_service').on(t.productId,t.serviceDate,t.status)]);
 export const bookingStatusEvents=sqliteTable('booking_status_events',{
  id:text('id').primaryKey(),bookingId:text('booking_id').notNull(),requestKey:text('request_key').notNull(),fromStatus:text('from_status').notNull(),toStatus:text('to_status').notNull(),reason:text('reason').notNull(),actor:text('actor').notNull(),createdAt:integer('created_at').notNull(),version:integer('version').notNull()
 },t=>[uniqueIndex('booking_status_version').on(t.bookingId,t.version),uniqueIndex('booking_status_request').on(t.bookingId,t.requestKey)]);
@@ -66,3 +66,19 @@ export const bookingDocuments=sqliteTable('booking_documents',{
 export const bookingEmails=sqliteTable('booking_emails',{
  id:text('id').primaryKey(),bookingId:text('booking_id').notNull(),documentId:text('document_id').notNull(),requestKey:text('request_key').notNull(),sequence:integer('sequence').notNull(),status:text('status').notNull(),recipient:text('recipient').notNull(),subject:text('subject').notNull(),body:text('body').notNull(),createdAt:integer('created_at').notNull(),updatedAt:integer('updated_at').notNull(),sentAt:integer('sent_at').notNull(),leaseToken:text('lease_token').notNull(),leaseUntil:integer('lease_until').notNull(),providerId:text('provider_id').notNull(),error:text('error').notNull()
 },t=>[uniqueIndex('email_booking_request').on(t.bookingId,t.requestKey),uniqueIndex('email_booking_sequence').on(t.bookingId,t.sequence)]);
+
+export const partnerAgencies=sqliteTable('partner_agencies',{
+ id:text('id').primaryKey(),code:text('code').notNull().unique(),name:text('name').notNull(),country:text('country').notNull(),businessNumber:text('business_number').notNull(),website:text('website').notNull(),phone:text('phone').notNull(),applicantId:text('applicant_id').notNull().unique(),status:text('status').notNull(),reason:text('reason').notNull(),revision:integer('revision').notNull(),createdAt:integer('created_at').notNull(),updatedAt:integer('updated_at').notNull(),reviewedBy:text('reviewed_by').notNull()
+});
+export const partnerAccounts=sqliteTable('partner_accounts',{
+ id:text('id').primaryKey(),agencyId:text('agency_id').notNull(),userId:text('user_id').unique(),email:text('email').notNull().unique(),name:text('name').notNull(),role:text('role').notNull(),code:text('code').notNull().unique(),slot:integer('slot').notNull(),status:text('status').notNull(),inviteHash:text('invite_hash').notNull(),inviteExpiresAt:integer('invite_expires_at').notNull(),requestKey:text('request_key').notNull(),createdAt:integer('created_at').notNull(),updatedAt:integer('updated_at').notNull()
+},t=>[uniqueIndex('partner_agency_slot').on(t.agencyId,t.slot),uniqueIndex('partner_account_request').on(t.agencyId,t.requestKey),index('partner_subject').on(t.userId,t.status)]);
+export const partnerEvents=sqliteTable('partner_events',{
+ id:text('id').primaryKey(),agencyId:text('agency_id').notNull(),accountId:text('account_id').notNull(),operation:text('operation').notNull(),actor:text('actor').notNull(),reason:text('reason').notNull(),createdAt:integer('created_at').notNull()
+},t=>[index('partner_event_agency').on(t.agencyId,t.createdAt)]);
+export const settlementEntries=sqliteTable('settlement_entries',{
+ id:text('id').primaryKey(),bookingId:text('booking_id').notNull(),type:text('type').notNull(),amount:integer('amount').notNull(),currency:text('currency').notNull(),method:text('method').notNull(),reference:text('reference').notNull(),note:text('note').notNull(),occurredOn:text('occurred_on').notNull(),actor:text('actor').notNull(),requestKey:text('request_key').notNull().unique(),fingerprint:text('fingerprint').notNull(),createdAt:integer('created_at').notNull(),voidedAt:integer('voided_at').notNull(),voidedBy:text('voided_by').notNull(),voidReason:text('void_reason').notNull()
+},t=>[index('settlement_booking_active').on(t.bookingId,t.voidedAt),index('settlement_occurred').on(t.occurredOn)]);
+export const productTranslations=sqliteTable('product_translations',{
+ productId:text('product_id').notNull(),locale:text('locale').notNull(),sourceHash:text('source_hash').notNull(),fields:text('fields').notNull(),status:text('status').notNull(),revision:integer('revision').notNull(),createdAt:integer('created_at').notNull(),updatedAt:integer('updated_at').notNull(),updatedBy:text('updated_by').notNull(),model:text('model').notNull()
+},t=>[uniqueIndex('product_translation_locale').on(t.productId,t.locale)]);

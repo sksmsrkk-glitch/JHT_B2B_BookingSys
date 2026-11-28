@@ -1,3 +1,4 @@
+import {bookingScope} from './partners';
 import {env} from 'cloudflare:workers';
 import {AppError,clean} from './booking-logic';
 import {transitions,type ReservationStatus} from './reservation-status';
@@ -9,9 +10,10 @@ export function serializeBooking(row:any){
  return {...safe,snapshot:JSON.parse(row.snapshot),createdAt:row.created_at,serviceDate:row.service_date,productTitle:row.product_title,contactName:row.contact_name,contactEmail:row.contact_email,partnerReference:row.partner_reference,statusVersion:row.status_version??0,statusUpdatedAt:row.status_updated_at||row.created_at,statusReason:row.status_reason??''};
 }
 export async function reservationDetail(id:string,user:{userId:string;email:string},admin:boolean){
+ const scope=await bookingScope(user,admin);
  const [rows,events]=await db().batch<any>([
-  db().prepare('SELECT * FROM bookings WHERE id=?'+(admin?'':' AND owner_id=?')).bind(id,...(admin?[]:[user.userId])),
-  db().prepare('SELECT e.* FROM booking_status_events e JOIN bookings b ON b.id=e.booking_id WHERE b.id=?'+(admin?'':' AND b.owner_id=?')+' ORDER BY e.version').bind(id,...(admin?[]:[user.userId]))
+  db().prepare('SELECT b.* FROM bookings b WHERE b.id=? AND '+scope.sql).bind(id,...scope.args),
+  db().prepare('SELECT e.* FROM booking_status_events e JOIN bookings b ON b.id=e.booking_id WHERE b.id=? AND '+scope.sql+' ORDER BY e.version').bind(id,...scope.args)
  ]);
  const row=rows.results[0];
  if(!row)throw new AppError('예약을 찾을 수 없습니다.',404);

@@ -1,3 +1,4 @@
+import {isPlatformAdmin} from './access';
 import {env} from 'cloudflare:workers';
 import {getChatGPTUser} from '@/app/chatgpt-auth';
 import {AppError,clean} from './booking-logic';
@@ -6,7 +7,7 @@ const privateHeaders={'Cache-Control':'private, no-store','X-Content-Type-Option
 export async function uploadMedia(request:Request){
  try{
   const user=await getChatGPTUser();if(!user)throw new AppError('로그인이 필요합니다.',401);
-  if(!String(env.ADMIN_EMAILS??'').toLowerCase().split(',').map(x=>x.trim()).includes(user.email.toLowerCase()))throw new AppError('관리자 권한이 필요합니다.',403);
+  if(!isPlatformAdmin(user))throw new AppError('관리자 권한이 필요합니다.',403);
   if(request.headers.get('origin')!==new URL(request.url).origin)throw new AppError('잘못된 요청 출처입니다.',403);
   if(!env.BUCKET||!env.DB)throw new AppError('미디어 저장소 연결이 필요합니다.',503);
   const url=new URL(request.url),p=await findProduct(clean(url.searchParams.get('productId'),80),true),rev=Number(url.searchParams.get('revision'));

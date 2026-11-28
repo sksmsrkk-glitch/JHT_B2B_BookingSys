@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import {I18nProvider} from "@/components/i18n";
 
 export const metadata: Metadata = {
   title: "Jung Ho Travel · Partner Desk",
@@ -16,8 +17,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ko">
-      <body className="antialiased">{children}</body>
+    <html lang="en">
+      <body className="antialiased"><I18nProvider>{children}</I18nProvider></body>
     </html>
   );
 }

@@ -1,0 +1,7 @@
+'use client';
+import {createContext,useCallback,useContext,useEffect,useState} from 'react';
+import {isLocale,locales,translateText,type Locale} from '@/lib/i18n-data';
+const Context=createContext({locale:'en' as Locale,t:(s:string)=>translateText(s,'en'),setLocale:(_s:Locale)=>{}});
+export function I18nProvider({children}:{children:React.ReactNode}){const [locale,setValue]=useState<Locale>('en');useEffect(()=>{const saved=new URLSearchParams(window.location.search).get('lang')||localStorage.getItem('jht.locale')||'en';if(isLocale(saved))setValue(saved)},[]);const setLocale=useCallback((v:Locale)=>{setValue(v);localStorage.setItem('jht.locale',v)},[]);useEffect(()=>{document.documentElement.lang=locale},[locale]);const t=useCallback((s:string)=>translateText(s,locale),[locale]);return <Context.Provider value={{locale,t,setLocale}}>{children}</Context.Provider>}
+export const useI18n=()=>useContext(Context);
+export function LanguageSwitcher(){const {locale,setLocale,t}=useI18n();return <label className="language-switcher"><span>{t('언어')}</span><select aria-label="Language" value={locale} onChange={e=>{if(isLocale(e.target.value))setLocale(e.target.value)}}>{locales.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select></label>}

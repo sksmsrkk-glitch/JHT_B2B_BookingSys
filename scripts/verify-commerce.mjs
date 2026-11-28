@@ -1,9 +1,10 @@
+import {ensureTestPartner} from './test-partners.mjs';
 import assert from 'node:assert/strict';
 const origin=process.env.TEST_ORIGIN??'http://127.0.0.1:8787';
 if(!/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(origin))throw Error('Local test Worker only');
 const run=crypto.randomUUID().slice(0,8),admin={id:'qa-admin',email:'admin@example.test'},partner={id:'qa-commerce-'+run,email:'partner@example.test'};
 const auth=u=>u?{'oai-authenticated-user-id':u.id,'oai-authenticated-user-email':u.email}:{};
-async function call(path,user=admin,body,extra={}){const r=await fetch(origin+path,{signal:AbortSignal.timeout(20000),method:body===undefined?'GET':'POST',headers:{...auth(user),...(body===undefined?{}:{Origin:origin,'Content-Type':'application/json'}),...extra},body:body===undefined?undefined:JSON.stringify(body)});const data=await r.json();return {status:r.status,data};}
+async function call(path,user=admin,body,extra={}){await ensureTestPartner(origin,user);const r=await fetch(origin+path,{signal:AbortSignal.timeout(20000),method:body===undefined?'GET':'POST',headers:{...auth(user),...(body===undefined?{}:{Origin:origin,'Content-Type':'application/json'}),...extra},body:body===undefined?undefined:JSON.stringify(body)});const data=await r.json();return {status:r.status,data};}
 async function state(){const r=await call('/api/admin/commerce');assert.equal(r.status,200);return r.data;}
 async function edit(p){return call('/api/admin/commerce',admin,{...p,revision:(await state()).revision});}
 async function ok(p){const r=await edit(p);assert.equal(r.status,200,JSON.stringify(r.data));return r.data;}
