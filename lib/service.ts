@@ -1,3 +1,5 @@
+import {readCart} from './cart-source';
+import {editCart} from './carts';
 import {prepareCjkFont} from './pdf-font-selection';
 import {fontCacheStatus} from './pdf-font-cache';
 import {orderSource} from './order-source';
@@ -80,6 +82,8 @@ export async function api(request:Request,action:string){
   if(action==='availability'){const data=url.searchParams.get('optionId')?await sellingCalendar(clean(url.searchParams.get('productId'),80),clean(url.searchParams.get('from'),10),clean(url.searchParams.get('to'),10),clean(url.searchParams.get('optionId'),80),clean(url.searchParams.get('slotId'),80)||undefined,undefined,false):await availability(clean(url.searchParams.get('productId'),80),clean(url.searchParams.get('from'),10),clean(url.searchParams.get('to'),10));return Response.json(url.searchParams.get('view')==='calendar'?publicCalendar(data):('product' in data?{...data,product:publicProduct(data.product)}:data),{headers:noStore});}
   const user=await identity(),access=await staffAccess(user),can=(permission:Permission)=>permits(access,permission);let authorizationInput:any={};if(request.method==='POST'){try{authorizationInput=JSON.parse(raw)}catch{}}await authorizeStaffAction(access,action,request.method,authorizationInput);const authorization=authorizationFor(access,user.userId,actionPermissions(action,request.method,authorizationInput));
   if(access.internal&&['order-document-download','document-download','settlements','settlements-csv','settlement-detail'].includes(action)&&!can(action==='document-download'||action==='order-document-download'?'documents.read':'finance.read')&&(await partnerContext(user)).kind!=='MEMBER')throw new AppError('문서·정산 조회 권한이 필요합니다.',403);
+  if(action==='cart'&&request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('로그인 계정이 변경되었습니다. 화면을 새로고침해 주세요.',401);
+  if(action==='cart'&&request.method==='GET')return Response.json(await readCart(user,can('bookings.create')),{headers:noStore});
   if(action==='order-document-download'&&request.method==='GET')return await downloadOrderDocument(clean(url.searchParams.get('orderId'),80),clean(url.searchParams.get('kind'),20),user,can('documents.read'),clean(url.searchParams.get('edition'),8));
   if(action==='document-download'&&request.method==='GET')return await downloadDocument(clean(url.searchParams.get('bookingId'),80),clean(url.searchParams.get('kind'),20),user,can('documents.read'),clean(url.searchParams.get('edition'),8));
   if((action==='orders-get'||action==='orders-admin')&&request.method==='GET')return Response.json(await orderList(user,action==='orders-admin',url.searchParams),{headers:noStore});
@@ -109,6 +113,7 @@ export async function api(request:Request,action:string){
   if(action==='inquiries-admin')return Response.json({inquiries:(await db().prepare('SELECT id,contact_email,message,status,created_at FROM inquiries ORDER BY created_at DESC LIMIT 100').all()).results},{headers:noStore});
   let input:any;try{input=JSON.parse(raw)}catch{throw new AppError('입력 형식을 확인해 주세요.')}
   if(!input||typeof input!=='object'||Array.isArray(input))throw new AppError('입력 형식을 확인해 주세요.');
+  if(action==='cart')return Response.json(await editCart(input,user,can('bookings.create')),{headers:noStore});
   if(action==='order-status'){const result=await changeOrderStatus(input,user,authorization);return Response.json({...await orderResponse(result.orderId,user,access),...result},{headers:noStore});}
   if(action==='order-document-generate'){const source=await orderSource(clean(input.orderId,80));if(!source.eligibility.confirmation&&!source.eligibility.invoice)throw new AppError('모든 항목의 검토가 완료되고 발급 가능한 서비스 또는 청구가 있어야 합니다.',409);await ensureOrderDocuments(clean(input.orderId,80),authorization);return Response.json(await orderResponse(clean(input.orderId,80),user,access),{headers:noStore});}
   if(action==='order-quote')return Response.json(await quoteOrder(input,user,can('bookings.create')),{headers:noStore});

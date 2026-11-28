@@ -1,4 +1,5 @@
 'use client';
+import type {CheckoutProps} from './checkout-types';
 import {useI18n} from '@/components/i18n';
 import ProductDetails from './product-details';
 import BookingIntake from './booking-intake';
@@ -9,17 +10,18 @@ import {money,request,tomorrow} from '@/lib/client';
 import type {Product} from '@/lib/catalog';
 import {Landscape,Modal} from './shared';
 import SellingCheckout from './selling-checkout';
-export default function Checkout(props:{product:Product;email:string;onClose:()=>void;onSuccess:(b:any)=>void;onAdd?:(line:{snapshot:any;bookingAnswers?:any})=>void}){const {t,locale}=useI18n();return props.product.sellingModel?.enabled?<SellingCheckout {...props}/>:<LegacyCheckout {...props}/>}
-function LegacyCheckout({product:p,email,onClose,onSuccess,onAdd}:{product:Product;email:string;onClose:()=>void;onSuccess:(b:any)=>void;onAdd?:(line:{snapshot:any;bookingAnswers?:any})=>void}){const {t,locale}=useI18n();
- const [date,setDate]=useState(tomorrow()),[quantity,setQuantity]=useState(1),[travelers,setTravelers]=useState(2),[luggage,setLuggage]=useState(0),[quote,setQuote]=useState<any>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[agreed,setAgreed]=useState(false),[name,setName]=useState(''),[mail,setMail]=useState(email),[ref,setRef]=useState(''),[note,setNote]=useState('');const key=useRef('');
- const [bookingAnswers,setBookingAnswers]=useState<BookingAnswers|undefined>(),[intakeIssues,setIntakeIssues]=useState<IntakeIssue[]>([]);
+export default function Checkout(props:CheckoutProps){const {t,locale}=useI18n();return props.product.sellingModel?.enabled?<SellingCheckout {...props}/>:<LegacyCheckout {...props}/>}
+function LegacyCheckout({product:p,email,onClose,onSuccess,onAdd,initial,cartOnly}:CheckoutProps){const {t,locale}=useI18n();
+ const [date,setDate]=useState(initial?.snapshot.serviceDate??tomorrow()),[quantity,setQuantity]=useState(initial?.snapshot.quantity??1),[travelers,setTravelers]=useState(initial?.snapshot.travelers??2),[luggage,setLuggage]=useState(initial?.snapshot.luggage??0),[quote,setQuote]=useState<any>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[agreed,setAgreed]=useState(false),[name,setName]=useState(''),[mail,setMail]=useState(email),[ref,setRef]=useState(''),[note,setNote]=useState('');const key=useRef('');
+ const [bookingAnswers,setBookingAnswers]=useState<BookingAnswers|undefined>(initial?.bookingAnswers),[intakeIssues,setIntakeIssues]=useState<IntakeIssue[]>([]);
  const [availability,setAvailability]=useState<any>(null),[loadingDates,setLoadingDates]=useState(false);
  useEffect(()=>{if(!date)return;let active=true,ticket=0;setLoadingDates(true);setAvailability(null);const [y,m]=date.slice(0,7).split('-').map(Number),q=new URLSearchParams({productId:p.id,from:date.slice(0,7)+'-01',to:new Date(Date.UTC(y,m,0)).toISOString().slice(0,10)});const sync=()=>{if(document.visibilityState!=='visible')return;const current=++ticket;request('/api/availability?view=calendar&'+q).then(d=>{if(active&&current===ticket)setAvailability(d)}).catch(e=>{if(active&&current===ticket)setError(e.message)}).finally(()=>{if(active&&current===ticket)setLoadingDates(false)})};sync();const timer=setInterval(sync,15000);window.addEventListener('focus',sync);document.addEventListener('visibilitychange',sync);return()=>{active=false;clearInterval(timer);window.removeEventListener('focus',sync);document.removeEventListener('visibilitychange',sync)}},[p.id,date.slice(0,7)]);
  const chosen=availability?.days.find((d:any)=>d.date===date);
  const invalidate=()=>{setQuote(null);setAgreed(false);setError('');setIntakeIssues([])};
  const calculate=async()=>{setBusy(true);setError('');setAgreed(false);try{const d=await request('/api/quotes',{productId:p.id,serviceDate:date,quantity:p.unit==='PERSON'?travelers:quantity,travelers,luggage});setQuote(d.quote);key.current=crypto.randomUUID()}catch(e:any){setError(e.message)}finally{setBusy(false)}};
- const submit=async(e:React.FormEvent)=>{e.preventDefault();if(!quote||!agreed)return;setBusy(true);setError('');try{const d=await request('/api/bookings',{quoteId:quote.id,contactName:name,contactEmail:mail,partnerReference:ref,note,bookingAnswers},key.current);onSuccess(d.booking)}catch(e:any){setError(e.message);setIntakeIssues(Array.isArray(e.issues)?e.issues:[])}finally{setBusy(false)}};
- return <Modal onClose={onClose} label={t("상품 선택 및 예약 접수")}><div className="checkout">
+ const add=async()=>{if(!quote||busy||!onAdd)return;setBusy(true);setError('');try{await onAdd({snapshot:quote,bookingAnswers})}catch(e:any){setError(e.message)}finally{setBusy(false)}};
+ const submit=async(e:React.FormEvent)=>{e.preventDefault();if(cartOnly||!quote||!agreed)return;setBusy(true);setError('');try{const d=await request('/api/bookings',{quoteId:quote.id,contactName:name,contactEmail:mail,partnerReference:ref,note,bookingAnswers},key.current);onSuccess(d.booking)}catch(e:any){setError(e.message);setIntakeIssues(Array.isArray(e.issues)?e.issues:[])}finally{setBusy(false)}};
+ return <Modal onClose={()=>{if(!busy)onClose()}} label={t("상품 선택 및 예약 접수")}><div className="checkout">
   <div className="checkout-heading"><span className="eyebrow">RESERVATION REQUEST</span><h2>{t(p.title)}</h2><p>{t(p.subtitle)}</p></div>
   <ProductDetails product={p}/>
   <div className="checkout-grid"><form onSubmit={submit}><h3><span>01</span>{t("여행 조건")}</h3>
@@ -32,15 +34,14 @@ function LegacyCheckout({product:p,email,onClose,onSuccess,onAdd}:{product:Produ
    <div className="cm-booking-availability">{loadingDates?t("운영일을 확인하고 있습니다."):chosen?.available?<>{t('잔여')} {chosen.remaining}{t(p.unit==='PERSON'?'명':p.unit==='VEHICLE'?'대':'그룹')} · {money(chosen.price??0,p.currency)} / {t('단위')}</>:chosen?.blackout?t("Black-out · 판매 중지일입니다."):chosen?.configured?t("선택일 재고가 소진되었거나 판매 기간이 아닙니다."):t("선택일의 요금·재고가 아직 등록되지 않았습니다.")}</div>
    <details className="cm-booking-date-list"><summary>{date.slice(0,7)}{t("판매 가능 날짜 보기")}</summary><div>{availability?.days.map((d:any)=><button key={d.date} type="button" disabled={!d.available} aria-pressed={d.date===date} onClick={()=>{setDate(d.date);invalidate()}}><strong>{Number(d.date.slice(-2))}</strong><small>{d.blackout?t("휴무"):d.available?t("잔여 ")+d.remaining:t("마감")}</small></button>)}</div></details>
    <button type="button" className="button secondary calculate" onClick={calculate} disabled={busy||loadingDates||!chosen?.available}>{busy?<Loader2 size={16} className="spin"/>:<CalendarDays size={16}/>}{t("조건 확인·금액 계산")}</button>
-   {onAdd&&<button type="button" className="button secondary" disabled={!quote||busy} onClick={()=>onAdd({snapshot:quote,bookingAnswers})}>{t('주문함에 추가')}</button>}<BookingIntake requirements={quote?quote.bookingRequirements:effectiveBookingRequirements(p)} travelers={travelers} value={bookingAnswers} onChange={answers=>{setBookingAnswers(answers);setIntakeIssues([])}} issues={intakeIssues} disabled={busy} luggage={p.unit==='VEHICLE'?luggage:undefined}/><h3><span>02</span>{t("파트너 담당자")}</h3><div className="field-grid">
+   {onAdd&&<button type="button" className="button secondary" disabled={!quote||busy} onClick={add}>{t(cartOnly?'항목 변경 저장':'주문함에 추가')}</button>}<BookingIntake requirements={quote?quote.bookingRequirements:effectiveBookingRequirements(p)} travelers={travelers} value={bookingAnswers} onChange={answers=>{setBookingAnswers(answers);setIntakeIssues([])}} issues={intakeIssues} disabled={busy} luggage={p.unit==='VEHICLE'?luggage:undefined}/>{!cartOnly&&<><h3><span>02</span>{t("파트너 담당자")}</h3><div className="field-grid">
     <label>{t("담당자 이름")}<input value={name} onChange={e=>setName(e.target.value)} maxLength={80} autoComplete="name" required placeholder={t("이름")}/></label>
     <label>{t("안내받을 이메일")}<input type="email" value={mail} onChange={e=>setMail(e.target.value)} maxLength={160} autoComplete="email" required/></label>
    </div>
    <label className="full-field">{t("파트너 예약번호")} <small>{t("선택")}</small><input value={ref} onChange={e=>setRef(e.target.value)} maxLength={80} placeholder={t("자사 참조번호")}/></label>
    <label className="full-field">{t("요청 사항")} <small>{t("선택")}</small><textarea value={note} onChange={e=>setNote(e.target.value)} maxLength={1000} rows={3} placeholder={t("픽업 위치, 서비스 언어 등 필요한 조건을 남겨 주세요.")}/></label>
    <label className="check-label"><input type="checkbox" checked={agreed} onChange={e=>setAgreed(e.target.checked)} disabled={!quote}/><span>{t("상품 조건을 확인했으며, 예약 접수와 확정이 별도임에 동의합니다.")}</span></label>
-   {error&&<div className="alert error" role="alert">{t(error)}</div>}
-   <button className="button submit" type="submit" disabled={!quote||!agreed||busy}>{busy?<Loader2 className="spin" size={18}/>:<ClipboardList size={18}/>}{t("예약 요청 접수")}</button>
+   <button className="button submit" type="submit" disabled={!quote||!agreed||busy}>{busy?<Loader2 className="spin" size={18}/>:<ClipboardList size={18}/>}{t("예약 요청 접수")}</button></>}{error&&<div className="alert error" role="alert">{t(error)}</div>}
   </form><aside className="quote-summary">{p.media?.find(m=>m.kind==='image')?<img className="product-cover" src={p.media.find(m=>m.kind==='image')!.url} alt={p.media.find(m=>m.kind==='image')!.alt}/>:<Landscape tone={p.tone}/>}<div><span className="status">{p.demo?t("검토용 상품"):t("예약 요청 상품")}</span><h3>{t("선택 내용")}</h3>
    <dl><dt>{t("지역")}</dt><dd>{t(p.region)}</dd><dt>{t("서비스 날짜")}</dt><dd>{date}</dd><dt>{t("여행자")}</dt><dd>{travelers}{t("명")}</dd>{p.unit!=='PERSON'&&<><dt>{p.unit==='VEHICLE'?t("차량"):t("그룹")}</dt><dd>{quantity}{p.unit==='VEHICLE'?t("대"):t("개")}</dd></>}</dl>
    <ul>{p.includes.map(x=><li key={x}><Check size={14}/>{t(x)}</li>)}</ul>

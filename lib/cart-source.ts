@@ -1,0 +1,12 @@
+import {env} from 'cloudflare:workers';
+import {AppError} from './booking-logic';
+import {authorizedRun} from './authorization-transaction';
+import {requirePartner,activePartnerGuard,type PortalUser} from './partners';
+import {emptyCart,cartRevision,cartSignature,type CartDocument} from './cart-types';
+export const cartDb=()=>{if(!env.DB)throw new AppError('데이터베이스 연결이 필요합니다.',503);return env.DB;};
+export function cartDocument(row:any):CartDocument{try{return row?JSON.parse(row.document):emptyCart()}catch{throw new AppError('주문함 저장 내용을 확인해 주세요.',503);}}
+export async function cartRow(owner:string){return cartDb().prepare('SELECT * FROM carts WHERE owner_id=?').bind(owner).first<any>();}
+export function cartView(row:any){return {revision:row?.revision??0,...cartDocument(row),expiresAt:row?.expires_at??0,updatedAt:row?.updated_at??0,clearedReason:row?.cleared_reason??'',lastCheckout:row?.last_checkout?JSON.parse(row.last_checkout):null};}
+export async function readCart(user:PortalUser,internal=false){const context=await requirePartner(user,internal);let row=await cartRow(user.userId);if(row?.expires_at>0&&row.expires_at<=Date.now()){const active=activePartnerGuard(context,user.userId);await authorizedRun(cartDb(),cartDb().prepare("UPDATE carts SET document=?,revision=revision+1,expires_at=0,updated_at=?,cleared_reason='EXPIRED',last_checkout='' WHERE owner_id=? AND revision=? AND expires_at>0 AND expires_at<=?").bind(JSON.stringify(emptyCart()),Date.now(),user.userId,row.revision,Date.now()),active);row=await cartRow(user.userId);}return {cart:cartView(row)};}
+export async function checkoutCartGuard(user:PortalUser,expected:any,items:any[]){cartRevision(expected);const row=await cartRow(user.userId);if(!row||row.revision!==expected||row.expires_at<=Date.now())throw new AppError('주문함이 변경되었거나 보관 기간이 끝났습니다. 다시 확인해 주세요.',409);if(cartSignature(cartDocument(row).lines)!==cartSignature(items))throw new AppError('주문 견적과 저장된 주문함 항목이 다릅니다. 다시 계산해 주세요.',409);return {sql:"EXISTS(SELECT 1 FROM carts WHERE owner_id=? AND revision=? AND expires_at>CAST((julianday('now')-2440587.5)*86400000 AS INTEGER))",args:[user.userId,expected]};}
+export function consumeCart(owner:string,revision:number,orderId:string,quoteId:string,reference:string,now:number){return cartDb().prepare("UPDATE carts SET document=?,revision=revision+1,expires_at=0,updated_at=?,cleared_reason='CHECKOUT',last_checkout=? WHERE owner_id=? AND revision=?").bind(JSON.stringify(emptyCart()),now,JSON.stringify({orderId,quoteId,reference,at:now}),owner,revision);}

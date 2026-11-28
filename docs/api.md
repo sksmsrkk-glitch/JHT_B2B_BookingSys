@@ -101,3 +101,12 @@ Sites 플랫폼의 사용자 ID를 인증 주체로 사용한다. POST는 같은
 - GET /api/orders/document?orderId=&kind=confirmation|invoice[&edition=]: 승인 파트너 주문 범위 또는 documents.read 내부 직원. 현재 지문/허용 종류/READY/R2 존재/전송 전 버전 검사를 거친다. 보관본은 X-JHT-Document-State=SUPERSEDED, 전체 서비스 종료 시 과거 확정 문서410. 공개 캐시하지 않는다.
 - GET /api/orders/detail: versionToken, pendingRequests, 별도 confirm/cancel/generate capabilities, 권한에 따른 통합/항목 문서와 주문 이력을 추가한다.
 - GET /api/admin/document-settings: documents.settings, CJK 캐시 준비 메타데이터 추가. POST 같은 API의 op=prepare-cjk-font는 고정 라이선스 글꼴만 검증·캐시하며 발행사 revision/정보를 변경하지 않는다. 기존 op 없는 발행사 저장 계약은 유지한다.
+
+## v0.24 개인 저장 장바구니
+
+- GET /api/cart: 승인 파트너 또는 내부 접수 권한의 본인 초안. X-JHT-Subject는 인증된 subject와 일치해야 한다. 최초 읽기 행 생성 없음. 만료 시 개인정보 초안 제거와 단조 revision 갱신. 다른 owner 지정은 지원하지 않는다.
+- POST /api/cart: op=put-line/remove-line/clear/save-draft/requote, revision, requestKey. put-line은 lineKey+본인 단건 quoteId+선택적 bookingAnswers만 받는다. save-draft는 현재 전체 항목 키에 대한 입력과 contact를 정규화한다. 미완성 필수값은 초안에만 허용한다. 같은 정규 초안은 unchanged=true로 revision/기한을 유지한다.
+- requote는 저장 선택을 최신 서버 조건으로 다시 계산하며 현재 cart와 별도 quote.id/expiresAt/signature를 반환한다. 재전송된 오래된 quote.signature는 현재 cart와 다를 수 있다. CAS/판매·계정 충돌409, 소속/권한403, 인증 subject 불일치401, 임의 소유자/금액/스냅샷 필드는400.
+- POST /api/orders의 선택적 cartRevision은 저장 버전/항목·가격·판매 개정/입력 설정을 최종 SQL에서 검사하고 주문/재고/초안 소비를 원자 적용한다. 과거 클라이언트의 cartRevision 없는 주문 계약은 유지한다. 성공 후 최근 quoteId/orderId 참조를 cart.lastCheckout에 보존한다. 동일 원접수 재전송은 이후 새 초안을 소비하지 않는다.
+
+각 API는 기존 비공개 응답·CSRF·크기 제한을 따른다. 장바구니 자체1.5MB/20항목 상한 이외에 HTTP 입력 한도가 먼저 적용될 수 있다. 30일은 실제 변경부터이며 주기적 물리 삭제 작업은 포함하지 않는다.

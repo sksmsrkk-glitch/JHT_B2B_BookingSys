@@ -177,3 +177,10 @@ export const orderDocuments=sqliteTable('order_documents',{
 export const orderDocumentArchives=sqliteTable('order_document_archives',{
  id:text('id').primaryKey(),orderId:text('order_id').notNull(),edition:integer('edition').notNull(),record:text('record').notNull(),supersededAt:integer('superseded_at').notNull()
 },t=>[uniqueIndex('order_archive_edition').on(t.orderId,t.edition)]);
+
+export const carts=sqliteTable('carts',{
+ ownerId:text('owner_id').primaryKey(),document:text('document').notNull(),revision:integer('revision').notNull(),expiresAt:integer('expires_at').notNull(),updatedAt:integer('updated_at').notNull(),clearedReason:text('cleared_reason').notNull(),lastCheckout:text('last_checkout').notNull()
+});
+export const cartMutations=sqliteTable('cart_mutations',{
+ id:text('id').primaryKey(),ownerId:text('owner_id').notNull(),requestKey:text('request_key').notNull(),fingerprint:text('fingerprint').notNull(),operation:text('operation').notNull(),result:text('result').notNull(),createdAt:integer('created_at').notNull()
+},t=>[uniqueIndex('cart_owner_request').on(t.ownerId,t.requestKey),index('cart_owner_created').on(t.ownerId,t.createdAt)]);

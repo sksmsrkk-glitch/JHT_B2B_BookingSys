@@ -1,9 +1,10 @@
 # 데이터 모델
 
-현재 D1의 53개 테이블은 `db/schema.ts`와 `drizzle/0000`부터 `0020`까지의 SQL이 기준이다. 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
+현재 저장소가 선언한 D1의 55개 테이블은 `db/schema.ts`와 `drizzle/0000`부터 `0021`까지의 SQL이 기준이다. 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
 
 ```mermaid
 erDiagram
+  CARTS ||--o{ CART_MUTATIONS : owner_scoped_receipts
   ORDER_QUOTES ||--o| ORDERS : submitted_once
   ORDERS ||--|{ ORDER_ITEMS : contains
   BOOKINGS ||--o| ORDER_ITEMS : explicit_line
@@ -53,6 +54,8 @@ erDiagram
 
 | 테이블 | 주요 내용·무결성 |
 | --- | --- |
+| carts | owner_id PK, 짧은 선택/입력 JSON, 단조 revision, 만료/갱신 시각, 제거 사유, 최근 접수 참조 |
+| cart_mutations | owner+request_key 고유, 입력 지문/작업/결과, 최근200개 영수증 |
 | staff_roles | 역할명·설명·권한 목록·ACTIVE/INACTIVE·CAS revision. 필요한 조회 권한 검증 |
 | staff_accounts | 로그인 subject·이메일 고유·역할·INVITED/ACTIVE/SUSPENDED·초대 해시/만료·버전·중복 요청 키 |
 | staff_events | 직원·역할 변경/초대/수락 이력. 실행자와 대상의 조건 검사를 통과한 변경만 기록 |
@@ -116,3 +119,7 @@ order_quotes는 소유자·업체/계정·개정·만료와 항목별 원본 견
 ## 주문 전체 작업과 통합 문서 · v0.23
 
 0020_needy_trauma.sql은 order_operations(actor+request_key 유일, 검토 지문/작업/사유/전 항목 버전/result), order_documents(order_id 현재 행, 내용 지문/차수/발행사·주문 스냅샷/허용 문서 종류/lease/해시/불변 R2 키), order_document_archives(대체된 행 전체·차수 유일)를 추가한다. 자식 예약·기존 수납 원장이 업무/금액의 원본이며 부모 합계나 R2에 이중 수납 원장을 만들지 않는다. 글꼴 캐시는 D1 업무 테이블을 추가하지 않는다.
+
+## 개인 장바구니 · v0.24
+
+0021_productive_mimic.sql은 carts/cart_mutations 두 테이블을 추가한다. 장바구니는 업체 공유 관계가 아니라 인증 subject 소유다. 미접수 개인 입력은 다른 Master/Sub에게 공개하지 않는다. 최초 읽기는 행을 만들지 않으며 실제 변경 때 초기화한다. cart_mutations는 금융/예약 감사 원장이 아닌 제한된 변경 영수증이다. 만료·비우기·접수 후 개인정보 초안을 제거하고 revision을 증가시켜 과거 클라이언트 요청을 거절한다. 최근 접수는 주문/견적 ID·참조·시각만 보존해 응답 유실을 복구한다. 운영 테이블 수는 마이그레이션과 실제 쿼리로 대사해야 하며 일부 관리 API의 첫50행 목록을 전체 개수로 해석하지 않는다.

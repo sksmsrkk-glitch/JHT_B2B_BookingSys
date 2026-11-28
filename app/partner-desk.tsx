@@ -18,6 +18,7 @@ import type {ProductCard} from '@/lib/catalog-public';
 import {money,request} from '@/lib/client';
 import {Brand,Connection,Empty,Landscape,Modal} from '@/components/shared';
 import OrderCart,{type CartLine} from '@/components/order-cart';
+import useOrderCart from '@/components/use-order-cart';
 import OrderList,{OrderDetail} from '@/components/orders';
 import Checkout from '@/components/checkout';
 import Support from '@/components/support';
@@ -32,11 +33,13 @@ export default function PartnerDesk({view}:{view:'catalog'|'bookings'|'admin'|'p
  const [bookingPage,setBookingPage]=useState(1),[listMeta,setListMeta]=useState({total:0,pageSize:50});
  const [previewProduct,setPreviewProduct]=useState<Product|null>(null),[previewLoading,setPreviewLoading]=useState(false);
  const detailTicket=useRef(0);
- useEffect(()=>{detailTicket.current++;setPreviewProduct(null);setSelected(null);setPreviewLoading(false)},[locale]);
+ useEffect(()=>{detailTicket.current++;setPreviewProduct(null);setSelected(null);setEditingLine(null);setPreviewLoading(false)},[locale]);
  const [boot,setBoot]=useState<any>(null),[error,setError]=useState(''),[notice,setNotice]=useState(''),[selected,setSelected]=useState<Product|null>(null),[receipt,setReceipt]=useState<any>(null),[detail,setDetail]=useState<any>(null);
- const [cart,setCart]=useState<CartLine[]>([]),[cartOpen,setCartOpen]=useState(false),[orderId,setOrderId]=useState('');
+ const [cartOpen,setCartOpen]=useState(false),[orderId,setOrderId]=useState(''),[editingLine,setEditingLine]=useState<(CartLine&{reviewRevision:number})|null>(null);
+ const cartController=useOrderCart(boot?.user?.id,!!boot?.partner?.canBook),cart=cartController.cart.lines;
  const [query,setQuery]=useState(''),[region,setRegion]=useState('전체'),[items,setItems]=useState<any[]>([]),[inquiries,setInquiries]=useState<any[]>([]),[adminTab,setAdminTab]=useState('bookings'),[loading,setLoading]=useState(false),[search,setSearch]=useState(''),[support,setSupport]=useState(false),[settings,setSettings]=useState<any>(null),[statusFilter,setStatusFilter]=useState('');
- const cartDraft=useRef<any>(null),cartOwner=useRef<string|undefined>(undefined);useEffect(()=>{const id=boot?.user?.id;if(cartOwner.current!==undefined&&cartOwner.current!==id){setCart([]);setCartOpen(false);cartDraft.current=null}cartOwner.current=id},[boot?.user?.id]);
+ useEffect(()=>{setCartOpen(false);setEditingLine(null);setSelected(null)},[boot?.user?.id]);
+ const editCartLine=async(key:string)=>{const saved=await cartController.save(),line=saved.lines.find((l:CartLine)=>l.key===key);if(!line)throw new Error('주문함 항목이 변경되었습니다. 다시 확인해 주세요.');const d=await request('/api/products/detail?'+new URLSearchParams({productId:line.snapshot.product.id,locale}));if(!d.product)throw new Error('이 상품은 현재 선택할 수 없습니다. 기존 항목을 삭제하고 다른 상품을 골라 주세요.');setEditingLine({...line,reviewRevision:saved.revision});setSelected(d.product);setCartOpen(false);};
  const can=(permission:Permission)=>boot?.user?.permissions?.includes(permission)??false;
  const loadTicket=useRef(0),refreshRef=useRef<(quiet?:boolean)=>Promise<void>>(async()=>{}),latestBookings=useRef(new Map<string,any>());
  const remember=(b:any)=>{const old=latestBookings.current.get(b.id),latest=old&&old.statusVersion>b.statusVersion?old:b;latestBookings.current.set(b.id,latest);return latest};
@@ -99,8 +102,8 @@ export default function PartnerDesk({view}:{view:'catalog'|'bookings'|'admin'|'p
   </main>}
   {previewLoading&&<Modal onClose={()=>{detailTicket.current++;setPreviewLoading(false)}} label={t("상품 상세")}><div className="loading" role="status"><Loader2 className="spin"/>{t("상품을 불러오는 중입니다.")}</div></Modal>}
   {previewProduct&&<Modal onClose={()=>setPreviewProduct(null)} label={t("상품 상세")}><div className="checkout"><h2>{t(previewProduct.title)}</h2><p>{t(previewProduct.subtitle)}</p><ProductDetails product={previewProduct} expanded/><div className="reservation-action-buttons"><button className="button" onClick={()=>{setPreviewProduct(null);startBooking(previewProduct)}}>{boot?.partner?.canBook?t("조건 확인·금액 계산"):boot?.user?t("가입 신청"):t("파트너 로그인")}</button></div></div></Modal>}
-  {selected&&<Checkout product={selected} email={boot?.user?.email??''} onClose={()=>setSelected(null)} onSuccess={b=>{setSelected(null);setReceipt(b)}} onAdd={line=>{if(cart.length<20)setCart(c=>[...c,{key:crypto.randomUUID(),...line}]);setSelected(null);setCartOpen(true)}}/>}
-  {cartOpen&&<OrderCart lines={cart} initialContact={cartDraft.current} onDraftContact={value=>{cartDraft.current=value}} email={boot?.user?.email??''} onClose={()=>setCartOpen(false)} onRemove={key=>setCart(c=>c.filter(l=>l.key!==key))} onAnswers={(key,bookingAnswers)=>setCart(c=>c.map(l=>l.key===key?{...l,bookingAnswers}:l))} onSuccess={id=>{setCart([]);setCartOpen(false);setOrderId(id)}}/>}
+  {selected&&<Checkout key={editingLine?.key??selected.id} product={selected} email={boot?.user?.email??''} initial={editingLine??undefined} cartOnly={!!editingLine} onClose={()=>{setSelected(null);setEditingLine(null);if(editingLine)setCartOpen(true)}} onSuccess={b=>{setSelected(null);setEditingLine(null);setReceipt(b)}} onAdd={async line=>{await cartController.add(line,editingLine?.key,editingLine?.reviewRevision);setSelected(null);setEditingLine(null);setCartOpen(true)}}/>}
+  {cartOpen&&<OrderCart controller={cartController} email={boot?.user?.email??''} onClose={async()=>{await cartController.save();setCartOpen(false)}} onEdit={editCartLine} onSuccess={id=>{setCartOpen(false);setOrderId(id)}} onOpenOrder={id=>{setCartOpen(false);setOrderId(id)}}/>}
   {orderId&&<OrderDetail orderId={orderId} admin={!!boot?.user?.isAdmin} onClose={()=>{setOrderId('');refresh()}}/>}
   {receipt&&<Modal onClose={()=>setReceipt(null)} label={t("예약 접수 결과")}><div className="receipt"><div className="success-icon"><CheckCircle2 size={32}/></div><span className="eyebrow">REQUEST RECEIVED</span><h2>{receipt.status==='REQUESTED'?t("예약 요청이 접수되었습니다"):t("예약 상태를 확인해 주세요")}</h2><StatusBadge status={receipt.status}/><p>{t(statusDescription(receipt.status))}</p><div className="receipt-ref">{receipt.reference}</div><SelectionLabel snapshot={receipt.snapshot}/><dl><dt>{t("상품")}</dt><dd>{t(receipt.product_title)}</dd><dt>{t("서비스 날짜")}</dt><dd>{receipt.service_date}</dd><dt>{t("인원 / 요청 금액")}</dt><dd>{receipt.travelers}{t("명 ·")} {money(receipt.total)}</dd></dl><div className="alert">{t("이 화면은 플랫폼의 예약 상태를 표시합니다. 결제·환불 및 외부 공급사 동기화는 별도 운영 업무입니다.")}</div><a href="/my-bookings" className="button">{t("예약 내역 보기")} </a>{boot?.user?.isAdmin&&<a href="/admin" className="text-link">{t("어드민에서 같은 예약 확인")}</a>}</div></Modal>}
   {detail&&<Modal onClose={()=>setDetail(null)} label={t("예약 상세")}><BookingDetail key={detail.id} initial={detail} canManage={view==='admin'&&!!boot?.user?.isAdmin} onChanged={changed}/></Modal>}

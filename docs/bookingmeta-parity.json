@@ -22,7 +22,7 @@
     "formula": "Only implemented contracts may contribute numerator after review, regression/UAT and deployed-version linkage; partial/missing/unverified remain zero. Retain unknown and external-dependent records in denominator unless user explicitly approves a scope change.",
     "important": "These are draft code-audit statuses, not released parity acceptance results. Do not present implemented/denominator as a confirmed BookingMeta completion percentage.",
     "requiredFor98": "At least 108 of 110 retained contracts (>=98%) must meet reviewed acceptance with deployed evidence, and every critical gate must pass. Do not round up or silently exclude incomplete external integrations.",
-    "lastEvidenceVersion": "0.23.1"
+    "lastEvidenceVersion": "0.24.0"
   },
   "criticalGates": [
     {
@@ -2932,7 +2932,7 @@
         "MS-05-SMART-CREATE-PICKER",
         "MS-S8"
       ],
-      "sourceEvidence": "Read-only UI observation; cart insertion/save/payment/source grouping formula unverified",
+      "sourceEvidence": "Read-only UI re-observation: public reservation cart entry/date/SKU/QTY/total and Smart package/SKU picker; source cart insertion/save/reload/storage/expiry/account scope/payment/grouping formula unverified. Order Buffer observed as external-channel API exception orders, not personal cart.",
       "sourceTransactionResultVerified": false,
       "status": "partial",
       "code": [
@@ -2946,15 +2946,20 @@
         "lib/order-documents.ts",
         "lib/order-source.ts",
         "lib/order-pdf.ts",
-        "components/order-actions.tsx"
+        "components/order-actions.tsx",
+        "lib/cart-types.ts",
+        "lib/cart-source.ts",
+        "lib/carts.ts",
+        "components/use-order-cart.ts"
       ],
       "tests": [
         "scripts/verify-orders.mjs",
         "scripts/verify-order-workflow.mjs",
         "scripts/verify-document-cleanup.mjs",
-        "scripts/verify-pdf-font-cache.mjs"
+        "scripts/verify-pdf-font-cache.mjs",
+        "scripts/verify-cart.mjs"
       ],
-      "notes": "v0.23 adds atomic whole-order status, consistent child workflow, consolidated current/archived PDFs, scoped downloads and fee-only invoice. Server-persisted/editable cart, whole-order amendments, supplier voucher/cost/payment/margin, original source outcomes and hosted scale remain incomplete/unverified. Multiple products/dates and independent line statuses remain JHT choices.",
+      "notes": "v0.23 adds atomic whole-order status and consolidated current/archived PDFs. v0.24 adds owner-private durable cart, 30-day lazy expiry, no-op save stability, revision CAS/edit review, stable line replacement, partial input drafts, subject binding, atomic cart consumption and lost-acknowledgement recovery. Whole-order amendments, supplier voucher/cost/payment/margin, original source transaction outcomes, physical expiry purge and hosted scale remain incomplete/unverified. Multiple products/dates, independent line statuses and personal cart retention are JHT design choices.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null

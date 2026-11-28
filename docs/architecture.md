@@ -1,4 +1,4 @@
-# 시스템 아키텍처 · v0.23
+# 시스템 아키텍처 · v0.24
 
 2026-11-29 KST. 이 문서는 저장소의 현재 구현을 설명한다. BookingMeta의 원본 소스나 데이터베이스를 복제한 시스템이 아니라, 관찰한 업무 흐름을 바탕으로 새로 작성한 독립 구현이다.
 
@@ -7,9 +7,12 @@
 ```mermaid
 flowchart LR
   PUBLIC --> CART[주문함 · 최대 20항목]
-  CART --> OQUOTE[항목별 최신 견적 · 원본 보존]
+  CART --> CSAVE[개인별 서버 초안 · CAS · 30일]
+  CSAVE --> OQUOTE[항목별 최신 견적 · 원본 보존]
   OQUOTE --> OTX[계정·개정·만료·합산 재고 원자 검사]
   OTX --> ORDER[JO 주문]
+  OTX --> CONSUME[같은 DB 트랜잭션 · 초안 비우기/최근 접수]
+  CONSUME --> RECOVER[응답 유실 시 기존 주문 복구]
   ORDER --> LINES[명시적 항목별 JT 예약]
   ORDER --> BULK[전체 검토 · 모든 항목 버전 원자 검사]
   BULK --> LINES
@@ -223,10 +226,35 @@ AI는 서버의 OpenAI Responses API와 엄격한 JSON Schema를 사용한다. �
 
 변경 요청의 권한·24시간 제안/10분 견적·조건 동일성·실제 재고·동시 승인 계약은 [변경 요청](change-requests.md)을 따른다.
 
-주문 상태·재고·파생 청구와 계정 편입은 [여러 항목 주문](orders.md)을 따른다. 통합 주문 문서/정산 원장·공급사 비용은 현재 항목별 구현과 구분해 후속 검증한다.
+주문 상태·재고·파생 청구와 계정 편입은 [여러 항목 주문](orders.md)을 따른다. 통합 주문 PDF는 v0.23에 추가했다. 수납 원장은 항목별 원본을 합산하며 공급사 비용/지급은 미구현이다.
 
 ## 주문 전체 상태와 통합 문서 · v0.23
 
 order-source의 한 D1 읽기 batch가 주문/항목/열린 요청을 같은 관점으로 읽는다. order-workflow는 전 항목 벡터와 요청/발송·권한·발행사 조건을 최종 batch에서 검사해 상태/이력/문서 예약/배정 무효화를 원자 적용한다. PDF/R2 생성은 커밋 뒤 재시도 가능한 별도 단계다. 최대20항목 처리와 문서 발급을 한 번의 분산 트랜잭션이라고 주장하지 않는다. order_documents/order_document_archives가 현재 스냅샷/지문/차수/불변 파일 키를 보존한다. 다운로드 직전에도 주문 벡터를 다시 검사한다. [문서와 상태 계약](orders.md).
 
 CJK 원본 VF에서 Regular400으로 고정·이름 변경·glyph padding4를 적용한 OFL 파생 글꼴은 public 정적 파일이다. Worker JavaScript에 넣지 않으며 최초 준비/필요 시 고정 공개 미러에서 내용 해시를 확인해 비공개 R2에 캐시한다. 기본 Nanum은 유지하고 CJK 필요 문서만 검증된 TTF subset을 사용한다. 원본 OTF subset과 패딩 없는 TTF subset은 실제 렌더 결함이 있어 채택하지 않았다. 한국어 지역 기본 자형/지원 범위·운영 메모리 및 동시 생성 한계는 별도로 관리한다.
+
+## 개인 초안과 접수 · v0.24
+
+cart-types는 입력/짧은 견적 스냅샷·항목 지문을, cart-source는 본인 범위/만료/CAS 소비를, carts는 변경 영수증/최종 판매·계정 단언을 맡는다. carts/cart_mutations는 D1이며 브라우저 localStorage에 여행자/연락처를 복사하지 않는다. UI는 계정 epoch·직렬 변경 큐·동일 본문 재시도·700ms 초안 저장·명시적 충돌 복구를 사용한다. 15초/포커스 동기화는 미저장 입력/작업/결과 불명 접수가 없을 때만 수행한다.
+
+```mermaid
+sequenceDiagram
+  participant U as 담당자 화면
+  participant C as 개인 장바구니 API
+  participant D as D1
+  participant O as 주문 API
+  U->>C: 단건 견적 ID로 추가 / revision / 요청 키
+  C->>D: 계정·판매·기한·CAS와 초안/영수증 원자 저장
+  U->>C: 전체 재계산 + 초안 저장
+  C-->>U: 현재 초안 + 별도 최신 주문 견적
+  U->>O: quote / cartRevision / 동일 재시도 키
+  O->>D: 주문·모든 항목·재고·초안 비우기·최근 접수 원자 batch
+  O-->>U: 기존 또는 새 주문 ID
+  opt 응답 유실
+    U->>C: 본인 최근 접수 확인
+    C-->>U: quoteId에 대응하는 기존 주문
+  end
+```
+
+최종 주문 DB 커밋과 브라우저 응답 전송은 분산 트랜잭션이 아니므로 last_checkout와 원접수 중복 방지를 함께 사용한다. 초안 보관 기한은 읽기에서 처리하는 lazy expiry이며 주기적 물리 삭제·원본 카트 저장 계약·운영 동시 접수/규모 검수는 별도 미완료다.

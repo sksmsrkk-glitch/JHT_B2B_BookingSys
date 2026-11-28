@@ -580,6 +580,35 @@ Busan · Coast & local stories|Busan · Coast & local stories|釜山 · 海岸�
 Jeju · Tailor-made itinerary|Jeju · Tailor-made itinerary|济州 · 定制行程|済州・オーダーメイド旅程|Jeju · Jadwal khusus|Jeju · Itinerario a medida
 
 명 ·| people ·|人 ·|名 ·| orang ·| personas ·
+선택과 입력 초안은 본인 계정에 저장됩니다. 30일 동안 변경하지 않으면 만료됩니다.|Selections and drafts are saved to your account. They expire after 30 days without changes.|选择和输入草稿保存在本人账户中，30天未修改后到期。|選択内容と入力下書きは本人のアカウントに保存され、30日間変更がないと期限切れになります。|Pilihan dan draf disimpan di akun Anda. Draf kedaluwarsa setelah 30 hari tanpa perubahan.|Las selecciones y borradores se guardan en tu cuenta y caducan tras 30 días sin cambios.
+저장된 금액은 마지막 확인 금액이며 재고를 보장하지 않습니다. 접수 전 전체 조건을 다시 계산해 주세요.|Saved amounts are the last checked prices and do not reserve stock. Recalculate all items before submitting.|保存金额为上次核价结果，不保证库存。提交前请重新计算全部条件。|保存金額は前回確認時の金額で、在庫を確保しません。送信前に全項目を再計算してください。|Harga tersimpan adalah harga terakhir yang diperiksa dan tidak menjamin stok. Hitung ulang semua item sebelum mengirim.|Los importes guardados son los últimos precios consultados y no reservan existencias. Recalcula todos los artículos antes de enviar.
+입력 초안을 저장하고 있습니다.|Saving your draft.|正在保存输入草稿。|入力下書きを保存中です。|Menyimpan draf Anda.|Guardando el borrador.
+입력 초안이 아직 저장되지 않았습니다.|Draft changes have not been saved yet.|输入草稿尚未保存。|入力下書きはまだ保存されていません。|Perubahan draf belum tersimpan.|Los cambios del borrador aún no se han guardado.
+주문함이 저장되었습니다.|Cart saved.|购物车已保存。|カートを保存しました。|Keranjang tersimpan.|Carrito guardado.
+주문함을 불러오고 있습니다.|Loading your cart.|正在加载购物车。|カートを読み込み中です。|Memuat keranjang Anda.|Cargando el carrito.
+보관 기한|Saved until|保留期限|保存期限|Disimpan hingga|Guardado hasta
+다른 창의 변경을 덮어쓰지 않았습니다. 현재 입력 대신 최신 저장 내용을 불러와 다시 검토해 주세요.|Changes from another tab were preserved. Load the latest saved cart and review it again.|未覆盖其他窗口的修改。请加载最新保存内容并重新检查。|別の画面の変更は上書きしていません。最新の保存内容を読み込み、再確認してください。|Perubahan dari tab lain tidak ditimpa. Muat keranjang terbaru dan periksa kembali.|Se han conservado los cambios de otra pestaña. Carga el carrito guardado más reciente y revísalo.
+입력 초안 저장·재시도|Save or retry draft|保存草稿／重试|下書き保存・再試行|Simpan atau coba lagi draf|Guardar o reintentar borrador
+현재 입력 대신 최신 저장 내용 불러오기|Replace current inputs with latest saved cart|用最新保存内容替换当前输入|現在の入力を最新の保存内容に置き換える|Ganti input saat ini dengan keranjang tersimpan terbaru|Sustituir datos actuales por el último carrito guardado
+항목 조건 수정|Edit item selection|修改项目条件|項目の条件を編集|Ubah pilihan item|Editar selección del artículo
+항목 변경 저장|Save item changes|保存项目修改|項目の変更を保存|Simpan perubahan item|Guardar cambios del artículo
+주문함 비우기|Clear cart|清空购物车|カートを空にする|Kosongkan keranjang|Vaciar carrito
+최근 접수 주문|Latest submitted order|最近提交的订单|最近送信した注文|Pesanan terakhir terkirim|Último pedido enviado
+접수된 주문 보기|View submitted order|查看已提交订单|送信済みの注文を見る|Lihat pesanan terkirim|Ver pedido enviado
+새 패키지·옵션 선택|Choose a new package and option|选择新的套餐及选项|新しいパッケージとオプションを選択|Pilih paket dan opsi baru|Elegir nuevo paquete y opción
+선택 조건·마지막 확인 요금|Selection and last checked price|所选条件与上次核价|選択条件・前回確認料金|Pilihan dan harga terakhir|Selección y último precio consultado
+공유 재고 차감 기준|Shared stock usage basis|共享库存占用基准|共有在庫の使用基準|Dasar penggunaan stok bersama|Criterio de uso de existencias compartidas
+마지막 확인 환율|Last checked exchange rate|上次确认汇率|前回確認した為替レート|Kurs terakhir diperiksa|Último tipo de cambio consultado
+마지막 확인 금액|Last checked amount|上次确认金额|前回確認した金額|Jumlah terakhir diperiksa|Último importe consultado
+주문 항목 또는 견적이 변경되었습니다. 전체 금액을 다시 계산해 주세요.|Order items or the quote changed. Recalculate the full order.|订单项目或报价已变更，请重新计算总金额。|注文項目または見積もりが変更されました。合計を再計算してください。|Item atau penawaran berubah. Hitung ulang seluruh pesanan.|Han cambiado los artículos o el presupuesto. Recalcula todo el pedido.
+편집 중 주문함이 변경되었습니다. 최신 항목을 다시 열어 주세요.|The cart changed while you were editing. Reopen the latest item.|编辑期间购物车已变更，请重新打开最新项目。|編集中にカートが変更されました。最新の項目を開き直してください。|Keranjang berubah saat diedit. Buka ulang item terbaru.|El carrito cambió durante la edición. Vuelve a abrir el artículo actualizado.
+로그인 계정이 변경되었습니다. 화면을 새로고침해 주세요.|The signed-in account changed. Refresh this page.|登录账户已变更，请刷新页面。|ログインアカウントが変更されました。ページを更新してください。|Akun masuk berubah. Muat ulang halaman.|La cuenta conectada ha cambiado. Actualiza la página.
+주문함 항목이 변경되었습니다. 다시 확인해 주세요.|The cart item changed. Review it again.|购物车项目已变更，请重新确认。|カートの項目が変更されました。再確認してください。|Item keranjang berubah. Periksa kembali.|El artículo del carrito ha cambiado. Revísalo de nuevo.
+이 상품은 현재 선택할 수 없습니다. 기존 항목을 삭제하고 다른 상품을 골라 주세요.|This product is no longer selectable. Remove the saved item and choose another product.|此商品目前无法选择，请删除原项目并选择其他商品。|この商品は現在選択できません。保存項目を削除し、別の商品を選んでください。|Produk ini tidak lagi dapat dipilih. Hapus item tersimpan dan pilih produk lain.|Este producto ya no se puede seleccionar. Elimina el artículo guardado y elige otro producto.
+다른 창에서 주문함을 변경했습니다. 최신 내용을 확인해 주세요.|Another tab changed your cart. Review the latest saved content.|其他窗口已修改购物车，请查看最新内容。|別の画面でカートが変更されました。最新の内容を確認してください。|Tab lain mengubah keranjang. Periksa isi terbaru.|Otra pestaña ha modificado el carrito. Revisa el contenido más reciente.
+견적이 만료되었습니다. 전체 금액을 다시 계산해 주세요.|The quote expired. Recalculate the full order.|报价已到期，请重新计算总金额。|見積もりの期限が切れました。合計を再計算してください。|Penawaran kedaluwarsa. Hitung ulang seluruh pesanan.|El presupuesto ha caducado. Recalcula todo el pedido.
+이전 접수 결과를 먼저 확인해 주세요.|Check the previous submission result first.|请先确认上次提交结果。|先に前回の送信結果を確認してください。|Periksa hasil pengiriman sebelumnya terlebih dahulu.|Comprueba primero el resultado del envío anterior.
+접수 결과 다시 확인|Check submission result again|重新确认提交结果|送信結果を再確認|Periksa kembali hasil pengiriman|Volver a comprobar el resultado del envío
 `;
 export const messages:Record<string,Record<string,string>>={};
 for(const row of rows.trim().split('\n').filter(row=>row.trim())){const v=row.split('|');if(v.length!==6)throw Error('Invalid language row: '+v[0]);const m=Object.fromEntries(['ko','en','zh-CN','ja','id','es'].map((l,i)=>[l,v[i]]));messages[v[0]]=m;messages[v[1]]=m;}
