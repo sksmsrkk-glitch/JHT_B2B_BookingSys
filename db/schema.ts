@@ -184,3 +184,17 @@ export const carts=sqliteTable('carts',{
 export const cartMutations=sqliteTable('cart_mutations',{
  id:text('id').primaryKey(),ownerId:text('owner_id').notNull(),requestKey:text('request_key').notNull(),fingerprint:text('fingerprint').notNull(),operation:text('operation').notNull(),result:text('result').notNull(),createdAt:integer('created_at').notNull()
 },t=>[uniqueIndex('cart_owner_request').on(t.ownerId,t.requestKey),index('cart_owner_created').on(t.ownerId,t.createdAt)]);
+
+
+export const purchaseOrders=sqliteTable('purchase_orders',{
+ id:text('id').primaryKey(),code:text('code').notNull().unique(),bookingId:text('booking_id').notNull(),supplierId:text('supplier_id').notNull(),resourceId:text('resource_id').notNull(),status:text('status').notNull(),revision:integer('revision').notNull(),bookingVersion:integer('booking_version').notNull(),currency:text('currency').notNull(),costMinor:integer('cost_minor').notNull(),chargeMinor:integer('charge_minor').notNull(),costKrw:integer('cost_krw').notNull(),chargeKrw:integer('charge_krw').notNull(),dueOn:text('due_on').notNull(),document:text('document').notNull(),createdAt:integer('created_at').notNull(),updatedAt:integer('updated_at').notNull()
+},t=>[index('purchase_booking').on(t.bookingId,t.createdAt),index('purchase_supplier_status').on(t.supplierId,t.status,t.dueOn)]);
+export const purchaseEvents=sqliteTable('purchase_events',{
+ id:text('id').primaryKey(),targetKind:text('target_kind').notNull(),targetId:text('target_id').notNull(),operation:text('operation').notNull(),actor:text('actor').notNull(),requestKey:text('request_key').notNull(),fingerprint:text('fingerprint').notNull(),reason:text('reason').notNull(),beforeJson:text('before_json').notNull(),afterJson:text('after_json').notNull(),result:text('result').notNull(),revision:integer('revision').notNull(),createdAt:integer('created_at').notNull()
+},t=>[uniqueIndex('purchase_actor_request').on(t.actor,t.requestKey),uniqueIndex('purchase_target_revision').on(t.targetKind,t.targetId,t.revision)]);
+export const supplierPayments=sqliteTable('supplier_payments',{
+ id:text('id').primaryKey(),orderId:text('order_id').notNull(),type:text('type').notNull(),category:text('category').notNull(),channel:text('channel').notNull(),amountMinor:integer('amount_minor').notNull(),actualKrw:integer('actual_krw').notNull(),method:text('method').notNull(),reference:text('reference').notNull(),occurredOn:text('occurred_on').notNull(),note:text('note').notNull(),actor:text('actor').notNull(),createdAt:integer('created_at').notNull(),voidedAt:integer('voided_at').notNull(),voidReason:text('void_reason').notNull(),voidedBy:text('voided_by').notNull()
+},t=>[index('supplier_payment_order').on(t.orderId,t.createdAt)]);
+export const bookingCostReviews=sqliteTable('booking_cost_reviews',{
+ bookingId:text('booking_id').primaryKey(),revision:integer('revision').notNull(),bookingVersion:integer('booking_version').notNull(),costVector:text('cost_vector').notNull(),reason:text('reason').notNull(),actor:text('actor').notNull(),reviewedAt:integer('reviewed_at').notNull()
+});

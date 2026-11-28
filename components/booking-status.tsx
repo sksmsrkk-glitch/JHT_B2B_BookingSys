@@ -1,4 +1,5 @@
 'use client';
+import {BookingPurchases} from './procurement-admin';
 import ChangeRequestPanel from './change-request-panel';
 import BookingAmendments from './booking-amendments';
 import BookingDispatch from './booking-dispatch';
@@ -32,6 +33,7 @@ export default function BookingDetail({initial,canManage,onChanged}:{initial:any
   {order&&<p className="booking-order-link">{t('주문번호')} <a href={(canManage?'/admin?section=orders&':'/my-bookings?')+'orderId='+encodeURIComponent(order.id)}>{order.reference}</a> · {order.position}/{order.itemCount}</p>}<SelectionDetail snapshot={b.snapshot}/><BookingIntakeDetail snapshot={b.snapshot}/><BookingRulesSummary rules={b.snapshot.bookingRules} timezone={b.snapshot.timezone}/><section><h4>{t("예약 당시 조건")}</h4><p>{t(b.snapshot.product.policy)}</p></section>
   {error&&<div className="alert error" role="alert">{t(error)}</div>}{notice&&<div className="cm-notice" role="status">{notice}</div>}
   <BookingAmendments booking={b} history={amendments} capabilities={capabilities} onResult={accept} openCancellation={openCancellation||openChange}/>
+  {canManage&&can('procurement.read')&&<BookingPurchases bookingId={b.id} bookingVersion={b.statusVersion}/>}
   <BookingDispatch booking={b} data={dispatchData} onRefresh={load} openCancellation={openCancellation}/>
   <ChangeRequestPanel booking={b} requests={changeRequests} capabilities={capabilities} onResult={accept} openCancellation={openCancellation}/><CancellationPanel booking={b} requests={cancellations} capabilities={{...capabilities,requestCancel:capabilities?.requestCancel&&!openChange}} onResult={accept}/>
   <ReservationDocuments booking={b} documents={documentData} email={emailData} canManage={canManage} capabilities={capabilities} onResult={accept}/>

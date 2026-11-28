@@ -1,3 +1,6 @@
+import {purchaseOverview} from './procurement-read';
+import {editPurchase,editSupplierPayment} from './procurement';
+import {supplierFinance,supplierFinanceCsv} from './supplier-finance';
 import {readCart} from './cart-source';
 import {editCart} from './carts';
 import {prepareCjkFont} from './pdf-font-selection';
@@ -92,6 +95,9 @@ export async function api(request:Request,action:string){
   if(action==='partner-change'&&request.method==='GET')return Response.json(url.searchParams.get('mode')==='choices'?await changeChoices(clean(url.searchParams.get('bookingId'),80),user):{changeRequests:await changeRequestList(clean(url.searchParams.get('bookingId'),80),user,can('bookings.read'))},{headers:noStore});
   if(action==='amendments'&&request.method==='GET')return Response.json(await amendmentOverview(clean(url.searchParams.get('bookingId'),80)),{headers:noStore});
   if(action==='dispatch'&&request.method==='GET')return Response.json(url.searchParams.get('mode')==='choices'?await dispatchChoices(url.searchParams):await dispatchBoard(url.searchParams),{headers:noStore});
+  if(action==='procurement'&&request.method==='GET')return Response.json(await purchaseOverview(url.searchParams,can('payables.read'),can('procurement.write'),can('payables.write')),{headers:noStore});
+  if(action==='supplier-finance'&&request.method==='GET')return Response.json({...await supplierFinance(url.searchParams),canManage:can('payables.write')},{headers:noStore});
+  if(action==='supplier-finance-export'&&request.method==='GET')return supplierFinanceCsv(url.searchParams);
   if(action==='suppliers'&&request.method==='GET')return Response.json(await supplierOverview(url.searchParams,can('catalog.read')),{headers:noStore});
   if(action==='cancellation-queue'&&request.method==='GET')return Response.json(await cancellationQueue(url.searchParams),{headers:noStore});
   if(action==='partner-cancellation'&&request.method==='GET')return Response.json({cancellations:await cancellationList(clean(url.searchParams.get('bookingId'),80),user,can('bookings.read'))},{headers:noStore});
@@ -113,6 +119,8 @@ export async function api(request:Request,action:string){
   if(action==='inquiries-admin')return Response.json({inquiries:(await db().prepare('SELECT id,contact_email,message,status,created_at FROM inquiries ORDER BY created_at DESC LIMIT 100').all()).results},{headers:noStore});
   let input:any;try{input=JSON.parse(raw)}catch{throw new AppError('입력 형식을 확인해 주세요.')}
   if(!input||typeof input!=='object'||Array.isArray(input))throw new AppError('입력 형식을 확인해 주세요.');
+  if(action==='procurement')return Response.json(await editPurchase(input,user,authorization),{headers:noStore});
+  if(action==='supplier-finance')return Response.json(await editSupplierPayment(input,user,authorization),{headers:noStore});
   if(action==='cart')return Response.json(await editCart(input,user,can('bookings.create')),{headers:noStore});
   if(action==='order-status'){const result=await changeOrderStatus(input,user,authorization);return Response.json({...await orderResponse(result.orderId,user,access),...result},{headers:noStore});}
   if(action==='order-document-generate'){const source=await orderSource(clean(input.orderId,80));if(!source.eligibility.confirmation&&!source.eligibility.invoice)throw new AppError('모든 항목의 검토가 완료되고 발급 가능한 서비스 또는 청구가 있어야 합니다.',409);await ensureOrderDocuments(clean(input.orderId,80),authorization);return Response.json(await orderResponse(clean(input.orderId,80),user,access),{headers:noStore});}

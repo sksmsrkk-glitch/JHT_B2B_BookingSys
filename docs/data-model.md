@@ -1,9 +1,12 @@
 # 데이터 모델
 
-현재 저장소가 선언한 D1의 55개 테이블은 `db/schema.ts`와 `drizzle/0000`부터 `0021`까지의 SQL이 기준이다. 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
+현재 저장소가 선언한 D1의 59개 테이블은 `db/schema.ts`와 `drizzle/0000`부터 `0022`까지의 SQL이 기준이다. 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
 
 ```mermaid
 erDiagram
+  BOOKINGS ||--o{ PURCHASE_ORDERS : procures
+  PURCHASE_ORDERS ||--o{ SUPPLIER_PAYMENTS : records_external
+  BOOKINGS ||--o| BOOKING_COST_REVIEWS : complete_cost_review
   CARTS ||--o{ CART_MUTATIONS : owner_scoped_receipts
   ORDER_QUOTES ||--o| ORDERS : submitted_once
   ORDERS ||--|{ ORDER_ITEMS : contains
@@ -54,6 +57,10 @@ erDiagram
 
 | 테이블 | 주요 내용·무결성 |
 | --- | --- |
+| purchase_orders | 예약/공급사/SKU, 합의 상태/revision/예약 버전, 원통화·원가·채무·고정 환율 원화, 지급 예정일, 불변 이전 감사와 현재 스냅샷 |
+| purchase_events | 실행자/요청 키 고유, PURCHASE/BOOKING 대상별 revision 고유, 작업/사유/전후/재시도 결과 |
+| supplier_payments | 발주별9분류/지급·수령 방향/처리 경로/원통화 최소단위·실제 정산 원화액/증빙 참조/처리일/사유 있는 무효 표시 |
+| booking_cost_reviews | 예약별 현재 버전, 발주 원가 벡터, 검토 revision·사유·실행자·시각 |
 | carts | owner_id PK, 짧은 선택/입력 JSON, 단조 revision, 만료/갱신 시각, 제거 사유, 최근 접수 참조 |
 | cart_mutations | owner+request_key 고유, 입력 지문/작업/결과, 최근200개 영수증 |
 | staff_roles | 역할명·설명·권한 목록·ACTIVE/INACTIVE·CAS revision. 필요한 조회 권한 검증 |
@@ -123,3 +130,5 @@ order_quotes는 소유자·업체/계정·개정·만료와 항목별 원본 견
 ## 개인 장바구니 · v0.24
 
 0021_productive_mimic.sql은 carts/cart_mutations 두 테이블을 추가한다. 장바구니는 업체 공유 관계가 아니라 인증 subject 소유다. 미접수 개인 입력은 다른 Master/Sub에게 공개하지 않는다. 최초 읽기는 행을 만들지 않으며 실제 변경 때 초기화한다. cart_mutations는 금융/예약 감사 원장이 아닌 제한된 변경 영수증이다. 만료·비우기·접수 후 개인정보 초안을 제거하고 revision을 증가시켜 과거 클라이언트 요청을 거절한다. 최근 접수는 주문/견적 ID·참조·시각만 보존해 응답 유실을 복구한다. 운영 테이블 수는 마이그레이션과 실제 쿼리로 대사해야 하며 일부 관리 API의 첫50행 목록을 전체 개수로 해석하지 않는다.
+
+0022_wet_maddog.sql은 공급사 발주·거래 원장·감사·예약 전체 원가 검토의4테이블을 추가한다. 기존 고객 예약/재고/수납 테이블과 마이그레이션은 변경하지 않는다. 실제 계정 잔액이나 은행 송금 원장을 자동 생성하는 테이블은 아니다.

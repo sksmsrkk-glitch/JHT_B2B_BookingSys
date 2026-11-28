@@ -110,3 +110,14 @@ Sites 플랫폼의 사용자 ID를 인증 주체로 사용한다. POST는 같은
 - POST /api/orders의 선택적 cartRevision은 저장 버전/항목·가격·판매 개정/입력 설정을 최종 SQL에서 검사하고 주문/재고/초안 소비를 원자 적용한다. 과거 클라이언트의 cartRevision 없는 주문 계약은 유지한다. 성공 후 최근 quoteId/orderId 참조를 cart.lastCheckout에 보존한다. 동일 원접수 재전송은 이후 새 초안을 소비하지 않는다.
 
 각 API는 기존 비공개 응답·CSRF·크기 제한을 따른다. 장바구니 자체1.5MB/20항목 상한 이외에 HTTP 입력 한도가 먼저 적용될 수 있다. 30일은 실제 변경부터이며 주기적 물리 삭제 작업은 포함하지 않는다.
+
+## v0.25 공급사 발주·원가·정산
+
+- GET /api/admin/purchases: procurement.read. 서비스일 from/to(최대366일), 검색/공급사/상태/페이지50 목록. mode=bookings는 해당 범위의 활성 예약 최대50개를 선택한다.
+- GET 같은 API의 bookingId=: 예약별 최대50발주·현재 예약·과거 원가 스냅샷·처리 이력과 발주 작성자용 정확한 예약 옵션 공급사 선택 목록. payables.read가 있어야 entries/금융 요약/전체 원가 검토를 반환한다.
+- POST /api/admin/purchases: procurement.write. save/submit/accept/decline/cancel/revise/review와 요청 키·사유·현재 bookingVersion·발주 revision을 검사한다. 외부 발송·수락 호출이 아닌 담당자 기록이다. 신규/초안/변경은 활성 공급사와 예약 SKU 연결, 최종 예약/공급사/리소스/역할 개정을 같은 batch에서 검사한다.
+- GET /api/admin/supplier-finance: payables.read. mode=bookings는 미원가 예약도 포함해 현재 청구/원가·검토 유효성·완료 마진을 반환한다. mode=statement는 발주 채무/원통화 지급·환급을 통화별로 구분한다. supplierId가 있는 예약 마진은 그 공급사가 연결된 예약 전체 기준이다.
+- POST 같은 API: payables.write. record는9개 category/채널·방향·원통화 정수 최소단위·실제 정산 원화·방법/참조/날짜/메모, void는 기존 기록/사유를 저장한다. cost-review는 현재 예약 버전/review revision/costToken에 대해 전체 원가 검토를 기록한다.
+- GET /api/admin/supplier-finance/export: 같은 권한·필터, 최대10,000행. 문자 필드 수식 주입 보호와 원통화 소수 단위 표시. 실제 송금/게이트웨이·외부 계정 잔액 변경은 없다.
+
+원가/원장의 동시 작업은 발주 revision, 고객 예약 버전, 역할을 최종 트랜잭션에서 검사한다. 같은 실행자/요청 키 재전송은 기존 결과, 다른 입력은409다. 표준 입력/CSRF/no-store 보호를 유지한다. 원장 기록 권한이 없는 원가 조회자는 금융 이벤트도 받지 않는다. [상세 계약](procurement.md).

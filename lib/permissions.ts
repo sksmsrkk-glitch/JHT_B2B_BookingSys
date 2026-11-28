@@ -7,11 +7,13 @@ export const permissionLabels={
  'partners.manage':'여행사 가입·승인 관리','finance.read':'전체 정산 조회·내보내기','finance.write':'입금·환급 기록·정정',
  'dispatch.read':'예약 배정·현황 조회','dispatch.write':'개별·일괄 배정·날짜 메모 편집',
  'suppliers.read':'공급사·공급사 상품 조회','suppliers.write':'공급사·상품 SKU 연결 편집',
+ 'procurement.read':'공급사 발주·매입 원가 조회','procurement.write':'발주·공급사 응답·합의 원가 기록','payables.read':'공급사 채무·원장·마진 조회','payables.write':'공급사 지급·환급·원가 검토 기록',
  'inquiries.read':'파트너 문의 조회','settings.read':'연결 상태 조회','migrations.manage':'CSV 이전·원본·되돌림','staff.manage':'내부 직원·역할 관리'
 } as const;
 export type Permission=keyof typeof permissionLabels;
 export const permissionKeys=Object.keys(permissionLabels) as Permission[];
 export const permissionDependencies:Partial<Record<Permission,Permission[]>>={
+ 'procurement.read':['bookings.read','suppliers.read'],'procurement.write':['procurement.read'],'payables.read':['procurement.read','finance.read'],'payables.write':['payables.read'],
  'bookings.amend':['bookings.read','catalog.read','pricing.read','inventory.read'],
  'bookings.confirm':['bookings.read'],'bookings.cancel':['bookings.read'],'documents.read':['bookings.read'],
  'documents.generate':['documents.read'],'documents.send':['documents.read'],'catalog.write':['catalog.read'],
@@ -26,13 +28,15 @@ export function validatePermissions(values:unknown):Permission[]{
  const required=expandedPermissions(values as Permission[]);if(required.length!==values.length)throw Error('편집·처리에 필요한 조회 권한도 선택해 주세요.');return values as Permission[];
 }
 export const rolePresets={
+ procurement:expandedPermissions(['procurement.write']),
+ supplierFinance:expandedPermissions(['payables.write']),
  product:expandedPermissions(['catalog.write','catalog.publish','media.write','pricing.write','inventory.write','promotions.write','fx.write','audit.read']),
  operator:expandedPermissions(['bookings.read','bookings.create','bookings.confirm','bookings.cancel','documents.read','documents.generate','documents.send','inquiries.read']),
  finance:expandedPermissions(['finance.read','finance.write','bookings.read','documents.read']),
  readonly:expandedPermissions(['bookings.read','catalog.read','documents.read','finance.read','pricing.read','inventory.read','promotions.read','fx.read','audit.read']),
  administrator:[...permissionKeys]
 } as const;
-export const sectionPermissions:Record<string,Permission[]>={orders:['bookings.read'],changes:['bookings.read'],dispatch:['dispatch.read'],suppliers:['suppliers.read'],bookings:['bookings.read'],cancellations:['bookings.read'],products:['catalog.read'],variants:['catalog.read'],pricing:['pricing.read'],inventory:['inventory.read'],promotions:['promotions.read'],fx:['fx.read'],audit:['audit.read'],partners:['partners.manage'],settlements:['finance.read'],inquiries:['inquiries.read'],settings:['settings.read'],migrations:['migrations.manage'],staff:['staff.manage']};
+export const sectionPermissions:Record<string,Permission[]>={procurement:['procurement.read'],payables:['payables.read'],orders:['bookings.read'],changes:['bookings.read'],dispatch:['dispatch.read'],suppliers:['suppliers.read'],bookings:['bookings.read'],cancellations:['bookings.read'],products:['catalog.read'],variants:['catalog.read'],pricing:['pricing.read'],inventory:['inventory.read'],promotions:['promotions.read'],fx:['fx.read'],audit:['audit.read'],partners:['partners.manage'],settlements:['finance.read'],inquiries:['inquiries.read'],settings:['settings.read'],migrations:['migrations.manage'],staff:['staff.manage']};
 
 export function calendarFields<T extends Record<string,any>>(rows:T[],pricing:boolean,inventory:boolean):T[]{
  if(!pricing&&!inventory)return [];if(pricing&&inventory)return rows;
@@ -45,6 +49,8 @@ export function actionPermissions(action:string,method:string,input:any):Permiss
  if(action==='change-queue')return ['bookings.read'];
  if(action==='change-review')return input?.op==='decline'||input?.op==='preview'&&input?.agreedTotal==null?['bookings.amend']:['bookings.amend','finance.write'];
  if(action==='amendments')return method==='GET'||input?.op==='preview'&&input?.agreedTotal==null?['bookings.amend']:['bookings.amend','finance.write'];
+ if(action==='procurement')return method==='GET'?['procurement.read']:['procurement.write'];
+ if(action==='supplier-finance'||action==='supplier-finance-export')return method==='GET'?['payables.read']:['payables.write'];
  if(action==='dispatch')return method==='GET'?['dispatch.read']:['dispatch.write'];
  if(action==='suppliers')return method==='GET'?['suppliers.read']:['suppliers.write'];
  if(action==='cancellation-queue')return ['bookings.read'];
