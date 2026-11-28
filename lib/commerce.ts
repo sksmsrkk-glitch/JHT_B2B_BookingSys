@@ -4,6 +4,7 @@ import {catalog,type Product} from './catalog';
 import {AppError,clean,selection} from './booking-logic';
 import {publicModel,quoteSelling,normalizeModel} from './selling';
 import {productTimezone,normalizeBookingRules,assertBookingWindow,bookingWindow} from './product-rules';
+import {richImages} from './rich-text';
 import {normalizeProductContent} from './product-content';
 import {normalizeBookingRequirements,effectiveBookingRequirements} from './booking-requirements';
 
@@ -16,7 +17,7 @@ export function minor(v:unknown,currency:string){if(!(currency in currencies)||t
 export const major=(v:number,currency:string)=>v/10**currencies[currency];
 export async function revision(){return Number((await db().prepare("SELECT revision FROM commerce_state WHERE id='global'").first<any>())?.revision??0);}
 export async function listProducts(admin=false):Promise<Product[]>{
- const [stored,media,models,daily]=await Promise.all([db().prepare('SELECT id,document,revision FROM products ORDER BY updated_at DESC LIMIT 1000').all<any>(),db().prepare('SELECT id,product_id,kind,name,alt,sort FROM product_media WHERE deleted=0 ORDER BY sort,created_at LIMIT 5000').all<any>(),db().prepare('SELECT product_id,document FROM selling_models LIMIT 1000').all<any>(),db().prepare('SELECT product_id FROM product_calendar WHERE price IS NOT NULL GROUP BY product_id').all<any>()]);
+ const [stored,media,models,daily]=await Promise.all([db().prepare('SELECT id,document,revision FROM products ORDER BY updated_at DESC LIMIT 1000').all<any>(),db().prepare("SELECT id,product_id,kind,name,alt,sort FROM product_media WHERE deleted=0 AND placement='GALLERY' ORDER BY sort,created_at LIMIT 5000").all<any>(),db().prepare('SELECT product_id,document FROM selling_models LIMIT 1000').all<any>(),db().prepare('SELECT product_id FROM product_calendar WHERE price IS NOT NULL GROUP BY product_id').all<any>()]);
  const merged=new Map(catalog.map(p=>[p.id,{...p,currency:'KRW',status:'PUBLISHED',demo:true} as Product]));
  for(const r of stored.results)merged.set(r.id,{...JSON.parse(r.document),revision:r.revision});
  const dailyPrices=new Set(daily.results.map(d=>d.product_id));
@@ -31,7 +32,7 @@ export async function findProduct(id:string,admin=false):Promise<Product>{
  const p:Product|undefined=stored?{...JSON.parse(stored.document),revision:stored.revision}:base?{...base,currency:'KRW',status:'PUBLISHED',demo:true}:undefined;
  if(!p||(!admin&&p.status!=='PUBLISHED'))throw new AppError('상품을 찾을 수 없습니다.',404);
  const hasDailyPrice=!!await db().prepare('SELECT 1 FROM product_calendar WHERE product_id=? AND price IS NOT NULL LIMIT 1').bind(id).first();
- const [media,model]=await Promise.all([db().prepare('SELECT id,kind,name,alt,sort FROM product_media WHERE product_id=? AND deleted=0 ORDER BY sort,created_at LIMIT 20').bind(id).all<any>(),db().prepare('SELECT document FROM selling_models WHERE product_id=?').bind(id).first<any>()]);
+ const [media,model]=await Promise.all([db().prepare("SELECT id,kind,name,alt,sort FROM product_media WHERE product_id=? AND deleted=0 AND placement='GALLERY' ORDER BY sort,created_at LIMIT 20").bind(id).all<any>(),db().prepare('SELECT document FROM selling_models WHERE product_id=?').bind(id).first<any>()]);
  return {...p,hasDailyPrice,...(model?{sellingModel:admin?JSON.parse(model.document):publicModel(JSON.parse(model.document))}:{}),media:media.results.map(m=>({id:m.id,url:'/api/media/'+m.id,kind:m.kind,name:m.name,alt:m.alt,sort:m.sort}))};
 }
 export function dates(from:unknown,to:unknown,weekdays?:unknown){const a=dateValue(from),b=dateValue(to),days=(Date.parse(b)-Date.parse(a))/86400000;if(days<0||days>365)throw new AppError('일괄 적용 기간은 최대 366일입니다.');const w=Array.isArray(weekdays)?weekdays:[0,1,2,3,4,5,6];if(!w.length||w.some(x=>!Number.isInteger(x)||x<0||x>6))throw new AppError('적용할 요일을 선택해 주세요.');return Array.from({length:days+1},(_,i)=>new Date(Date.parse(a)+i*86400000).toISOString().slice(0,10)).filter(d=>w.includes(new Date(d).getUTCDay()));}
@@ -54,10 +55,12 @@ export async function commit(expected:number,actor:string,op:string,summary:stri
 const cas="(SELECT COALESCE(MAX(revision),0) FROM commerce_state WHERE id='global')=?";
 function strings(v:any,max=30){return Array.isArray(v)?v.filter(x=>typeof x==='string').slice(0,max).map(x=>clean(x,500)):[];}
 function videoLink(v:unknown){const value=clean(v,500);if(!value)return '';let u:URL;try{u=new URL(value)}catch{throw new AppError('동영상 URL을 확인해 주세요.');}if(u.protocol!=='https:'||!['www.youtube.com','youtube.com','youtu.be','vimeo.com','www.vimeo.com'].includes(u.hostname))throw new AppError('YouTube 또는 Vimeo의 HTTPS 주소를 사용해 주세요.');return u.href;}
+async function assertMigrationReady(id:string){if(await db().prepare("SELECT id FROM migration_assets WHERE product_id=? AND (status<>'READY' OR linked_revision=0) LIMIT 1").bind(id).first())throw new AppError('이전 파일의 복사·본문 연결 검증을 완료한 뒤 상품을 공개해 주세요.',409);}
 export async function edit(input:any,actor:string,authorization?:AuthorizationGuard){
  const expected=integer(input.revision,0,Number.MAX_SAFE_INTEGER,'변경 버전');if(expected!==await revision())throw new AppError('편집 중 다른 변경이 반영되었습니다. 새로고침해 주세요.',409);
  if(input.op==='product-status'){
   const p=await findProduct(clean(input.productId,80),true),status=input.status;if(!['DRAFT','PUBLISHED','ARCHIVED'].includes(status))throw new AppError('상품 상태를 확인해 주세요.');
+  if(status==='PUBLISHED')await assertMigrationReady(p.id);
   const {media,sellingModel,hasDailyPrice,...document}=p;document.status=status;document.revision=p.revision+1;
   const s=db().prepare(`INSERT INTO products(id,document,revision,updated_at) SELECT ?,?,?,? WHERE ${cas} ON CONFLICT(id) DO UPDATE SET document=excluded.document,revision=excluded.revision,updated_at=excluded.updated_at`).bind(p.id,JSON.stringify(document),document.revision,Date.now(),expected);
   return {...await commit(expected,actor,input.op,`${p.title} · ${status}`,[s],'',[],authorization),product:document};
@@ -75,6 +78,7 @@ export async function edit(input:any,actor:string,authorization?:AuthorizationGu
   product.timezone=productTimezone(v.timezone??old?.timezone);product.bookingRules=normalizeBookingRules(v.bookingRules??old?.bookingRules);product.content=normalizeProductContent(v.content??old?.content);
   if(v.bookingRequirements!==undefined||old?.bookingRequirements!==undefined)product.bookingRequirements=normalizeBookingRequirements(v.bookingRequirements??old?.bookingRequirements);
   if(old?.source)product.source=old.source;
+  if(status==='PUBLISHED')await assertMigrationReady(id);
   const s=db().prepare(`INSERT INTO products(id,document,revision,updated_at) SELECT ?,?,?,? WHERE ${cas} ON CONFLICT(id) DO UPDATE SET document=excluded.document,revision=excluded.revision,updated_at=excluded.updated_at`).bind(id,JSON.stringify(product),product.revision,Date.now(),expected);
   const statements=[s];
   if(!old&&v.sellingModel?.pools?.length&&v.sellingModel?.packages?.length){
@@ -118,6 +122,7 @@ export async function edit(input:any,actor:string,authorization?:AuthorizationGu
  }
  if(input.op==='media-update'){
   const id=clean(input.id,80),row:any=await db().prepare('SELECT id,product_id FROM product_media WHERE id=? AND deleted=0').bind(id).first();if(!row)throw new AppError('미디어를 찾을 수 없습니다.',404);
+  if(input.remove&&richImages((await findProduct(row.product_id,true)).content?.richHtml??'').includes('/api/media/'+id))throw new AppError('본문에서 사용 중인 이미지입니다. 본문에서 제거하거나 교체한 뒤 숨겨 주세요.',409);
   const s=db().prepare(`UPDATE product_media SET alt=?,sort=?,deleted=? WHERE id=? AND ${cas}`).bind(clean(input.alt,200),integer(input.sort??0,-10000,10000,'표시 순서'),input.remove?1:0,id,expected);
   return commit(expected,actor,input.op,`${row.product_id} · ${input.remove?'미디어 숨김':'미디어 순서·설명'}`,[s],'',[],authorization);
  }

@@ -1,6 +1,6 @@
 # 데이터 모델
 
-현재 D1의 33개 테이블은 `db/schema.ts`와 `drizzle/0000`부터 `0012`까지의 SQL이 기준이다. 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
+현재 D1의 33개 테이블은 `db/schema.ts`와 `drizzle/0000`부터 `0014`까지의 SQL이 기준이다. 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
 
 ```mermaid
 erDiagram
@@ -72,3 +72,5 @@ erDiagram
 인덱스는 업체/서비스일/상태, 소유자/생성일, 재고 그룹/일자/시간, 정산 예약/유효 여부, 번역 상품/언어를 포함한다. 가격은 소수 단위 계산 후 확정 KRW 정수로 보존한다. 민감한 토큰·원장·DB 파일은 Git에 저장하지 않는다.
 
 취소 승인 시 원 total과 스냅샷은 유지하고 별도 cancellation_fee에 동의된 KRW 금액을 보존한다. cancellation_requests의 부분 고유 인덱스가 예약별 열린 요청 하나를 보장한다. 기준 예약 버전과 개정 번호는 동의 이후 조건 변경·경합을 막는다. 상세는 [취소 요청 계약](cancellations.md)에 있다.
+
+미디어 이전은 migration_assets의 revision/lease/error·sha256/bytes/mime/method·verified_at/linked_revision으로 진행 상태를 보존한다. migration_jobs.assets_finalized_at은 배치 전체 파일의 연결 완료 시각이다. product_media.placement는 갤러리/본문 전용 파일을 구분하며 파일 접근 권한은 같은 상품 공개 상태를 따른다.

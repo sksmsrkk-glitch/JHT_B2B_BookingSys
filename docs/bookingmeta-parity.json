@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "dateKST": "2026-11-28",
+  "dateKST": "2026-11-29",
   "baseline": {
     "repository": "booking-platform",
     "commit": "483a8b2054ed752145fd171d3c4922ac97a1409d",
@@ -22,13 +22,13 @@
     "formula": "Only implemented contracts may contribute numerator after review, regression/UAT and deployed-version linkage; partial/missing/unverified remain zero. Retain unknown and external-dependent records in denominator unless user explicitly approves a scope change.",
     "important": "These are draft code-audit statuses, not released parity acceptance results. Do not present implemented/denominator as a confirmed BookingMeta completion percentage.",
     "requiredFor98": "At least 98% of the frozen contract baseline must meet reviewed acceptance with deployed evidence, and every critical gate must pass. No rounding a lower ratio up to 98; no silently excluding blocked external integrations.",
-    "lastEvidenceVersion": "0.16.0"
+    "lastEvidenceVersion": "0.17.0"
   },
   "criticalGates": [
     {
       "id": "G-SECURITY",
       "requirement": "Platform subject authentication, tenant/role/sub scopes, draft media/PDF/download/export authorization, CSRF and forged-header checks pass on current deployment.",
-      "state": "requires current release evidence; v0.10 media-email mismatch was reported to Root"
+      "state": "v0.17 isolated local subject/tenant/role/media/PDF checks pass; hosted anonymous and one synthetic forged-header session probe stay unauthenticated. Full hosted staff/tenant/mail UAT remains incomplete."
     },
     {
       "id": "G-INVENTORY",
@@ -38,12 +38,12 @@
     {
       "id": "G-MONEY",
       "requirement": "Integer minor units, frozen offers, cancellation adjustments, receipts/refunds/supplier balances and idempotent external reconciliation match ledger totals.",
-      "state": "receipt/refund subset tested; adjustments/supplier/payment missing"
+      "state": "v0.16 accepted cancellation fee, receipt/refund records and totals tested locally; amendment adjustments, supplier balances and actual payment integration remain missing."
     },
     {
       "id": "G-MIGRATION",
       "requirement": "Actual source CSV export profile is mapped; row/ID/relationship/price/calendar/media/translation/raw-field counts reconcile; rollback and safe cutover are demonstrated.",
-      "state": "not yet verified against actual source export"
+      "state": "partial v0.17: file download/manual matching, SHA256/R2 verification, HTML relinking, publication gate and pre-link recovery tested. One public JHT logo copied only to localhost. Actual 153-product CSV/media reconciliation and cutover remain unverified; docs/migration-media.md."
     },
     {
       "id": "G-PERFORMANCE",
@@ -53,7 +53,7 @@
     {
       "id": "G-RECOVERY",
       "requirement": "Backup/restore, failed job retry/unknown result reconciliation, operator ownership and migration rollback are exercised with synthetic data.",
-      "state": "partial PDF/mail retry checks; complete recovery drill absent"
+      "state": "v0.17 copy/manual-link reset and bounded file verification/retry paths tested locally, including one public-logo copy recovery. Backup/restore, broader unknown-result fault injection and full recovery drill remain absent."
     },
     {
       "id": "G-UX",

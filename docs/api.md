@@ -5,6 +5,7 @@ Sites 플랫폼의 사용자 ID를 인증 주체로 사용한다. POST는 같은
 | 경로 | 메서드 | 범위·내용 |
 | --- | --- | --- |
 | /api/session | GET | 본인 로그인·직원 권한·파트너 범위만 반환하는 경량 세션 조회 |
+| /api/admin/migration-assets | POST | migrations.manage 및 media.write. copy/link/reset/finalize, 파일 lease·자산/상품/권한 CAS·SHA-256·저장 검증 |
 | /api/admin/staff | GET/POST | staff.manage. 역할·초대·재발급·역할/상태 변경·이력. 실행자 권한 내 위임 |
 | /api/staff/invitations/accept | POST | 유효 토큰·이메일·활성 역할 확인 후 stable subject 연결 |
 | /api/bootstrap | GET | 공개 카탈로그·본인 로그인/파트너 상태·locale=ko/en/zh-CN/ja/id/es. catalogView=cards는 본문/설정 없는 요약 목록 |
@@ -69,3 +70,5 @@ Sites 플랫폼의 사용자 ID를 인증 주체로 사용한다. POST는 같은
 상품/옵션 bookingRequirements와 CSV bookingRequirementsJson은 명시적 24개 여행자·10개 주문 필드, REQUIRED/OPTIONAL/NOT_COLLECTED, NONE/AT_LEAST_ONE/EACH, 현장 연락처·지점 ID를 검증한다. quote는 설정만 반환한다. bookings POST의 bookingAnswers는 원견적의 설정·인원으로 검증하고 값까지 fingerprint에 포함한다. 실패 응답 issues는 scope/index/field/code만 제공하며 개인값을 포함하지 않는다. 전체 답변은 기존 예약 범위에서만 조회하고 금융/상담 응답에서 제외한다. 재전송은 원예약 설정을 사용한다.
 
 취소 요청/제안/동의는 재고와 청구액을 변경하지 않는다. 최종 승인은 동의된 저장 금액만 사용하며 상태 변경·재고 반환·취소료·문서 무효화를 같은 batch로 처리한다. API는 실제 공급사 취소/현금 환급을 실행하지 않는다.
+
+이미지 업로드와 이전은 MIME·파일 시그니처·이미지 10MB/동영상 24MB를 검사한다. placement=RICH_TEXT는 이미지만 받으며 갤러리에 중복 노출하지 않는다. 이전 파일이 READY·linked_revision>0이 되기 전에는 공개/공개 상태 저장을 거절한다.
