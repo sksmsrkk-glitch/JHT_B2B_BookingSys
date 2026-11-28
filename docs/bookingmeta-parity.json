@@ -22,7 +22,7 @@
     "formula": "Only implemented contracts may contribute numerator after review, regression/UAT and deployed-version linkage; partial/missing/unverified remain zero. Retain unknown and external-dependent records in denominator unless user explicitly approves a scope change.",
     "important": "These are draft code-audit statuses, not released parity acceptance results. Do not present implemented/denominator as a confirmed BookingMeta completion percentage.",
     "requiredFor98": "At least 108 of 110 retained contracts (>=98%) must meet reviewed acceptance with deployed evidence, and every critical gate must pass. Do not round up or silently exclude incomplete external integrations.",
-    "lastEvidenceVersion": "0.29.0"
+    "lastEvidenceVersion": "0.30.0"
   },
   "criticalGates": [
     {
@@ -998,12 +998,17 @@
         "lib/reservation-workflow.ts",
         "lib/settlements.ts",
         "components/cancellation-panel.tsx",
-        "components/cancellation-queue.tsx"
+        "components/cancellation-queue.tsx",
+        "lib/financial-notes.ts",
+        "lib/financial-note-draft.ts",
+        "lib/financial-note-pdf.ts",
+        "components/financial-notes-panel.tsx"
       ],
       "tests": [
-        "scripts/verify-cancellations.mjs"
+        "scripts/verify-cancellations.mjs",
+        "scripts/verify-financial-notes.mjs"
       ],
-      "notes": "현재 관리자 직접 취소는 있지만 파트너 요청·취소료/부분 취소·거절 흐름은 없다. v0.16: partner request, explicit fee proposal/consent, decline/withdraw, atomic approval and shared stock restore, cancellation fee charge/refund reconciliation implemented. Source cancellation outcome, supplier API/actual refund and corrective invoice remain unverified/unimplemented; docs/cancellations.md.",
+      "notes": "현재 관리자 직접 취소는 있지만 파트너 요청·취소료/부분 취소·거절 흐름은 없다. v0.16: partner request, explicit fee proposal/consent, decline/withdraw, atomic approval and shared stock restore, cancellation fee charge/refund reconciliation implemented. Source cancellation outcome, supplier API/actual refund and corrective invoice remain unverified/unimplemented; docs/cancellations.md. v0.30 adds immutable credit/debit PDFs linked to verified issued invoices, reversal lineage, base amendment/cancellation delta advice and first pre-confirmation cancellation fee documents; READY files are shared under current tenant/role scope, including historical invoice-only access after cancellation. Historical bulk reconstruction, real source accounting outcomes, external execution and hosted scale remain incomplete; partial retained. docs/financial-notes.md.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null,
@@ -2241,15 +2246,20 @@
         "lib/order-agent-finance.ts",
         "lib/agent-finance-money.ts",
         "lib/agent-finance-record.ts",
-        "components/order-agent-finance.tsx"
+        "components/order-agent-finance.tsx",
+        "lib/financial-notes.ts",
+        "lib/financial-note-draft.ts",
+        "lib/financial-note-pdf.ts",
+        "components/financial-notes-panel.tsx"
       ],
       "tests": [
         "scripts/verify-amendments.mjs",
         "scripts/verify-agent-finance.mjs",
         "scripts/verify-order-agent-finance.mjs",
-        "scripts/verify-agent-finance-upgrade.mjs"
+        "scripts/verify-agent-finance-upgrade.mjs",
+        "scripts/verify-financial-notes.mjs"
       ],
-      "notes": "v0.20 booking_amendments preserves before/after/delta and immutable previous invoice versions; current confirmed charge reconciles against original receipts/refunds. Separate credit/debit notes, supplier fees/payables, partial line cancellation and external accounting/payment remain missing. v0.28 adds booking-scoped17-category Agent journal with explicit charge/cash/operating effects, one atomic bridge into existing customer cash ledger, immutable void audit/evidence, current-state review and cancellation flags, tenant-safe public charge reasons, adjusted JO/customer balances, and separately reviewed gross/contribution profit. KRW/single-JT only; whole-order allocation, foreign FX, accrual-to-payout reconciliation, credit/debit-note PDFs, real account-balance/provider results and original formulas remain incomplete. docs/agent-finance.md. v0.29 adds atomic same-JO20-child finance allocation/preview/frozen38currency source and6decimal FX with source-minor-first rounding, explicit actual KRW cash, child evidence/audit, whole/individual void lineage and selected current-state review. Primary receivables remain KRW; original formulas/provider results, foreign balances, accrual-cash matching, credit/debit note PDFs and hosted scale remain unverified/incomplete. docs/order-agent-finance.md.",
+      "notes": "v0.20 booking_amendments preserves before/after/delta and immutable previous invoice versions; current confirmed charge reconciles against original receipts/refunds. Separate credit/debit notes, supplier fees/payables, partial line cancellation and external accounting/payment remain missing. v0.28 adds booking-scoped17-category Agent journal with explicit charge/cash/operating effects, one atomic bridge into existing customer cash ledger, immutable void audit/evidence, current-state review and cancellation flags, tenant-safe public charge reasons, adjusted JO/customer balances, and separately reviewed gross/contribution profit. KRW/single-JT only; whole-order allocation, foreign FX, accrual-to-payout reconciliation, credit/debit-note PDFs, real account-balance/provider results and original formulas remain incomplete. docs/agent-finance.md. v0.29 adds atomic same-JO20-child finance allocation/preview/frozen38currency source and6decimal FX with source-minor-first rounding, explicit actual KRW cash, child evidence/audit, whole/individual void lineage and selected current-state review. Primary receivables remain KRW; original formulas/provider results, foreign balances, accrual-cash matching, credit/debit note PDFs and hosted scale remain unverified/incomplete. docs/order-agent-finance.md. v0.30 adds immutable credit/debit PDFs linked to verified issued invoices, reversal lineage, base amendment/cancellation delta advice and first pre-confirmation cancellation fee documents; READY files are shared under current tenant/role scope, including historical invoice-only access after cancellation. Historical bulk reconstruction, real source accounting outcomes, external execution and hosted scale remain incomplete; partial retained. docs/financial-notes.md.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null

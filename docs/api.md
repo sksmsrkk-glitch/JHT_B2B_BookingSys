@@ -142,3 +142,11 @@ GET /api/admin/agent-finance?bookingId=… 는 finance.read 전용 현재 token/
 ## 주문 Agent 재무 · v0.29
 
 GET /api/admin/orders/finance?orderId=… 는 finance.read 전용 항목별 현재 token/잔액과 최근50배분 이력이다. POST op=preview는 finance.read의 비저장 계산이며 record/void/review는 finance.write와 같은 Origin·현재 Subject·reviewed/사유/요청 키가 필요하다. record는 token·previewHash·분류/효과·원본 통화/sourceAmountMinor/fxMicros·현금 actualKrw·배분 모드/allocations를 받는다. 직접 배분은 항목별 sourceAmountMinor와 외화 현금 actualKrw 합계를 검증한다. void는 batchId의 남은 유효 자식 전체를 정정하고 review는 선택 자식의 현재 버전을 검토한다. 단일 /api/admin/agent-finance도 같은 외화 원본·확인 원화 입력을 지원하며 기존 KRW amount 요청을 유지한다. [전체 계약](order-agent-finance.md).
+
+## 청구 조정 문서 · v0.30
+
+- `GET /api/financial-notes?bookingId=JT_ID` 또는 `orderId=JO_ID`: 정확히 한 범위. 모든 구성 JT의 현재 권한 검사. 공개 원문·발급 상태·정정/검토 표시와 파일 링크. 최대200개.
+- `GET /api/financial-notes/document?id=NOTE_ID`: READY PDF, 크기/SHA 및 읽기 전후 권한 재검사. `invoiceBookingId=JT_ID`를 함께 지정하면 연결된 보관 인보이스. 직원에게 원본은 documents.read 요구. 취소 서비스 문서를 재활성화하지 않는다.
+- `POST /api/admin/financial-notes`: noteId/reason/reviewed/requestKey, finance.write 및 X-JHT-Subject. 발급만 재시도. ledger 변경 없음.
+
+재무 record/void 응답의 noteIds는 그 금액 transaction에서 저장한 문서를 가리킨다. PDF 실패도 원장 저장 성공을 유지하며 문서 상태로 노출한다. [계약](financial-notes.md).

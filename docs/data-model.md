@@ -1,6 +1,6 @@
 # 데이터 모델
 
-현재 저장소가 선언한 D1의 68개 테이블은 `db/schema.ts`와 `drizzle/0000`부터 `0026`까지의 SQL이 기준이다. 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
+현재 저장소가 선언한 D1의 71개 테이블은 `db/schema.ts`와 `drizzle/0000`부터 `0027`까지의 SQL이 기준이다. 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
 
 ```mermaid
 erDiagram
@@ -153,3 +153,7 @@ order_quotes는 소유자·업체/계정·개정·만료와 항목별 원본 견
 ## 주문 Agent 배분 · v0.29
 
 0026_foamy_screwball.sql은 agent_financial_batches와 agent_financial_entries의 batch_id/source_currency/source_minor/fx_micros/converted_krw·배분 조회 index를 추가한다. 기존 KRW 기록의 원본/환산 값을 amount로 채우되 원래 값·정정 이력을 보존한다. 부모/자식별 financial_events 및 기존 수납 연결과 함께 원자 저장하며 배분 상태는 유효 자식에서 파생한다. [저장 계약](order-agent-finance.md).
+
+## 청구 조정 문서 · v0.30
+
+`financial_notes`는 예약/주문별 순번·유일 이벤트·공개 원문/발행사·서명 금액·PDF lease/hash를 보존한다. `financial_note_items`는 원본 재무 entry의 유일 대응과 JT 버전을 연결한다. `financial_note_invoice_links`는 실제 발행 인보이스 파일의 불변 참조다. 예약 기본 청구 변경은 같은 booking transaction의 trigger로 초안을 생성한다. 기존 원장은 소급 변경하지 않는다. [동작·한계](financial-notes.md).

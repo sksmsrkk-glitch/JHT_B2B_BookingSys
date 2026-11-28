@@ -1,3 +1,4 @@
+import {flushBookingFinancialNotes} from './financial-notes';
 import {refreshOrderDocumentsForBooking} from './order-documents';
 import {env} from 'cloudflare:workers';
 import {AppError,clean,contact,digest} from './booking-logic';
@@ -67,6 +68,6 @@ async function apply(input:any,user:PortalUser,authorization:AuthorizationGuard,
 export async function applyAmendment(input:any,user:PortalUser,authorization:AuthorizationGuard,context?:AmendmentRequestContext){
  let result;try{result=await apply(input,user,authorization,context)}catch(e){if(typeof input.requestKey==='string'&&input.requestKey.length<=100)result=await replay(user.userId,input.requestKey.trim(),await requestFingerprint(input,context));if(!result)throw e;}
  if((await row(result.bookingId)).status==='CONFIRMED'){try{await ensureDocuments(result.bookingId)}catch(e){if((await row(result.bookingId)).status==='CONFIRMED')throw e;}}
- await refreshOrderDocumentsForBooking(result.bookingId);
+ await refreshOrderDocumentsForBooking(result.bookingId);await flushBookingFinancialNotes(result.bookingId);
  return result;
 }

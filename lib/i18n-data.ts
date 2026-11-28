@@ -3,6 +3,19 @@ export type Locale=typeof locales[number]['id'];
 export const isLocale=(v:string):v is Locale=>locales.some(l=>l.id===v);
 // Columns: Korean source, English, Simplified Chinese, Japanese, Indonesian, Spanish.
 const rows=String.raw`
+정정됨|Reversed|已冲销|訂正済み|Dibalik|Anulado
+
+청구 조정 문서|Charge adjustment documents|账单调整文件|請求調整書類|Dokumen penyesuaian tagihan|Documentos de ajuste de cargos
+발행 당시 원본과 조정·정정 문서를 함께 확인하세요. 수납·환급 영수증이 아닙니다.|Review the original invoice with adjustment and reversal documents. These are not payment or refund receipts.|请同时核对原始账单、调整和冲销文件。这些并非收款或退款收据。|元の請求書と調整・訂正書類を併せて確認してください。入金・返金の領収書ではありません。|Periksa faktur asli bersama dokumen penyesuaian dan pembalikannya. Ini bukan bukti pembayaran atau pengembalian dana.|Revise la factura original junto con los ajustes y las anulaciones. No son recibos de pago ni de reembolso.
+조정 문서가 없습니다.|No adjustment documents.|暂无调整文件。|調整書類はありません。|Belum ada dokumen penyesuaian.|No hay documentos de ajuste.
+청구 감액서|Credit note|贷项通知单|減額通知書|Nota kredit|Nota de crédito
+추가 청구서|Debit note|借项通知单|追加請求書|Nota debit|Nota de débito
+일부 정정됨|Partially reversed|部分冲销|一部訂正済み|Dibalik sebagian|Anulado parcialmente
+정정 문서|Reversal document|冲销文件|訂正書類|Dokumen pembalikan|Documento de anulación
+발행 이력|Issued record|开具记录|発行履歴|Catatan penerbitan|Registro emitido
+원본 인보이스 연결 대기|Awaiting original invoice|等待关联原始账单|元の請求書の連携待ち|Menunggu faktur asli|Pendiente de factura original
+참조 인보이스 · 보관 사본|Referenced invoice · historical copy|参考账单 · 历史副本|参照請求書・保管用写し|Faktur referensi · salinan historis|Factura de referencia · copia histórica
+
 청구 조정|Charge adjustments|账单调整|請求調整|Penyesuaian tagihan|Ajustes de cargos
 원본 청구|Base charge|原始应收|元の請求|Tagihan dasar|Cargo base
 재무 재검토|Financial review|财务复核|財務再確認|Tinjauan keuangan|Revisión financiera

@@ -1,3 +1,4 @@
+import {flushBookingFinancialNotes} from './financial-notes';
 import {refreshOrderDocumentsForBooking} from './order-documents';
 import {voidDispatch} from './dispatch';
 import {authorizedBatch,authorizedRun,type AuthorizationGuard} from './authorization-transaction';
@@ -30,7 +31,7 @@ export async function changeReservationStatus(input:any,actor:string,authorizati
  const reason=clean(input.reason,1000);if(target!=='CONFIRMED'&&reason.length<2)throw new AppError('반려·취소 사유를 2자 이상 입력해 주세요.');
  const replay=await db().prepare('SELECT * FROM booking_status_events WHERE booking_id=? AND request_key=?').bind(id,key).first<any>();
  const matches=(e:any)=>e.to_status===target&&e.reason===reason&&e.version===expected+1;
- if(replay){if(!matches(replay))throw new AppError('이미 처리된 요청과 내용이 다릅니다.',409);if(target==='CONFIRMED'){const b=await db().prepare('SELECT status FROM bookings WHERE id=?').bind(id).first<any>();if(b?.status==='CONFIRMED')await ensureDocuments(id)}await refreshOrderDocumentsForBooking(id);return {replayed:true};}
+ if(replay){if(!matches(replay))throw new AppError('이미 처리된 요청과 내용이 다릅니다.',409);if(target==='CONFIRMED'){const b=await db().prepare('SELECT status FROM bookings WHERE id=?').bind(id).first<any>();if(b?.status==='CONFIRMED')await ensureDocuments(id)}await refreshOrderDocumentsForBooking(id);await flushBookingFinancialNotes(id);return {replayed:true};}
  const row=await db().prepare('SELECT * FROM bookings WHERE id=?').bind(id).first<any>();if(!row)throw new AppError('예약을 찾을 수 없습니다.',404);
  if(row.status_version!==expected)throw new AppError('다른 관리자가 예약 상태를 변경했습니다. 새로고침 후 다시 확인해 주세요.',409);
  if(!transitions[row.status as ReservationStatus]?.includes(target))throw new AppError('현재 상태에서는 이 처리를 할 수 없습니다. 예약 상태를 다시 확인해 주세요.',409);
@@ -55,6 +56,6 @@ export async function changeReservationStatus(input:any,actor:string,authorizati
  if(!accepted)throw new AppError('다른 관리자가 예약 상태를 변경했습니다. 새로고침 후 다시 확인해 주세요.',409);
  if(!matches(accepted))throw new AppError('이미 처리된 요청과 내용이 다릅니다.',409);
  if(target==='CONFIRMED')await ensureDocuments(id);
- await refreshOrderDocumentsForBooking(id);
+ await refreshOrderDocumentsForBooking(id);await flushBookingFinancialNotes(id);
  return {replayed:accepted.id!==eventId};
 }
