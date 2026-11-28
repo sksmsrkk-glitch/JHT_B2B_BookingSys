@@ -22,6 +22,7 @@ await check('passenger capacity enforced',async()=>assert.equal((await call('/ap
 await check('luggage capacity enforced',async()=>assert.equal((await call('/api/quotes',a,{...select,luggage:7})).status,400));
 await check('unpriced product is inquiry only',async()=>assert.equal((await call('/api/quotes',a,{...select,productId:'jeju-custom'})).status,400));
 await check('person quantity must match travelers',async()=>assert.equal((await call('/api/quotes',a,{...select,productId:'seoul-city',quantity:1,travelers:2})).status,400));
+const adminState=await call('/api/admin/commerce',admin);const setup=await call('/api/admin/commerce',admin,{op:'calendar-apply',revision:adminState.data.revision,productId:'seoul-airport',from:date,to:date,patch:{capacity:100,blackout:false,price:120000}});assert.equal(setup.status,200);
 await check('server ignores client price tampering',async()=>{const r=await call('/api/quotes',a,{...select,total:1,price:0});assert.equal(r.status,200);quote=r.data.quote;assert.equal(quote.total,120000)});
 await check('quote cannot be used by another account',async()=>assert.equal((await call('/api/bookings',b,{...detail,quoteId:quote.id},crypto.randomUUID())).status,404));
 await check('invalid contact rejected',async()=>assert.equal((await call('/api/bookings',a,{...detail,contactEmail:'invalid',quoteId:quote.id},crypto.randomUUID())).status,400));

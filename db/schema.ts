@@ -10,7 +10,7 @@ export const bookings=sqliteTable('bookings',{
  serviceDate:text('service_date').notNull(),travelers:integer('travelers').notNull(),currency:text('currency').notNull(),
  total:integer('total').notNull(),contactName:text('contact_name').notNull(),contactEmail:text('contact_email').notNull(),
  partnerReference:text('partner_reference').notNull(),note:text('note').notNull(),snapshot:text('snapshot').notNull(),createdAt:integer('created_at').notNull()
-},t=>[uniqueIndex('booking_idempotency').on(t.ownerId,t.idempotencyKey),index('booking_owner_date').on(t.ownerId,t.createdAt)]);
+},t=>[uniqueIndex('booking_idempotency').on(t.ownerId,t.idempotencyKey),index('booking_owner_date').on(t.ownerId,t.createdAt),index('booking_product_service').on(t.productId,t.serviceDate,t.status)]);
 export const inquiries=sqliteTable('inquiries',{
  id:text('id').primaryKey(),ownerId:text('owner_id').notNull(),contactEmail:text('contact_email').notNull(),
  message:text('message').notNull(),status:text('status').notNull(),createdAt:integer('created_at').notNull(),
@@ -18,4 +18,25 @@ export const inquiries=sqliteTable('inquiries',{
 },t=>[uniqueIndex('inquiry_request').on(t.ownerId,t.requestKey)]);
 export const chatLimits=sqliteTable('chat_limits',{
  id:text('id').primaryKey(),count:integer('count').notNull(),expiresAt:integer('expires_at').notNull()
+});
+export const products=sqliteTable('products',{
+ id:text('id').primaryKey(),document:text('document').notNull(),revision:integer('revision').notNull(),updatedAt:integer('updated_at').notNull()
+});
+export const productCalendar=sqliteTable('product_calendar',{
+ productId:text('product_id').notNull(),date:text('date').notNull(),price:integer('price'),capacity:integer('capacity').notNull(),blackout:integer('blackout').notNull(),note:text('note').notNull(),revision:integer('revision').notNull()
+},t=>[uniqueIndex('calendar_product_date').on(t.productId,t.date)]);
+export const promotions=sqliteTable('promotions',{
+ id:text('id').primaryKey(),document:text('document').notNull(),updatedAt:integer('updated_at').notNull()
+});
+export const exchangeRates=sqliteTable('exchange_rates',{
+ currency:text('currency').primaryKey(),document:text('document').notNull(),updatedAt:integer('updated_at').notNull()
+});
+export const commerceState=sqliteTable('commerce_state',{
+ id:text('id').primaryKey(),revision:integer('revision').notNull()
+});
+export const productMedia=sqliteTable('product_media',{
+ id:text('id').primaryKey(),productId:text('product_id').notNull(),objectKey:text('object_key').notNull(),kind:text('kind').notNull(),mime:text('mime').notNull(),name:text('name').notNull(),alt:text('alt').notNull(),sort:integer('sort').notNull(),deleted:integer('deleted').notNull(),createdAt:integer('created_at').notNull()
+},t=>[index('media_product').on(t.productId)]);
+export const commerceAudit=sqliteTable('commerce_audit',{
+ id:text('id').primaryKey(),actor:text('actor').notNull(),operation:text('operation').notNull(),summary:text('summary').notNull(),createdAt:integer('created_at').notNull()
 });

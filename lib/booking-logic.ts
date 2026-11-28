@@ -2,12 +2,12 @@ import {catalog} from './catalog';
 export class AppError extends Error{constructor(public code:string,public status=400){super(code)}}
 export const clean=(v:unknown,max=200)=>typeof v==='string'?v.trim().slice(0,max):'';
 const positive=(v:unknown,max=100)=>typeof v==='number'&&Number.isSafeInteger(v)&&v>0&&v<=max;
-export function selection(input:any,now=Date.now()){
- const product=catalog.find(p=>p.id===input.productId);if(!product)throw new AppError('상품을 찾을 수 없습니다.',404);
+export function selection(input:any,now=Date.now(),products=catalog){
+ const product=products.find(p=>p.id===input.productId);if(!product)throw new AppError('상품을 찾을 수 없습니다.',404);
  if(product.price===null)throw new AppError('이 상품은 담당자 견적 확인이 필요합니다.');
  const date=clean(input.serviceDate,10),today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date||date<today)throw new AppError('서비스 날짜를 다시 확인해 주세요.');
- if(!positive(input.quantity,20)||!positive(input.travelers,100))throw new AppError('수량과 실제 여행자 수를 확인해 주세요.');
+ if(!positive(input.quantity,100)||!positive(input.travelers,100))throw new AppError('수량과 실제 여행자 수를 확인해 주세요.');
  if(product.unit==='PERSON'&&input.quantity!==input.travelers)throw new AppError('인당 상품의 수량과 여행자 수가 일치해야 합니다.');
  if(product.unit!=='PERSON'&&input.travelers>product.maxPeople*input.quantity)throw new AppError('선택한 수량의 승객 정원을 초과했습니다.');
  if(product.unit==='PERSON'&&input.travelers>product.maxPeople)throw new AppError('인원 한도를 초과했습니다.');
