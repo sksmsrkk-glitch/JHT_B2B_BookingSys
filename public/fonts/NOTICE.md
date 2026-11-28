@@ -13,3 +13,7 @@ Official source: https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532f
 The existing Nanum Gothic face remains the default for covered document text. The larger fallback is a static public asset, not Worker JavaScript. A documents.settings operator can prepare its private R2 cache. Only the fixed public mirror URL is fetched, without customer content or credentials; exact size and SHA-256 must match before caching. First CJK issuance can lazily prepare the same cache. Download/cache errors leave PDF issuance failed and retryable. Every document embeds only needed fallback glyphs. Font cache readiness does not validate a particular customer's characters or hosted capacity.
 
 Visual QA covers a mixed Korean/Chinese/Japanese/accented Latin fixture in Poppler and MuPDF, plus current single/consolidated PDFs. It does not prove every Unicode glyph, regional variants, or hosted concurrent PDF performance.
+
+## Thai support added in v0.27
+
+Thai source text uses the separate48KB JHT Thai Regular glyph outlines plus a canonical Unicode text layer; it is not supplied by the CJK face. See [Thai source/license/reproduction](THAI-NOTICE.md) and [document scope](../../docs/agent-vouchers.md). Existing CJK default regional forms and limits remain.

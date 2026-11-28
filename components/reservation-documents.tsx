@@ -1,4 +1,5 @@
 'use client';
+import AgentVoucherPanel from './agent-voucher-panel';
 import {useI18n} from '@/components/i18n';
 import {useRef,useState} from 'react';
 import {Download,FileText,Loader2,Mail,RefreshCw} from 'lucide-react';
@@ -12,6 +13,7 @@ export default function ReservationDocuments({booking:b,documents:docs,email,can
  return <section className="reservation-documents"><div className="reservation-section-title"><h4><FileText size={18}/>{t("확정서·인보이스")}</h4><span className={'status '+(docs?.status==='READY'?'ready':'waiting')}>{t(documentStatusLabels[docs?.status]??'확인 중')}</span></div>
   {capabilities?.download===false?<p>이 역할에는 문서 조회 권한이 없습니다.</p>:docs?.status==='READY'?<><p>{t("발행일")} {new Date(docs.issuedAt).toLocaleString(locale,{timeZone:'Asia/Seoul'})}{t("· 어드민과 파트너 화면에서 동일한 문서를 제공합니다.")}</p><div className="reservation-document-files">{docs.files.map((file:any)=><a key={file.kind} className="reservation-document-file" href={file.url} download={file.filename}><FileText size={24}/><span><strong>{t(file.title)} PDF</strong><small>{file.number} · {Math.ceil(file.size/1024)} KB</small></span><Download size={19}/></a>)}</div></>:<p>{docs?.status==='VOID'?t("취소·반려된 예약의 문서는 현재 사용할 수 없습니다."):b.status==='CONFIRMED'?docs?.status==='GENERATING'?t("확정서와 인보이스를 생성하고 있습니다. 잠시 후 자동으로 갱신됩니다."):t("문서 발급을 완료하지 못했습니다. 담당자가 발급 상태를 확인할 수 있습니다."):t("예약을 확정하면 확정서와 인보이스 PDF가 자동 발급됩니다.")}</p>}
   {capabilities?.download!==false&&!!docs?.archives?.length&&<details><summary>{t('이전 문서 버전 · 현재 사용 불가')}</summary>{docs.archives.map((a:any)=><p key={a.id}>v{a.edition} · {new Date(a.supersededAt).toLocaleString(locale,{timeZone:'Asia/Seoul'})} · {t('새 문서로 대체됨')} {a.files?.map((f:any)=><a key={f.kind} href={f.url} download> {f.number} · {t('보관 사본')}</a>)}</p>)}</details>}
+  <AgentVoucherPanel booking={b} canDownload={capabilities?.download!==false} canGenerate={canManage&&!!capabilities?.generate}/>
   {docs?.error&&<div className="alert error">{docs.error}</div>}
   {canManage&&capabilities?.generate&&docs?.canGenerate&&<button className="button secondary" disabled={busy} onClick={async()=>{const d=await act('/api/admin/bookings/documents',{});if(d?.documents?.status==='READY')setNotice('확정서와 인보이스를 발급했습니다.')}}>{busy?<Loader2 className="spin" size={16}/>:<RefreshCw size={16}/>}{t("문서 발급 재시도")}</button>}
   {canManage&&capabilities?.send&&<div className="reservation-email"><div className="reservation-section-title"><h4><Mail size={18}/>{t("파트너 이메일")}</h4><span>{email?.sender}</span></div>

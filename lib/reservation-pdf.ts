@@ -1,3 +1,4 @@
+import {multilingualPdfText} from './multilingual-pdf-text';
 import {richPlainText,richImages} from './rich-text';
 import {PDFDocument,rgb,type PDFFont,type PDFPage} from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
@@ -9,13 +10,13 @@ const cash=(n:number,currency='KRW')=>new Intl.NumberFormat('en-US',{style:'curr
 const date=(n:number)=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(n);
 export async function renderReservationPdf(kind:'confirmation'|'invoice',booking:any,issuer:Issuer,issuedAt:number,number:string){
  const pdf=await PDFDocument.create();pdf.registerFontkit(fontkit);pdf.setTitle((kind==='invoice'?'Invoice ':'Reservation Confirmation ')+number);pdf.setAuthor(issuer.englishName||issuer.name);pdf.setCreator('Jung Ho Travel Partner Desk');pdf.setCreationDate(new Date(issuedAt));pdf.setModificationDate(new Date(issuedAt));
- const font=await embedDocumentFont(pdf,[booking,issuer,number]),charset=new Set(font.getCharacterSet());
+ const multilingual=/[\u0e00-\u0e7f]/.test(JSON.stringify([booking,issuer,number]))?await multilingualPdfText(pdf,[booking,issuer,number]):undefined,font=multilingual?.primary??await embedDocumentFont(pdf,[booking,issuer,number]),charset=new Set(font.getCharacterSet()),measure=(value:string,size:number)=>multilingual?multilingual.width(value,size):font.widthOfTextAtSize(value,size);
  const clean=(v:any)=>String(v??'').normalize('NFC').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,'').replace(/\t/g,' ');
- const text=(v:any)=>{const s=clean(v);for(const c of s)if(c!=='\n'&&c!=='\r'&&!charset.has(c.codePointAt(0)!))throw new Error('PDF 글꼴 미지원 문자: U+'+c.codePointAt(0)!.toString(16).toUpperCase());return s};
+ const text=(v:any)=>{const s=clean(v);if(multilingual)return multilingual.validate(s);for(const c of s)if(c!=='\n'&&c!=='\r'&&!charset.has(c.codePointAt(0)!))throw new Error('PDF 글꼴 미지원 문자: U+'+c.codePointAt(0)!.toString(16).toUpperCase());return s};
  let page!:PDFPage,y=H-M;
- const draw=(value:string,x:number,top:number,size=10,color=navy)=>page.drawText(text(value),{x,y:top-size,size,font,color});
- const wrap=(value:any,width=CW,size=10)=>{const out:string[]=[];for(const paragraph of text(value).replace(/\r/g,'').split('\n')){let row='';for(const c of paragraph){if(row&&font.widthOfTextAtSize(row+c,size)>width){out.push(row.trimEnd());row=c===' '?'':c}else row+=c}out.push(row)}return out};
- const newPage=()=>{page=pdf.addPage([W,H]);y=H-M;const label=text(issuer.englishName||issuer.name),size=Math.min(10,CW/font.widthOfTextAtSize(label,1));draw(label,M,y,size,teal);y-=28;page.drawLine({start:{x:M,y:y},end:{x:W-M,y:y},thickness:.7,color:line});y-=20};
+ const draw=(value:string,x:number,top:number,size=10,color=navy)=>multilingual?multilingual.draw(page,text(value),x,top-size,size,color):page.drawText(text(value),{x,y:top-size,size,font,color});
+ const wrap=(value:any,width=CW,size=10)=>{if(multilingual)return multilingual.wrap(text(value),width,size);const out:string[]=[];for(const paragraph of text(value).replace(/\r/g,'').split('\n')){let row='';for(const c of paragraph){if(row&&measure(row+c,size)>width){out.push(row.trimEnd());row=c===' '?'':c}else row+=c}out.push(row)}return out};
+ const newPage=()=>{page=pdf.addPage([W,H]);y=H-M;const label=text(issuer.englishName||issuer.name),size=Math.min(10,CW/measure(label,1));draw(label,M,y,size,teal);y-=28;page.drawLine({start:{x:M,y:y},end:{x:W-M,y:y},thickness:.7,color:line});y-=20};
  const room=(height:number)=>{if(y-height<62)newPage()};
  const paragraph=(value:any,size=10,color=navy,width=CW,x=M)=>{const rows=wrap(value,width,size);for(const row of rows){room(size*1.55);draw(row,x,y,size,color);y-=size*1.55}return rows.length};
  const section=(label:string)=>{room(75);y-=15;draw(label,M,y,12,teal);y-=22};
@@ -32,7 +33,7 @@ export async function renderReservationPdf(kind:'confirmation'|'invoice',booking
   if(pricing?.lines?.length){for(const item of pricing.lines)field(item.label+' '+item.count+' x '+cash(item.unitPrice,currency),cash(item.total,currency))}else field('기본 요금 '+s.quantity+' x '+cash(pricing?.unitPrice??s.product.price,currency),cash(pricing?.gross??booking.total,currency));
   if(pricing?.discount>0)field('할인 / '+pricing.promotion.name,'-'+cash(pricing.discount,currency));if(currency!=='KRW'){field('외화 합계 / Subtotal',cash(pricing.net,currency));field('예약 당시 환율 / FX','1 '+currency+' = KRW '+pricing.fx.rate)}
   if(s.priceAdjustment)field('합의 금액 조정 / Agreed adjustment',cash(s.priceAdjustment.amount,'KRW')+' · '+s.priceAdjustment.reason);
-  room(75);y-=12;page.drawRectangle({x:M,y:y-55,width:CW,height:55,color:pale});draw('청구 금액 / TOTAL DUE',M+15,y-13,12,teal);const total=text(cash(booking.total,'KRW'));draw(total,W-M-15-font.widthOfTextAtSize(total,19),y-17,19);y-=76;
+  room(75);y-=12;page.drawRectangle({x:M,y:y-55,width:CW,height:55,color:pale});draw('청구 금액 / TOTAL DUE',M+15,y-13,12,teal);const total=text(cash(booking.total,'KRW'));draw(total,W-M-15-measure(total,19),y-17,19);y-=76;
   if(issuer.paymentInstructions){section('결제 안내 / Payment instructions');paragraph(issuer.paymentInstructions)}
   paragraph('본 문서는 예약 금액 청구서이며 결제 완료 증빙 또는 세금계산서가 아닙니다.',9,gray);paragraph('결제 조건은 담당자에게 안내받은 내용을 확인해 주세요.',9,gray);
  }else{
@@ -51,6 +52,6 @@ export async function renderReservationPdf(kind:'confirmation'|'invoice',booking
  if(s.bookingRules?.cancellation?.mode==='TIERS'){section('취소료 / Cancellation policy');for(const tier of s.bookingRules.cancellation.tiers)paragraph('Before service date - '+tier.daysBefore+' days, '+tier.time+': '+tier.feePercent+'%',9,gray);paragraph('Afterwards: '+s.bookingRules.cancellation.lateFeePercent+'%. Operator review required.',9,gray)}
  if(s.product.policy){section('예약 당시 정책 / Booking terms');paragraph(s.product.policy,9,gray)}
  y-=14;paragraph('예약 변경 또는 취소 시 파트너 예약 상세의 현재 상태를 확인해 주세요.',9,gray);paragraph('This document records the confirmed booking at issue. Check the current reservation status before use.',8,gray);
- const pages=pdf.getPages();for(let i=0;i<pages.length;i++){page=pages[i];page.drawLine({start:{x:M,y:44},end:{x:W-M,y:44},thickness:.6,color:line});draw(text(number),M,34,8,gray);const n=`${i+1} / ${pages.length}`;draw(n,W-M-font.widthOfTextAtSize(n,8),34,8,gray)}
+ const pages=pdf.getPages();for(let i=0;i<pages.length;i++){page=pages[i];page.drawLine({start:{x:M,y:44},end:{x:W-M,y:44},thickness:.6,color:line});draw(text(number),M,34,8,gray);const n=`${i+1} / ${pages.length}`;draw(n,W-M-measure(n,8),34,8,gray)}
  return pdf.save();
 }

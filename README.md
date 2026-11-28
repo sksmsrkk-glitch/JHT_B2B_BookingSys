@@ -1,6 +1,6 @@
 # JHT B2B Booking System
 
-정호여행사 파트너 포털 · **v0.26.0 · 2026-11-29 KST**
+정호여행사 파트너 포털 · **v0.27.0 · 2026-11-29 KST**
 
 [프론트](https://jungho-partner-desk.sksmsrkk.chatgpt.site) · [가입·계정](https://jungho-partner-desk.sksmsrkk.chatgpt.site/partner) · [정산·인보이스](https://jungho-partner-desk.sksmsrkk.chatgpt.site/settlements) · [어드민](https://jungho-partner-desk.sksmsrkk.chatgpt.site/admin) · [GitHub](https://github.com/sksmsrkk-glitch/JHT_B2B_BookingSys)
 
@@ -15,6 +15,16 @@
 - [BookingMeta 관찰과 구현 대응](docs/benchmark.md)
 - [CSV 이전 계약·10종 템플릿·현재 한계](docs/migration.md)
 - [98% 목표의 검증 기준과 구현 순서](docs/parity-plan.md) · [110개 기능 계약 원장](docs/bookingmeta-parity.json)
+
+## v0.27 여행사 바우처14선택·태국어 PDF
+
+확정 예약의 Agent 바우처에 **기본 영문/중문 병기 +13개 개별 언어**, 여행자 수집 항목/금액 표시, 불변 차수·보관본·PDF/인쇄 미리보기/복사를 추가했다. 어드민이 발급한 같은 저장 PDF를 승인된 업체 Master/Sub가 기존 예약 권한 범위로 내려받는다. 상품명·고객명·입력 내용은 원문을 보존한다. [사용법·권한·원본 관찰과 한계](docs/agent-vouchers.md).
+
+태국어의 모음/성조 배치와 Unicode 검색/복사를 보완하고 개별·통합 확정서/인보이스·공급사 바우처에도 적용했다. 원본14선택을 실제 조사했지만 기존 원본 문서는 영문 라벨이 유지됐으므로 JHT의 번역 양식을 원본 결과 검증으로 취급하지 않는다. 원본 Agent17재무 분류의 금액 산식/배분·외부 잔액 처리와 직접 템플릿 편집은 남아 있다.
+
+새 격리 로컬 DB/R2 **1,237개 검사 / 32개 스위트**가 통과했다(Agent88개 포함, 이전 자동 승인 검토 거부로 메일 통합16개 제외). TypeScript·공식 빌드와 PDF22종26페이지의 해시·태국어 텍스트 복원/글자 위치·렌더 시각 검수를 완료했다. 실제 원본/외부 거래·hosted 최대 부하·원어민 교정 검수와98% 달성은 미완료다.
+
+브라우저에서 OP 언어 선택/발급·응답 유실의 동일 키 복구·창/패널 잠금·양측 실제 다운로드의 같은 바이트와 복사·인쇄 미리보기·390px DOM 폭을 확인했다. 웹 스크린샷은 Aside CDP 시간 초과로 시각 검수에서 제외했다.
 
 ## v0.26 정산 증빙·실제 거래 시각·공급사 바우처
 

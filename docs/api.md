@@ -4,6 +4,9 @@ Sites 플랫폼의 사용자 ID를 인증 주체로 사용한다. POST는 같은
 
 | 경로 | 메서드 | 범위·내용 |
 | --- | --- | --- |
+| /api/bookings/vouchers | GET | bookingId. 내부 documents.read 또는 승인 업체 Master/Sub 범위의 Agent 문서 메타데이터. 생성 token은 documents.generate에만 반환 |
+| /api/admin/bookings/vouchers | POST | documents.generate·X-JHT-Subject·requestKey·현재 token·검토/사유.14선택 locale·여행자/금액·수집 명단·참조/안내·선택 reissue |
+| /api/bookings/voucher | GET | id, format=pdf/html/copy, 선택 archive=1. 현재 업체/역할·예약/차수·파일 해시/크기 재검사 |
 | /api/admin/financial-files | GET/POST | 내부 finance 또는 payables 범위. 대상별 파일 조회/최대1MiB raw 업로드. POST는 Idempotency-Key·X-JHT-Subject·target revision 필수 |
 | /api/admin/financial-files/[id] | GET | 같은 내부 범위·현재 권한·원본 해시 검사, attachment/no-store. 고객 차단 |
 | /api/admin/financial-files/retire | POST | 같은 범위 write·개정·사유·requestKey. 미참조만 은퇴, 물리 삭제 아님 |
@@ -129,3 +132,5 @@ Sites 플랫폼의 사용자 ID를 인증 주체로 사용한다. POST는 같은
 원가/원장의 동시 작업은 발주 revision, 고객 예약 버전, 역할을 최종 트랜잭션에서 검사한다. 같은 실행자/요청 키 재전송은 기존 결과, 다른 입력은409다. 표준 입력/CSRF/no-store 보호를 유지한다. 원장 기록 권한이 없는 원가 조회자는 금융 이벤트도 받지 않는다. [상세 계약](procurement.md).
 
 v0.26 신규 POST는 subject 일치 헤더가 필수이며 기존 인증 POST도 헤더를 제공한 경우 일치해야 한다. 정산/공급사 거래는 선택 attachmentIds·occurredTime·paymentTimezone을 지원하며 관리자 수동 billingStatus 필터/CSV를 실제 잔액과 분리한다. [보관·시간·문서·재시도 계약](financial-evidence.md).
+
+v0.27 Agent 바우처는 고객용 별도 endpoint이며 금액 원장/기존 invoice를 변경하지 않는다. 과거/취소 문서·동시 생성·실패 재시도·권한은 [Agent 문서 계약](agent-vouchers.md)을 따른다.

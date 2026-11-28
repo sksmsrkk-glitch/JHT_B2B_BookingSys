@@ -1,3 +1,4 @@
+import {agentVouchers,generateAgentVoucher,downloadAgentVoucher} from './agent-vouchers';
 import {billingOverview,editBilling} from './billing';
 import {retireFinancialFile} from './financial-files';
 import {supplierVouchers,generateSupplierVoucher,downloadSupplierVoucher} from './supplier-vouchers';
@@ -87,9 +88,9 @@ export async function api(request:Request,action:string){
   if(action==='public-product'){const productId=clean(url.searchParams.get('productId'),80);if(!productId)throw new AppError('상품을 선택해 주세요.');const {catalog}=await translatedCatalog(clean(url.searchParams.get('locale'),10)||'ko',productId);return Response.json({product:catalog[0]},{headers:noStore});}
   if(action==='availability'){const data=url.searchParams.get('optionId')?await sellingCalendar(clean(url.searchParams.get('productId'),80),clean(url.searchParams.get('from'),10),clean(url.searchParams.get('to'),10),clean(url.searchParams.get('optionId'),80),clean(url.searchParams.get('slotId'),80)||undefined,undefined,false):await availability(clean(url.searchParams.get('productId'),80),clean(url.searchParams.get('from'),10),clean(url.searchParams.get('to'),10));return Response.json(url.searchParams.get('view')==='calendar'?publicCalendar(data):('product' in data?{...data,product:publicProduct(data.product)}:data),{headers:noStore});}
   const user=await identity(),access=await staffAccess(user),can=(permission:Permission)=>permits(access,permission);let authorizationInput:any={};if(request.method==='POST'){try{authorizationInput=JSON.parse(raw)}catch{}}await authorizeStaffAction(access,action,request.method,authorizationInput);const authorization=authorizationFor(access,user.userId,actionPermissions(action,request.method,authorizationInput));
-  if(access.internal&&['order-document-download','document-download','settlements','settlements-csv','settlement-detail'].includes(action)&&!can(action==='document-download'||action==='order-document-download'?'documents.read':'finance.read')&&(await partnerContext(user)).kind!=='MEMBER')throw new AppError('문서·정산 조회 권한이 필요합니다.',403);
+  if(access.internal&&['agent-vouchers','agent-voucher-download','order-document-download','document-download','settlements','settlements-csv','settlement-detail'].includes(action)&&!can(['agent-vouchers','agent-voucher-download','document-download','order-document-download'].includes(action)?'documents.read':'finance.read')&&(await partnerContext(user)).kind!=='MEMBER')throw new AppError('문서·정산 조회 권한이 필요합니다.',403);
   if(request.method==='POST'&&request.headers.has('X-JHT-Subject')&&request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('로그인 계정이 변경되었습니다.',401);
-  if(request.method==='POST'&&['agent-billing','supplier-billing','financial-file-retire','supplier-vouchers'].includes(action)&&request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('로그인 계정이 변경되었습니다. 화면을 다시 열어 주세요.',401);
+  if(request.method==='POST'&&['agent-billing','supplier-billing','financial-file-retire','supplier-vouchers','agent-voucher-generate'].includes(action)&&request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('로그인 계정이 변경되었습니다. 화면을 다시 열어 주세요.',401);
   if(action==='cart'&&request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('로그인 계정이 변경되었습니다. 화면을 새로고침해 주세요.',401);
   if(action==='cart'&&request.method==='GET')return Response.json(await readCart(user,can('bookings.create')),{headers:noStore});
   if(action==='order-document-download'&&request.method==='GET')return await downloadOrderDocument(clean(url.searchParams.get('orderId'),80),clean(url.searchParams.get('kind'),20),user,can('documents.read'),clean(url.searchParams.get('edition'),8));
@@ -101,6 +102,8 @@ export async function api(request:Request,action:string){
   if(action==='amendments'&&request.method==='GET')return Response.json(await amendmentOverview(clean(url.searchParams.get('bookingId'),80)),{headers:noStore});
   if(action==='dispatch'&&request.method==='GET')return Response.json(url.searchParams.get('mode')==='choices'?await dispatchChoices(url.searchParams):await dispatchBoard(url.searchParams),{headers:noStore});
   if((action==='agent-billing'||action==='supplier-billing')&&request.method==='GET')return Response.json(await billingOverview(action==='agent-billing'?'AGENT':'SUPPLIER',clean(url.searchParams.get('targetId'),80)),{headers:noStore});
+  if(action==='agent-vouchers'&&request.method==='GET')return Response.json(await agentVouchers(clean(url.searchParams.get('bookingId'),80),user),{headers:noStore});
+  if(action==='agent-voucher-download'&&request.method==='GET')return await downloadAgentVoucher(url.searchParams,user);
   if(action==='supplier-vouchers'&&request.method==='GET')return Response.json(await supplierVouchers(clean(url.searchParams.get('orderId'),80)),{headers:noStore});
   if(action==='supplier-voucher-download'&&request.method==='GET')return await downloadSupplierVoucher(url.searchParams,authorization);
   if(action==='procurement'&&request.method==='GET')return Response.json(await purchaseOverview(url.searchParams,can('payables.read'),can('procurement.write'),can('payables.write')),{headers:noStore});
@@ -152,6 +155,7 @@ export async function api(request:Request,action:string){
   if(action==='commerce')return Response.json(calendarResponse(await edit(input,user.email,authorization),access),{headers:noStore});
   if(action==='selling')return Response.json(calendarResponse(await editSelling(input,user.email,authorization),access),{headers:noStore});
   if(action==='document-settings')return Response.json(input.op==='prepare-cjk-font'?{cjkFont:await prepareCjkFont()}:await saveIssuer(input,authorization),{headers:noStore});
+  if(action==='agent-voucher-generate')return Response.json(await generateAgentVoucher(input,user,authorization),{headers:noStore});
   if(action==='document-generate'){await ensureDocuments(clean(input.bookingId,80),authorization);return Response.json(await reservationResponse(clean(input.bookingId,80),user,access,true),{headers:noStore});}
   if(action==='mail-connect')return Response.json(await checkMailConnection(url.origin),{headers:noStore});
   if(action==='mail-send'||action==='mail-check'){

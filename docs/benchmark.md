@@ -20,3 +20,6 @@ Master/Sub의 실제 원본 시스템 서버 권한과 20개 제한을 제3자 �
 
 
 v0.26 재조사에서는 Transfer Supplier Voucher14필드가 Smart/Legacy에서 동일함을 확인했다. Agent Voucher14언어 선택기는 별개다. 원본 다중 첨부의 표시 한도/accept·초 단위 거래 시각·정산 처리일을 읽기 전용으로 확인했다. 원본 저장/출력/송금 결과는 미검증이다. JHT는 수동 정산/불변 증빙/거래 시각/영문·중문 공급사 바우처를 추가했으나 FIN-06·BOOK-11의 전체 수용 조건은 남아 partial을 유지한다. 기준선110개와12 implemented/43 partial/50 missing/5 unverified, percentClaim=null을 유지한다. [운영·검증 경계](financial-evidence.md).
+
+
+v0.27은 Smart Agent14언어를 실제 선택해 기존 Transfer 문서16영문 라벨/본문이 변하지 않음을 관찰했다. 전체 플랫폼14번역 부재로 일반화하지 않는다. Legacy16항목·Edit 진입 미확인·DT ID 의미 불명·Agent17재무 분류/하위주문/계정 경로를 기록했다. JHT는 각 JT 예약의14선택 Agent 양식·권한/불변 차수/원문 보존·태국어 렌더를 추가했다. 원본 결과/직접 템플릿 편집·재무17분류 산식/계정·whole-order14언어/성능/실 CSV 검수는 남아 있다. 오래된 v0.10 감사의 PROD-05(CSV), SB-05(발주/회신)는 현재 코드/회귀 근거를 연결해 missing→partial로 바로잡으며 완료 분자를 늘리지 않는다. 분모110개와98% 수용 조건을 유지한다.

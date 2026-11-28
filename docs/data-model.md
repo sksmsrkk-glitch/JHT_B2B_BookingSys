@@ -1,10 +1,11 @@
 # 데이터 모델
 
-현재 저장소가 선언한 D1의 64개 테이블은 `db/schema.ts`와 `drizzle/0000`부터 `0023`까지의 SQL이 기준이다. 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
+현재 저장소가 선언한 D1의 65개 테이블은 `db/schema.ts`와 `drizzle/0000`부터 `0024`까지의 SQL이 기준이다. 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
 
 ```mermaid
 erDiagram
   PURCHASE_ORDERS ||--o{ SUPPLIER_VOUCHERS : immutable_service_editions
+  BOOKINGS ||--o{ AGENT_VOUCHERS : localized_service_editions
   BOOKINGS ||--o{ FINANCIAL_FILES : target_scoped_evidence
   FINANCIAL_FILES ||--o{ FINANCIAL_FILE_LINKS : immutable_reference
   BILLING_RECORDS ||--o{ FINANCIAL_EVENTS : manual_status_history
@@ -140,3 +141,7 @@ order_quotes는 소유자·업체/계정·개정·만료와 항목별 원본 견
 ## 증빙·수동 정산·공급사 바우처 · v0.26
 
 0023_strong_sebastian_shaw.sql은5테이블을 추가하고 settlement_entries/supplier_payments에 attachment_ids·occurred_at·payment_timezone을 추가한다. financial_files는 대상 종류/ID·예약 ID·불변 R2키/해시/크기·업로드 요청 키·개정/은퇴 상태를, financial_file_links는 파일/참조 종류/이벤트의 유일 연결을 보존한다. billing_records는 대상별 수동 상태·현재 재무 스냅샷·메모/증빙을 저장하고 financial_events는 실행자/요청 키 유일성과 사유·전후/결과를 보존한다. supplier_vouchers는 발주/지문 유일성·차수 유일성·표시 variant·원본 스냅샷·lease·불변 바이트 해시를 저장한다. 수동 선언/증빙 링크는 별도 입출금 금액을 만들지 않는다. [계약](financial-evidence.md).
+
+## 고객 Agent 바우처 · v0.27
+
+0024_many_jigsaw.sql은 agent_vouchers를 추가한다. 예약+fingerprint와 예약+edition이 유일하며 언어/variant·원본 스냅샷·표시/발행사 presentation·상태/개정/lease·R2키/바이트/해시를 저장한다. 생성 request의 actor+request_key 유일성/사유는 기존 financial_events의 agent-voucher-request 이력에 기록하되 수납·지급·청구 금액은 변경하지 않는다. [저장·권한·서비스 자격](agent-vouchers.md).
