@@ -1,9 +1,14 @@
 # 데이터 모델
 
-현재 D1의 41개 테이블은 `db/schema.ts`와 `drizzle/0000`부터 `0016`까지의 SQL이 기준이다. 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
+현재 D1의 45개 테이블은 `db/schema.ts`와 `drizzle/0000`부터 `0017`까지의 SQL이 기준이다. 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
 
 ```mermaid
 erDiagram
+  BOOKINGS ||--o| BOOKING_ORIGINALS : first_submission
+  BOOKINGS ||--o{ AMENDMENT_QUOTES : previews
+  AMENDMENT_QUOTES ||--o| BOOKING_AMENDMENTS : applies_once
+  BOOKINGS ||--o{ BOOKING_AMENDMENTS : revisions
+  BOOKINGS ||--o{ DOCUMENT_ARCHIVES : prior_editions
   BOOKINGS ||--o| BOOKING_ASSIGNMENTS : operates
   DISPATCH_OPERATIONS ||--|{ DISPATCH_EVENTS : audits
   DISPATCH_DAYNOTES ||--o{ DISPATCH_EVENTS : revisions
@@ -90,3 +95,7 @@ erDiagram
 ## 운영 배정 · v0.19
 
 booking_assignments는 예약당 현재 배정/개정·정규화 정보·공급사/상품 ID를 저장한다. dispatch_operations의 actor/request_key는 유일하고 결과 JSON을 재현한다. dispatch_events의 kind/target_id/revision은 유일하며 BOOKING/DAY 변경 사유와 전후 정보를 보존한다. 예약 종료 이벤트는 예약 상태 이벤트 ID를 operation_id로 참조하는 시스템 이벤트다(별도 dispatch_operations 행은 없으므로 ER 선은 논리 관계이며 물리 FK가 아니다). dispatch_daynotes는 날짜별 최대 200자 메모와 개정을 저장한다. 기사/차량 물리 가용성과 재고 할당 테이블은 아니다.
+
+## 변경/문서 버전 · v0.20
+
+booking_originals는 최초 변경 시 원접수 행을 비공개로 보존하고, 최초 접수 재전송의 입력/여행자 스키마 검증에만 사용한다. amendment_quotes는 기준 예약 버전·판매/배정 개정·새 스냅샷/연락·만료를, booking_amendments는 견적 ID 유일성·실행자/요청 키 유일성·기준 이후 버전·전후 JSON·차액을 기록한다. booking_status_events에 operation과 amendment_id, booking_documents에 edition을 추가했다. document_archives는 이전 레코드·R2 키/해시를 보존하고 같은 예약/차수는 유일하다. 이력 API는 raw 원본/지문/소유자 키 대신 업무 차이만 반환한다.

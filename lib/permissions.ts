@@ -1,4 +1,5 @@
 export const permissionLabels={
+ 'bookings.amend':'예약 변경 견적·검토',
  'bookings.read':'전체 예약 조회','bookings.create':'내부 예약 접수','bookings.confirm':'예약 확정','bookings.cancel':'예약 반려·취소',
  'documents.read':'예약 문서 조회','documents.generate':'예약 문서 재발급','documents.send':'예약 문서 이메일 발송','documents.settings':'발행사·문서 설정',
  'catalog.read':'비공개 상품 조회','catalog.write':'상품 콘텐츠 편집','catalog.publish':'상품 공개·판매 중지','media.write':'상품 미디어 편집',
@@ -11,6 +12,7 @@ export const permissionLabels={
 export type Permission=keyof typeof permissionLabels;
 export const permissionKeys=Object.keys(permissionLabels) as Permission[];
 export const permissionDependencies:Partial<Record<Permission,Permission[]>>={
+ 'bookings.amend':['bookings.read','catalog.read','pricing.read','inventory.read'],
  'bookings.confirm':['bookings.read'],'bookings.cancel':['bookings.read'],'documents.read':['bookings.read'],
  'documents.generate':['documents.read'],'documents.send':['documents.read'],'catalog.write':['catalog.read'],
  'catalog.publish':['catalog.read'],'media.write':['catalog.read'],'pricing.read':['catalog.read'],'pricing.write':['pricing.read'],
@@ -40,6 +42,7 @@ export function calendarFields<T extends Record<string,any>>(rows:T[],pricing:bo
 
 export function actionPermissions(action:string,method:string,input:any):Permission[]{
  const fixed:Record<string,Permission[]>={admin:['bookings.read'],'inquiries-admin':['inquiries.read'],settings:['settings.read'],'document-settings':['documents.settings'],'document-generate':['documents.generate'],'mail-send':['documents.send'],'mail-check':['documents.send'],'mail-connect':['documents.settings'],'partners-admin':['partners.manage'],'settlement-post':['finance.write'],'settlement-void':['finance.write'],'translation-admin':method==='GET'?['catalog.read']:input?.op==='publish'?['catalog.write','catalog.publish']:['catalog.write']};
+ if(action==='amendments')return method==='GET'||input?.op==='preview'&&input?.agreedTotal==null?['bookings.amend']:['bookings.amend','finance.write'];
  if(action==='dispatch')return method==='GET'?['dispatch.read']:['dispatch.write'];
  if(action==='suppliers')return method==='GET'?['suppliers.read']:['suppliers.write'];
  if(action==='cancellation-queue')return ['bookings.read'];

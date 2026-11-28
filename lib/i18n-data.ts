@@ -3,6 +3,14 @@ export type Locale=typeof locales[number]['id'];
 export const isLocale=(v:string):v is Locale=>locales.some(l=>l.id===v);
 // Columns: Korean source, English, Simplified Chinese, Japanese, Indonesian, Spanish.
 const rows=String.raw`
+이전 문서 버전 · 현재 사용 불가|Previous document versions · not valid for current use|历史文档版本 · 当前不可使用|以前の文書版・現在使用不可|Versi dokumen sebelumnya · tidak berlaku saat ini|Versiones anteriores · no válidas para uso actual
+새 문서로 대체됨|Replaced by a newer document|已被新文档替代|新しい文書に差し替え済み|Diganti dengan dokumen baru|Sustituido por un documento nuevo
+보관 사본|Archived copy|存档副本|保管用の写し|Salinan arsip|Copia archivada
+
+예약 변경 이력|Booking amendment history|预订修改记录|予約変更履歴|Riwayat perubahan pemesanan|Historial de cambios de reserva
+예약 변경|Booking amendment|预订修改|予約変更|Perubahan pemesanan|Cambio de reserva
+변경 차액|Price adjustment|变更差额|変更差額|Selisih harga|Diferencia de precio
+
 배정·미팅 안내|Assignment and meeting details|派车与集合信息|配車・集合のご案内|Penugasan dan informasi pertemuan|Asignación e información de encuentro
 기사|Driver|司机|ドライバー|Pengemudi|Conductor
 가이드|Guide|导游|ガイド|Pemandu|Guía

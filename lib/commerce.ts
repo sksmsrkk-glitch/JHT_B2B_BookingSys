@@ -147,10 +147,10 @@ export async function applyPricing(p:Product,date:string,grossMinor:number,rev:n
  if(rev!==await revision())throw new AppError('판매 조건이 변경되었습니다. 다시 계산해 주세요.',409);
  return {currency:'KRW',total,pricing:{sourceCurrency:currency,unitPrice,gross:major(grossMinor,currency),discount:major(discountMinor,currency),net:major(netMinor,currency),promotion:best?{id:best.promo.id,name:best.promo.name,type:best.promo.type,value:best.promo.value}:null,fx,lines,rule:'일자 요금 우선 → 단일 최대 할인 → KRW 환산·원 단위 반올림'}};
 }
-export async function pricedSelection(input:any){
+export async function pricedSelection(input:any,excludeBookingId=''){
  const rev=await revision(),p=await findProduct(clean(input.productId,80));
- if(p.sellingModel?.enabled)return quoteSelling(input,p,rev);
- const base=selection(input,Date.now(),[{...p,price:p.price??0}]),date=base.serviceDate,window=assertBookingWindow(p,date),row:any=await db().prepare(`SELECT c.*,${usedSql} AS used FROM product_calendar c WHERE product_id=? AND date=?`).bind(p.id,date).first();
+ if(p.sellingModel?.enabled)return quoteSelling(input,p,rev,excludeBookingId);
+ const base=selection(input,Date.now(),[{...p,price:p.price??0}]),date=base.serviceDate,window=assertBookingWindow(p,date),row:any=await db().prepare(`SELECT c.*,${usedSql.replace("b.status IN ('REQUESTED','CONFIRMED')","b.status IN ('REQUESTED','CONFIRMED') AND b.id<>?")} AS used FROM product_calendar c WHERE product_id=? AND date=?`).bind(excludeBookingId,p.id,date).first();
  if(!row){if(p.price===null)throw new AppError('이 상품은 담당자 견적 확인이 필요합니다.');throw new AppError('이 날짜는 판매 일정과 재고가 등록되지 않았습니다.',409);}
  const currency=p.currency??'KRW',effectivePrice=row.price===null?p.price:major(row.price,currency);if(effectivePrice===null)throw new AppError('이 상품은 담당자 견적 확인이 필요합니다.');
  if(row.blackout)throw new AppError('Black-out으로 판매가 중지된 날짜입니다.',409);

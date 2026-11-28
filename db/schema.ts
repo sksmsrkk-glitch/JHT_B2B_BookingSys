@@ -13,7 +13,7 @@ export const bookings=sqliteTable('bookings',{
  partnerReference:text('partner_reference').notNull(),note:text('note').notNull(),snapshot:text('snapshot').notNull(),createdAt:integer('created_at').notNull()
 },t=>[uniqueIndex('booking_idempotency').on(t.ownerId,t.idempotencyKey),index('booking_owner_date').on(t.ownerId,t.createdAt),index('booking_agency_service').on(t.agencyId,t.serviceDate,t.status),index('booking_product_service').on(t.productId,t.serviceDate,t.status)]);
 export const bookingStatusEvents=sqliteTable('booking_status_events',{
- id:text('id').primaryKey(),bookingId:text('booking_id').notNull(),requestKey:text('request_key').notNull(),fromStatus:text('from_status').notNull(),toStatus:text('to_status').notNull(),reason:text('reason').notNull(),actor:text('actor').notNull(),createdAt:integer('created_at').notNull(),version:integer('version').notNull()
+ id:text('id').primaryKey(),bookingId:text('booking_id').notNull(),requestKey:text('request_key').notNull(),fromStatus:text('from_status').notNull(),toStatus:text('to_status').notNull(),operation:text('operation').notNull().default('STATUS'),amendmentId:text('amendment_id').notNull().default(''),reason:text('reason').notNull(),actor:text('actor').notNull(),createdAt:integer('created_at').notNull(),version:integer('version').notNull()
 },t=>[uniqueIndex('booking_status_version').on(t.bookingId,t.version),uniqueIndex('booking_status_request').on(t.bookingId,t.requestKey)]);
 export const inquiries=sqliteTable('inquiries',{
  id:text('id').primaryKey(),ownerId:text('owner_id').notNull(),contactEmail:text('contact_email').notNull(),
@@ -62,7 +62,7 @@ export const documentSettings=sqliteTable('document_settings',{
  id:text('id').primaryKey(),document:text('document').notNull(),revision:integer('revision').notNull(),updatedAt:integer('updated_at').notNull()
 });
 export const bookingDocuments=sqliteTable('booking_documents',{
- bookingId:text('booking_id').primaryKey(),id:text('id').notNull().unique(),confirmationVersion:integer('confirmation_version').notNull(),status:text('status').notNull(),revision:integer('revision').notNull(),issuedAt:integer('issued_at').notNull(),updatedAt:integer('updated_at').notNull(),issuerSnapshot:text('issuer_snapshot').notNull(),bookingSnapshot:text('booking_snapshot').notNull(),confirmationKey:text('confirmation_key').notNull(),invoiceKey:text('invoice_key').notNull(),confirmationHash:text('confirmation_hash').notNull(),invoiceHash:text('invoice_hash').notNull(),confirmationSize:integer('confirmation_size').notNull(),invoiceSize:integer('invoice_size').notNull(),leaseToken:text('lease_token').notNull(),leaseUntil:integer('lease_until').notNull(),attempts:integer('attempts').notNull(),error:text('error').notNull()
+ bookingId:text('booking_id').primaryKey(),id:text('id').notNull().unique(),confirmationVersion:integer('confirmation_version').notNull(),edition:integer('edition').notNull().default(1),status:text('status').notNull(),revision:integer('revision').notNull(),issuedAt:integer('issued_at').notNull(),updatedAt:integer('updated_at').notNull(),issuerSnapshot:text('issuer_snapshot').notNull(),bookingSnapshot:text('booking_snapshot').notNull(),confirmationKey:text('confirmation_key').notNull(),invoiceKey:text('invoice_key').notNull(),confirmationHash:text('confirmation_hash').notNull(),invoiceHash:text('invoice_hash').notNull(),confirmationSize:integer('confirmation_size').notNull(),invoiceSize:integer('invoice_size').notNull(),leaseToken:text('lease_token').notNull(),leaseUntil:integer('lease_until').notNull(),attempts:integer('attempts').notNull(),error:text('error').notNull()
 });
 export const bookingEmails=sqliteTable('booking_emails',{
  id:text('id').primaryKey(),bookingId:text('booking_id').notNull(),documentId:text('document_id').notNull(),requestKey:text('request_key').notNull(),sequence:integer('sequence').notNull(),status:text('status').notNull(),recipient:text('recipient').notNull(),subject:text('subject').notNull(),body:text('body').notNull(),createdAt:integer('created_at').notNull(),updatedAt:integer('updated_at').notNull(),sentAt:integer('sent_at').notNull(),leaseToken:text('lease_token').notNull(),leaseUntil:integer('lease_until').notNull(),providerId:text('provider_id').notNull(),error:text('error').notNull()
@@ -137,3 +137,16 @@ export const dispatchEvents=sqliteTable('dispatch_events',{
 export const dispatchDaynotes=sqliteTable('dispatch_daynotes',{
  date:text('date').primaryKey(),note:text('note').notNull(),revision:integer('revision').notNull(),updatedAt:integer('updated_at').notNull()
 });
+
+export const bookingOriginals=sqliteTable('booking_originals',{
+ bookingId:text('booking_id').primaryKey(),document:text('document').notNull(),createdAt:integer('created_at').notNull()
+});
+export const amendmentQuotes=sqliteTable('amendment_quotes',{
+ id:text('id').primaryKey(),bookingId:text('booking_id').notNull(),actor:text('actor').notNull(),baseVersion:integer('base_version').notNull(),commerceRevision:integer('commerce_revision').notNull(),dispatchRevision:integer('dispatch_revision').notNull(),snapshot:text('snapshot').notNull(),contact:text('contact').notNull(),expiresAt:integer('expires_at').notNull(),createdAt:integer('created_at').notNull()
+},t=>[index('amendment_quote_booking').on(t.bookingId,t.createdAt)]);
+export const bookingAmendments=sqliteTable('booking_amendments',{
+ id:text('id').primaryKey(),bookingId:text('booking_id').notNull(),quoteId:text('quote_id').notNull().unique(),actor:text('actor').notNull(),requestKey:text('request_key').notNull(),fingerprint:text('fingerprint').notNull(),version:integer('version').notNull(),reason:text('reason').notNull(),beforeJson:text('before_json').notNull(),afterJson:text('after_json').notNull(),delta:integer('delta').notNull(),createdAt:integer('created_at').notNull()
+},t=>[uniqueIndex('amendment_actor_request').on(t.actor,t.requestKey),uniqueIndex('amendment_booking_version').on(t.bookingId,t.version)]);
+export const documentArchives=sqliteTable('document_archives',{
+ id:text('id').primaryKey(),bookingId:text('booking_id').notNull(),edition:integer('edition').notNull(),record:text('record').notNull(),supersededAt:integer('superseded_at').notNull(),amendmentId:text('amendment_id').notNull()
+},t=>[uniqueIndex('document_archive_edition').on(t.bookingId,t.edition)]);

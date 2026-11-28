@@ -6,6 +6,7 @@ Sites 플랫폼의 사용자 ID를 인증 주체로 사용한다. POST는 같은
 | --- | --- | --- |
 | /api/admin/suppliers | GET/POST | suppliers.read/write. 50건 목록·필터, supplierId 상세/상품/100건 이력, save-supplier/save-resource. 개정·요청 키·SKU 유일성·부모/카탈로그/권한 트랜잭션 검사 |
 | /api/admin/dispatch | GET/POST | dispatch.read/write. 날짜별 현황/50건 페이지·최소 공급사 선택지, 개별/일괄 save/clear·day-note. 예약/배정/부모 개정·현재 권한·옵션 연결 원자 검사 |
+| /api/admin/amendments | GET/POST | bookings.amend. 공개 판매 선택지/기존 답변, preview. apply·합의 총액 견적은 finance.write도 필요. 자기 점유 보정·버전/권한/재고/메일/배정 검사 후 변경 적용 |
 | /api/session | GET | 본인 로그인·직원 권한·파트너 범위만 반환하는 경량 세션 조회 |
 | /api/admin/migration-assets | POST | migrations.manage 및 media.write. copy/link/reset/finalize, 파일 lease·자산/상품/권한 CAS·SHA-256·저장 검증 |
 | /api/admin/staff | GET/POST | staff.manage. 역할·초대·재발급·역할/상태 변경·이력. 실행자 권한 내 위임 |
@@ -23,7 +24,7 @@ Sites 플랫폼의 사용자 ID를 인증 주체로 사용한다. POST는 같은
 | /api/bookings/cancellation | GET/POST | 예약 범위별 취소 이력·create/accept/withdraw. 최신 제안 개정과 동의 검사 |
 | /api/admin/cancellations | GET/POST | bookings.read 요청 큐. decline은 bookings.cancel, propose/approve는 bookings.cancel 및 finance.write |
 | /api/bookings/detail | GET | 같은 업체/소유 범위 상세·상태 이력·문서 상태. 공유한 확정 배정만 파트너 축약 반환, dispatch.read 직원은 내부 배정/이력 |
-| /api/bookings/document | GET | 같은 범위. 확정/문서 버전 검사 후 PDF |
+| /api/bookings/document | GET | 같은 범위. 확정/문서 버전 검사 후 PDF. edition 지정 보관 사본은 같은 예약으로 제한·SUPERSEDED 표시, 취소/반려 시 전체 410 |
 | /api/settlements | GET | 같은 범위의 전체 집계·50건 페이지·인보이스 링크 |
 | /api/settlements/detail | GET | 같은 범위의 예약별 수납 원장 |
 | /api/settlements/csv | GET | 같은 범위 CSV·필터·10,000건 제한 |

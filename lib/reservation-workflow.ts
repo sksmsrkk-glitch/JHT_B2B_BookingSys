@@ -20,7 +20,7 @@ export async function reservationDetail(id:string,user:{userId:string;email:stri
  const row=rows.results[0];
  if(!row)throw new AppError('예약을 찾을 수 없습니다.',404);
  const booking=serializeBooking(row);
- return {booking,documents:await documentsForBooking(booking),...(admin?{email:await emailOverview(booking)}:{}),history:[{id:'created-'+id,fromStatus:null,toStatus:'REQUESTED',reason:'예약 요청 접수',createdAt:row.created_at,version:0},...events.results.map(e=>({id:e.id,fromStatus:e.from_status,toStatus:e.to_status,reason:e.reason,createdAt:e.created_at,version:e.version,...(admin?{actor:e.actor}:{})}))]};
+ return {booking,documents:await documentsForBooking(booking),...(admin?{email:await emailOverview(booking)}:{}),history:[{id:'created-'+id,fromStatus:null,toStatus:'REQUESTED',reason:'예약 요청 접수',createdAt:row.created_at,version:0},...events.results.map(e=>({id:e.id,fromStatus:e.from_status,toStatus:e.to_status,reason:e.reason,createdAt:e.created_at,version:e.version,operation:e.operation,amendmentId:e.amendment_id,...(admin?{actor:e.actor}:{})}))]};
 }
 export async function changeReservationStatus(input:any,actor:string,authorization?:AuthorizationGuard,cancellationReview?:{id:string;revision:number;fee:number;supplierResult:string;fingerprint:string;eventId:string}){
  const id=clean(input.bookingId,80),target=input.targetStatus as ReservationStatus,key=clean(input.requestKey,100),expected=input.expectedVersion;

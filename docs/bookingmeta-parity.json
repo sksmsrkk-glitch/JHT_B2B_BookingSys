@@ -14,15 +14,15 @@
     "modules": 17,
     "statusCounts": {
       "unverified": 5,
-      "partial": 39,
-      "missing": 53,
+      "partial": 41,
+      "missing": 51,
       "implemented": 12
     },
     "percentClaim": null,
     "formula": "Only implemented contracts may contribute numerator after review, regression/UAT and deployed-version linkage; partial/missing/unverified remain zero. Retain unknown and external-dependent records in denominator unless user explicitly approves a scope change.",
     "important": "These are draft code-audit statuses, not released parity acceptance results. Do not present implemented/denominator as a confirmed BookingMeta completion percentage.",
     "requiredFor98": "At least 98% of the frozen contract baseline must meet reviewed acceptance with deployed evidence, and every critical gate must pass. No rounding a lower ratio up to 98; no silently excluding blocked external integrations.",
-    "lastEvidenceVersion": "0.19.0"
+    "lastEvidenceVersion": "0.20.0"
   },
   "criticalGates": [
     {
@@ -33,12 +33,12 @@
     {
       "id": "G-INVENTORY",
       "requirement": "Parallel bookings, shared pools/slots, cancellation/rejection/changes and resource assignment cannot oversell or double-release.",
-      "state": "v0.19 product/shared stock and assignment-versus-cancel transaction tests pass locally. Manual dispatch does not reserve physical resources or detect capacity/time overlap; amendments/resource locking remain incomplete."
+      "state": "v0.20 local amendments recheck legacy/shared option slot stock, credit only edited reservation, atomically move allocations and reject parallel oversell. Physical resource capacity/time locking and full original equivalence remain incomplete."
     },
     {
       "id": "G-MONEY",
       "requirement": "Integer minor units, frozen offers, cancellation adjustments, receipts/refunds/supplier balances and idempotent external reconciliation match ledger totals.",
-      "state": "v0.16 accepted cancellation fee, receipt/refund records and totals tested locally; amendment adjustments, supplier balances and actual payment integration remain missing."
+      "state": "v0.20 amendment before/after/delta, agreed-total adjustment, original receipts/refunds and recalculated due/refundDue tested locally; separate credit/debit notes, supplier balances and actual payment integration remain incomplete."
     },
     {
       "id": "G-MIGRATION",
@@ -948,10 +948,20 @@
       ],
       "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
       "sourceTransactionResultVerified": false,
-      "status": "missing",
-      "code": [],
-      "tests": [],
-      "notes": "메신저/일반 문의는 구조화 예약 개정 기능으로 세지 않는다. 원본 변경 저장/금액 재계산 결과도 미검증이다.",
+      "status": "partial",
+      "code": [
+        "lib/booking-amendments.ts",
+        "lib/commerce.ts",
+        "lib/selling.ts",
+        "lib/reservation-documents.ts",
+        "lib/reservation-mail.ts",
+        "lib/settlements.ts",
+        "components/booking-amendments.tsx"
+      ],
+      "tests": [
+        "scripts/verify-amendments.mjs"
+      ],
+      "notes": "v0.20 operator comparison quote, self-only stock credit, atomic selection/stock swap, original submission replay, intake revalidation, history/delta/document editions and archive bytes implemented. Partner change request/proposal consent/decline, multi-line orders and source transaction results remain missing/unverified; docs/amendments.md.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -1018,7 +1028,7 @@
         "scripts/verify-documents.mjs",
         "scripts/verify-mail-bridge.mjs"
       ],
-      "notes": "예약별 이메일 작업과 수납 원장 일부만 있다. 전체 로그·export job·WeChat은 없다.",
+      "notes": "예약별 이메일 작업과 수납 원장 일부만 있다. 전체 로그·export job·WeChat은 없다. v0.20 mail/document version association and previous-delivery UI added, SENDING/UNKNOWN blocks amendment; actual provider revalidation remains excluded.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -2110,7 +2120,7 @@
         "scripts/verify-documents.mjs",
         "scripts/verify-tenancy-settlements.mjs"
       ],
-      "notes": "원본 PDF 생성 결과는 미검증. JHT PDF 4종/9쪽 렌더링과 동일 원본 검증 근거다.",
+      "notes": "원본 PDF 생성 결과는 미검증. JHT PDF 4종/9쪽 렌더링과 동일 원본 검증 근거다. v0.20 editioned replacement PDFs and protected immutable superseded copies implemented; cancellation blocks every edition.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -2183,10 +2193,20 @@
       ],
       "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
       "sourceTransactionResultVerified": false,
-      "status": "missing",
-      "code": [],
-      "tests": [],
-      "notes": "현재 확정 외 상태는 청구 0으로 계산한다. 원본 부분 취소/수수료의 상세 산식은 미확인이다.",
+      "status": "partial",
+      "code": [
+        "lib/booking-amendments.ts",
+        "lib/commerce.ts",
+        "lib/selling.ts",
+        "lib/reservation-documents.ts",
+        "lib/reservation-mail.ts",
+        "lib/settlements.ts",
+        "components/booking-amendments.tsx"
+      ],
+      "tests": [
+        "scripts/verify-amendments.mjs"
+      ],
+      "notes": "v0.20 booking_amendments preserves before/after/delta and immutable previous invoice versions; current confirmed charge reconciles against original receipts/refunds. Separate credit/debit notes, supplier fees/payables, partial line cancellation and external accounting/payment remain missing.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null

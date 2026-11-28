@@ -52,16 +52,16 @@ function choose(m:SellingModel,optionId:string,slotId?:string,admin=false){
  return {...entry,pool,slot};
 }
 export function peakUsed(rows:any[],start=0,end=1440){const changes=new Map<number,number>();for(const a of rows){if(a.start_minute>=end||a.end_minute<=start)continue;const s=Math.max(start,a.start_minute),e=Math.min(end,a.end_minute);changes.set(s,(changes.get(s)??0)+a.quantity);changes.set(e,(changes.get(e)??0)-a.quantity);}let current=0,max=0;for(const [,delta]of [...changes].sort((a,b)=>a[0]-b[0])){current+=delta;max=Math.max(max,current);}return max;}
-async function allocations(productId:string,from:string,to:string,poolId?:string){return (await db().prepare(`SELECT a.* FROM stock_allocations a JOIN bookings b ON b.id=a.booking_id WHERE a.product_id=? AND a.date>=? AND a.date<=? AND ${active}${poolId?' AND a.pool_id=?':''}`).bind(productId,from,to,...(poolId?[poolId]:[])).all<any>()).results;}
+async function allocations(productId:string,from:string,to:string,poolId?:string,excludeBookingId=''){return (await db().prepare(`SELECT a.* FROM stock_allocations a JOIN bookings b ON b.id=a.booking_id WHERE a.product_id=? AND a.date>=? AND a.date<=? AND ${active} AND a.booking_id<>?${poolId?' AND a.pool_id=?':''}`).bind(productId,from,to,excludeBookingId,...(poolId?[poolId]:[])).all<any>()).results;}
 const timeInterval=(pool:StockPool,slot:TimeSlot)=>pool.scope==='DAY'?{start:0,end:1440}:{start:minute(slot.start),end:minute(slot.end,true)};
 function windowFor(product:Product,date:string,start:string){try{return bookingWindow(product,date,start)}catch{return null}}
-export async function sellingCalendar(productId:string,from:string,to:string,optionId?:string,slotId?:string,poolId?:string,admin=true){
+export async function sellingCalendar(productId:string,from:string,to:string,optionId?:string,slotId?:string,poolId?:string,admin=true,excludeBookingId=''){
  const ds=dates(from,to);if(ds.length>62)throw new AppError('조회 기간은 최대 62일입니다.');
  const product=await findProduct(productId,admin),model=product.sellingModel??await sellingModel(productId,admin),currency=product.currency??'KRW';
  const selected=optionId?choose(model,optionId,slotId,admin):undefined;
  const pool=poolId?model.pools.find(p=>p.id===poolId):selected?.pool;
  if(poolId&&!pool)throw new AppError('재고 그룹을 찾을 수 없습니다.',404);
- const [optionRows,poolRows,used]=await Promise.all([db().prepare('SELECT * FROM option_calendar WHERE product_id=? AND date>=? AND date<=?'+(optionId?' AND option_id=?':'')).bind(productId,from,to,...(optionId?[optionId]:[])).all<any>(),db().prepare('SELECT * FROM pool_calendar WHERE product_id=? AND date>=? AND date<=?'+(pool?' AND pool_id=?':'')).bind(productId,from,to,...(pool?[pool.id]:[])).all<any>(),allocations(productId,from,to,pool?.id)]);
+ const [optionRows,poolRows,used]=await Promise.all([db().prepare('SELECT * FROM option_calendar WHERE product_id=? AND date>=? AND date<=?'+(optionId?' AND option_id=?':'')).bind(productId,from,to,...(optionId?[optionId]:[])).all<any>(),db().prepare('SELECT * FROM pool_calendar WHERE product_id=? AND date>=? AND date<=?'+(pool?' AND pool_id=?':'')).bind(productId,from,to,...(pool?[pool.id]:[])).all<any>(),allocations(productId,from,to,pool?.id,excludeBookingId)]);
  const poolDays=pool?ds.map(date=>{const row=poolRows.results.find(r=>r.pool_id===pool.id&&r.date===date),peak=peakUsed(used.filter(a=>a.pool_id===pool.id&&a.date===date));return {date,poolId:pool.id,capacity:row?.capacity??0,blackout:!!row?.blackout,note:admin?(row?.note??''):'',used:peak,remaining:Math.max(0,(row?.capacity??0)-peak),configured:!!row};}):[];
  const slots=selected?selected.pool.slots.filter(s=>selected.option.slotIds.includes(s.id)&&(!slotId||s.id===slotId)&&(admin||s.enabled)):[];
  const days=selected?ds.flatMap(date=>slots.map(slot=>{
@@ -127,7 +127,7 @@ export async function editSelling(input:any,actor:string,authorization?:Authoriz
  throw new AppError('지원하지 않는 패키지 관리 작업입니다.');
 }
 
-export async function quoteSelling(input:any,product:Product,rev:number){
+export async function quoteSelling(input:any,product:Product,rev:number,excludeBookingId=''){
  const m=product.sellingModel!;if(!m.enabled)throw new AppError('패키지 판매가 중지되었습니다.',409);
  const {pkg,option,pool,slot}=choose(m,id(input.optionId),id(input.slotId));if(input.packageId!==pkg.id)throw new AppError('패키지와 옵션의 소속이 일치하지 않습니다.');
  const date=dateValue(input.serviceDate),window=assertBookingWindow({...product,bookingRules:option.bookingRules??product.bookingRules},date,slot!.start);
@@ -136,7 +136,7 @@ export async function quoteSelling(input:any,product:Product,rev:number){
  if(children&&!option.childAllowed||infants&&!option.infantAllowed)throw new AppError('이 옵션에서 선택할 수 없는 인원 구분입니다.');
  const quantity=option.pricingMode==='UNIT'?int(input.quantity,1,100,'예약 수량'):travelers;
  const stockQuantity=pool.unit==='PERSON'?adults+children+(pool.countInfants?infants:0):(option.pricingMode==='UNIT'?quantity:1)*option.unitsPerBooking;
- const result=await sellingCalendar(product.id,date,date,option.id,slot!.id,undefined,false),day=result.days[0];
+ const result=await sellingCalendar(product.id,date,date,option.id,slot!.id,undefined,false,excludeBookingId),day=result.days[0];
  if(!day?.available||day.remaining<stockQuantity)throw new AppError(day?.blackout||day?.poolBlackout?'선택한 날짜·시간대는 Black-out 상태입니다.':'선택한 시간대의 요금·재고가 미설정되었거나 잔여 수량이 부족합니다.',409);
  const currency=product.currency??'KRW';
  const lines=option.pricingMode==='PAX'?[{type:'ADULT',label:'성인',count:adults,unitPrice:day.adultPrice},{type:'CHILD',label:'아동',count:children,unitPrice:day.childPrice},{type:'INFANT',label:'유아',count:infants,unitPrice:day.infantPrice}].filter(x=>x.count>0):[{type:'UNIT',label:'예약 수량',count:quantity,unitPrice:day.unitPrice}];
@@ -147,9 +147,9 @@ export async function quoteSelling(input:any,product:Product,rev:number){
 }
 
 // Guard evaluated by SQLite in the same transaction as booking + allocation insertion.
-export function sellingBookingGuard(snapshot:any){
+export function sellingBookingGuard(snapshot:any,excludeBookingId=''){
  const s=snapshot.stock,sel=snapshot.selection,date=snapshot.serviceDate,pid=snapshot.product.id;assertBookingWindow({...snapshot.product,bookingRules:snapshot.bookingRules??snapshot.product.bookingRules},date,sel.start);
- const sql=`EXISTS(SELECT 1 FROM pool_calendar pc WHERE pc.product_id=? AND pc.pool_id=? AND pc.date=? AND pc.blackout=0 AND pc.capacity>=?+COALESCE((SELECT MAX((SELECT COALESCE(SUM(a.quantity),0) FROM stock_allocations a JOIN bookings b ON b.id=a.booking_id WHERE a.product_id=? AND a.pool_id=? AND a.date=? AND ${active} AND a.start_minute<=points.t AND a.end_minute>points.t)) FROM (SELECT ? AS t UNION SELECT aa.start_minute FROM stock_allocations aa JOIN bookings bb ON bb.id=aa.booking_id WHERE aa.product_id=? AND aa.pool_id=? AND aa.date=? AND bb.status IN ('REQUESTED','CONFIRMED') AND aa.start_minute>? AND aa.start_minute<?) points),0)) AND EXISTS(SELECT 1 FROM option_calendar oc WHERE oc.product_id=? AND oc.option_id=? AND oc.slot_id=? AND oc.date=? AND oc.blackout=0 AND (oc.quota IS NULL OR oc.quota>=?+(SELECT COALESCE(SUM(a.quantity),0) FROM stock_allocations a JOIN bookings b ON b.id=a.booking_id WHERE a.product_id=? AND a.option_id=? AND a.slot_id=? AND a.date=? AND ${active})))`;
- return {sql,args:[pid,s.poolId,date,s.quantity,pid,s.poolId,date,s.startMinute,pid,s.poolId,date,s.startMinute,s.endMinute,pid,sel.optionId,sel.slotId,date,s.quantity,pid,sel.optionId,sel.slotId,date]};
+ const sql=`EXISTS(SELECT 1 FROM pool_calendar pc WHERE pc.product_id=? AND pc.pool_id=? AND pc.date=? AND pc.blackout=0 AND pc.capacity>=?+COALESCE((SELECT MAX((SELECT COALESCE(SUM(a.quantity),0) FROM stock_allocations a JOIN bookings b ON b.id=a.booking_id WHERE a.product_id=? AND a.pool_id=? AND a.date=? AND ${active} AND b.id<>? AND a.start_minute<=points.t AND a.end_minute>points.t)) FROM (SELECT ? AS t UNION SELECT aa.start_minute FROM stock_allocations aa JOIN bookings bb ON bb.id=aa.booking_id WHERE aa.product_id=? AND aa.pool_id=? AND aa.date=? AND bb.status IN ('REQUESTED','CONFIRMED') AND bb.id<>? AND aa.start_minute>? AND aa.start_minute<?) points),0)) AND EXISTS(SELECT 1 FROM option_calendar oc WHERE oc.product_id=? AND oc.option_id=? AND oc.slot_id=? AND oc.date=? AND oc.blackout=0 AND (oc.quota IS NULL OR oc.quota>=?+(SELECT COALESCE(SUM(a.quantity),0) FROM stock_allocations a JOIN bookings b ON b.id=a.booking_id WHERE a.product_id=? AND a.option_id=? AND a.slot_id=? AND a.date=? AND ${active} AND b.id<>?)))`;
+ return {sql,args:[pid,s.poolId,date,s.quantity,pid,s.poolId,date,excludeBookingId,s.startMinute,pid,s.poolId,date,excludeBookingId,s.startMinute,s.endMinute,pid,sel.optionId,sel.slotId,date,s.quantity,pid,sel.optionId,sel.slotId,date,excludeBookingId]};
 }
 export function allocationStatement(bookingId:string,snapshot:any){const s=snapshot.stock;return db().prepare('INSERT INTO stock_allocations(booking_id,product_id,pool_id,option_id,slot_id,date,start_minute,end_minute,quantity) SELECT ?,?,?,?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM bookings WHERE id=?) ON CONFLICT DO NOTHING').bind(bookingId,snapshot.product.id,s.poolId,s.optionId,s.slotId,snapshot.serviceDate,s.startMinute,s.endMinute,s.quantity,bookingId);}
