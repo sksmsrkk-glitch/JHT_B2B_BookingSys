@@ -183,6 +183,13 @@
       "when": 1795902513734,
       "tag": "0025_chief_whiplash",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "6",
+      "when": 1795903915478,
+      "tag": "0026_foamy_screwball",
+      "breakpoints": true
     }
   ]
 }

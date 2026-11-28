@@ -1,4 +1,4 @@
-# 시스템 아키텍처 · v0.28
+# 시스템 아키텍처 · v0.29
 
 2026-11-29 KST. 이 문서는 저장소의 현재 구현을 설명한다. BookingMeta의 원본 소스나 데이터베이스를 복제한 시스템이 아니라, 관찰한 업무 흐름을 바탕으로 새로 작성한 독립 구현이다.
 
@@ -300,3 +300,20 @@ flowchart LR
 ```
 
 원본의 Income/Cost 분류는 원본 계산식 검증을 의미하지 않는다. [JHT 명시적 계약과 미완료 범위](agent-finance.md).
+
+## 주문 재무 배분
+
+주문 내부20항목 → 서버 현재 전체 재무 snapshot → 원본 통화 최소 단위/저장 FX/실제 KRW 배분 previewHash → 동일 입력 재검증 → D1 단일 transaction(부모 배분·자식 원장·기존 수납·예약별 증빙·부모/자식 감사). 이후 개별 정정과 전체 정정 모두 원본 벡터를 유지한다. [세부 흐름·한계](order-agent-finance.md).
+
+```mermaid
+flowchart LR
+  O[JO 전체 현재 원장 snapshot] --> S[원본 통화 최소 단위 배분]
+  S --> F[저장 FX + 전체 KRW 반올림 보존]
+  F --> C[실제 확인 KRW 현금 별도 배분]
+  C --> P[서버 previewHash / OP 검토]
+  P --> T[D1 단일 transaction]
+  T --> B[부모 배분 벡터]
+  T --> J[JT별 journal / 기존 현금 원장]
+  T --> E[예약별 증빙 / 부모·자식 감사]
+  J --> V[같은 파트너·어드민 청구 / JO 합계]
+```

@@ -49,6 +49,7 @@ export function actionPermissions(action:string,method:string,input:any):Permiss
  if(action==='change-queue')return ['bookings.read'];
  if(action==='change-review')return input?.op==='decline'||input?.op==='preview'&&input?.agreedTotal==null?['bookings.amend']:['bookings.amend','finance.write'];
  if(action==='amendments')return method==='GET'||input?.op==='preview'&&input?.agreedTotal==null?['bookings.amend']:['bookings.amend','finance.write'];
+ if(action==='order-agent-finance')return method==='GET'||input?.op==='preview'?['finance.read']:['finance.write'];
  if(action==='agent-journal')return method==='GET'?['finance.read']:['finance.write'];
  if(action==='agent-billing')return method==='GET'?['finance.read']:['finance.write'];
  if(action==='supplier-billing')return method==='GET'?['payables.read']:['payables.write'];

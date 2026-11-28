@@ -138,3 +138,7 @@ v0.27 Agent 바우처는 고객용 별도 endpoint이며 금액 원장/기존 in
 ## Agent 재무 · v0.28
 
 GET /api/admin/agent-finance?bookingId=… 는 finance.read 전용 현재 token/잔액/비공개 원장이다. POST는 finance.write, 같은 Origin/JSON/X-JHT-Subject, requestKey, token, reviewed=true, 내부 reason이 필요하다. op=record/void/review. record는 17분류 중 허용 effect를 직접 고르고 KRW/최소1·최대100억 정수, 날짜/선택 시각·시간대/같은 예약 증빙을 제출한다. 청구 조정은 publicReason이 필수다. void는 entryId가 필수이며 원본·증빙은 보존한다. 고객 조회는 기존 scoped settlement/detail의 공개 청구 조정만 포함한다. 현금·청구·기타 수익·비용의 의미와 한계는 [계약](agent-finance.md)을 따른다.
+
+## 주문 Agent 재무 · v0.29
+
+GET /api/admin/orders/finance?orderId=… 는 finance.read 전용 항목별 현재 token/잔액과 최근50배분 이력이다. POST op=preview는 finance.read의 비저장 계산이며 record/void/review는 finance.write와 같은 Origin·현재 Subject·reviewed/사유/요청 키가 필요하다. record는 token·previewHash·분류/효과·원본 통화/sourceAmountMinor/fxMicros·현금 actualKrw·배분 모드/allocations를 받는다. 직접 배분은 항목별 sourceAmountMinor와 외화 현금 actualKrw 합계를 검증한다. void는 batchId의 남은 유효 자식 전체를 정정하고 review는 선택 자식의 현재 버전을 검토한다. 단일 /api/admin/agent-finance도 같은 외화 원본·확인 원화 입력을 지원하며 기존 KRW amount 요청을 유지한다. [전체 계약](order-agent-finance.md).

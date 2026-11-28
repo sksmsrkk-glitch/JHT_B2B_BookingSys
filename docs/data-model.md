@@ -1,6 +1,6 @@
 # 데이터 모델
 
-현재 저장소가 선언한 D1의 67개 테이블은 `db/schema.ts`와 `drizzle/0000`부터 `0025`까지의 SQL이 기준이다. 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
+현재 저장소가 선언한 D1의 68개 테이블은 `db/schema.ts`와 `drizzle/0000`부터 `0026`까지의 SQL이 기준이다. 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
 
 ```mermaid
 erDiagram
@@ -149,3 +149,7 @@ order_quotes는 소유자·업체/계정·개정·만료와 항목별 원본 견
 ## Agent 재무 원장 · v0.28
 
 0025_chief_whiplash.sql은 agent_financial_entries(예약·당시 버전·분류·명시적 회계 영향·KRW·공개 사유/내부 메모·상대방·시각·증빙·수납 연결·원본 보존 정정)와 agent_financial_reviews(예약 현재 버전의 기존 조정 검토)를 추가한다. settlement_entries.journal_id는 분류된 현금 기록의 연결이며 독립 정정을 막는다. financial_events가 actor+requestKey의 불변 기록/검토/정정 이력을 보존한다. booking.total, 원본 인보이스와 재고는 변경하지 않는다. [회계 영향·상태 계약](agent-finance.md).
+
+## 주문 Agent 배분 · v0.29
+
+0026_foamy_screwball.sql은 agent_financial_batches와 agent_financial_entries의 batch_id/source_currency/source_minor/fx_micros/converted_krw·배분 조회 index를 추가한다. 기존 KRW 기록의 원본/환산 값을 amount로 채우되 원래 값·정정 이력을 보존한다. 부모/자식별 financial_events 및 기존 수납 연결과 함께 원자 저장하며 배분 상태는 유효 자식에서 파생한다. [저장 계약](order-agent-finance.md).

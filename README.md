@@ -1,6 +1,6 @@
 # JHT B2B Booking System
 
-정호여행사 파트너 포털 · **v0.28.0 · 2026-11-29 KST**
+정호여행사 파트너 포털 · **v0.29.0 · 2026-11-29 KST**
 
 [프론트](https://jungho-partner-desk.sksmsrkk.chatgpt.site) · [가입·계정](https://jungho-partner-desk.sksmsrkk.chatgpt.site/partner) · [정산·인보이스](https://jungho-partner-desk.sksmsrkk.chatgpt.site/settlements) · [어드민](https://jungho-partner-desk.sksmsrkk.chatgpt.site/admin) · [GitHub](https://github.com/sksmsrkk-glitch/JHT_B2B_BookingSys)
 
@@ -15,6 +15,12 @@
 - [BookingMeta 관찰과 구현 대응](docs/benchmark.md)
 - [CSV 이전 계약·10종 템플릿·현재 한계](docs/migration.md)
 - [98% 목표의 검증 기준과 구현 순서](docs/parity-plan.md) · [110개 기능 계약 원장](docs/bookingmeta-parity.json)
+
+## v0.29 주문 전체 재무 배분·외화 원본
+
+같은 JO의 최대20개 하위 예약에 비례·균등·직접 배분을 추가했다. 38통화의 원본 최소 단위와 저장 환율을 보존하고, 실제 외화 입출금의 확인 원화액을 별도로 기록한다. 서버 미리보기/현재 전체 원장 검증 후 자식 기록·기존 수납·증빙·감사를 한 transaction으로 저장한다. 전체 정정/선택 재검토와 나중의 개별 정정 이력도 연결했다. [금액·반올림·사용법·한계](docs/order-agent-finance.md).
+
+기본 원장은 KRW이며 외화 채권 잔액표·자동 시세/외부 결제/계정 잔액·조정 PDF는 미완료다. 새 격리 로컬 DB/R2에서 **1,416개 검사 / 35개 스위트**가 통과했다(주문 재무101·이전8개 포함, 기존 자동 승인 검토 거부로 메일 통합16개 제외). 최종 UI의 현재 계정 헤더를 보완한 뒤 TypeScript·공식 빌드와 실제 브라우저 서버 미리보기/입력 변경 시 무효화·동일 키 저장 응답 유실 복구·창 잠금·양측 같은 합계·개별 외화 비용·390px DOM 폭을 확인했다. 웹 시각 검수는 Aside CDP 캡처 문제로 미완료다. 전체110계약과98% 미완료 상태를 유지한다.
 
 ## v0.28 Agent 재무17분류·청구 조정
 
