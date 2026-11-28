@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.1",
+  "schemaVersion": "1.2",
   "dateKST": "2026-11-29",
   "baseline": {
     "repository": "booking-platform",
@@ -22,7 +22,7 @@
     "formula": "Only implemented contracts may contribute numerator after review, regression/UAT and deployed-version linkage; partial/missing/unverified remain zero. Retain unknown and external-dependent records in denominator unless user explicitly approves a scope change.",
     "important": "These are draft code-audit statuses, not released parity acceptance results. Do not present implemented/denominator as a confirmed BookingMeta completion percentage.",
     "requiredFor98": "At least 108 of 110 retained contracts (>=98%) must meet reviewed acceptance with deployed evidence, and every critical gate must pass. Do not round up or silently exclude incomplete external integrations.",
-    "lastEvidenceVersion": "0.22.0"
+    "lastEvidenceVersion": "0.23.0"
   },
   "criticalGates": [
     {
@@ -2118,13 +2118,18 @@
       "code": [
         "lib/reservation-documents.ts",
         "lib/reservation-pdf.ts",
-        "components/reservation-documents.tsx"
+        "components/reservation-documents.tsx",
+        "lib/order-documents.ts",
+        "lib/order-pdf.ts",
+        "lib/pdf-font-selection.ts"
       ],
       "tests": [
         "scripts/verify-documents.mjs",
-        "scripts/verify-tenancy-settlements.mjs"
+        "scripts/verify-tenancy-settlements.mjs",
+        "scripts/verify-order-workflow.mjs",
+        "scripts/verify-pdf-font-cache.mjs"
       ],
-      "notes": "원본 PDF 생성 결과는 미검증. JHT PDF 4종/9쪽 렌더링과 동일 원본 검증 근거다. v0.20 editioned replacement PDFs and protected immutable superseded copies implemented; cancellation blocks every edition.",
+      "notes": "원본 PDF 생성 결과는 미검증. JHT PDF 4종/9쪽 렌더링과 동일 원본 검증 근거다. v0.20 editioned replacement PDFs and protected immutable superseded copies implemented; cancellation blocks every edition. v0.23 adds consolidated order editions and CJK fallback; source Supplier Voucher/14-language template equivalence and hosted scale are not proved.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -2914,7 +2919,7 @@
       "releaseAcceptance": null
     },
     {
-      "id": "BOOK-10",
+      "id": "BOOK-11",
       "module": "Bookings",
       "surfaces": [
         "frontend",
@@ -2936,12 +2941,20 @@
         "components/order-cart.tsx",
         "components/orders.tsx",
         "components/checkout.tsx",
-        "components/selling-checkout.tsx"
+        "components/selling-checkout.tsx",
+        "lib/order-workflow.ts",
+        "lib/order-documents.ts",
+        "lib/order-source.ts",
+        "lib/order-pdf.ts",
+        "components/order-actions.tsx"
       ],
       "tests": [
-        "scripts/verify-orders.mjs"
+        "scripts/verify-orders.mjs",
+        "scripts/verify-order-workflow.mjs",
+        "scripts/verify-document-cleanup.mjs",
+        "scripts/verify-pdf-font-cache.mjs"
       ],
-      "notes": "v0.22 parent order + explicit line IDs, up to20 items, atomic shared-stock transaction, scope/replay/intake checks and per-item workflow/PDF/ledger aggregate. Server-persisted cart, whole-order actions, consolidated order documents, supplier cost/payment/margin and original source outcome remain incomplete/unverified. Multiple products/dates and independent line statuses are JHT choices, not verified source behavior.",
+      "notes": "v0.23 adds atomic whole-order status, consistent child workflow, consolidated current/archived PDFs, scoped downloads and fee-only invoice. Server-persisted/editable cart, whole-order amendments, supplier voucher/cost/payment/margin, original source outcomes and hosted scale remain incomplete/unverified. Multiple products/dates and independent line statuses remain JHT choices.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -2957,6 +2970,17 @@
       "added": "BOOK-10",
       "reason": "Read-only re-observation confirmed a public Add to cart entry and Smart SKU row creation picker. Earlier baseline lacked a distinct cart/order-line contract. No existing contract removed and no completion numerator increased.",
       "evidence": "2026-11-29/multi-sku-readonly.json: MS-03, MS-04, MS-05, MS-08"
+    },
+    {
+      "version": "1.2",
+      "dateKST": "2026-11-29",
+      "from": 110,
+      "to": 110,
+      "renamed": {
+        "from": "BOOK-10 (new cart record only)",
+        "to": "BOOK-11"
+      },
+      "reason": "Identifier collision correction: pre-existing BOOK-10 is historical bookings. No contract removed, no acceptance/status promotion, denominator remains110."
     }
   ]
 }

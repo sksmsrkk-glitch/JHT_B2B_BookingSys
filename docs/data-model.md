@@ -1,6 +1,6 @@
 # 데이터 모델
 
-현재 D1의 50개 테이블은 `db/schema.ts`와 `drizzle/0000`부터 `0019`까지의 SQL이 기준이다. 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
+현재 D1의 53개 테이블은 `db/schema.ts`와 `drizzle/0000`부터 `0020`까지의 SQL이 기준이다. 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
 
 ```mermaid
 erDiagram
@@ -112,3 +112,7 @@ change_requests는 최초 요청 조건·예약 기준 버전·현재 제안·�
 ## 여러 항목 주문 · v0.22
 
 order_quotes는 소유자·업체/계정·개정·만료와 항목별 원본 견적을 보존한다. orders는 JO 참조·소유자/업체·원본 합계·공통 연락처·소유자별 중복 키/견적 유일성을 저장한다. order_items는 주문 내 position/line key와 유일한 자식 booking ID를 연결한다. 주문 상태/현재합계/청구/수납은 자식에서 파생하고 이중 원장을 만들지 않는다. 0019_bored_starjammers.sql에 3개 테이블과 유일/조회 인덱스를 추가했다.
+
+## 주문 전체 작업과 통합 문서 · v0.23
+
+0020_needy_trauma.sql은 order_operations(actor+request_key 유일, 검토 지문/작업/사유/전 항목 버전/result), order_documents(order_id 현재 행, 내용 지문/차수/발행사·주문 스냅샷/허용 문서 종류/lease/해시/불변 R2 키), order_document_archives(대체된 행 전체·차수 유일)를 추가한다. 자식 예약·기존 수납 원장이 업무/금액의 원본이며 부모 합계나 R2에 이중 수납 원장을 만들지 않는다. 글꼴 캐시는 D1 업무 테이블을 추가하지 않는다.

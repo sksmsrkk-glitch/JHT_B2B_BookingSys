@@ -3,6 +3,23 @@ export type Locale=typeof locales[number]['id'];
 export const isLocale=(v:string):v is Locale=>locales.some(l=>l.id===v);
 // Columns: Korean source, English, Simplified Chinese, Japanese, Indonesian, Spanish.
 const rows=String.raw`
+주문 전체 처리|Whole-order actions|整单处理|注文全体の処理|Tindakan seluruh pesanan|Acciones de todo el pedido
+접수 대기 항목 전체 확정|Confirm all requested items|确认所有待处理项目|受付待ち項目をすべて確定|Konfirmasi semua item yang diajukan|Confirmar todos los artículos pendientes
+접수 대기 항목 전체 반려|Reject all requested items|拒绝所有待处理项目|受付待ち項目をすべて却下|Tolak semua item yang diajukan|Rechazar todos los artículos pendientes
+활성 항목 전체 취소|Cancel all active items|取消所有有效项目|有効な項目をすべて取消|Batalkan semua item aktif|Cancelar todos los artículos activos
+모든 항목 버전과 열린 요청을 함께 검사합니다. 한 항목이 달라지면 전체 처리를 적용하지 않습니다.|All item versions and open requests are checked together. If one item changed, no whole-order action is applied.|一起检查所有项目版本及未完成申请。任何项目发生变化时，整单操作均不生效。|全項目の版と未処理リクエストを一括確認します。1項目でも変わった場合は全体処理を適用しません。|Semua versi item dan permintaan terbuka diperiksa bersama. Jika satu item berubah, tindakan seluruh pesanan tidak diterapkan.|Se comprueban todas las versiones y solicitudes abiertas. Si cambió un artículo, no se aplica la acción a todo el pedido.
+열린 변경·취소 요청을 항목별로 먼저 처리해 주세요.|Resolve open change and cancellation requests for each item first.|请先处理各项目未完成的变更或取消申请。|未処理の変更・取消依頼を項目別に先に処理してください。|Selesaikan dahulu permintaan perubahan dan pembatalan terbuka per item.|Resuelva primero las solicitudes abiertas de cambio y cancelación de cada artículo.
+종료된 항목과 기존 취소료는 보존합니다. 실제 공급사 처리·결제·환급·발송은 별도입니다.|Closed items and existing cancellation fees are retained. Supplier actions, payments, refunds and sending are separate.|保留已关闭项目及现有取消费。供应商处理、付款、退款和发送需另行操作。|終了項目と既存の取消料を保持します。供給元への処理・支払・返金・送信は別途行います。|Item yang ditutup dan biaya pembatalan tetap disimpan. Tindakan pemasok, pembayaran, pengembalian, dan pengiriman terpisah.|Se conservan los artículos cerrados y cargos de cancelación. Las acciones del proveedor, pagos, reembolsos y envíos son independientes.
+공급사·파트너 조건과 대상 항목·청구 변화를 검토했습니다.|I reviewed supplier and partner terms, affected items and charge changes.|我已审核供应商及合作方条件、目标项目和收费变化。|供給元・パートナーの条件、対象項目、請求の変更を確認しました。|Saya telah memeriksa ketentuan pemasok dan mitra, item terkait, serta perubahan tagihan.|He revisado las condiciones, los artículos afectados y los cambios en los cargos.
+주문 항목이 변경되었습니다. 창을 닫고 최신 상태로 다시 검토해 주세요.|Order items changed. Close this form and review the latest state.|订单项目已变更。请关闭此表单并重新审核最新状态。|注文項目が変わりました。この画面を閉じ、最新状態で再確認してください。|Item pesanan berubah. Tutup formulir ini dan tinjau status terbaru.|Los artículos cambiaron. Cierre el formulario y revise el estado actual.
+주문 처리 적용|Apply order action|应用订单操作|注文処理を適用|Terapkan tindakan pesanan|Aplicar acción al pedido
+주문 통합 확정서·인보이스|Consolidated order confirmation and invoice|订单汇总确认书及账单|注文統合確認書・請求書|Konfirmasi dan faktur pesanan gabungan|Confirmación y factura consolidadas
+항목 변경으로 이전 통합 문서가 대체되었습니다.|Item changes superseded the previous consolidated documents.|项目变更使以前的汇总文档失效。|項目変更により以前の統合書類が差し替え対象になりました。|Perubahan item menggantikan dokumen gabungan sebelumnya.|Los cambios sustituyeron los documentos consolidados anteriores.
+모든 항목의 검토가 끝난 주문에서 확정 서비스와 승인 취소료만 문서에 반영합니다.|After every item is reviewed, documents include only confirmed services and approved cancellation fees.|所有项目审核完成后，文档仅包含已确认服务及批准的取消费。|全項目の確認後、確定サービスと承認済み取消料のみを書類に反映します。|Setelah seluruh item ditinjau, dokumen hanya memuat layanan terkonfirmasi dan biaya pembatalan yang disetujui.|Tras revisar todos los artículos, los documentos incluyen solo servicios confirmados y cargos de cancelación aprobados.
+통합 인보이스 PDF|Consolidated invoice PDF|汇总账单 PDF|統合請求書 PDF|PDF faktur gabungan|PDF de factura consolidada
+통합 예약 확정서 PDF|Consolidated confirmation PDF|汇总预订确认书 PDF|統合予約確認書 PDF|PDF konfirmasi gabungan|PDF de confirmación consolidada
+현재 버전 통합 문서 발급·재시도|Issue or retry current consolidated documents|生成或重试当前版本汇总文档|現行版の統合書類を発行・再試行|Terbitkan atau coba ulang dokumen gabungan terkini|Emitir o reintentar los documentos actuales
+주문 전체 처리 이력|Whole-order action history|整单操作记录|注文全体の処理履歴|Riwayat tindakan seluruh pesanan|Historial de acciones de todo el pedido
 예약 확정서 PDF|Booking confirmation PDF|预订确认书 PDF|予約確認書 PDF|PDF konfirmasi pemesanan|PDF de confirmación de reserva
 주문함|Cart|购物车|カート|Keranjang|Carrito
 주문함에 추가|Add to cart|加入购物车|カートに追加|Tambahkan ke keranjang|Añadir al carrito

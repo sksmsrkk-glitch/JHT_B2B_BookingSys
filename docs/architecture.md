@@ -1,4 +1,4 @@
-# 시스템 아키텍처 · v0.22
+# 시스템 아키텍처 · v0.23
 
 2026-11-29 KST. 이 문서는 저장소의 현재 구현을 설명한다. BookingMeta의 원본 소스나 데이터베이스를 복제한 시스템이 아니라, 관찰한 업무 흐름을 바탕으로 새로 작성한 독립 구현이다.
 
@@ -11,6 +11,10 @@ flowchart LR
   OQUOTE --> OTX[계정·개정·만료·합산 재고 원자 검사]
   OTX --> ORDER[JO 주문]
   ORDER --> LINES[명시적 항목별 JT 예약]
+  ORDER --> BULK[전체 검토 · 모든 항목 버전 원자 검사]
+  BULK --> LINES
+  LINES --> ODF[현재 서비스/청구 지문 · 통합 문서 차수]
+  ODF --> PDF
   LINES --> PORTAL
   PORTAL --> CR[파트너 변경 요청]
   CR --> PROPOSAL[OP 조건·차액 제안]
@@ -36,8 +40,10 @@ flowchart LR
   UI --> API[Cloudflare Worker API]
   API --> ACL[서버 권한·업체 범위·입력 검증]
   ACL --> D1[(D1 · 업무 데이터)]
-  ACL --> PDF[pdf-lib · 한글 글꼴]
+  ACL --> PDF[pdf-lib · Nanum/CJK 글꼴]
   PDF --> R2[(R2 · PDF·이미지·동영상)]
+  FONT[공용 고정 해시 CJK 글꼴] --> CACHE[R2 글꼴 캐시 · 고객 정보 없음]
+  CACHE --> PDF
   ACL --> TRANSLATE[번역 초안·검토·공개]
   TRANSLATE -. 키 연결 후 .-> OPENAI[OpenAI Responses API]
   ACL --> MAIL[명시적 이메일 발송]
@@ -218,3 +224,9 @@ AI는 서버의 OpenAI Responses API와 엄격한 JSON Schema를 사용한다. �
 변경 요청의 권한·24시간 제안/10분 견적·조건 동일성·실제 재고·동시 승인 계약은 [변경 요청](change-requests.md)을 따른다.
 
 주문 상태·재고·파생 청구와 계정 편입은 [여러 항목 주문](orders.md)을 따른다. 통합 주문 문서/정산 원장·공급사 비용은 현재 항목별 구현과 구분해 후속 검증한다.
+
+## 주문 전체 상태와 통합 문서 · v0.23
+
+order-source의 한 D1 읽기 batch가 주문/항목/열린 요청을 같은 관점으로 읽는다. order-workflow는 전 항목 벡터와 요청/발송·권한·발행사 조건을 최종 batch에서 검사해 상태/이력/문서 예약/배정 무효화를 원자 적용한다. PDF/R2 생성은 커밋 뒤 재시도 가능한 별도 단계다. 최대20항목 처리와 문서 발급을 한 번의 분산 트랜잭션이라고 주장하지 않는다. order_documents/order_document_archives가 현재 스냅샷/지문/차수/불변 파일 키를 보존한다. 다운로드 직전에도 주문 벡터를 다시 검사한다. [문서와 상태 계약](orders.md).
+
+CJK 원본 VF에서 Regular400으로 고정·이름 변경·glyph padding4를 적용한 OFL 파생 글꼴은 public 정적 파일이다. Worker JavaScript에 넣지 않으며 최초 준비/필요 시 고정 공개 미러에서 내용 해시를 확인해 비공개 R2에 캐시한다. 기본 Nanum은 유지하고 CJK 필요 문서만 검증된 TTF subset을 사용한다. 원본 OTF subset과 패딩 없는 TTF subset은 실제 렌더 결함이 있어 채택하지 않았다. 한국어 지역 기본 자형/지원 범위·운영 메모리 및 동시 생성 한계는 별도로 관리한다.

@@ -1,7 +1,7 @@
 import {richPlainText,richImages} from './rich-text';
 import {PDFDocument,rgb,type PDFFont,type PDFPage} from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
-import {pdfFontBase64} from '@/assets/pdf-font';
+import {embedDocumentFont} from './pdf-font-selection';
 import type {Issuer} from './document-types';
 const navy=rgb(.09,.22,.29),teal=rgb(.09,.43,.40),gray=rgb(.38,.44,.47),line=rgb(.82,.87,.88),pale=rgb(.94,.97,.97);
 const W=595.28,H=841.89,M=46,CW=W-2*M;
@@ -9,8 +9,7 @@ const cash=(n:number,currency='KRW')=>new Intl.NumberFormat('en-US',{style:'curr
 const date=(n:number)=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(n);
 export async function renderReservationPdf(kind:'confirmation'|'invoice',booking:any,issuer:Issuer,issuedAt:number,number:string){
  const pdf=await PDFDocument.create();pdf.registerFontkit(fontkit);pdf.setTitle((kind==='invoice'?'Invoice ':'Reservation Confirmation ')+number);pdf.setAuthor(issuer.englishName||issuer.name);pdf.setCreator('Jung Ho Travel Partner Desk');pdf.setCreationDate(new Date(issuedAt));pdf.setModificationDate(new Date(issuedAt));
- // Embed the original TrueType face: subset output dropped glyphs in PDF viewers.
- const bytes=Uint8Array.from(atob(pdfFontBase64),c=>c.charCodeAt(0)),font=await pdf.embedFont(bytes,{subset:false}),charset=new Set(font.getCharacterSet());
+ const font=await embedDocumentFont(pdf,[booking,issuer,number]),charset=new Set(font.getCharacterSet());
  const clean=(v:any)=>String(v??'').normalize('NFC').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,'').replace(/\t/g,' ');
  const text=(v:any)=>{const s=clean(v);for(const c of s)if(c!=='\n'&&c!=='\r'&&!charset.has(c.codePointAt(0)!))throw new Error('PDF 글꼴 미지원 문자: U+'+c.codePointAt(0)!.toString(16).toUpperCase());return s};
  let page!:PDFPage,y=H-M;

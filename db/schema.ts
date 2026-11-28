@@ -167,3 +167,13 @@ export const orders=sqliteTable('orders',{
 export const orderItems=sqliteTable('order_items',{
  orderId:text('order_id').notNull(),bookingId:text('booking_id').notNull().unique(),position:integer('position').notNull(),lineKey:text('line_key').notNull()
 },t=>[uniqueIndex('order_item_position').on(t.orderId,t.position),uniqueIndex('order_item_key').on(t.orderId,t.lineKey)]);
+
+export const orderOperations=sqliteTable('order_operations',{
+ id:text('id').primaryKey(),orderId:text('order_id').notNull(),actor:text('actor').notNull(),requestKey:text('request_key').notNull(),fingerprint:text('fingerprint').notNull(),operation:text('operation').notNull(),reason:text('reason').notNull(),beforeVersions:text('before_versions').notNull(),result:text('result').notNull(),createdAt:integer('created_at').notNull()
+},t=>[uniqueIndex('order_operation_request').on(t.actor,t.requestKey),index('order_operation_parent').on(t.orderId,t.createdAt)]);
+export const orderDocuments=sqliteTable('order_documents',{
+ orderId:text('order_id').primaryKey(),id:text('id').notNull().unique(),fingerprint:text('fingerprint').notNull(),edition:integer('edition').notNull(),status:text('status').notNull(),revision:integer('revision').notNull(),allowConfirmation:integer('allow_confirmation').notNull(),allowInvoice:integer('allow_invoice').notNull(),issuedAt:integer('issued_at').notNull(),updatedAt:integer('updated_at').notNull(),issuerSnapshot:text('issuer_snapshot').notNull(),orderSnapshot:text('order_snapshot').notNull(),confirmationKey:text('confirmation_key').notNull(),invoiceKey:text('invoice_key').notNull(),confirmationHash:text('confirmation_hash').notNull(),invoiceHash:text('invoice_hash').notNull(),confirmationSize:integer('confirmation_size').notNull(),invoiceSize:integer('invoice_size').notNull(),leaseToken:text('lease_token').notNull(),leaseUntil:integer('lease_until').notNull(),attempts:integer('attempts').notNull(),error:text('error').notNull()
+});
+export const orderDocumentArchives=sqliteTable('order_document_archives',{
+ id:text('id').primaryKey(),orderId:text('order_id').notNull(),edition:integer('edition').notNull(),record:text('record').notNull(),supersededAt:integer('superseded_at').notNull()
+},t=>[uniqueIndex('order_archive_edition').on(t.orderId,t.edition)]);

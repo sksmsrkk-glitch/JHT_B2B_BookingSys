@@ -93,3 +93,11 @@ Sites 플랫폼의 사용자 ID를 인증 주체로 사용한다. POST는 같은
 - GET /api/orders/detail?orderId=: 주문 범위 및 documents.read/finance.read 보호. 내부 전체 예약 조회 권한을 문서·수납 조회로 확대하지 않는다.
 
 개별 booking-detail 응답의 order는 부모 ID/참조/위치/항목 수다. [주문 계약](orders.md)에 남은 통합 처리 범위를 명시했다.
+
+## v0.23 주문 전체 작업과 통합 PDF
+
+- POST /api/admin/orders/status: bookings.confirm(전체 대기 확정) 또는 bookings.cancel(전체 반려/활성 취소). orderId, targetStatus, versionToken, reason, reviewed=true, requestKey 필요. 모든 항목 버전/열린 요청·발송을 같은 최종 트랜잭션에서 검사한다. 충돌409, 권한403; 안전한 동일 요청 재시도는 replay한다.
+- POST /api/admin/orders/documents: documents.generate. 대기 없는 발급 가능 주문만 현재 통합 문서를 재시도한다. 문서 읽기 권한을 암묵적으로 부여하지 않는다.
+- GET /api/orders/document?orderId=&kind=confirmation|invoice[&edition=]: 승인 파트너 주문 범위 또는 documents.read 내부 직원. 현재 지문/허용 종류/READY/R2 존재/전송 전 버전 검사를 거친다. 보관본은 X-JHT-Document-State=SUPERSEDED, 전체 서비스 종료 시 과거 확정 문서410. 공개 캐시하지 않는다.
+- GET /api/orders/detail: versionToken, pendingRequests, 별도 confirm/cancel/generate capabilities, 권한에 따른 통합/항목 문서와 주문 이력을 추가한다.
+- GET /api/admin/document-settings: documents.settings, CJK 캐시 준비 메타데이터 추가. POST 같은 API의 op=prepare-cjk-font는 고정 라이선스 글꼴만 검증·캐시하며 발행사 revision/정보를 변경하지 않는다. 기존 op 없는 발행사 저장 계약은 유지한다.
