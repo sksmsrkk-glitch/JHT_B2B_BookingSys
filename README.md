@@ -1,6 +1,6 @@
 # JHT B2B Booking System
 
-정호여행사 파트너 포털 · **v0.23.0 · 2026-11-29 KST**
+정호여행사 파트너 포털 · **v0.23.1 · 2026-11-29 KST**
 
 [프론트](https://jungho-partner-desk.sksmsrkk.chatgpt.site) · [가입·계정](https://jungho-partner-desk.sksmsrkk.chatgpt.site/partner) · [정산·인보이스](https://jungho-partner-desk.sksmsrkk.chatgpt.site/settlements) · [어드민](https://jungho-partner-desk.sksmsrkk.chatgpt.site/admin) · [GitHub](https://github.com/sksmsrkk-glitch/JHT_B2B_BookingSys)
 
@@ -15,6 +15,10 @@
 - [BookingMeta 관찰과 구현 대응](docs/benchmark.md)
 - [CSV 이전 계약·10종 템플릿·현재 한계](docs/migration.md)
 - [98% 목표의 검증 기준과 구현 순서](docs/parity-plan.md) · [110개 기능 계약 원장](docs/bookingmeta-parity.json)
+
+## v0.23.1 운영 글꼴 준비 보정
+
+실제 Workers가 지원하지 않는 redirect=error 옵션을 manual로 바꾸고 3xx를 실패로 처리한다. 인증/고객 정보 없는 공용 글꼴 다운로드를 유지하며, 압축 전송 길이와 복호화된 폰트 길이/해시를 구분한다. 준비 실패는 단계 코드와 재시도 안내를 제공한다. Workers 실제 Request 옵션 검증과 비어 있는 로컬 R2에서 공용 미러 다운로드→무결성 확인→저장을 확인했다. 주문/문서 렌더 계약은 v0.23과 같다. 보정 후 새 격리 DB/R2 전체 회귀 **934개 검사 / 27개 스위트**가 통과했다(메일 통합16 제외).
 
 ## v0.23 추가 내용
 
