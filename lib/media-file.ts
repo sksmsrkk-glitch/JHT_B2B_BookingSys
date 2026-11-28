@@ -4,7 +4,7 @@ export function mediaKind(mime:string){if(['image/jpeg','image/png','image/webp'
 export function inspectMedia(bytes:Uint8Array,mime:string,kind?:string){
  const actual=mediaKind(mime);if(kind&&kind!==actual)throw new MediaFileError('원본 목록의 미디어 종류와 실제 파일이 다릅니다.');
  if(bytes.length>mediaLimits[actual])throw new MediaFileError('이미지 10MB, 동영상 24MB 한도를 확인해 주세요.',413);
- const h=bytes.subarray(0,40),ascii=new TextDecoder().decode(h);let valid=false;
+ const h=bytes.subarray(0,40),ascii=String.fromCharCode(...h);let valid=false;
  if(mime==='image/jpeg')valid=h[0]===255&&h[1]===216&&h[2]===255;
  if(mime==='image/png'){valid=[137,80,78,71,13,10,26,10].every((n,i)=>h[i]===n)&&ascii.slice(12,16)==='IHDR';if(valid&&bytes.length>=24){const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),w=v.getUint32(16),height=v.getUint32(20);valid=w>0&&height>0&&w*height<=100000000;}else valid=false;}
  if(mime==='image/webp')valid=ascii.startsWith('RIFF')&&ascii.slice(8,12)==='WEBP'&&/^VP8[ LX]$/.test(ascii.slice(12,16));
