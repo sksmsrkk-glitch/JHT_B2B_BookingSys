@@ -64,3 +64,7 @@
 원본 화면의38통화를 공급사 기본 정보/원가 기록에 지원한다. 현재 SIX List One의36코드 중 JPY/KRW/VND/ISK는0자리, 나머지는2자리다. BGN/HRK는 역사적 통화이며 현재 신규 법정 결제 통화라고 표시하지 않는다. 공식 List Three의 역사적 항목과 [BGN Amendment180](https://www.six-group.com/dam/download/financial-information/data-center/iso-currrency/amendments/dl-currency-iso-amendment-180.pdf) / [HRK Amendment174](https://www.six-group.com/dam/download/financial-information/data-center/iso-currrency/amendments/dl-currency-iso-amendment-174.pdf)를 함께 대조했다. 수동 고정 환율 기록이며 실시간 환율·환전·출금 기능은 아니다.
 
 메일 통합16개는 앞선 자동 승인 검토의 MAIL_BRIDGE_* Worker 재시작 거절로 제외했으며 구체 사유는 제공되지 않았다. 해당 실행을 재시도/우회하지 않았다. 운영/원본 외부 거래는 이 검사에 포함되지 않는다.
+
+## v0.26 증빙·수동 정산·서비스 바우처
+
+외부 처리 기록에서 파일 증빙·초 단위 현지 처리 시각을 남기고, 별도 수동 정산 상태를 실제 잔액과 대조한다. 확정/공급사 수락이 최신일 때만 개인정보/매입 원가 표시를 검토해 공급사 바우처를 발급한다. [사용 순서·권한·재시도·차수/보관·현재 한계](financial-evidence.md)를 따른다. 실제 송금/환급·공급사 전송은 실행하지 않는다.

@@ -4,6 +4,12 @@ Sites 플랫폼의 사용자 ID를 인증 주체로 사용한다. POST는 같은
 
 | 경로 | 메서드 | 범위·내용 |
 | --- | --- | --- |
+| /api/admin/financial-files | GET/POST | 내부 finance 또는 payables 범위. 대상별 파일 조회/최대1MiB raw 업로드. POST는 Idempotency-Key·X-JHT-Subject·target revision 필수 |
+| /api/admin/financial-files/[id] | GET | 같은 내부 범위·현재 권한·원본 해시 검사, attachment/no-store. 고객 차단 |
+| /api/admin/financial-files/retire | POST | 같은 범위 write·개정·사유·requestKey. 미참조만 은퇴, 물리 삭제 아님 |
+| /api/admin/billing/agent, /api/admin/billing/supplier | GET/POST | finance 또는 payables read/write. 대상/token/revision·검토·상태·처리일·메모/증빙, Agent 수납 계정 참조. 선언은 원장에 금액을 만들지 않음 |
+| /api/admin/purchases/vouchers | GET/POST | procurement.read + documents.read / generate. 최신 소스 token·검토·표시 설정·사유·requestKey·선택 reissue |
+| /api/admin/purchases/voucher | GET | id, format=pdf/html/copy, 선택 archive=1. 내부 문서 권한·현재 합의/서비스 자격·해시 검사 |
 | /api/admin/suppliers | GET/POST | suppliers.read/write. 50건 목록·필터, supplierId 상세/상품/100건 이력, save-supplier/save-resource. 개정·요청 키·SKU 유일성·부모/카탈로그/권한 트랜잭션 검사 |
 | /api/admin/dispatch | GET/POST | dispatch.read/write. 날짜별 현황/50건 페이지·최소 공급사 선택지, 개별/일괄 save/clear·day-note. 예약/배정/부모 개정·현재 권한·옵션 연결 원자 검사 |
 | /api/admin/amendments | GET/POST | bookings.amend. 공개 판매 선택지/기존 답변, preview. apply·합의 총액 견적은 finance.write도 필요. 자기 점유 보정·버전/권한/재고/메일/배정 검사 후 변경 적용 |
@@ -121,3 +127,5 @@ Sites 플랫폼의 사용자 ID를 인증 주체로 사용한다. POST는 같은
 - GET /api/admin/supplier-finance/export: 같은 권한·필터, 최대10,000행. 문자 필드 수식 주입 보호와 원통화 소수 단위 표시. 실제 송금/게이트웨이·외부 계정 잔액 변경은 없다.
 
 원가/원장의 동시 작업은 발주 revision, 고객 예약 버전, 역할을 최종 트랜잭션에서 검사한다. 같은 실행자/요청 키 재전송은 기존 결과, 다른 입력은409다. 표준 입력/CSRF/no-store 보호를 유지한다. 원장 기록 권한이 없는 원가 조회자는 금융 이벤트도 받지 않는다. [상세 계약](procurement.md).
+
+v0.26 신규 POST는 subject 일치 헤더가 필수이며 기존 인증 POST도 헤더를 제공한 경우 일치해야 한다. 정산/공급사 거래는 선택 attachmentIds·occurredTime·paymentTimezone을 지원하며 관리자 수동 billingStatus 필터/CSV를 실제 잔액과 분리한다. [보관·시간·문서·재시도 계약](financial-evidence.md).

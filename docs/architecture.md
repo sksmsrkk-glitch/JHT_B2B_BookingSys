@@ -1,4 +1,4 @@
-# 시스템 아키텍처 · v0.25
+# 시스템 아키텍처 · v0.26
 
 2026-11-29 KST. 이 문서는 저장소의 현재 구현을 설명한다. BookingMeta의 원본 소스나 데이터베이스를 복제한 시스템이 아니라, 관찰한 업무 흐름을 바탕으로 새로 작성한 독립 구현이다.
 
@@ -20,6 +20,11 @@ flowchart LR
   ODF --> PDF
   LINES --> PURCHASE[예약별 공급사 SKU · 합의 원가]
   PURCHASE --> PAYABLE[매입 채무 · 지급/환급/별도 거래 기록]
+  PAYABLE --> BILL[수동 정산 선언 · 잔액/개정 대사]
+  BILL --> PROOF[불변 증빙 참조 · 역할별 다운로드]
+  PURCHASE --> SV[최신 확정/수락 · 표시 항목 검토]
+  SV --> SVPDF[서비스 바우처 차수 · PDF/인쇄/복사]
+  SVPDF --> R2
   PAYABLE --> REVIEWCOST[전체 원가 검토 · 예약/원가 벡터]
   REVIEWCOST --> MARGIN[검토 완료 예약의 매출총이익]
   LINES --> PORTAL
@@ -268,3 +273,6 @@ sequenceDiagram
 procurement-source는 금액/일자·예약/공급사 스냅샷·최종 권한/버전 단언·요청 중복과 감사 커밋을 공통 처리한다. procurement는 발주/응답·원가 합의와 지급/환급/정정, procurement-read는 범위 조회와 원가 검토 벡터, supplier-finance는 원통화 대사·현재 청구·검토 완료 마진과 CSV를 담당한다. 고객 수납 원장과 공급사 지급 원장은 합치지 않는다.
 
 purchase_orders 상태/원가와 supplier_payments의 외부 처리 기록을 구분한다. purchase_events는 PURCHASE 또는 BOOKING 대상별 버전·실행자/요청 키를 고유하게 보존한다. booking_cost_reviews는 현재 예약 버전과 정렬된 발주 원가 벡터에 대한 명시적 전체 검토다. 지급 행만 바뀌면 원가 검토를 유지하고 비용/조건/발주 상태 변경은 무효화한다. 고객 예약 변경 자체는 공급사 채무를 삭제하지 않는다. 내부 직원에게도 원가와 원장/마진 권한을 분리한다. [사용법과 범위](procurement.md).
+
+
+v0.26은 financial_files/financial_file_links와 billing_records/financial_events, supplier_vouchers를 추가한다. 거래/정산과 증빙 링크는 같은 권한/개정 검사 트랜잭션으로 커밋하고 R2 파일은 불변 키로 보존한다. 수동 정산 선언은 원장 합계와 독립이며 변경 시 검토 표시한다. 공급사 바우처는 고객 PDF와 별도 권한/서비스 자격/차수를 사용한다. [운영·한계](financial-evidence.md).

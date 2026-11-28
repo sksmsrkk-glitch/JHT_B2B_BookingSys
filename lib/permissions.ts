@@ -49,6 +49,11 @@ export function actionPermissions(action:string,method:string,input:any):Permiss
  if(action==='change-queue')return ['bookings.read'];
  if(action==='change-review')return input?.op==='decline'||input?.op==='preview'&&input?.agreedTotal==null?['bookings.amend']:['bookings.amend','finance.write'];
  if(action==='amendments')return method==='GET'||input?.op==='preview'&&input?.agreedTotal==null?['bookings.amend']:['bookings.amend','finance.write'];
+ if(action==='agent-billing')return method==='GET'?['finance.read']:['finance.write'];
+ if(action==='supplier-billing')return method==='GET'?['payables.read']:['payables.write'];
+ if(action==='financial-file-retire')return input?.kind==='AGENT'?['finance.write']:['payables.write'];
+ if(action==='supplier-vouchers')return method==='GET'?['procurement.read','documents.read']:['procurement.read','documents.generate'];
+ if(action==='supplier-voucher-download')return ['procurement.read','documents.read'];
  if(action==='procurement')return method==='GET'?['procurement.read']:['procurement.write'];
  if(action==='supplier-finance'||action==='supplier-finance-export')return method==='GET'?['payables.read']:['payables.write'];
  if(action==='dispatch')return method==='GET'?['dispatch.read']:['dispatch.write'];

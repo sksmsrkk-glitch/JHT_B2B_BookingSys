@@ -1,9 +1,13 @@
 # 데이터 모델
 
-현재 저장소가 선언한 D1의 59개 테이블은 `db/schema.ts`와 `drizzle/0000`부터 `0022`까지의 SQL이 기준이다. 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
+현재 저장소가 선언한 D1의 64개 테이블은 `db/schema.ts`와 `drizzle/0000`부터 `0023`까지의 SQL이 기준이다. 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
 
 ```mermaid
 erDiagram
+  PURCHASE_ORDERS ||--o{ SUPPLIER_VOUCHERS : immutable_service_editions
+  BOOKINGS ||--o{ FINANCIAL_FILES : target_scoped_evidence
+  FINANCIAL_FILES ||--o{ FINANCIAL_FILE_LINKS : immutable_reference
+  BILLING_RECORDS ||--o{ FINANCIAL_EVENTS : manual_status_history
   BOOKINGS ||--o{ PURCHASE_ORDERS : procures
   PURCHASE_ORDERS ||--o{ SUPPLIER_PAYMENTS : records_external
   BOOKINGS ||--o| BOOKING_COST_REVIEWS : complete_cost_review
@@ -132,3 +136,7 @@ order_quotes는 소유자·업체/계정·개정·만료와 항목별 원본 견
 0021_productive_mimic.sql은 carts/cart_mutations 두 테이블을 추가한다. 장바구니는 업체 공유 관계가 아니라 인증 subject 소유다. 미접수 개인 입력은 다른 Master/Sub에게 공개하지 않는다. 최초 읽기는 행을 만들지 않으며 실제 변경 때 초기화한다. cart_mutations는 금융/예약 감사 원장이 아닌 제한된 변경 영수증이다. 만료·비우기·접수 후 개인정보 초안을 제거하고 revision을 증가시켜 과거 클라이언트 요청을 거절한다. 최근 접수는 주문/견적 ID·참조·시각만 보존해 응답 유실을 복구한다. 운영 테이블 수는 마이그레이션과 실제 쿼리로 대사해야 하며 일부 관리 API의 첫50행 목록을 전체 개수로 해석하지 않는다.
 
 0022_wet_maddog.sql은 공급사 발주·거래 원장·감사·예약 전체 원가 검토의4테이블을 추가한다. 기존 고객 예약/재고/수납 테이블과 마이그레이션은 변경하지 않는다. 실제 계정 잔액이나 은행 송금 원장을 자동 생성하는 테이블은 아니다.
+
+## 증빙·수동 정산·공급사 바우처 · v0.26
+
+0023_strong_sebastian_shaw.sql은5테이블을 추가하고 settlement_entries/supplier_payments에 attachment_ids·occurred_at·payment_timezone을 추가한다. financial_files는 대상 종류/ID·예약 ID·불변 R2키/해시/크기·업로드 요청 키·개정/은퇴 상태를, financial_file_links는 파일/참조 종류/이벤트의 유일 연결을 보존한다. billing_records는 대상별 수동 상태·현재 재무 스냅샷·메모/증빙을 저장하고 financial_events는 실행자/요청 키 유일성과 사유·전후/결과를 보존한다. supplier_vouchers는 발주/지문 유일성·차수 유일성·표시 variant·원본 스냅샷·lease·불변 바이트 해시를 저장한다. 수동 선언/증빙 링크는 별도 입출금 금액을 만들지 않는다. [계약](financial-evidence.md).

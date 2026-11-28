@@ -1,5 +1,6 @@
-import ProcurementBoard,{SupplierFinanceBoard} from '@/components/procurement-admin';
 'use client';
+import ProcurementBoard,{SupplierFinanceBoard} from '@/components/procurement-admin';
+
 import {LanguageSwitcher,useI18n} from '@/components/i18n';
 import PartnerAccounts,{AgencyAdmin} from '@/components/partner-accounts';
 import SettlementDashboard from '@/components/settlement-dashboard';

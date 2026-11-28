@@ -22,7 +22,7 @@
     "formula": "Only implemented contracts may contribute numerator after review, regression/UAT and deployed-version linkage; partial/missing/unverified remain zero. Retain unknown and external-dependent records in denominator unless user explicitly approves a scope change.",
     "important": "These are draft code-audit statuses, not released parity acceptance results. Do not present implemented/denominator as a confirmed BookingMeta completion percentage.",
     "requiredFor98": "At least 108 of 110 retained contracts (>=98%) must meet reviewed acceptance with deployed evidence, and every critical gate must pass. Do not round up or silently exclude incomplete external integrations.",
-    "lastEvidenceVersion": "0.25.0"
+    "lastEvidenceVersion": "0.26.0"
   },
   "criticalGates": [
     {
@@ -2273,12 +2273,19 @@
         "components/procurement-admin.tsx",
         "app/api/admin/purchases/route.ts",
         "app/api/admin/supplier-finance/route.ts",
-        "app/api/admin/supplier-finance/export/route.ts"
+        "app/api/admin/supplier-finance/export/route.ts",
+        "lib/billing.ts",
+        "lib/financial-files.ts",
+        "lib/supplier-vouchers.ts",
+        "components/financial-evidence.tsx",
+        "components/supplier-voucher-panel.tsx"
       ],
       "tests": [
-        "scripts/verify-procurement.mjs"
+        "scripts/verify-procurement.mjs",
+        "scripts/verify-financial-evidence.mjs",
+        "scripts/verify-supplier-voucher-cleanup.mjs"
       ],
-      "notes": "v0.25: booking/SKU-linked supplier order cost snapshots, manual external order/response evidence, explicit payable/cancellation fee, 9 categorized accounting records, source-currency allocation versus actual recorded KRW, CAS/idempotency/void, owner/internal-role privacy, explicit complete-cost review and provisional-vs-reviewed gross margin/CSV. Source 9 transaction categories and independent manual Billing Status/attachment UI observed read-only; actual balance debit, gateway/transfer outcomes, full 17-column income/expense formulas, manual settlement-status and certificate uploads, supplier vouchers and hosted scale remain incomplete/unverified. docs/procurement.md.",
+      "notes": "v0.25: booking/SKU-linked supplier order cost snapshots, manual external order/response evidence, explicit payable/cancellation fee, 9 categorized accounting records, source-currency allocation versus actual recorded KRW, CAS/idempotency/void, owner/internal-role privacy, explicit complete-cost review and provisional-vs-reviewed gross margin/CSV. Source 9 transaction categories and independent manual Billing Status/attachment UI observed read-only; actual balance debit, gateway/transfer outcomes, full 17-column income/expense formulas, manual settlement-status and certificate uploads, supplier vouchers and hosted scale remain incomplete/unverified. docs/procurement.md. v0.26 adds manual Agent/Supplier billing declarations separate from derived balances, stale-review snapshots, protected immutable certificate uploads/links and second-level timezones, guest/cost-controlled EN/ZH supplier voucher editions/PDF/HTML/copy. Source Transfer14fields and attachment/time UI observed read-only; Agent14language templates, full financial formulas/external rails/source transaction results and hosted scale remain unverified. docs/financial-evidence.md.",
       "externalDependencies": [
         "supplier settlement agreement",
         "payment provider contract",
@@ -2964,16 +2971,23 @@
         "lib/cart-types.ts",
         "lib/cart-source.ts",
         "lib/carts.ts",
-        "components/use-order-cart.ts"
+        "components/use-order-cart.ts",
+        "lib/billing.ts",
+        "lib/financial-files.ts",
+        "lib/supplier-vouchers.ts",
+        "components/financial-evidence.tsx",
+        "components/supplier-voucher-panel.tsx"
       ],
       "tests": [
         "scripts/verify-orders.mjs",
         "scripts/verify-order-workflow.mjs",
         "scripts/verify-document-cleanup.mjs",
         "scripts/verify-pdf-font-cache.mjs",
-        "scripts/verify-cart.mjs"
+        "scripts/verify-cart.mjs",
+        "scripts/verify-financial-evidence.mjs",
+        "scripts/verify-supplier-voucher-cleanup.mjs"
       ],
-      "notes": "v0.23 adds atomic whole-order status and consolidated current/archived PDFs. v0.24 adds owner-private durable cart, 30-day lazy expiry, no-op save stability, revision CAS/edit review, stable line replacement, partial input drafts, subject binding, atomic cart consumption and lost-acknowledgement recovery. Whole-order amendments, supplier voucher/cost/payment/margin, original source transaction outcomes, physical expiry purge and hosted scale remain incomplete/unverified. Multiple products/dates, independent line statuses and personal cart retention are JHT design choices. v0.25 adds booking-linked supplier purchase/terms/due date and distinct payable/categorized ledger/gross-margin review; external supplier APIs/voucher/manual billing certificate/whole-order amendments remain.",
+      "notes": "v0.23 adds atomic whole-order status and consolidated current/archived PDFs. v0.24 adds owner-private durable cart, 30-day lazy expiry, no-op save stability, revision CAS/edit review, stable line replacement, partial input drafts, subject binding, atomic cart consumption and lost-acknowledgement recovery. Whole-order amendments, supplier voucher/cost/payment/margin, original source transaction outcomes, physical expiry purge and hosted scale remain incomplete/unverified. Multiple products/dates, independent line statuses and personal cart retention are JHT design choices. v0.25 adds booking-linked supplier purchase/terms/due date and distinct payable/categorized ledger/gross-margin review; external supplier APIs/voucher/manual billing certificate/whole-order amendments remain. v0.26 adds manual Agent/Supplier billing declarations separate from derived balances, stale-review snapshots, protected immutable certificate uploads/links and second-level timezones, guest/cost-controlled EN/ZH supplier voucher editions/PDF/HTML/copy. Source Transfer14fields and attachment/time UI observed read-only; Agent14language templates, full financial formulas/external rails/source transaction results and hosted scale remain unverified. docs/financial-evidence.md.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null

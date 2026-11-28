@@ -1,6 +1,6 @@
 # JHT B2B Booking System
 
-정호여행사 파트너 포털 · **v0.25.0 · 2026-11-29 KST**
+정호여행사 파트너 포털 · **v0.26.0 · 2026-11-29 KST**
 
 [프론트](https://jungho-partner-desk.sksmsrkk.chatgpt.site) · [가입·계정](https://jungho-partner-desk.sksmsrkk.chatgpt.site/partner) · [정산·인보이스](https://jungho-partner-desk.sksmsrkk.chatgpt.site/settlements) · [어드민](https://jungho-partner-desk.sksmsrkk.chatgpt.site/admin) · [GitHub](https://github.com/sksmsrkk-glitch/JHT_B2B_BookingSys)
 
@@ -15,6 +15,14 @@
 - [BookingMeta 관찰과 구현 대응](docs/benchmark.md)
 - [CSV 이전 계약·10종 템플릿·현재 한계](docs/migration.md)
 - [98% 목표의 검증 기준과 구현 순서](docs/parity-plan.md) · [110개 기능 계약 원장](docs/bookingmeta-parity.json)
+
+## v0.26 정산 증빙·실제 거래 시각·공급사 바우처
+
+여행사/공급사별 **수동 정산 상태·처리일·메모·증빙**, 초 단위 실제 거래 시각/시간대, 불변 파일 참조와 보호된 다운로드를 추가했다. 수동 완료 선언은 실제 잔액을 바꾸지 않으며 잔액 불일치와 후속 거래/예약 변경 재검토를 구분한다.
+
+확정 예약·공급사 수락에서 영문/중문 서비스 바우처를 발급한다. 여행자 수집 항목·원가 표시를 선택하고 PDF·인쇄 미리보기·내용 복사·차수/보관본을 제공한다. [사용법·권한·보관·원본 관찰과 한계](docs/financial-evidence.md). Agent14언어 템플릿·원본 전체 재무 공식·외부 잔액/송금/발송·실 CSV 대사·운영 부하 검수는 남아 있다. 110개 기능 계약/상태 수와98% 수용 조건을 유지한다.
+
+새 격리 로컬 DB/R2 **1,149개 검사 / 31개 스위트**가 통과했다(증빙/정산/바우처72·생성/정리 장애9 포함, 앞서 자동 승인 검토에서 재시작이 거부된 메일 통합16개 제외). TypeScript·공식 빌드, 실제 브라우저 파일 업로드/다운로드·네 종류 응답 유실 복구·정산 요약 갱신/창 잠금·인쇄 미리보기/복사·390px DOM 폭과 PDF4종6페이지를 확인했다. 웹 스크린샷은 Aside CDP 시간 초과로 미검수다. 실제 원본 상품 이전은0건이다.
 
 ## v0.25 공급사 발주·원가·정산
 

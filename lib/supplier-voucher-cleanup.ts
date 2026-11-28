@@ -1,0 +1,2 @@
+// Each render uses a unique immutable key. Unknown DB outcomes retain the object.
+export async function cleanupSupplierVoucherFile(database:any,bucket:any,id:string,key:string,leaseToken:string){try{const row=await database.prepare('SELECT object_key,status,lease_token FROM supplier_vouchers WHERE id=?').bind(id).first();if(row?.object_key===key||row?.status==='GENERATING'&&row?.lease_token===leaseToken)return false;await bucket.delete(key);return true}catch{return false}}
