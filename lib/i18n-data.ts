@@ -372,6 +372,7 @@ Seoul · Culture & city walk|Seoul · Culture & city walk|首尔 · 文化与城
 Busan · Coast & local stories|Busan · Coast & local stories|釜山 · 海岸与当地故事|釜山・海岸と地元の物語|Busan · Pantai dan cerita lokal|Busan · Costa e historias locales
 Jeju · Tailor-made itinerary|Jeju · Tailor-made itinerary|济州 · 定制行程|済州・オーダーメイド旅程|Jeju · Jadwal khusus|Jeju · Itinerario a medida
 
+명 ·| people ·|人 ·|名 ·| orang ·| personas ·
 `;
 export const messages:Record<string,Record<string,string>>={};
 for(const row of rows.trim().split('\n').filter(row=>row.trim())){const v=row.split('|');if(v.length!==6)throw Error('Invalid language row: '+v[0]);const m=Object.fromEntries(['ko','en','zh-CN','ja','id','es'].map((l,i)=>[l,v[i]]));messages[v[0]]=m;messages[v[1]]=m;}
