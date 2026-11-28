@@ -134,3 +134,7 @@ Sites 플랫폼의 사용자 ID를 인증 주체로 사용한다. POST는 같은
 v0.26 신규 POST는 subject 일치 헤더가 필수이며 기존 인증 POST도 헤더를 제공한 경우 일치해야 한다. 정산/공급사 거래는 선택 attachmentIds·occurredTime·paymentTimezone을 지원하며 관리자 수동 billingStatus 필터/CSV를 실제 잔액과 분리한다. [보관·시간·문서·재시도 계약](financial-evidence.md).
 
 v0.27 Agent 바우처는 고객용 별도 endpoint이며 금액 원장/기존 invoice를 변경하지 않는다. 과거/취소 문서·동시 생성·실패 재시도·권한은 [Agent 문서 계약](agent-vouchers.md)을 따른다.
+
+## Agent 재무 · v0.28
+
+GET /api/admin/agent-finance?bookingId=… 는 finance.read 전용 현재 token/잔액/비공개 원장이다. POST는 finance.write, 같은 Origin/JSON/X-JHT-Subject, requestKey, token, reviewed=true, 내부 reason이 필요하다. op=record/void/review. record는 17분류 중 허용 effect를 직접 고르고 KRW/최소1·최대100억 정수, 날짜/선택 시각·시간대/같은 예약 증빙을 제출한다. 청구 조정은 publicReason이 필수다. void는 entryId가 필수이며 원본·증빙은 보존한다. 고객 조회는 기존 scoped settlement/detail의 공개 청구 조정만 포함한다. 현금·청구·기타 수익·비용의 의미와 한계는 [계약](agent-finance.md)을 따른다.

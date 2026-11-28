@@ -1,3 +1,4 @@
+import {agentJournal,editAgentJournal} from './agent-finance';
 import {agentVouchers,generateAgentVoucher,downloadAgentVoucher} from './agent-vouchers';
 import {billingOverview,editBilling} from './billing';
 import {retireFinancialFile} from './financial-files';
@@ -90,7 +91,7 @@ export async function api(request:Request,action:string){
   const user=await identity(),access=await staffAccess(user),can=(permission:Permission)=>permits(access,permission);let authorizationInput:any={};if(request.method==='POST'){try{authorizationInput=JSON.parse(raw)}catch{}}await authorizeStaffAction(access,action,request.method,authorizationInput);const authorization=authorizationFor(access,user.userId,actionPermissions(action,request.method,authorizationInput));
   if(access.internal&&['agent-vouchers','agent-voucher-download','order-document-download','document-download','settlements','settlements-csv','settlement-detail'].includes(action)&&!can(['agent-vouchers','agent-voucher-download','document-download','order-document-download'].includes(action)?'documents.read':'finance.read')&&(await partnerContext(user)).kind!=='MEMBER')throw new AppError('문서·정산 조회 권한이 필요합니다.',403);
   if(request.method==='POST'&&request.headers.has('X-JHT-Subject')&&request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('로그인 계정이 변경되었습니다.',401);
-  if(request.method==='POST'&&['agent-billing','supplier-billing','financial-file-retire','supplier-vouchers','agent-voucher-generate'].includes(action)&&request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('로그인 계정이 변경되었습니다. 화면을 다시 열어 주세요.',401);
+  if(request.method==='POST'&&['agent-journal','agent-billing','supplier-billing','financial-file-retire','supplier-vouchers','agent-voucher-generate'].includes(action)&&request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('로그인 계정이 변경되었습니다. 화면을 다시 열어 주세요.',401);
   if(action==='cart'&&request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('로그인 계정이 변경되었습니다. 화면을 새로고침해 주세요.',401);
   if(action==='cart'&&request.method==='GET')return Response.json(await readCart(user,can('bookings.create')),{headers:noStore});
   if(action==='order-document-download'&&request.method==='GET')return await downloadOrderDocument(clean(url.searchParams.get('orderId'),80),clean(url.searchParams.get('kind'),20),user,can('documents.read'),clean(url.searchParams.get('edition'),8));
@@ -115,6 +116,7 @@ export async function api(request:Request,action:string){
   if(action==='partner-account'&&request.method==='GET'){const context=await partnerContext(user,can('bookings.create'));return Response.json(access.internal&&context.kind==='NONE'?{kind:'STAFF',canBook:false}:context,{headers:noStore});}
   if(action==='partner-team'&&request.method==='GET')return Response.json(await partnerTeam(user),{headers:noStore});
   if(action==='partners-admin'&&request.method==='GET')return Response.json(await listAgencies(),{headers:noStore});
+  if(action==='agent-journal'&&request.method==='GET')return Response.json(await agentJournal(clean(url.searchParams.get('bookingId'),80)),{headers:noStore});
   if(action==='settlements'&&request.method==='GET')return Response.json(await settlementResponse(user,access,url.searchParams),{headers:noStore});
   if(action==='settlements-csv'&&request.method==='GET')return await settlementCsv(user,can('finance.read'),url.searchParams);
   if(action==='settlement-detail'&&request.method==='GET')return Response.json(await bookingSettlement(clean(url.searchParams.get('bookingId'),80),user,can('finance.read')),{headers:noStore});
@@ -130,6 +132,7 @@ export async function api(request:Request,action:string){
   if(action==='inquiries-admin')return Response.json({inquiries:(await db().prepare('SELECT id,contact_email,message,status,created_at FROM inquiries ORDER BY created_at DESC LIMIT 100').all()).results},{headers:noStore});
   let input:any;try{input=JSON.parse(raw)}catch{throw new AppError('입력 형식을 확인해 주세요.')}
   if(!input||typeof input!=='object'||Array.isArray(input))throw new AppError('입력 형식을 확인해 주세요.');
+  if(action==='agent-journal')return Response.json(await editAgentJournal(input,user,authorization),{headers:noStore});
   if(action==='agent-billing'||action==='supplier-billing')return Response.json(await editBilling({...input,kind:action==='agent-billing'?'AGENT':'SUPPLIER'},user,authorization),{headers:noStore});
   if(action==='financial-file-retire')return Response.json(await retireFinancialFile(input,user,authorization),{headers:noStore});
   if(action==='supplier-vouchers')return Response.json(await generateSupplierVoucher(input,user,authorization),{headers:noStore});

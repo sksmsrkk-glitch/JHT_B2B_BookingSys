@@ -1,4 +1,4 @@
-# 시스템 아키텍처 · v0.27
+# 시스템 아키텍처 · v0.28
 
 2026-11-29 KST. 이 문서는 저장소의 현재 구현을 설명한다. BookingMeta의 원본 소스나 데이터베이스를 복제한 시스템이 아니라, 관찰한 업무 흐름을 바탕으로 새로 작성한 독립 구현이다.
 
@@ -282,3 +282,21 @@ v0.26은 financial_files/financial_file_links와 billing_records/financial_event
 
 
 v0.27 agent_vouchers는 고객 문서 영역이며 공급사 내부 문서/증빙 원장과 접근 범위를 공유하지 않는다. 신규 발급은 기존 documents.generate, 파트너 다운로드는 현재 승인/업체/계정 범위를 검사한다. 작은 Thai OFL 글꼴·위치별 윤곽과 원문 Unicode 층을 로컬에서 생성하며 외부로 고객 텍스트를 보내지 않는다. [바우처 계약](agent-vouchers.md).
+
+## 고객 재무 조정과 현금 분리
+
+```mermaid
+flowchart LR
+  OP[finance.write + 현재 원장 검토] --> CAS[예약/원장/검토 snapshot CAS]
+  CAS --> J[Agent 17분류 원장]
+  J -->|청구 증액/감액| C[원본 청구 + 유효 조정]
+  J -->|실제 고객 입금/환급| S[기존 settlement_entries 단일 연결]
+  J -->|기타 수익/비용| P[검토된 기여 이익]
+  J -->|기타 현금| O[독립 현금 기록 · 이익 중복 제외]
+  C --> V[동일 JT/JO/정산·권한별 CSV]
+  S --> V
+  C --> B[예약 변경 시 재무 재검토]
+  I[원본 인보이스] --> V
+```
+
+원본의 Income/Cost 분류는 원본 계산식 검증을 의미하지 않는다. [JHT 명시적 계약과 미완료 범위](agent-finance.md).

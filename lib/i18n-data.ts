@@ -3,6 +3,13 @@ export type Locale=typeof locales[number]['id'];
 export const isLocale=(v:string):v is Locale=>locales.some(l=>l.id===v);
 // Columns: Korean source, English, Simplified Chinese, Japanese, Indonesian, Spanish.
 const rows=String.raw`
+청구 조정|Charge adjustments|账单调整|請求調整|Penyesuaian tagihan|Ajustes de cargos
+원본 청구|Base charge|原始应收|元の請求|Tagihan dasar|Cargo base
+재무 재검토|Financial review|财务复核|財務再確認|Tinjauan keuangan|Revisión financiera
+예약 변경 후 재무 검토 필요. 표시 금액은 검토 전입니다.|Financial review is required after booking changes. Amounts are provisional.|预订变更后须进行财务复核。显示金额待审核。|予約変更後は財務の再確認が必要です。表示金額は暫定です。|Tinjauan keuangan diperlukan setelah perubahan reservasi. Jumlah masih sementara.|Se requiere revisión financiera tras los cambios. Los importes son provisionales.
+인보이스 PDF는 발행 당시 원본입니다. 현재 청구액은 조정 내역과 함께 확인하세요.|The invoice PDF is the original issued amount. Review current charges with the adjustments.|PDF账单保留开具时金额。请结合调整记录核对当前应收。|請求書PDFは発行時の原本です。現在の請求額は調整履歴と併せて確認してください。|PDF faktur menyimpan jumlah saat diterbitkan. Periksa tagihan terkini bersama penyesuaiannya.|El PDF conserva el importe original emitido. Revise el cargo actual junto con los ajustes.
+발행 당시 원본 · 조정은 정산 상세 확인|Original issue · see adjustments in settlement details|原始账单 · 调整见结算详情|発行時の原本・調整は精算詳細を確認|Asli saat diterbitkan · lihat penyesuaian di detail|Original emitido · ajustes en el detalle
+
 주문 전체 처리|Whole-order actions|整单处理|注文全体の処理|Tindakan seluruh pesanan|Acciones de todo el pedido
 접수 대기 항목 전체 확정|Confirm all requested items|确认所有待处理项目|受付待ち項目をすべて確定|Konfirmasi semua item yang diajukan|Confirmar todos los artículos pendientes
 접수 대기 항목 전체 반려|Reject all requested items|拒绝所有待处理项目|受付待ち項目をすべて却下|Tolak semua item yang diajukan|Rechazar todos los artículos pendientes

@@ -4,7 +4,7 @@ export const permissionLabels={
  'documents.read':'예약 문서 조회','documents.generate':'예약 문서 재발급','documents.send':'예약 문서 이메일 발송','documents.settings':'발행사·문서 설정',
  'catalog.read':'비공개 상품 조회','catalog.write':'상품 콘텐츠 편집','catalog.publish':'상품 공개·판매 중지','media.write':'상품 미디어 편집',
  'pricing.read':'일자 요금 조회','pricing.write':'요금 편집','inventory.read':'일자 재고 조회','inventory.write':'재고·Black-out 편집','promotions.read':'프로모션 조회','promotions.write':'프로모션 편집','fx.read':'환율 조회','fx.write':'환율 편집','audit.read':'상품 변경 이력 조회',
- 'partners.manage':'여행사 가입·승인 관리','finance.read':'전체 정산 조회·내보내기','finance.write':'입금·환급 기록·정정',
+ 'partners.manage':'여행사 가입·승인 관리','finance.read':'전체 정산 조회·내보내기','finance.write':'고객 청구 조정·재무 기록·정정',
  'dispatch.read':'예약 배정·현황 조회','dispatch.write':'개별·일괄 배정·날짜 메모 편집',
  'suppliers.read':'공급사·공급사 상품 조회','suppliers.write':'공급사·상품 SKU 연결 편집',
  'procurement.read':'공급사 발주·매입 원가 조회','procurement.write':'발주·공급사 응답·합의 원가 기록','payables.read':'공급사 채무·원장·마진 조회','payables.write':'공급사 지급·환급·원가 검토 기록',
@@ -49,6 +49,7 @@ export function actionPermissions(action:string,method:string,input:any):Permiss
  if(action==='change-queue')return ['bookings.read'];
  if(action==='change-review')return input?.op==='decline'||input?.op==='preview'&&input?.agreedTotal==null?['bookings.amend']:['bookings.amend','finance.write'];
  if(action==='amendments')return method==='GET'||input?.op==='preview'&&input?.agreedTotal==null?['bookings.amend']:['bookings.amend','finance.write'];
+ if(action==='agent-journal')return method==='GET'?['finance.read']:['finance.write'];
  if(action==='agent-billing')return method==='GET'?['finance.read']:['finance.write'];
  if(action==='supplier-billing')return method==='GET'?['payables.read']:['payables.write'];
  if(action==='financial-file-retire')return input?.kind==='AGENT'?['finance.write']:['payables.write'];

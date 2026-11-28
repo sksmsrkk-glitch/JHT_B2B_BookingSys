@@ -176,6 +176,13 @@
       "when": 1795899900631,
       "tag": "0024_many_jigsaw",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "6",
+      "when": 1795902513734,
+      "tag": "0025_chief_whiplash",
+      "breakpoints": true
     }
   ]
 }
