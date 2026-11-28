@@ -1,6 +1,8 @@
 import {env} from 'cloudflare:workers';
 import {AppError,clean} from './booking-logic';
 import {transitions,type ReservationStatus} from './reservation-status';
+import {documentsForBooking,enqueueDocuments,ensureDocuments,issuerSettings,voidDocuments,voidQueuedEmails} from './reservation-documents';
+import {emailOverview} from './reservation-mail';
 const db=()=>{if(!env.DB)throw new AppError('데이터베이스 연결을 확인해 주세요.',503);return env.DB};
 export function serializeBooking(row:any){
  const {owner_id,idempotency_key,fingerprint,quote_id,...safe}=row;
@@ -13,7 +15,8 @@ export async function reservationDetail(id:string,user:{userId:string;email:stri
  ]);
  const row=rows.results[0];
  if(!row)throw new AppError('예약을 찾을 수 없습니다.',404);
- return {booking:serializeBooking(row),history:[{id:'created-'+id,fromStatus:null,toStatus:'REQUESTED',reason:'예약 요청 접수',createdAt:row.created_at,version:0},...events.results.map(e=>({id:e.id,fromStatus:e.from_status,toStatus:e.to_status,reason:e.reason,createdAt:e.created_at,version:e.version,...(admin?{actor:e.actor}:{})}))]};
+ const booking=serializeBooking(row);
+ return {booking,documents:await documentsForBooking(booking),...(admin?{email:await emailOverview(booking)}:{}),history:[{id:'created-'+id,fromStatus:null,toStatus:'REQUESTED',reason:'예약 요청 접수',createdAt:row.created_at,version:0},...events.results.map(e=>({id:e.id,fromStatus:e.from_status,toStatus:e.to_status,reason:e.reason,createdAt:e.created_at,version:e.version,...(admin?{actor:e.actor}:{})}))]};
 }
 export async function changeReservationStatus(input:any,actor:string){
  const id=clean(input.bookingId,80),target=input.targetStatus as ReservationStatus,key=clean(input.requestKey,100),expected=input.expectedVersion;
@@ -22,8 +25,8 @@ export async function changeReservationStatus(input:any,actor:string){
  const reason=clean(input.reason,1000);if(target!=='CONFIRMED'&&reason.length<2)throw new AppError('반려·취소 사유를 2자 이상 입력해 주세요.');
  const replay=await db().prepare('SELECT * FROM booking_status_events WHERE booking_id=? AND request_key=?').bind(id,key).first<any>();
  const matches=(e:any)=>e.to_status===target&&e.reason===reason&&e.version===expected+1;
- if(replay){if(!matches(replay))throw new AppError('이미 처리된 요청과 내용이 다릅니다.',409);return {replayed:true};}
- const row=await db().prepare('SELECT status,status_version FROM bookings WHERE id=?').bind(id).first<any>();if(!row)throw new AppError('예약을 찾을 수 없습니다.',404);
+ if(replay){if(!matches(replay))throw new AppError('이미 처리된 요청과 내용이 다릅니다.',409);if(target==='CONFIRMED'){const b=await db().prepare('SELECT status FROM bookings WHERE id=?').bind(id).first<any>();if(b?.status==='CONFIRMED')await ensureDocuments(id)}return {replayed:true};}
+ const row=await db().prepare('SELECT * FROM bookings WHERE id=?').bind(id).first<any>();if(!row)throw new AppError('예약을 찾을 수 없습니다.',404);
  if(row.status_version!==expected)throw new AppError('다른 관리자가 예약 상태를 변경했습니다. 새로고침 후 다시 확인해 주세요.',409);
  if(!transitions[row.status as ReservationStatus]?.includes(target))throw new AppError('현재 상태에서는 이 처리를 할 수 없습니다. 예약 상태를 다시 확인해 주세요.',409);
  const eventId=crypto.randomUUID(),now=Date.now();
@@ -31,9 +34,13 @@ export async function changeReservationStatus(input:any,actor:string){
  // cannot change the same version; stock queries count only active booking states.
  const event=db().prepare(`INSERT INTO booking_status_events(id,booking_id,request_key,from_status,to_status,reason,actor,created_at,version) SELECT ?,id,?,status,?,?,?,?,? FROM bookings WHERE id=? AND status_version=? AND status=? ON CONFLICT DO NOTHING`).bind(eventId,key,target,reason,actor,now,expected+1,id,expected,row.status);
  const update=db().prepare('UPDATE bookings SET status=?,status_version=?,status_updated_at=?,status_reason=? WHERE id=? AND status_version=? AND status=? AND EXISTS(SELECT 1 FROM booking_status_events WHERE id=?)').bind(target,expected+1,now,reason,id,expected,row.status,eventId);
- await db().batch([event,update]);
+ const statements=[event,update];
+ if(target==='CONFIRMED')statements.push(enqueueDocuments(row,expected+1,(await issuerSettings()).issuer,now,eventId));
+ else statements.push(voidDocuments(id,eventId),voidQueuedEmails(id,eventId));
+ await db().batch(statements);
  const accepted=await db().prepare('SELECT * FROM booking_status_events WHERE booking_id=? AND request_key=?').bind(id,key).first<any>();
  if(!accepted)throw new AppError('다른 관리자가 예약 상태를 변경했습니다. 새로고침 후 다시 확인해 주세요.',409);
  if(!matches(accepted))throw new AppError('이미 처리된 요청과 내용이 다릅니다.',409);
+ if(target==='CONFIRMED')await ensureDocuments(id);
  return {replayed:accepted.id!==eventId};
 }

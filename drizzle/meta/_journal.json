@@ -36,6 +36,13 @@
       "when": 1795859766533,
       "tag": "0004_superb_dragon_man",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1795861089188,
+      "tag": "0005_eminent_jack_power",
+      "breakpoints": true
     }
   ]
 }

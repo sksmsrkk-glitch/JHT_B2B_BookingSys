@@ -6,6 +6,8 @@ import {AppError,clean,contact,digest,selection,outputText} from './booking-logi
 import {allocationStatement,editSelling,sellingBookingGuard,sellingCalendar,sellingOverview} from './selling';
 import {changeReservationStatus,reservationDetail,serializeBooking as booking} from './reservation-workflow';
 import {reservationStatuses,statusLabel} from './reservation-status';
+import {downloadDocument,ensureDocuments,issuerSettings,saveIssuer} from './reservation-documents';
+import {checkMailConnection,mailConnection,reconcileBookingEmail,sendBookingEmail} from './reservation-mail';
 
 const noStore={'Cache-Control':'private, no-store'};
 const db=()=>{if(!env.DB)throw new AppError('데이터베이스 연결을 확인해 주세요.',503);return env.DB};
@@ -26,7 +28,9 @@ export async function api(request:Request,action:string){
    const user=await getChatGPTUser();const catalog=await listProducts();return Response.json({catalog,user:user?{name:user.displayName,email:user.email,isAdmin:isAdmin(user.email)}:null,aiConnected:!!(env.OPENAI_API_KEY&&env.OPENAI_MODEL),modelConnected:!!env.OPENAI_MODEL,demo:true},{headers:noStore});
   }
   if(action==='availability')return Response.json(url.searchParams.get('optionId')?await sellingCalendar(clean(url.searchParams.get('productId'),80),clean(url.searchParams.get('from'),10),clean(url.searchParams.get('to'),10),clean(url.searchParams.get('optionId'),80),clean(url.searchParams.get('slotId'),80)||undefined,undefined,false):await availability(clean(url.searchParams.get('productId'),80),clean(url.searchParams.get('from'),10),clean(url.searchParams.get('to'),10)),{headers:noStore});
-  const user=await identity(action==='admin'||action==='inquiries-admin'||action==='settings'||action==='commerce'||action==='selling'||action==='booking-status');
+  const user=await identity(['admin','inquiries-admin','settings','commerce','selling','booking-status','document-generate','document-settings','mail-send','mail-check','mail-connect'].includes(action));
+  if(action==='document-download'&&request.method==='GET')return await downloadDocument(clean(url.searchParams.get('bookingId'),80),clean(url.searchParams.get('kind'),20),user.userId,isAdmin(user.email));
+  if(action==='document-settings'&&request.method==='GET')return Response.json({...await issuerSettings(),mail:mailConnection()},{headers:noStore});
   if(action==='booking-detail'&&request.method==='GET')return Response.json(await reservationDetail(clean(url.searchParams.get('bookingId'),80),user,isAdmin(user.email)),{headers:noStore});
   if(action==='selling'&&request.method==='GET')return Response.json(await sellingOverview(clean(url.searchParams.get('productId'),80),clean(url.searchParams.get('from'),10),clean(url.searchParams.get('to'),10),clean(url.searchParams.get('optionId'),80)||undefined,clean(url.searchParams.get('slotId'),80)||undefined,clean(url.searchParams.get('poolId'),80)||undefined),{headers:noStore});
   if(action==='commerce'&&request.method==='GET')return Response.json(await overview(url.searchParams.get('productId')??undefined,url.searchParams.get('from')??undefined,url.searchParams.get('to')??undefined),{headers:noStore});
@@ -43,6 +47,13 @@ export async function api(request:Request,action:string){
   if(!input||typeof input!=='object'||Array.isArray(input))throw new AppError('입력 형식을 확인해 주세요.');
   if(action==='commerce')return Response.json(await edit(input,user.email),{headers:noStore});
   if(action==='selling')return Response.json(await editSelling(input,user.email),{headers:noStore});
+  if(action==='document-settings')return Response.json(await saveIssuer(input),{headers:noStore});
+  if(action==='document-generate'){await ensureDocuments(clean(input.bookingId,80));return Response.json(await reservationDetail(clean(input.bookingId,80),user,true),{headers:noStore});}
+  if(action==='mail-connect')return Response.json(await checkMailConnection(url.origin),{headers:noStore});
+  if(action==='mail-send'||action==='mail-check'){
+   const result=action==='mail-send'?await sendBookingEmail(input,url.origin):await reconcileBookingEmail(input,url.origin);
+   return Response.json({...await reservationDetail(clean(input.bookingId,80),user,true),...result},{headers:noStore});
+  }
   if(action==='booking-status'){
    const result=await changeReservationStatus(input,user.email);
    return Response.json({...await reservationDetail(clean(input.bookingId,80),user,true),...result},{headers:noStore});

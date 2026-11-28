@@ -10,13 +10,14 @@ import CommerceAdmin from '@/components/commerce-admin';
 import SellingAdmin from '@/components/selling-admin';
 import {SelectionLabel} from '@/components/reservation-selection';
 import BookingDetail,{StatusBadge} from '@/components/booking-status';
+import DocumentSettings from '@/components/document-settings';
 import {reservationStatuses,statusLabel,statusDescription} from '@/lib/reservation-status';
 export default function PartnerDesk({view}:{view:'catalog'|'bookings'|'admin'}){
  const [boot,setBoot]=useState<any>(null),[error,setError]=useState(''),[notice,setNotice]=useState(''),[selected,setSelected]=useState<Product|null>(null),[receipt,setReceipt]=useState<any>(null),[detail,setDetail]=useState<any>(null);
  const [query,setQuery]=useState(''),[region,setRegion]=useState('전체'),[items,setItems]=useState<any[]>([]),[inquiries,setInquiries]=useState<any[]>([]),[adminTab,setAdminTab]=useState('bookings'),[loading,setLoading]=useState(false),[search,setSearch]=useState(''),[support,setSupport]=useState(false),[settings,setSettings]=useState<any>(null),[statusFilter,setStatusFilter]=useState('');
  const loadTicket=useRef(0),refreshRef=useRef<(quiet?:boolean)=>Promise<void>>(async()=>{}),latestBookings=useRef(new Map<string,any>());
  const remember=(b:any)=>{const old=latestBookings.current.get(b.id),latest=old&&old.statusVersion>b.statusVersion?old:b;latestBookings.current.set(b.id,latest);return latest};
- useEffect(()=>{request('/api/bootstrap').then(setBoot).catch(e=>setError(e.message));const section=new URLSearchParams(window.location.search).get('section');if(section&&['products','variants','pricing','inventory','promotions','fx','audit'].includes(section))setAdminTab(section)},[]);
+ useEffect(()=>{request('/api/bootstrap').then(setBoot).catch(e=>setError(e.message));const section=new URLSearchParams(window.location.search).get('section');if(section&&['products','variants','pricing','inventory','promotions','fx','audit','settings'].includes(section))setAdminTab(section)},[]);
  const refresh=async(quiet=false)=>{const ticket=++loadTicket.current;if(!quiet){setLoading(true);setError('')}try{
   const merge=(incoming:any[])=>setItems(incoming.map(remember).filter(b=>!statusFilter||b.status===statusFilter));
   if(view==='admin'){const [a,b,c]=await Promise.all([request('/api/admin/bookings?'+new URLSearchParams({q:search,status:statusFilter})),request('/api/admin/inquiries'),request('/api/admin/settings')]);if(ticket!==loadTicket.current)return;merge(a.bookings);setInquiries(b.inquiries);setSettings(c)}
@@ -50,7 +51,7 @@ export default function PartnerDesk({view}:{view:'catalog'|'bookings'|'admin'}){
     </section>}
     {adminTab==='products'&&<div className="admin-product-list">{products.map(p=><div key={p.id}><span className={'product-dot '+p.tone}/><div><strong>{p.title}</strong><small>{p.id} · {p.unit==='VEHICLE'?'차량당':p.unit==='GROUP'?'그룹당':'인당'}</small></div><span>{p.price===null?'견적 문의':money(p.price,p.currency)}</span><span className="muted">검토용 상품</span></div>)}</div>}
     {adminTab==='inquiries'&&<section className="inquiries">{inquiries.map(i=><article key={i.id}><div><span className="status">접수됨</span><small>{new Date(i.created_at).toLocaleString('ko-KR')}</small></div><h3>{i.contact_email}</h3><p>{i.message}</p><small>문의번호 {i.id}</small></article>)}{!inquiries.length&&<Empty title="접수된 문의가 없습니다" text="파트너 상담에서 담당자 문의를 남기면 이 목록으로 연결됩니다."/>}</section>}
-    {adminTab==='settings'&&<section className="connection-list"><Connection title="공통 예약 데이터베이스" ready={!!settings?.database} text="예약 견적·접수 내역·파트너 문의를 서버에 보관합니다."/><Connection title="OpenAI 상담" ready={!!settings?.aiConnected} text={settings?.aiConnected?'AI 응답 연결 설정이 있습니다. 운영 정책 검토 후 사용합니다.':'서버 API 키와 모델 설정이 필요합니다. 현재 기본 안내와 OP 문의 접수 기능을 제공합니다.'}/><Connection title="공급사·결제·문서 발송" ready={false} text="이번 단계는 검토용 상품의 예약 접수와 수동 확정·반려·취소를 제공합니다. 외부 공급사 동기화·결제·메일 발송은 후속 연결 대상입니다."/><p className="muted">키 값은 화면에 표시하지 않습니다. 현재 소유자만 접근하는 비공개 검토 환경입니다.</p></section>}
+    {adminTab==='settings'&&<section className="connection-list"><Connection title="공통 예약 데이터베이스" ready={!!settings?.database} text="예약 견적·접수 내역·파트너 문의를 서버에 보관합니다."/><Connection title="OpenAI 상담" ready={!!settings?.aiConnected} text={settings?.aiConnected?'AI 응답 연결 설정이 있습니다. 운영 정책 검토 후 사용합니다.':'서버 API 키와 모델 설정이 필요합니다. 현재 기본 안내와 OP 문의 접수 기능을 제공합니다.'}/><Connection title="확정서·인보이스 PDF" ready={true} text="예약 확정 시 발급하고 어드민과 파트너 예약 상세에서 같은 파일을 제공합니다."/><Connection title="공급사·결제" ready={false} text="외부 공급사 동기화·결제·환불은 별도 운영 업무입니다."/><DocumentSettings/><p className="muted">키 값은 화면에 표시하지 않습니다. 현재 소유자만 접근하는 비공개 검토 환경입니다.</p></section>}
    </>}</main>
   </div>:<main>
    {view==='catalog'?<>

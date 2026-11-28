@@ -1,0 +1,46 @@
+import {PDFDocument,rgb,type PDFFont,type PDFPage} from 'pdf-lib';
+import fontkit from '@pdf-lib/fontkit';
+import {pdfFontBase64} from '@/assets/pdf-font';
+import type {Issuer} from './document-types';
+const navy=rgb(.09,.22,.29),teal=rgb(.09,.43,.40),gray=rgb(.38,.44,.47),line=rgb(.82,.87,.88),pale=rgb(.94,.97,.97);
+const W=595.28,H=841.89,M=46,CW=W-2*M;
+const cash=(n:number,currency='KRW')=>new Intl.NumberFormat('en-US',{style:'currency',currency,maximumFractionDigits:['KRW','JPY'].includes(currency)?0:2}).format(n);
+const date=(n:number)=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(n);
+export async function renderReservationPdf(kind:'confirmation'|'invoice',booking:any,issuer:Issuer,issuedAt:number,number:string){
+ const pdf=await PDFDocument.create();pdf.registerFontkit(fontkit);pdf.setTitle((kind==='invoice'?'Invoice ':'Reservation Confirmation ')+number);pdf.setAuthor(issuer.englishName||issuer.name);pdf.setCreator('Jung Ho Travel Partner Desk');pdf.setCreationDate(new Date(issuedAt));pdf.setModificationDate(new Date(issuedAt));
+ // Embed the original TrueType face: subset output dropped glyphs in PDF viewers.
+ const bytes=Uint8Array.from(atob(pdfFontBase64),c=>c.charCodeAt(0)),font=await pdf.embedFont(bytes,{subset:false}),charset=new Set(font.getCharacterSet());
+ const clean=(v:any)=>String(v??'').normalize('NFC').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,'').replace(/\t/g,' ');
+ const text=(v:any)=>{const s=clean(v);for(const c of s)if(c!=='\n'&&c!=='\r'&&!charset.has(c.codePointAt(0)!))throw new Error('PDF 글꼴 미지원 문자: U+'+c.codePointAt(0)!.toString(16).toUpperCase());return s};
+ let page!:PDFPage,y=H-M;
+ const draw=(value:string,x:number,top:number,size=10,color=navy)=>page.drawText(text(value),{x,y:top-size,size,font,color});
+ const wrap=(value:any,width=CW,size=10)=>{const out:string[]=[];for(const paragraph of text(value).replace(/\r/g,'').split('\n')){let row='';for(const c of paragraph){if(row&&font.widthOfTextAtSize(row+c,size)>width){out.push(row.trimEnd());row=c===' '?'':c}else row+=c}out.push(row)}return out};
+ const newPage=()=>{page=pdf.addPage([W,H]);y=H-M;const label=text(issuer.englishName||issuer.name),size=Math.min(10,CW/font.widthOfTextAtSize(label,1));draw(label,M,y,size,teal);y-=28;page.drawLine({start:{x:M,y:y},end:{x:W-M,y:y},thickness:.7,color:line});y-=20};
+ const room=(height:number)=>{if(y-height<62)newPage()};
+ const paragraph=(value:any,size=10,color=navy,width=CW,x=M)=>{const rows=wrap(value,width,size);for(const row of rows){room(size*1.55);draw(row,x,y,size,color);y-=size*1.55}return rows.length};
+ const section=(label:string)=>{room(75);y-=15;draw(label,M,y,12,teal);y-=22};
+ const field=(label:string,value:any)=>{const labels=wrap(label,132,9),rows=wrap(value,CW-146,10),height=Math.max(1,labels.length,rows.length)*16+9;room(height);for(let i=0;i<labels.length;i++)draw(labels[i],M,y-i*16,9,gray);for(let i=0;i<rows.length;i++)draw(rows[i],M+146,y-i*16,10);y-=height};
+ newPage();paragraph(issuer.name,15);y-=3;paragraph(issuer.address,8,gray);if(issuer.phone||issuer.email)paragraph([issuer.phone,issuer.email].filter(Boolean).join('  |  '),8,gray);if(issuer.businessNumber)paragraph('사업자등록번호: '+issuer.businessNumber,8,gray);y-=20;
+ draw(kind==='invoice'?'INVOICE':'RESERVATION CONFIRMATION',M,y,22,navy);y-=34;paragraph(kind==='invoice'?'예약 금액 청구서':'예약 확정서',12,teal);y-=12;
+ const s=booking.snapshot,sel=s.selection,pricing=s.pricing;
+ field('문서 번호 / Document',number);field('발행일 / Issued',date(issuedAt)+' (KST)');field('예약 번호 / Reservation',booking.reference);field('파트너 담당자 / Bill to',booking.contact_name);field('이메일 / Email',booking.contact_email);if(booking.partner_reference)field('파트너 예약번호',booking.partner_reference);
+ section('확정 예약 / Confirmed reservation');field('상품 / Product',booking.product_title);field('서비스 날짜 / Date',booking.service_date+' (Asia/Seoul)');
+ if(sel){field('패키지 / Package',sel.packageName);field('판매 옵션 / Option',sel.optionName);field('시간 / Service time',sel.slotName+' '+sel.start+' - '+sel.end+' KST');field('인원 / Guests',`성인 ${sel.adults} / 아동 ${sel.children} / 유아 ${sel.infants} (총 ${booking.travelers}명)`);if(sel.pricingMode==='UNIT')field('예약 수량 / Units',sel.quantity);if(sel.language)field('서비스 언어 / Language',sel.language);if(sel.pickup)field('픽업 / Meeting',sel.pickup)}else{field('인원 / Guests',booking.travelers+'명');field('예약 수량 / Units',s.quantity);if(s.luggage)field('수하물 / Luggage',s.luggage);if(s.product.meetingPoint)field('픽업 / Meeting',s.product.meetingPoint)}
+ if(kind==='invoice'){
+  section('요금 내역 / Price breakdown');const currency=pricing?.sourceCurrency??booking.currency;
+  if(pricing?.lines?.length){for(const item of pricing.lines)field(item.label+' '+item.count+' x '+cash(item.unitPrice,currency),cash(item.total,currency))}else field('기본 요금 '+s.quantity+' x '+cash(pricing?.unitPrice??s.product.price,currency),cash(pricing?.gross??booking.total,currency));
+  if(pricing?.discount>0)field('할인 / '+pricing.promotion.name,'-'+cash(pricing.discount,currency));if(currency!=='KRW'){field('외화 합계 / Subtotal',cash(pricing.net,currency));field('예약 당시 환율 / FX','1 '+currency+' = KRW '+pricing.fx.rate)}
+  room(75);y-=12;page.drawRectangle({x:M,y:y-55,width:CW,height:55,color:pale});draw('청구 금액 / TOTAL DUE',M+15,y-13,12,teal);const total=text(cash(booking.total,'KRW'));draw(total,W-M-15-font.widthOfTextAtSize(total,19),y-17,19);y-=76;
+  if(issuer.paymentInstructions){section('결제 안내 / Payment instructions');paragraph(issuer.paymentInstructions)}
+  paragraph('본 문서는 예약 금액 청구서이며 결제 완료 증빙 또는 세금계산서가 아닙니다.',9,gray);paragraph('결제 조건은 담당자에게 안내받은 내용을 확인해 주세요.',9,gray);
+ }else{
+  if(s.product.description){section('상품 안내 / Tour details');paragraph(s.product.description)}
+  if(s.product.includes?.length){section('포함 사항 / Included');for(const item of s.product.includes)paragraph('- '+item)}
+  if(s.product.excludes?.length){section('불포함 사항 / Excluded');for(const item of s.product.excludes)paragraph('- '+item)}
+  section('예약 금액 / Booking amount');field('확정 금액 / Total',cash(booking.total,'KRW'));if(booking.note){section('파트너 요청 사항 / Requests');paragraph(booking.note);paragraph('요청 사항은 확정된 제공 조건과 다를 수 있으므로 담당자 안내를 확인해 주세요.',9,gray)}
+ }
+ if(s.product.policy){section('예약 당시 정책 / Booking terms');paragraph(s.product.policy,9,gray)}
+ y-=14;paragraph('예약 변경 또는 취소 시 파트너 예약 상세의 현재 상태를 확인해 주세요.',9,gray);paragraph('This document records the confirmed booking at issue. Check the current reservation status before use.',8,gray);
+ const pages=pdf.getPages();for(let i=0;i<pages.length;i++){page=pages[i];page.drawLine({start:{x:M,y:44},end:{x:W-M,y:44},thickness:.6,color:line});draw(text(number),M,34,8,gray);const n=`${i+1} / ${pages.length}`;draw(n,W-M-font.widthOfTextAtSize(n,8),34,8,gray)}
+ return pdf.save();
+}

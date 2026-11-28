@@ -57,3 +57,12 @@ export const poolCalendar=sqliteTable('pool_calendar',{
 export const stockAllocations=sqliteTable('stock_allocations',{
  bookingId:text('booking_id').primaryKey(),productId:text('product_id').notNull(),poolId:text('pool_id').notNull(),optionId:text('option_id').notNull(),slotId:text('slot_id').notNull(),date:text('date').notNull(),startMinute:integer('start_minute').notNull(),endMinute:integer('end_minute').notNull(),quantity:integer('quantity').notNull()
 },t=>[index('allocation_pool_time').on(t.productId,t.poolId,t.date,t.startMinute,t.endMinute),index('allocation_option_slot').on(t.productId,t.optionId,t.date,t.slotId)]);
+export const documentSettings=sqliteTable('document_settings',{
+ id:text('id').primaryKey(),document:text('document').notNull(),revision:integer('revision').notNull(),updatedAt:integer('updated_at').notNull()
+});
+export const bookingDocuments=sqliteTable('booking_documents',{
+ bookingId:text('booking_id').primaryKey(),id:text('id').notNull().unique(),confirmationVersion:integer('confirmation_version').notNull(),status:text('status').notNull(),revision:integer('revision').notNull(),issuedAt:integer('issued_at').notNull(),updatedAt:integer('updated_at').notNull(),issuerSnapshot:text('issuer_snapshot').notNull(),bookingSnapshot:text('booking_snapshot').notNull(),confirmationKey:text('confirmation_key').notNull(),invoiceKey:text('invoice_key').notNull(),confirmationHash:text('confirmation_hash').notNull(),invoiceHash:text('invoice_hash').notNull(),confirmationSize:integer('confirmation_size').notNull(),invoiceSize:integer('invoice_size').notNull(),leaseToken:text('lease_token').notNull(),leaseUntil:integer('lease_until').notNull(),attempts:integer('attempts').notNull(),error:text('error').notNull()
+});
+export const bookingEmails=sqliteTable('booking_emails',{
+ id:text('id').primaryKey(),bookingId:text('booking_id').notNull(),documentId:text('document_id').notNull(),requestKey:text('request_key').notNull(),sequence:integer('sequence').notNull(),status:text('status').notNull(),recipient:text('recipient').notNull(),subject:text('subject').notNull(),body:text('body').notNull(),createdAt:integer('created_at').notNull(),updatedAt:integer('updated_at').notNull(),sentAt:integer('sent_at').notNull(),leaseToken:text('lease_token').notNull(),leaseUntil:integer('lease_until').notNull(),providerId:text('provider_id').notNull(),error:text('error').notNull()
+},t=>[uniqueIndex('email_booking_request').on(t.bookingId,t.requestKey),uniqueIndex('email_booking_sequence').on(t.bookingId,t.sequence)]);
