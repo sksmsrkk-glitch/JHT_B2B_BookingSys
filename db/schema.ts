@@ -40,3 +40,17 @@ export const productMedia=sqliteTable('product_media',{
 export const commerceAudit=sqliteTable('commerce_audit',{
  id:text('id').primaryKey(),actor:text('actor').notNull(),operation:text('operation').notNull(),summary:text('summary').notNull(),createdAt:integer('created_at').notNull()
 });
+export const sellingModels=sqliteTable('selling_models',{
+ productId:text('product_id').primaryKey(),document:text('document').notNull(),revision:integer('revision').notNull(),updatedAt:integer('updated_at').notNull()
+});
+export const optionCalendar=sqliteTable('option_calendar',{
+ productId:text('product_id').notNull(),optionId:text('option_id').notNull(),date:text('date').notNull(),slotId:text('slot_id').notNull(),
+ adultPrice:integer('adult_price'),childPrice:integer('child_price'),infantPrice:integer('infant_price'),unitPrice:integer('unit_price'),
+ quota:integer('quota'),blackout:integer('blackout').notNull(),note:text('note').notNull(),revision:integer('revision').notNull()
+},t=>[uniqueIndex('option_date_slot').on(t.productId,t.optionId,t.date,t.slotId)]);
+export const poolCalendar=sqliteTable('pool_calendar',{
+ productId:text('product_id').notNull(),poolId:text('pool_id').notNull(),date:text('date').notNull(),capacity:integer('capacity').notNull(),blackout:integer('blackout').notNull(),note:text('note').notNull(),revision:integer('revision').notNull()
+},t=>[uniqueIndex('pool_date').on(t.productId,t.poolId,t.date)]);
+export const stockAllocations=sqliteTable('stock_allocations',{
+ bookingId:text('booking_id').primaryKey(),productId:text('product_id').notNull(),poolId:text('pool_id').notNull(),optionId:text('option_id').notNull(),slotId:text('slot_id').notNull(),date:text('date').notNull(),startMinute:integer('start_minute').notNull(),endMinute:integer('end_minute').notNull(),quantity:integer('quantity').notNull()
+},t=>[index('allocation_pool_time').on(t.productId,t.poolId,t.date,t.startMinute,t.endMinute),index('allocation_option_slot').on(t.productId,t.optionId,t.date,t.slotId)]);

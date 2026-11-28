@@ -45,11 +45,12 @@ export default defineConfig(async ({ command }) => {
 
   return {
     server: {
+      watch: {
+        ignored: ["**/.wrangler/**", "**/.openai/local/**"],
+        ...(isCodexSeatbeltSandbox ? { useFsEvents: false, usePolling: true } : {}),
+      },
       ...(managedLinux
         ? { host: "0.0.0.0", allowedHosts: ["terminal.local"] }
-        : {}),
-      ...(isCodexSeatbeltSandbox
-        ? { watch: { useFsEvents: false, usePolling: true } }
         : {}),
     },
     plugins: [

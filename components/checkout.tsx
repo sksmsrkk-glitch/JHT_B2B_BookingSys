@@ -4,7 +4,9 @@ import {CalendarDays,Check,ClipboardList,Loader2} from 'lucide-react';
 import {money,request,tomorrow} from '@/lib/client';
 import type {Product} from '@/lib/catalog';
 import {Landscape,Modal} from './shared';
-export default function Checkout({product:p,email,onClose,onSuccess}:{product:Product;email:string;onClose:()=>void;onSuccess:(b:any)=>void}){
+import SellingCheckout from './selling-checkout';
+export default function Checkout(props:{product:Product;email:string;onClose:()=>void;onSuccess:(b:any)=>void}){return props.product.sellingModel?.enabled?<SellingCheckout {...props}/>:<LegacyCheckout {...props}/>}
+function LegacyCheckout({product:p,email,onClose,onSuccess}:{product:Product;email:string;onClose:()=>void;onSuccess:(b:any)=>void}){
  const [date,setDate]=useState(tomorrow()),[quantity,setQuantity]=useState(1),[travelers,setTravelers]=useState(2),[luggage,setLuggage]=useState(0),[quote,setQuote]=useState<any>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[agreed,setAgreed]=useState(false),[name,setName]=useState(''),[mail,setMail]=useState(email),[ref,setRef]=useState(''),[note,setNote]=useState('');const key=useRef('');
  const [availability,setAvailability]=useState<any>(null),[loadingDates,setLoadingDates]=useState(false);
  useEffect(()=>{if(!date)return;let active=true;setLoadingDates(true);const month=date.slice(0,7),[y,m]=month.split('-').map(Number),to=new Date(Date.UTC(y,m,0)).toISOString().slice(0,10);request('/api/availability?productId='+encodeURIComponent(p.id)+'&from='+month+'-01&to='+to).then(d=>{if(active)setAvailability(d)}).catch(e=>{if(active)setError(e.message)}).finally(()=>{if(active)setLoadingDates(false)});return()=>{active=false}},[date.slice(0,7),p.id]);

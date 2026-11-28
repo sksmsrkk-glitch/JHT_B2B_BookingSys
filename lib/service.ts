@@ -3,6 +3,7 @@ import {getChatGPTUser} from '@/app/chatgpt-auth';
 import {faq} from './catalog';
 import {listProducts,overview,edit,availability,pricedSelection,revision} from './commerce';
 import {AppError,clean,contact,digest,selection,outputText} from './booking-logic';
+import {allocationStatement,editSelling,sellingBookingGuard,sellingCalendar,sellingOverview} from './selling';
 
 const noStore={'Cache-Control':'private, no-store'};
 const db=()=>{if(!env.DB)throw new AppError('데이터베이스 연결을 확인해 주세요.',503);return env.DB};
@@ -23,13 +24,14 @@ export async function api(request:Request,action:string){
   if(action==='bootstrap'){
    const user=await getChatGPTUser();const catalog=await listProducts();return Response.json({catalog,user:user?{name:user.displayName,email:user.email,isAdmin:isAdmin(user.email)}:null,aiConnected:!!(env.OPENAI_API_KEY&&env.OPENAI_MODEL),modelConnected:!!env.OPENAI_MODEL,demo:true},{headers:noStore});
   }
-  if(action==='availability')return Response.json(await availability(clean(url.searchParams.get('productId'),80),clean(url.searchParams.get('from'),10),clean(url.searchParams.get('to'),10)),{headers:noStore});
-  const user=await identity(action==='admin'||action==='inquiries-admin'||action==='settings'||action==='commerce');
+  if(action==='availability')return Response.json(url.searchParams.get('optionId')?await sellingCalendar(clean(url.searchParams.get('productId'),80),clean(url.searchParams.get('from'),10),clean(url.searchParams.get('to'),10),clean(url.searchParams.get('optionId'),80),clean(url.searchParams.get('slotId'),80)||undefined,undefined,false):await availability(clean(url.searchParams.get('productId'),80),clean(url.searchParams.get('from'),10),clean(url.searchParams.get('to'),10)),{headers:noStore});
+  const user=await identity(action==='admin'||action==='inquiries-admin'||action==='settings'||action==='commerce'||action==='selling');
+  if(action==='selling'&&request.method==='GET')return Response.json(await sellingOverview(clean(url.searchParams.get('productId'),80),clean(url.searchParams.get('from'),10),clean(url.searchParams.get('to'),10),clean(url.searchParams.get('optionId'),80)||undefined,clean(url.searchParams.get('slotId'),80)||undefined,clean(url.searchParams.get('poolId'),80)||undefined),{headers:noStore});
   if(action==='commerce'&&request.method==='GET')return Response.json(await overview(url.searchParams.get('productId')??undefined,url.searchParams.get('from')??undefined,url.searchParams.get('to')??undefined),{headers:noStore});
   if(action==='bookings-get'||action==='admin'){
    let list=await rows(action==='admin'?undefined:user.userId);
    const q=clean(url.searchParams.get('q'),100).toLowerCase(),status=clean(url.searchParams.get('status'),30);
-   if(q)list=list.filter((x:any)=>[x.reference,x.product_title,x.contact_name,x.partner_reference].some(v=>String(v).toLowerCase().includes(q)));
+   if(q)list=list.filter((x:any)=>[x.reference,x.product_title,x.contact_name,x.partner_reference,x.snapshot.selection?.packageName,x.snapshot.selection?.optionName,x.snapshot.selection?.slotName].some(v=>String(v??'').toLowerCase().includes(q)));
    if(status)list=list.filter((x:any)=>x.status===status);
    return Response.json({bookings:list},{headers:noStore});
   }
@@ -38,6 +40,7 @@ export async function api(request:Request,action:string){
   let input:any;try{input=JSON.parse(raw)}catch{throw new AppError('입력 형식을 확인해 주세요.')}
   if(!input||typeof input!=='object'||Array.isArray(input))throw new AppError('입력 형식을 확인해 주세요.');
   if(action==='commerce')return Response.json(await edit(input,user.email),{headers:noStore});
+  if(action==='selling')return Response.json(await editSelling(input,user.email),{headers:noStore});
   if(action==='quote'){
    const snapshot=await pricedSelection(input),id=crypto.randomUUID(),now=Date.now(),expiresAt=now+600000;
    await db().prepare('INSERT INTO quotes (id,owner_id,product_id,snapshot,expires_at,created_at) VALUES (?,?,?,?,?,?)').bind(id,user.userId,snapshot.product.id,JSON.stringify(snapshot),expiresAt,now).run();
@@ -52,9 +55,11 @@ export async function api(request:Request,action:string){
    const q:any=await db().prepare('SELECT * FROM quotes WHERE id=? AND owner_id=?').bind(quoteId,user.userId).first();
    if(!q)throw new AppError('견적을 찾을 수 없습니다.',404);if(q.expires_at<=Date.now())throw new AppError('견적이 만료되었습니다. 다시 계산해 주세요.',409);
    const snap=JSON.parse(q.snapshot),p=(await listProducts()).find(x=>x.id===q.product_id);
-   if(!p||p.price===null||p.revision!==snap.product.revision||snap.commerceRevision!==await revision())throw new AppError('상품 조건이 변경되었습니다. 다시 확인해 주세요.',409);
+   if(!p||p.price===null&&!snap.selection||p.revision!==snap.product.revision||snap.commerceRevision!==await revision())throw new AppError('상품 조건이 변경되었습니다. 다시 확인해 주세요.',409);
    const id=crypto.randomUUID(),ref='JT-'+new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(Date.now()).replaceAll('-','')+'-'+id.slice(0,6).toUpperCase();
-   await db().prepare(`INSERT INTO bookings (id,reference,owner_id,quote_id,idempotency_key,fingerprint,status,product_id,product_title,service_date,travelers,currency,total,contact_name,contact_email,partner_reference,note,snapshot,created_at) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,? WHERE (SELECT COALESCE(MAX(revision),0) FROM commerce_state WHERE id='global')=? AND EXISTS(SELECT 1 FROM product_calendar c WHERE c.product_id=? AND c.date=? AND c.blackout=0 AND c.capacity-COALESCE((SELECT SUM(CAST(json_extract(b.snapshot,'$.quantity') AS INTEGER)) FROM bookings b WHERE b.product_id=c.product_id AND b.service_date=c.date AND b.status IN ('REQUESTED','CONFIRMED')),0)>=?) ON CONFLICT DO NOTHING`).bind(id,ref,user.userId,quoteId,key,fp,'REQUESTED',p.id,snap.product.title,snap.serviceDate,snap.travelers,'KRW',snap.total,details.contactName,details.contactEmail,details.partnerReference,details.note,JSON.stringify(snap),Date.now(),snap.commerceRevision,p.id,snap.serviceDate,snap.quantity).run();
+   const guard=snap.selection?sellingBookingGuard(snap):{sql:`EXISTS(SELECT 1 FROM product_calendar c WHERE c.product_id=? AND c.date=? AND c.blackout=0 AND c.capacity-COALESCE((SELECT SUM(CAST(json_extract(b.snapshot,'$.quantity') AS INTEGER)) FROM bookings b WHERE b.product_id=c.product_id AND b.service_date=c.date AND b.status IN ('REQUESTED','CONFIRMED')),0)>=?)`,args:[p.id,snap.serviceDate,snap.quantity]};
+   const insert=db().prepare(`INSERT INTO bookings (id,reference,owner_id,quote_id,idempotency_key,fingerprint,status,product_id,product_title,service_date,travelers,currency,total,contact_name,contact_email,partner_reference,note,snapshot,created_at) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,? WHERE (SELECT COALESCE(MAX(revision),0) FROM commerce_state WHERE id='global')=? AND ${guard.sql} ON CONFLICT DO NOTHING`).bind(id,ref,user.userId,quoteId,key,fp,'REQUESTED',p.id,snap.product.title,snap.serviceDate,snap.travelers,'KRW',snap.total,details.contactName,details.contactEmail,details.partnerReference,details.note,JSON.stringify(snap),Date.now(),snap.commerceRevision,...guard.args);
+   await db().batch(snap.selection?[insert,allocationStatement(id,snap)]:[insert]);
    const created:any=await db().prepare('SELECT * FROM bookings WHERE owner_id=? AND (idempotency_key=? OR quote_id=?) LIMIT 1').bind(user.userId,key,quoteId).first();
    if(!created)throw new AppError('재고가 소진되었거나 판매 조건이 변경되었습니다. 다시 계산해 주세요.',409);
    if(created.fingerprint!==fp)throw new AppError('중복 요청의 내용이 다릅니다. 예약 내역을 확인해 주세요.',409);
