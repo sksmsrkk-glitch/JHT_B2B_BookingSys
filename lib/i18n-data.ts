@@ -3,6 +3,60 @@ export type Locale=typeof locales[number]['id'];
 export const isLocale=(v:string):v is Locale=>locales.some(l=>l.id===v);
 // Columns: Korean source, English, Simplified Chinese, Japanese, Indonesian, Spanish.
 const rows=String.raw`
+중문 이름|Chinese name|中文姓名|中国語氏名|Nama Tionghoa|Nombre en chino
+영문 이름|Name in English|英文姓名|英字氏名|Nama dalam bahasa Inggris|Nombre en inglés
+성별|Gender|性别|性別|Jenis kelamin|Género
+생년월일|Date of birth|出生日期|生年月日|Tanggal lahir|Fecha de nacimiento
+키 (cm)|Height (cm)|身高（厘米）|身長（cm）|Tinggi (cm)|Altura (cm)
+체중 (kg)|Weight (kg)|体重（公斤）|体重（kg）|Berat (kg)|Peso (kg)
+신분증 번호|Identity document number|身份证件号码|身分証番号|Nomor identitas|Número de identificación
+여권 번호|Passport number|护照号码|旅券番号|Nomor paspor|Número de pasaporte
+홍콩·마카오 통행증|Hong Kong–Macau travel permit|港澳通行证|香港・マカオ通行証|Izin perjalanan Hong Kong–Makau|Permiso de viaje Hong Kong–Macao
+대만 입국 허가증|Taiwan entry permit|入台证|台湾入境許可証|Izin masuk Taiwan|Permiso de entrada a Taiwán
+휴대전화|Mobile phone|手机号码|携帯電話|Ponsel|Teléfono móvil
+해외 연락처|Overseas phone|境外联系电话|海外連絡先|Telepon luar negeri|Teléfono en el extranjero
+여행자 이메일|Traveler email|旅客邮箱|旅行者のメール|Email wisatawan|Correo del viajero
+WeChat ID|WeChat ID|微信号|WeChat ID|ID WeChat|ID de WeChat
+QQ|QQ|QQ|QQ|QQ|QQ
+배송 주소|Delivery address|收件地址|配送先住所|Alamat pengiriman|Dirección de entrega
+여행자 요청 사항|Traveler requests|旅客特殊要求|旅行者の要望|Permintaan wisatawan|Solicitudes del viajero
+시력|Eyesight|视力|視力|Penglihatan|Visión
+신발 크기|Shoe size|鞋码|靴のサイズ|Ukuran sepatu|Talla de calzado
+여권 발급 지역|Passport place of issue|护照签发地|旅券発行地|Tempat penerbitan paspor|Lugar de expedición del pasaporte
+국적|Nationality|国籍|国籍|Kewarganegaraan|Nacionalidad
+여권 발급일|Passport issue date|护照签发日期|旅券発行日|Tanggal penerbitan paspor|Fecha de expedición del pasaporte
+여권 만료일|Passport expiry date|护照到期日|旅券有効期限|Tanggal kedaluwarsa paspor|Fecha de caducidad del pasaporte
+의류 크기|Clothing size|服装尺码|服のサイズ|Ukuran pakaian|Talla de ropa
+항공편명|Flight number|航班号|便名|Nomor penerbangan|Número de vuelo
+희망 예약 시각|Requested reservation time|预约时间|希望予約時刻|Waktu reservasi yang diminta|Hora de reserva solicitada
+항공편 출발 시각|Flight departure time|航班起飞时间|航空便の出発時刻|Waktu keberangkatan penerbangan|Hora de salida del vuelo
+항공편 도착 시각|Flight arrival time|航班抵达时间|航空便の到着時刻|Waktu kedatangan penerbangan|Hora de llegada del vuelo
+총 승객 수|Total passengers|乘客总数|総乗客数|Total penumpang|Total de pasajeros
+총 수하물 수|Total bags|行李总件数|総荷物数|Total bagasi|Total de equipaje
+지점 선택|Select branch|选择分店|支店の選択|Pilih cabang|Seleccionar sucursal
+출발 도시|Departure city|出发城市|出発都市|Kota keberangkatan|Ciudad de salida
+대체 날짜|Alternative date|备选日期|代替日|Tanggal alternatif|Fecha alternativa
+대체 시각|Alternative time|备选时间|代替時刻|Waktu alternatif|Hora alternativa
+필수|Required|必填|必須|Wajib|Obligatorio
+선택해 주세요|Please select|请选择|選択してください|Silakan pilih|Seleccione una opción
+필수 항목입니다.|This field is required.|此项为必填。|必須項目です。|Kolom ini wajib diisi.|Este campo es obligatorio.
+수집하지 않는 항목입니다.|This field is not collected.|此项不收集。|この項目は収集しません。|Kolom ini tidak dikumpulkan.|Este campo no se recopila.
+입력 형식을 확인해 주세요.|Check the input format.|请检查输入格式。|入力形式を確認してください。|Periksa format isian.|Compruebe el formato.
+여행자·예약 추가 정보|Traveler and booking details|旅客及预订补充信息|旅行者・予約の追加情報|Detail wisatawan dan pemesanan|Datos de viajeros y de la reserva
+상품에서 요청한 항목만 입력해 주세요.|Enter only the details requested for this product.|请仅填写本产品要求的信息。|この商品で求められる項目のみ入力してください。|Isi hanya informasi yang diminta untuk produk ini.|Introduzca solo los datos solicitados para este producto.
+여행자 정보 개수를 확인해 주세요.|Check the number of traveler records.|请检查旅客信息数量。|旅行者情報の人数を確認してください。|Periksa jumlah data wisatawan.|Compruebe el número de registros de viajeros.
+선택한 여행자 전원의 정보를 입력합니다.|Enter details for every selected traveler.|请填写所有已选旅客的信息。|選択した全員の情報を入力してください。|Masukkan data setiap wisatawan yang dipilih.|Introduzca los datos de todos los viajeros seleccionados.
+최소 1명의 여행자 정보를 입력합니다.|Enter details for at least one traveler.|请至少填写一位旅客的信息。|少なくとも1名の情報を入力してください。|Masukkan data setidaknya satu wisatawan.|Introduzca los datos de al menos un viajero.
+이 여행자 정보 삭제|Remove this traveler record|删除此旅客信息|この旅行者情報を削除|Hapus data wisatawan ini|Eliminar este registro de viajero
+여행자 정보 추가|Add traveler details|添加旅客信息|旅行者情報を追加|Tambah data wisatawan|Añadir datos de viajero
+예약 전체 정보|Booking details|预订整体信息|予約全体の情報|Informasi pemesanan|Datos generales de la reserva
+현장 연락 담당자|Service contact|现场联系人|現地連絡担当者|Kontak di lokasi|Contacto en destino
+여행사 담당자와 별도로 현장에서 연락할 분의 정보를 입력합니다.|Enter the person to contact during the service, separately from your agency contact.|请填写服务现场联系人，与旅行社负责人分开。|旅行会社の担当者とは別に、当日連絡する方の情報を入力してください。|Masukkan kontak selama layanan, terpisah dari kontak agen.|Indique el contacto durante el servicio, por separado del contacto de su agencia.
+현장 담당자 이름|Service contact name|现场联系人姓名|現地担当者の氏名|Nama kontak di lokasi|Nombre del contacto en destino
+현장 담당자 전화번호|Service contact phone|现场联系人电话|現地担当者の電話番号|Telepon kontak di lokasi|Teléfono del contacto en destino
+현장 담당자 이메일|Service contact email|现场联系人邮箱|現地担当者のメール|Email kontak di lokasi|Correo del contacto en destino
+예약 당시 여행자·추가 정보|Traveler details recorded at booking|预订时的旅客及补充信息|予約時の旅行者・追加情報|Data wisatawan saat pemesanan|Datos de viajeros registrados al reservar
+여행자·예약 정보의 누락 또는 형식을 확인해 주세요.|Check missing or invalid traveler and booking details.|请检查旅客及预订信息的缺失或格式错误。|旅行者・予約情報の不足や形式を確認してください。|Periksa data wisatawan dan pemesanan yang kosong atau tidak valid.|Revise los datos de viajeros y de la reserva que faltan o no son válidos.
 일|days|天|日|hari|días
 해당 시각 이전|Before this cutoff|该时刻之前|この時刻より前|Sebelum batas ini|Antes de este límite
 운영 시간대|Operating timezone|运营时区|運営タイムゾーン|Zona waktu operasional|Zona horaria del servicio

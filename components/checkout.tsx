@@ -1,6 +1,8 @@
 'use client';
 import {useI18n} from '@/components/i18n';
 import ProductDetails from './product-details';
+import BookingIntake from './booking-intake';
+import {effectiveBookingRequirements,type BookingAnswers,type IntakeIssue} from '@/lib/booking-requirements';
 import {useEffect,useRef,useState} from 'react';
 import {CalendarDays,Check,ClipboardList,Loader2} from 'lucide-react';
 import {money,request,tomorrow} from '@/lib/client';
@@ -10,12 +12,13 @@ import SellingCheckout from './selling-checkout';
 export default function Checkout(props:{product:Product;email:string;onClose:()=>void;onSuccess:(b:any)=>void}){const {t,locale}=useI18n();return props.product.sellingModel?.enabled?<SellingCheckout {...props}/>:<LegacyCheckout {...props}/>}
 function LegacyCheckout({product:p,email,onClose,onSuccess}:{product:Product;email:string;onClose:()=>void;onSuccess:(b:any)=>void}){const {t,locale}=useI18n();
  const [date,setDate]=useState(tomorrow()),[quantity,setQuantity]=useState(1),[travelers,setTravelers]=useState(2),[luggage,setLuggage]=useState(0),[quote,setQuote]=useState<any>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[agreed,setAgreed]=useState(false),[name,setName]=useState(''),[mail,setMail]=useState(email),[ref,setRef]=useState(''),[note,setNote]=useState('');const key=useRef('');
+ const [bookingAnswers,setBookingAnswers]=useState<BookingAnswers|undefined>(),[intakeIssues,setIntakeIssues]=useState<IntakeIssue[]>([]);
  const [availability,setAvailability]=useState<any>(null),[loadingDates,setLoadingDates]=useState(false);
  useEffect(()=>{if(!date)return;let active=true,ticket=0;setLoadingDates(true);setAvailability(null);const [y,m]=date.slice(0,7).split('-').map(Number),q=new URLSearchParams({productId:p.id,from:date.slice(0,7)+'-01',to:new Date(Date.UTC(y,m,0)).toISOString().slice(0,10)});const sync=()=>{if(document.visibilityState!=='visible')return;const current=++ticket;request('/api/availability?'+q).then(d=>{if(active&&current===ticket)setAvailability(d)}).catch(e=>{if(active&&current===ticket)setError(e.message)}).finally(()=>{if(active&&current===ticket)setLoadingDates(false)})};sync();const timer=setInterval(sync,15000);window.addEventListener('focus',sync);document.addEventListener('visibilitychange',sync);return()=>{active=false;clearInterval(timer);window.removeEventListener('focus',sync);document.removeEventListener('visibilitychange',sync)}},[p.id,date.slice(0,7)]);
  const chosen=availability?.days.find((d:any)=>d.date===date);
- const invalidate=()=>{setQuote(null);setAgreed(false);setError('')};
- const calculate=async()=>{setBusy(true);setError('');try{const d=await request('/api/quotes',{productId:p.id,serviceDate:date,quantity:p.unit==='PERSON'?travelers:quantity,travelers,luggage});setQuote(d.quote);key.current=crypto.randomUUID()}catch(e:any){setError(e.message)}finally{setBusy(false)}};
- const submit=async(e:React.FormEvent)=>{e.preventDefault();if(!quote||!agreed)return;setBusy(true);setError('');try{const d=await request('/api/bookings',{quoteId:quote.id,contactName:name,contactEmail:mail,partnerReference:ref,note},key.current);onSuccess(d.booking)}catch(e:any){setError(e.message)}finally{setBusy(false)}};
+ const invalidate=()=>{setQuote(null);setAgreed(false);setError('');setIntakeIssues([])};
+ const calculate=async()=>{setBusy(true);setError('');setAgreed(false);try{const d=await request('/api/quotes',{productId:p.id,serviceDate:date,quantity:p.unit==='PERSON'?travelers:quantity,travelers,luggage});setQuote(d.quote);key.current=crypto.randomUUID()}catch(e:any){setError(e.message)}finally{setBusy(false)}};
+ const submit=async(e:React.FormEvent)=>{e.preventDefault();if(!quote||!agreed)return;setBusy(true);setError('');try{const d=await request('/api/bookings',{quoteId:quote.id,contactName:name,contactEmail:mail,partnerReference:ref,note,bookingAnswers},key.current);onSuccess(d.booking)}catch(e:any){setError(e.message);setIntakeIssues(Array.isArray(e.issues)?e.issues:[])}finally{setBusy(false)}};
  return <Modal onClose={onClose} label={t("상품 선택 및 예약 접수")}><div className="checkout">
   <div className="checkout-heading"><span className="eyebrow">RESERVATION REQUEST</span><h2>{t(p.title)}</h2><p>{t(p.subtitle)}</p></div>
   <ProductDetails product={p}/>
@@ -29,7 +32,7 @@ function LegacyCheckout({product:p,email,onClose,onSuccess}:{product:Product;ema
    <div className="cm-booking-availability">{loadingDates?t("운영일을 확인하고 있습니다."):chosen?.available?<>{t('잔여')} {chosen.remaining}{t(p.unit==='PERSON'?'명':p.unit==='VEHICLE'?'대':'그룹')} · {money(chosen.price??0,p.currency)} / {t('단위')}</>:chosen?.blackout?t("Black-out · 판매 중지일입니다."):chosen?.configured?t("선택일 재고가 소진되었거나 판매 기간이 아닙니다."):t("선택일의 요금·재고가 아직 등록되지 않았습니다.")}</div>
    <details className="cm-booking-date-list"><summary>{date.slice(0,7)}{t("판매 가능 날짜 보기")}</summary><div>{availability?.days.map((d:any)=><button key={d.date} type="button" disabled={!d.available} aria-pressed={d.date===date} onClick={()=>{setDate(d.date);invalidate()}}><strong>{Number(d.date.slice(-2))}</strong><small>{d.blackout?t("휴무"):d.available?t("잔여 ")+d.remaining:t("마감")}</small></button>)}</div></details>
    <button type="button" className="button secondary calculate" onClick={calculate} disabled={busy||loadingDates||!chosen?.available}>{busy?<Loader2 size={16} className="spin"/>:<CalendarDays size={16}/>}{t("조건 확인·금액 계산")}</button>
-   <h3><span>02</span>{t("파트너 담당자")}</h3><div className="field-grid">
+   <BookingIntake requirements={quote?quote.bookingRequirements:effectiveBookingRequirements(p)} travelers={travelers} value={bookingAnswers} onChange={answers=>{setBookingAnswers(answers);setIntakeIssues([])}} issues={intakeIssues} disabled={busy} luggage={p.unit==='VEHICLE'?luggage:undefined}/><h3><span>02</span>{t("파트너 담당자")}</h3><div className="field-grid">
     <label>{t("담당자 이름")}<input value={name} onChange={e=>setName(e.target.value)} maxLength={80} autoComplete="name" required placeholder={t("이름")}/></label>
     <label>{t("안내받을 이메일")}<input type="email" value={mail} onChange={e=>setMail(e.target.value)} maxLength={160} autoComplete="email" required/></label>
    </div>

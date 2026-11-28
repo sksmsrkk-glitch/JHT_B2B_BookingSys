@@ -4,6 +4,6 @@ export function startingPrice(p:any):number|null{if(!p.sellingModel?.enabled)ret
 export async function request<T=Record<string,any>>(path:string,body?:unknown,key?:string):Promise<T>{
  const response=await fetch(path,{method:body?'POST':'GET',headers:body?{'Content-Type':'application/json',...(key?{'Idempotency-Key':key}:{})}:{},body:body?JSON.stringify(body):undefined});
  const data:any=await response.json();
- if(!response.ok)throw Object.assign(new Error(data.error??'처리 중 문제가 발생했습니다.'),{status:response.status});
+ if(!response.ok)throw Object.assign(new Error(data.error??'처리 중 문제가 발생했습니다.'),{status:response.status,issues:data.issues});
  return data as T;
 }

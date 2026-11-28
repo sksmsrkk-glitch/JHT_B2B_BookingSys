@@ -640,15 +640,22 @@
       "code": [
         "lib/selling-types.ts",
         "lib/selling.ts",
-        "lib/selling-types.ts",
         "components/selling-admin.tsx",
-        "components/selling-checkout.tsx"
+        "components/selling-checkout.tsx",
+        "lib/booking-requirements.ts",
+        "components/booking-requirements-editor.tsx",
+        "components/booking-intake.tsx",
+        "components/booking-intake-detail.tsx"
       ],
-      "tests": [],
-      "notes": "이름/설명/언어/픽업과 아동 나이는 있으나 나머지 사용자 정의 서비스 필드가 없다.",
+      "tests": [
+        "scripts/verify-booking-intake.mjs",
+        "scripts/verify-intake-api.mjs"
+      ],
+      "notes": "이름/설명/언어/픽업과 아동 나이는 있으나 나머지 사용자 정의 서비스 필드가 없다. v0.14: 관찰한 여행자24/주문10 필드의 필수·선택·미수집과 대상 인원을 독립 구현하고 로컬 검증·화면 연결을 확인. 원본의 모든 위젯과 추가 SKU duration 등 전체 수용 조건은 아직 미완료이므로 partial 유지.",
       "externalDependencies": [],
       "retainedInDenominator": true,
-      "releaseAcceptance": null
+      "releaseAcceptance": null,
+      "implementationVersion": "0.14.0"
     },
     {
       "id": "SP-10",

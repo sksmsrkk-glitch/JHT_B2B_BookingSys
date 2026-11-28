@@ -35,6 +35,8 @@ export async function renderReservationPdf(kind:'confirmation'|'invoice',booking
   if(issuer.paymentInstructions){section('결제 안내 / Payment instructions');paragraph(issuer.paymentInstructions)}
   paragraph('본 문서는 예약 금액 청구서이며 결제 완료 증빙 또는 세금계산서가 아닙니다.',9,gray);paragraph('결제 조건은 담당자에게 안내받은 내용을 확인해 주세요.',9,gray);
  }else{
+  if(s.bookingAnswers?.travelers?.length){section('여행자 / Travelers');for(let i=0;i<s.bookingAnswers.travelers.length;i++){const guest=s.bookingAnswers.travelers[i],name=[guest.nameEn,guest.nameZh].filter(Boolean).join(' / ');if(name)field(String(i+1),name)}}
+  if(s.bookingAnswers?.contact){section('현장 연락 담당자 / Service contact');field('이름 / Name',s.bookingAnswers.contact.name);field('전화 / Phone',s.bookingAnswers.contact.phone);if(s.bookingAnswers.contact.email)field('이메일 / Email',s.bookingAnswers.contact.email)}
   if(s.product.description){section('상품 안내 / Tour details');paragraph(s.product.description)}
   if(s.product.content?.richHtml){section('상세 일정 / Detailed itinerary');paragraph(richPlainText(s.product.content.richHtml));if(richImages(s.product.content.richHtml).length)paragraph('본문 이미지 일정은 파트너 포털의 상품 상세에서 함께 확인해 주세요.',9,gray)}
   if(s.product.content?.itinerary?.length){section('여행 일정 / Itinerary');for(const stop of s.product.content.itinerary){paragraph([stop.time,stop.title].filter(Boolean).join(' - '),11);paragraph(stop.description)}}

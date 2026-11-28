@@ -60,3 +60,7 @@ Sites 플랫폼의 사용자 ID를 인증 주체로 사용한다. POST는 같은
 ## 상품 운영 시각·본문
 
 가용성은 운영 timezone과 bookingCutoffAt을 포함하며 마감된 날짜/시간대의 available은 false다. 견적은 현지 규칙·마감 instant·정책을 보존하고 expiresAt을 제한한다. 예약 저장은 실제 DB 시각과 재고·계정·판매 revision을 같은 SQL에서 확인한다. 상품 content/rules는 서버에서 정규화하고 운영 시간대/마감은 catalog.write+inventory.write, 정률 정책은 catalog.write+pricing.write가 필요하다. 본문 HTML은 안전한 서식·이미지 참조로 정리하며 번역 필드에 원본 HTML/이미지 URL을 편집 가능한 값으로 넣지 않는다.
+
+## 여행자·예약 입력
+
+상품/옵션 bookingRequirements와 CSV bookingRequirementsJson은 명시적 24개 여행자·10개 주문 필드, REQUIRED/OPTIONAL/NOT_COLLECTED, NONE/AT_LEAST_ONE/EACH, 현장 연락처·지점 ID를 검증한다. quote는 설정만 반환한다. bookings POST의 bookingAnswers는 원견적의 설정·인원으로 검증하고 값까지 fingerprint에 포함한다. 실패 응답 issues는 scope/index/field/code만 제공하며 개인값을 포함하지 않는다. 전체 답변은 기존 예약 범위에서만 조회하고 금융/상담 응답에서 제외한다. 재전송은 원예약 설정을 사용한다.

@@ -2,6 +2,7 @@ import {translateText,isLocale} from './i18n-data';
 import {staffAccess,permits,canUseAdmin,authorizationFor,type StaffAccess} from './staff-access';
 import {authorizeStaffAction} from './staff-authorization';
 import {assertBookingWindow} from './product-rules';
+import {normalizeBookingAnswers,validateAnswerSelection,IntakeValidationError} from './booking-requirements';
 import {actionPermissions,calendarFields,type Permission} from './permissions';
 import {isPlatformAdmin} from './access';
 import {env} from 'cloudflare:workers';
@@ -112,13 +113,13 @@ export async function api(request:Request,action:string){
    const context=await requirePartner(user,can('bookings.create'));
    const details=contact(input),quoteId=clean(input.quoteId,80),key=clean(request.headers.get('idempotency-key'),100);
    if(!key||!quoteId)throw new AppError('견적과 중복 방지 키가 필요합니다.');
-   const fp=await digest({quoteId,...details});
    const old:any=await db().prepare('SELECT * FROM bookings WHERE owner_id=? AND (idempotency_key=? OR quote_id=?) LIMIT 1').bind(user.userId,key,quoteId).first();
-   if(old){if(old.fingerprint!==fp)throw new AppError('이미 접수된 요청과 내용이 다릅니다. 예약 내역을 확인해 주세요.',409);return Response.json({booking:booking(old),replayed:true},{headers:noStore});}
+   if(old){const snap=JSON.parse(old.snapshot),answers=validateAnswerSelection(normalizeBookingAnswers(input.bookingAnswers,snap.bookingRequirements,old.travelers,old.service_date),snap),fp=await digest({quoteId,...details,...(answers?{bookingAnswers:answers}:{})});if(old.fingerprint!==fp)throw new AppError('이미 접수된 요청과 내용이 다릅니다. 예약 내역을 확인해 주세요.',409);return Response.json({booking:booking(old),replayed:true},{headers:noStore});}
    const q:any=await db().prepare('SELECT * FROM quotes WHERE id=? AND owner_id=?').bind(quoteId,user.userId).first();
    if(!q)throw new AppError('견적을 찾을 수 없습니다.',404);if((q.agency_id??null)!==(context.agency?.id??null)||(q.agent_account_id??null)!==(context.account?.id??null))throw new AppError('파트너 계정이 변경되었습니다. 견적을 다시 계산해 주세요.',409);if(q.expires_at<=Date.now())throw new AppError('견적이 만료되었습니다. 다시 계산해 주세요.',409);
    const snap=JSON.parse(q.snapshot),p=(await listProducts()).find(x=>x.id===q.product_id);
    if(!p||p.revision!==snap.product.revision||snap.commerceRevision!==await revision())throw new AppError('상품 조건이 변경되었습니다. 다시 확인해 주세요.',409);
+   const answers=validateAnswerSelection(normalizeBookingAnswers(input.bookingAnswers,snap.bookingRequirements,snap.travelers,snap.serviceDate),snap),fp=await digest({quoteId,...details,...(answers?{bookingAnswers:answers}:{})});if(answers)snap.bookingAnswers=answers;
    const window=assertBookingWindow({...p,bookingRules:snap.bookingRules??p.bookingRules},snap.serviceDate,snap.selection?.start??'24:00');
    const id=crypto.randomUUID(),ref='JT-'+new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(Date.now()).replaceAll('-','')+'-'+id.slice(0,6).toUpperCase();
    const guard=snap.selection?sellingBookingGuard(snap):{sql:`EXISTS(SELECT 1 FROM product_calendar c WHERE c.product_id=? AND c.date=? AND c.blackout=0 AND c.capacity-COALESCE((SELECT SUM(CAST(json_extract(b.snapshot,'$.quantity') AS INTEGER)) FROM bookings b WHERE b.product_id=c.product_id AND b.service_date=c.date AND b.status IN ('REQUESTED','CONFIRMED')),0)>=?)`,args:[p.id,snap.serviceDate,snap.quantity]};
@@ -165,5 +166,5 @@ export async function api(request:Request,action:string){
    const language=isLocale(String(input.locale))?input.locale:'ko';if(mode==='basic')answer=translateText(answer,language);notice=translateText(notice,language);return Response.json({answer,mode,notice,sources:['상품 카탈로그','예약/변경 안내','본인 계정 예약'],canHandoff:true},{headers:noStore});
   }
   throw new AppError('요청을 찾을 수 없습니다.',404);
- }catch(error){const e=error instanceof AppError?error:new AppError('요청 처리에 실패했습니다. 잠시 후 다시 시도해 주세요.',500);return Response.json({error:e.message},{status:e.status,headers:noStore});}
+ }catch(error){const e=error instanceof AppError?error:new AppError('요청 처리에 실패했습니다. 잠시 후 다시 시도해 주세요.',500);return Response.json({error:e.message,...(e instanceof IntakeValidationError?{issues:e.issues}:{})},{status:e.status,headers:noStore});}
 }

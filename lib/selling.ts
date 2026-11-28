@@ -4,6 +4,7 @@ import type {Product} from './catalog';
 import type {SellingModel,SaleOption,StockPool,TimeSlot,TourPackage} from './selling-types';
 import {AppError,clean} from './booking-logic';
 import {assertBookingWindow,bookingWindow,normalizeBookingRules} from './product-rules';
+import {normalizeBookingRequirements,effectiveBookingRequirements} from './booking-requirements';
 import {commit,dateValue,dates,findProduct,major,minor,revision,today,applyPricing} from './commerce';
 const db=()=>{if(!env.DB)throw new AppError('데이터베이스 연결이 필요합니다.',503);return env.DB};
 const active="b.status IN ('REQUESTED','CONFIRMED')";
@@ -39,7 +40,7 @@ export function normalizeModel(v:any,currency:string):SellingModel{
   const minPax=int(o.minPax,1,100,'최소 인원'),maxPax=int(o.maxPax,1,100,'최대 인원'),minAdults=int(o.minAdults,0,100,'최소 성인');
   const childMinAge=int(o.childMinAge,1,17,'아동 최소 나이'),childMaxAge=int(o.childMaxAge,1,17,'아동 최대 나이');
   if(minPax>maxPax||minAdults>maxPax||childMinAge>childMaxAge)throw new AppError('인원·나이 범위를 확인해 주세요.');
-  return {id:id(o.id),name:name(o.name,'옵션'),description:clean(o.description,1000),enabled:!!o.enabled,poolId:pool.id,slotIds,pricingMode:o.pricingMode,adultPrice:rate(o.adultPrice??0),childAllowed,childPrice:childAllowed?rate(o.childPrice??0):null,infantAllowed,infantPrice:infantAllowed?rate(o.infantPrice??0):null,unitPrice:rate(o.unitPrice??0),unitsPerBooking:int(o.unitsPerBooking,1,100,'예약 수량당 재고 차감량'),minAdults,minPax,maxPax,childMinAge,childMaxAge,language:clean(o.language,100),pickup:clean(o.pickup,500),...(o.bookingRules?{bookingRules:normalizeBookingRules(o.bookingRules)}:{})};
+  return {id:id(o.id),name:name(o.name,'옵션'),description:clean(o.description,1000),enabled:!!o.enabled,poolId:pool.id,slotIds,pricingMode:o.pricingMode,adultPrice:rate(o.adultPrice??0),childAllowed,childPrice:childAllowed?rate(o.childPrice??0):null,infantAllowed,infantPrice:infantAllowed?rate(o.infantPrice??0):null,unitPrice:rate(o.unitPrice??0),unitsPerBooking:int(o.unitsPerBooking,1,100,'예약 수량당 재고 차감량'),minAdults,minPax,maxPax,childMinAge,childMaxAge,language:clean(o.language,100),pickup:clean(o.pickup,500),...(o.bookingRules?{bookingRules:normalizeBookingRules(o.bookingRules)}:{}),...(o.bookingRequirements?{bookingRequirements:normalizeBookingRequirements(o.bookingRequirements)}:{})};
  })}));unique(packages.map(p=>p.id),'패키지');const opts=optionEntries({enabled:v.enabled,packages,pools});unique(opts.map(x=>x.option.id),'옵션');if(opts.length>100)throw new AppError('상품당 옵션은 최대 100개입니다.');
  if(v.enabled&&!packages.some(p=>p.options.length))throw new AppError('패키지와 옵션을 하나 이상 등록해 주세요.');
  return {enabled:v.enabled,packages,pools};
@@ -142,7 +143,7 @@ export async function quoteSelling(input:any,product:Product,rev:number){
  const breakdown=lines.map(x=>({...x,total:major(minor(x.unitPrice,currency)*x.count,currency)})),grossMinor=lines.reduce((sum,x)=>sum+minor(x.unitPrice,currency)*x.count,0),priced=await applyPricing(product,date,grossMinor,rev,undefined,breakdown);
  const interval=timeInterval(pool,slot!);
  const {sellingModel:config,...productSnapshot}=product;
- return {product:productSnapshot,serviceDate:date,quantity,travelers,luggage:0,timezone:window.timezone,bookingCutoffAt:window.cutoffAt,bookingRules:window.bookingRules,commerceRevision:rev,...priced,selection:{packageId:pkg.id,packageName:pkg.name,optionId:option.id,optionName:option.name,slotId:slot!.id,slotName:slot!.name,start:slot!.start,end:slot!.end,adults,children,infants,quantity,pricingMode:option.pricingMode,language:option.language,pickup:option.pickup,childMinAge:option.childMinAge,childMaxAge:option.childMaxAge},stock:{poolId:pool.id,poolName:pool.name,scope:pool.scope,unit:pool.unit,unitLabel:pool.unitLabel,quantity:stockQuantity,startMinute:interval.start,endMinute:interval.end,optionId:option.id,slotId:slot!.id},availability:{remaining:day.remaining,unit:pool.unit,unitLabel:pool.unitLabel}};
+ return {product:productSnapshot,serviceDate:date,quantity,travelers,luggage:0,timezone:window.timezone,bookingCutoffAt:window.cutoffAt,bookingRules:window.bookingRules,bookingRequirements:effectiveBookingRequirements(product,option),commerceRevision:rev,...priced,selection:{packageId:pkg.id,packageName:pkg.name,optionId:option.id,optionName:option.name,slotId:slot!.id,slotName:slot!.name,start:slot!.start,end:slot!.end,adults,children,infants,quantity,pricingMode:option.pricingMode,language:option.language,pickup:option.pickup,childMinAge:option.childMinAge,childMaxAge:option.childMaxAge},stock:{poolId:pool.id,poolName:pool.name,scope:pool.scope,unit:pool.unit,unitLabel:pool.unitLabel,quantity:stockQuantity,startMinute:interval.start,endMinute:interval.end,optionId:option.id,slotId:slot!.id},availability:{remaining:day.remaining,unit:pool.unit,unitLabel:pool.unitLabel}};
 }
 
 // Guard evaluated by SQLite in the same transaction as booking + allocation insertion.

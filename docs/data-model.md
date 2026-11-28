@@ -41,7 +41,7 @@ erDiagram
 | partner_accounts | MASTER/SUB·플랫폼 사용자 ID·이메일·고유 계정 코드·활성 상태·초대 해시/기한. 업체/slot 고유 |
 | partner_events | 가입·승인·중지 이력 |
 | quotes | 소유자·업체/계정·상품/가격 스냅샷·10분 기한 |
-| bookings | 예약번호·소유자·업체/계정·원래 견적·금액·상태 버전·연락처·선택 스냅샷. owner/요청 키 및 quote 고유 |
+| bookings | 예약번호·소유자·업체/계정·원래 견적·금액·상태 버전·연락처·선택/입력 스키마/답변 스냅샷. owner/요청 키 및 quote 고유 |
 | booking_status_events | 예약/버전·예약/요청 키 고유. 상태 변경과 같은 batch |
 | booking_documents | 예약당 작업 1개·확정 버전·문서 ID·발행사/예약 스냅샷·R2 키·SHA256·생성 lease |
 | booking_emails | 문서 발송 요청·수신자·본문·작업 lease·SENT/FAILED/UNKNOWN. 예약/요청 키 및 순번 고유 |
@@ -51,7 +51,7 @@ erDiagram
 | products | 정규화한 상품 콘텐츠 JSON·수정 버전 |
 | product_media | R2 미디어·형식·설명·순서·공개 상태 |
 | product_calendar | 기본 상품의 일자 요금·총 재고·Black-out |
-| selling_models | 상품별 패키지·옵션·재고 그룹·시간대·옵션별 예약 규칙 JSON |
+| selling_models | 상품별 패키지·옵션·재고 그룹·시간대·옵션별 예약 규칙·입력 스키마 JSON |
 | pool_calendar | 공유 그룹의 일자 총량·Black-out |
 | option_calendar | 옵션/날짜/시간별 요금·판매 한도·Black-out |
 | stock_allocations | 예약 당시 그룹·차감량·시간 구간. 취소 후에도 기록 유지 |
