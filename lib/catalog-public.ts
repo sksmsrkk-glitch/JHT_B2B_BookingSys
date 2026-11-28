@@ -1,0 +1,18 @@
+import type {Media,Product} from './catalog';
+
+// List cards intentionally exclude body HTML, full galleries, operational schemas and source mappings.
+export type ProductCard=Pick<Product,'id'|'title'|'subtitle'|'region'|'category'|'unit'|'price'|'duration'|'tone'|'tag'|'currency'|'demo'|'hasDailyPrice'> & {
+ startingPrice:number|null;sellingEnabled:boolean;cover?:Media;searchText:string;
+};
+export function productCard(p:Product):ProductCard{
+ const enabled=!!p.sellingModel?.enabled,prices=enabled?p.sellingModel!.packages.filter(x=>x.enabled).flatMap(x=>x.options.filter(o=>o.enabled).map(o=>o.pricingMode==='PAX'?o.adultPrice:o.unitPrice)):[];
+ return {id:p.id,title:p.title,subtitle:p.subtitle,region:p.region,category:p.category,unit:p.unit,price:p.price,duration:p.duration,tone:p.tone,tag:p.tag,currency:p.currency,demo:p.demo,hasDailyPrice:p.hasDailyPrice,startingPrice:enabled?(prices.length?Math.min(...prices):null):p.price,sellingEnabled:enabled,cover:p.media?.find(m=>m.kind==='image'),searchText:[p.content?.country,p.content?.city,...(p.content?.pois.map(x=>x.name)??[])].filter(Boolean).join(' ')};
+}
+export function publicProduct(p:Product):Product{
+ // Source IDs/raw supplier mappings stay in the operator's migration workspace.
+ const {source,...product}=p;return product;
+}
+export function publicCalendar(data:any){
+ const fields=['date','slotId','slotName','start','end','price','adultPrice','childPrice','infantPrice','unitPrice','remaining','configured','poolConfigured','blackout','poolBlackout','bookingCutoffAt','available'];
+ return {productId:data.product?.id??data.productId,currency:data.currency,unit:data.product?.unit??data.unit,timezone:data.product?.timezone??data.timezone??'Asia/Seoul',revision:data.revision,days:data.days.map((day:any)=>Object.fromEntries(fields.filter(k=>Object.hasOwn(day,k)).map(k=>[k,day[k]])))};
+}

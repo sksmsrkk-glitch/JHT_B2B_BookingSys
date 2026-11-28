@@ -7,8 +7,9 @@ Sites 플랫폼의 사용자 ID를 인증 주체로 사용한다. POST는 같은
 | /api/session | GET | 본인 로그인·직원 권한·파트너 범위만 반환하는 경량 세션 조회 |
 | /api/admin/staff | GET/POST | staff.manage. 역할·초대·재발급·역할/상태 변경·이력. 실행자 권한 내 위임 |
 | /api/staff/invitations/accept | POST | 유효 토큰·이메일·활성 역할 확인 후 stable subject 연결 |
-| /api/bootstrap | GET | 공개 카탈로그·본인 로그인/파트너 상태·locale=ko/en/zh-CN/ja/id/es |
-| /api/availability | GET | 공개 상품의 일자/시간대 판매 가능 조건. 운영 메모 제외 |
+| /api/bootstrap | GET | 공개 카탈로그·본인 로그인/파트너 상태·locale=ko/en/zh-CN/ja/id/es. catalogView=cards는 본문/설정 없는 요약 목록 |
+| /api/products/detail | GET | 공개 상태의 productId 한 건·locale별 전체 상세. 초안/보관은 404 |
+| /api/availability | GET | 공개 상품의 일자/시간대 판매 가능 조건. view=calendar는 본문/판매 모델/운영 필드를 제외한 폴링 응답 |
 | /api/media/:id | GET | 공개 상품 미디어·형식·범위 요청 검사 |
 | /api/partner/account | GET | 본인 업체·역할·활성 상태 |
 | /api/partner/apply | POST | 로그인한 최초 업체 신청·반려 후 재신청 |

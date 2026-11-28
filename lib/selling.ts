@@ -57,7 +57,7 @@ const timeInterval=(pool:StockPool,slot:TimeSlot)=>pool.scope==='DAY'?{start:0,e
 function windowFor(product:Product,date:string,start:string){try{return bookingWindow(product,date,start)}catch{return null}}
 export async function sellingCalendar(productId:string,from:string,to:string,optionId?:string,slotId?:string,poolId?:string,admin=true){
  const ds=dates(from,to);if(ds.length>62)throw new AppError('조회 기간은 최대 62일입니다.');
- const product=await findProduct(productId,admin),model=await sellingModel(productId,admin),currency=product.currency??'KRW';
+ const product=await findProduct(productId,admin),model=product.sellingModel??await sellingModel(productId,admin),currency=product.currency??'KRW';
  const selected=optionId?choose(model,optionId,slotId,admin):undefined;
  const pool=poolId?model.pools.find(p=>p.id===poolId):selected?.pool;
  if(poolId&&!pool)throw new AppError('재고 그룹을 찾을 수 없습니다.',404);

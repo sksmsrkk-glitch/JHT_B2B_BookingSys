@@ -47,7 +47,7 @@
     {
       "id": "G-PERFORMANCE",
       "requirement": "Measure payload and cold/warm p50/p95 for catalog/detail/availability/quote/booking/list/PDF using a representative 153-product synthetic profile and larger growth profile; test safe local concurrency and define budgets. Original production only ordinary single-user observation, no load tests.",
-      "state": "not measured; no source performance-equivalence claim"
+      "state": "partial v0.15: isolated local 153 synthetic products / 13770 calendar rows; payload, warm read p50/p95 and concurrency 5 measured. Real source distribution, cold start, growth, quote/booking/PDF load remain unverified; see docs/performance.md."
     },
     {
       "id": "G-RECOVERY",

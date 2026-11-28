@@ -2,7 +2,7 @@ import {authorizedBatch,authorizedRun,type AuthorizationGuard} from './authoriza
 import {env} from 'cloudflare:workers';
 import {catalog,type Product} from './catalog';
 import {AppError,clean,selection} from './booking-logic';
-import {sellingModel,publicModel,quoteSelling,normalizeModel} from './selling';
+import {publicModel,quoteSelling,normalizeModel} from './selling';
 import {productTimezone,normalizeBookingRules,assertBookingWindow,bookingWindow} from './product-rules';
 import {normalizeProductContent} from './product-content';
 import {normalizeBookingRequirements,effectiveBookingRequirements} from './booking-requirements';
@@ -30,8 +30,9 @@ export async function findProduct(id:string,admin=false):Promise<Product>{
  const base=catalog.find(p=>p.id===id);
  const p:Product|undefined=stored?{...JSON.parse(stored.document),revision:stored.revision}:base?{...base,currency:'KRW',status:'PUBLISHED',demo:true}:undefined;
  if(!p||(!admin&&p.status!=='PUBLISHED'))throw new AppError('상품을 찾을 수 없습니다.',404);
- const media=await db().prepare('SELECT id,kind,name,alt,sort FROM product_media WHERE product_id=? AND deleted=0 ORDER BY sort,created_at LIMIT 20').bind(id).all<any>();
- return {...p,sellingModel:await sellingModel(id,admin),media:media.results.map(m=>({id:m.id,url:'/api/media/'+m.id,kind:m.kind,name:m.name,alt:m.alt,sort:m.sort}))};
+ const hasDailyPrice=!!await db().prepare('SELECT 1 FROM product_calendar WHERE product_id=? AND price IS NOT NULL LIMIT 1').bind(id).first();
+ const [media,model]=await Promise.all([db().prepare('SELECT id,kind,name,alt,sort FROM product_media WHERE product_id=? AND deleted=0 ORDER BY sort,created_at LIMIT 20').bind(id).all<any>(),db().prepare('SELECT document FROM selling_models WHERE product_id=?').bind(id).first<any>()]);
+ return {...p,hasDailyPrice,...(model?{sellingModel:admin?JSON.parse(model.document):publicModel(JSON.parse(model.document))}:{}),media:media.results.map(m=>({id:m.id,url:'/api/media/'+m.id,kind:m.kind,name:m.name,alt:m.alt,sort:m.sort}))};
 }
 export function dates(from:unknown,to:unknown,weekdays?:unknown){const a=dateValue(from),b=dateValue(to),days=(Date.parse(b)-Date.parse(a))/86400000;if(days<0||days>365)throw new AppError('일괄 적용 기간은 최대 366일입니다.');const w=Array.isArray(weekdays)?weekdays:[0,1,2,3,4,5,6];if(!w.length||w.some(x=>!Number.isInteger(x)||x<0||x>6))throw new AppError('적용할 요일을 선택해 주세요.');return Array.from({length:days+1},(_,i)=>new Date(Date.parse(a)+i*86400000).toISOString().slice(0,10)).filter(d=>w.includes(new Date(d).getUTCDay()));}
 const usedSql="COALESCE((SELECT SUM(CAST(json_extract(b.snapshot,'$.quantity') AS INTEGER)) FROM bookings b WHERE b.product_id=c.product_id AND b.service_date=c.date AND b.status IN ('REQUESTED','CONFIRMED')),0)";
