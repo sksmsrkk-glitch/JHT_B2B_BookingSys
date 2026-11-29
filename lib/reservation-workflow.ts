@@ -1,3 +1,5 @@
+import {fulfillmentSummary} from './fulfillment-types';
+import {fulfillmentJoin,fulfillmentColumns,unfulfilledSql} from './fulfillment-sql';
 import {flushBookingFinancialNotes} from './financial-notes';
 import {refreshOrderDocumentsForBooking} from './order-documents';
 import {voidDispatch} from './dispatch';
@@ -10,13 +12,13 @@ import {documentsForBooking,enqueueDocuments,ensureDocuments,issuerSettings,void
 import {emailOverview} from './reservation-mail';
 const db=()=>{if(!env.DB)throw new AppError('데이터베이스 연결을 확인해 주세요.',503);return env.DB};
 export function serializeBooking(row:any){
- const {owner_id,idempotency_key,fingerprint,quote_id,...safe}=row;
- return {...safe,snapshot:JSON.parse(row.snapshot),createdAt:row.created_at,serviceDate:row.service_date,productTitle:row.product_title,contactName:row.contact_name,contactEmail:row.contact_email,partnerReference:row.partner_reference,statusVersion:row.status_version??0,statusUpdatedAt:row.status_updated_at||row.created_at,statusReason:row.status_reason??''};
+ const {owner_id,idempotency_key,fingerprint,quote_id,fulfillment_state,fulfillment_revision,fulfillment_booking_version,fulfillment_occurred_at,...safe}=row;
+ return {...safe,fulfillment:fulfillmentSummary(row),snapshot:JSON.parse(row.snapshot),createdAt:row.created_at,serviceDate:row.service_date,productTitle:row.product_title,contactName:row.contact_name,contactEmail:row.contact_email,partnerReference:row.partner_reference,statusVersion:row.status_version??0,statusUpdatedAt:row.status_updated_at||row.created_at,statusReason:row.status_reason??''};
 }
 export async function reservationDetail(id:string,user:{userId:string;email:string},admin:boolean){
  const scope=await bookingScope(user,admin);
  const [rows,events]=await db().batch<any>([
-  db().prepare('SELECT b.* FROM bookings b WHERE b.id=? AND '+scope.sql).bind(id,...scope.args),
+  db().prepare('SELECT b.*,'+fulfillmentColumns+' FROM bookings b'+fulfillmentJoin+' WHERE b.id=? AND '+scope.sql).bind(id,...scope.args),
   db().prepare('SELECT e.* FROM booking_status_events e JOIN bookings b ON b.id=e.booking_id WHERE b.id=? AND '+scope.sql+' ORDER BY e.version').bind(id,...scope.args)
  ]);
  const row=rows.results[0];
@@ -38,6 +40,7 @@ export async function changeReservationStatus(input:any,actor:string,authorizati
  if(!cancellationReview&&await db().prepare("SELECT id FROM cancellation_requests WHERE booking_id=? AND status IN ('PENDING','AWAITING_CONSENT','CONSENTED')").bind(id).first())throw new AppError('대기 중인 취소 요청을 먼저 처리해 주세요.',409);
  const requestGuard=cancellationReview?{sql:"EXISTS(SELECT 1 FROM cancellation_requests r WHERE r.id=? AND r.booking_id=bookings.id AND r.status='CONSENTED' AND r.revision=? AND r.base_version=bookings.status_version AND r.fee=?)",args:[cancellationReview.id,cancellationReview.revision,cancellationReview.fee]}:{sql:"NOT EXISTS(SELECT 1 FROM cancellation_requests r WHERE r.booking_id=bookings.id AND r.status IN ('PENDING','AWAITING_CONSENT','CONSENTED'))",args:[]};
  requestGuard.sql+=" AND NOT EXISTS(SELECT 1 FROM change_requests cr WHERE cr.booking_id=bookings.id AND cr.status IN ('PENDING','AWAITING_CONSENT','CONSENTED'))";
+ requestGuard.sql+=' AND '+unfulfilledSql('bookings.id');
  const eventId=crypto.randomUUID(),now=Date.now();
  // Event insertion and state change share one D1 transaction. A competing request
  // cannot change the same version; stock queries count only active booking states.

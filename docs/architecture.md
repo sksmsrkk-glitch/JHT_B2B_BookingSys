@@ -1,4 +1,4 @@
-# 시스템 아키텍처 · v0.34
+# 시스템 아키텍처 · v0.35
 
 2026-11-29 KST. 이 문서는 저장소의 현재 구현을 설명한다. BookingMeta의 원본 소스나 데이터베이스를 복제한 시스템이 아니라, 관찰한 업무 흐름을 바탕으로 새로 작성한 독립 구현이다.
 
@@ -6,6 +6,10 @@
 
 ```mermaid
 flowchart LR
+  PUBLIC --> LOCALE[6개 언어 UI · 언어별 달력 · ISO 날짜]
+  LINES --> OUTCOME[이용 완료/No Show · 별도 개정/이력]
+  OUTCOME --> LOCK[종료 결과가 있는 예약의 취소/변경 원자 차단]
+  OUTCOME --> PUBLICOUTCOME[업체/본인 범위의 공개 안내 · 내부 근거 분리]
   PUBLIC --> CART[주문함 · 최대 20항목]
   CART --> CSAVE[개인별 서버 초안 · CAS · 30일]
   CSAVE --> OQUOTE[항목별 최신 견적 · 원본 보존]

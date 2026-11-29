@@ -1,0 +1,17 @@
+// Annual government notices reviewed 2026-11-29. These dates override rule estimates.
+export const holidaySources={
+ KR:{2026:['https://m.korea.kr/briefing/pressReleaseView.do?newsId=156768474','https://astro.kasi.re.kr/kor/life/post/calendarData?year=2026'],2027:['https://m.korea.kr/briefing/pressReleaseView.do?newsId=156768474']},
+ US:{2026:['https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/'],2027:['https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/']},
+ CN:{2026:['https://www.gov.cn/zhengce/zhengceku/202511/content_7047091.htm'],2027:['https://www.gov.cn/zhengce/content/202611/content_7085101.htm']},
+ JP:{2026:['https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html'],2027:['https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html']},
+ ID:{2026:['https://kemenkopmk.go.id/node/5862'],2027:['https://kemenkopmk.go.id/pemerintah-tetapkan-18-hari-libur-nasional-dan-8-cuti-bersama-tahun-2027']},
+ ES:{2026:['https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-21667'],2027:['https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-21254']}
+};
+export const chinaAnnual={
+ 2026:{ranges:[['01-01','01-03','New Year’s Day'],['02-15','02-23','Spring Festival'],['04-04','04-06','Qingming Festival'],['05-01','05-05','Labour Day'],['06-19','06-21','Dragon Boat Festival'],['09-25','09-27','Mid-Autumn Festival'],['10-01','10-07','National Day']],working:['01-04','02-14','02-28','05-09','09-20','10-10']},
+ 2027:{ranges:[['01-01','01-03','New Year’s Day'],['02-05','02-13','Spring Festival'],['04-03','04-05','Qingming Festival'],['05-01','05-05','Labour Day'],['06-09','06-09','Dragon Boat Festival'],['09-15','09-15','Mid-Autumn Festival'],['10-01','10-07','National Day']],working:['01-31','02-14','05-08','09-26','10-09']}
+};
+export const indonesiaAnnual={
+ 2026:{public:[['01-01','New Year’s Day'],['01-16','Laylat al-Miʿraj'],['02-17','Chinese New Year'],['03-19','Nyepi'],['03-21','End of Ramadan (Eid al-Fitr)'],['03-22','End of Ramadan (Eid al-Fitr)'],['04-03','Good Friday'],['04-05','Easter Sunday'],['05-01','Labour Day'],['05-14','Ascension Day'],['05-27','Feast of the Sacrifice (Eid al-Adha)'],['05-31','Vesak Day'],['06-01','Pancasila Day'],['06-16','Islamic New Year'],['08-17','Independence Day'],['08-25','Birthday of Muhammad (Mawlid)'],['12-25','Christmas Day']],collective:[['02-16','Chinese New Year'],['03-18','Nyepi'],['03-20','End of Ramadan (Eid al-Fitr)'],['03-23','End of Ramadan (Eid al-Fitr)'],['03-24','End of Ramadan (Eid al-Fitr)'],['05-15','Ascension Day'],['05-28','Feast of the Sacrifice (Eid al-Adha)'],['12-24','Christmas Day']]},
+ 2027:{public:[['01-01','New Year’s Day'],['01-05','Laylat al-Miʿraj'],['02-06','Chinese New Year'],['03-08','Nyepi'],['03-10','End of Ramadan (Eid al-Fitr)'],['03-11','End of Ramadan (Eid al-Fitr)'],['03-26','Good Friday'],['03-28','Easter Sunday'],['05-01','Labour Day'],['05-06','Ascension Day'],['05-17','Feast of the Sacrifice (Eid al-Adha)'],['05-20','Vesak Day'],['06-01','Pancasila Day'],['06-06','Islamic New Year'],['08-15','Birthday of Muhammad (Mawlid)'],['08-17','Independence Day'],['12-25','Christmas Day'],['12-26','Laylat al-Miʿraj']],collective:[['02-05','Chinese New Year'],['03-09','End of Ramadan (Eid al-Fitr)'],['03-12','End of Ramadan (Eid al-Fitr)'],['03-15','End of Ramadan (Eid al-Fitr)'],['03-25','Good Friday'],['05-18','Feast of the Sacrifice (Eid al-Adha)'],['05-19','Vesak Day'],['12-24','Christmas Day']]}
+};

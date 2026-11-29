@@ -1,8 +1,23 @@
+import {extraLocaleRows} from './i18n-extra';
 export const locales=[{id:'ko',name:'한국어'},{id:'en',name:'English'},{id:'zh-CN',name:'中文'},{id:'ja',name:'日本語'},{id:'id',name:'Bahasa Indonesia'},{id:'es',name:'Español'}] as const;
 export type Locale=typeof locales[number]['id'];
 export const isLocale=(v:string):v is Locale=>locales.some(l=>l.id===v);
 // Columns: Korean source, English, Simplified Chinese, Japanese, Indonesian, Spanish.
 const rows=String.raw`
+이용 결과 미기록|Service outcome unrecorded|尚未记录服务结果|利用結果未記録|Hasil layanan belum dicatat|Resultado del servicio sin registrar
+서비스 이용 완료|Service completed|服务已完成|サービス利用完了|Layanan selesai|Servicio completado
+No Show · 미이용|No show · service not used|未到场·未使用服务|ノーショー・未利用|Tidak hadir · layanan tidak digunakan|No presentado · servicio no utilizado
+서비스 이용 결과|Service outcome|服务结果|サービス利用結果|Hasil layanan|Resultado del servicio
+이용 기록 재검토|Service record needs review|服务记录待复核|利用記録の再確認が必要|Catatan layanan perlu ditinjau|El registro del servicio requiere revisión
+이용 결과 새로고침|Refresh service outcome|刷新服务结果|利用結果を更新|Muat ulang hasil layanan|Actualizar resultado del servicio
+이용 결과는 예약 상태와 함께 표시됩니다. 청구·수납·재고는 이용 기록으로 변경되지 않습니다.|The service outcome is shown with the booking status. Recording it does not change charges, payments or inventory.|服务结果与预订状态一同显示。记录结果不会更改费用、收款或库存。|利用結果は予約状態とともに表示されます。結果の記録によって請求・入金・在庫は変更されません。|Hasil layanan ditampilkan bersama status pemesanan. Pencatatan tidak mengubah tagihan, pembayaran, atau persediaan.|El resultado se muestra junto al estado de la reserva. Registrarlo no modifica cargos, pagos ni inventario.
+실제 이용 결과 시각|Actual service outcome time|实际服务结果时间|実際の利用結果日時|Waktu hasil layanan sebenarnya|Fecha y hora real del resultado
+이용 결과 변경 이력|Service outcome history|服务结果变更记录|利用結果の変更履歴|Riwayat hasil layanan|Historial de resultados del servicio
+이전 이용 이력 더 보기|Load earlier service history|查看更多服务记录|以前の利用履歴を表示|Muat riwayat layanan sebelumnya|Cargar historial anterior del servicio
+이용 결과를 불러오는 중입니다.|Loading service outcome.|正在加载服务结果。|利用結果を読み込み中です。|Memuat hasil layanan.|Cargando resultado del servicio.
+전체 이용 결과|All service outcomes|全部服务结果|すべての利用結果|Semua hasil layanan|Todos los resultados del servicio
+이용 결과 필터|Service outcome filter|服务结果筛选|利用結果フィルター|Filter hasil layanan|Filtro de resultados del servicio
+
 상품 분류|Product classification|商品分类|商品分類|Klasifikasi produk|Clasificación de productos
 전체 분류|All classifications|全部分类|すべての分類|Semua klasifikasi|Todas las categorías
 내부용|Internal|内部|内部用|Internal|Interno
@@ -635,5 +650,5 @@ Jeju · Tailor-made itinerary|Jeju · Tailor-made itinerary|济州 · 定制行�
 접수 결과 다시 확인|Check submission result again|重新确认提交结果|送信結果を再確認|Periksa kembali hasil pengiriman|Volver a comprobar el resultado del envío
 `;
 export const messages:Record<string,Record<string,string>>={};
-for(const row of rows.trim().split('\n').filter(row=>row.trim())){const v=row.split('|');if(v.length!==6)throw Error('Invalid language row: '+v[0]);const m=Object.fromEntries(['ko','en','zh-CN','ja','id','es'].map((l,i)=>[l,v[i]]));messages[v[0]]=m;messages[v[1]]=m;}
-export function translateText(source:string,locale:Locale){if(locale==='ko')return messages[source]?.ko??source;const normalized=source.trim().replace(/\s+/g,' ');return messages[source]?.[locale]??messages[normalized]?.[locale]??source;}
+for(const row of (rows+'\n'+extraLocaleRows).trim().split('\n').filter(row=>row.trim())){const v=row.split('|');if(v.length!==6)throw Error('Invalid language row: '+v[0]);const m=Object.fromEntries(['ko','en','zh-CN','ja','id','es'].map((l,i)=>[l,v[i]]));messages[v[0]]=m;messages[v[1]]=m;}
+export function translateText(source:string|null|undefined,locale:Locale){if(source===null||source===undefined)return '';if(locale==='ko')return messages[source]?.ko??source;const normalized=source.trim().replace(/\s+/g,' ');const direct=messages[source]?.[locale];if(direct!==undefined)return direct;const translated=messages[normalized]?.[locale];return translated===undefined?source:(source.match(/^\s*/)?.[0]??'')+translated+(source.match(/\s*$/)?.[0]??'');}

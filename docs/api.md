@@ -168,3 +168,9 @@ GET /api/admin/orders/finance?orderId=… 는 finance.read 전용 항목별 현�
 `GET /api/admin/statistics/travelers`: `statistics.read`(`bookings.read` 의존). `mode=choices`는 최소 상품/태그 선택지, 그 외 `anchor`, `view=WEEK|MONTH`, JSON `productIds`1~200개와 상태/분류 필터의 합계를 반환한다. GET만 조회, POST405. 현재 JT 버전의 보존 분류와 명시적 JO 관계로 집계하며 개인/재무 원문은 반환하지 않는다.
 
 `GET /api/admin/dispatch?mode=tag-choices`: 기존 `dispatch.read`. 통계와 공통인 `tagGroupId`, JSON `tagPath`0~6개, `tagCoverage=ANY|RECORDED|UNTAGGED|UNRECORDED`를 현황 조회에 사용할 수 있다. 현재 카탈로그 조회 권한이 없으면 선택지에 이미 예약에 보존된 내부 분류만 포함한다. 자세한 산식·한도·예외는 [통계 계약](traveler-statistics.md).
+
+## v0.35 이용 결과와 언어 날짜 입력
+
+`GET /api/bookings/fulfillment?bookingId=...`는 업체/본인 범위의 현재 결과와 공개 이력을 반환한다. `beforeRevision`으로 과거 이력을 조회한다. 내부 근거는 `operations.read` 권한에만 제공한다. `POST /api/admin/bookings/fulfillment`는 `bookings.fulfill`(기록), `bookings.fulfillment.correct`(정정/미기록 복귀)와 고정 로그인 주체·예약/이용 개정·멱등 키를 검증한다. 공개 경로 POST는 405다. 목록의 `fulfillment` 필터는 UNRECORDED/COMPLETED/NO_SHOW/REVIEW를 지원한다. [상세](booking-fulfillment.md).
+
+프론트 날짜 선택은 6개 언어로 표시하지만 API 요청은 기존 `YYYY-MM-DD`를 유지한다. UI 로케일이 예약의 운영 시간대·금액·고정 원문을 바꾸지 않는다.

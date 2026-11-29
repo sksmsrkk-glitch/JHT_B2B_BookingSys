@@ -1,3 +1,4 @@
+import DateInput from './date-input';
 'use client';
 import type {CheckoutProps} from './checkout-types';
 import {useI18n} from '@/components/i18n';
@@ -26,7 +27,7 @@ function LegacyCheckout({product:p,email,onClose,onSuccess,onAdd,initial,cartOnl
   <ProductDetails product={p}/>
   <div className="checkout-grid"><form onSubmit={submit}><h3><span>01</span>{t("여행 조건")}</h3>
    <div className="field-grid">
-    <label>{t("서비스 날짜")}<input type="date" value={date} onChange={e=>{setDate(e.target.value);invalidate()}} required/></label>
+    <div className="date-field">{t("서비스 날짜")}<DateInput aria-label={t("서비스 날짜")} value={date} onValueChange={dateValue=>{setDate(dateValue);invalidate()}} required/></div>
     <label>{t("여행자 수")}<input type="number" min="1" max="100" value={travelers} onChange={e=>{setTravelers(Number(e.target.value));invalidate()}} required/></label>
     {p.unit!=='PERSON'&&<label>{p.unit==='VEHICLE'?t("차량 수"):t("그룹 수")}<input type="number" min="1" max="20" value={quantity} onChange={e=>{setQuantity(Number(e.target.value));invalidate()}} required/></label>}
     {p.unit==='VEHICLE'&&<label>{t("수하물 수")}<input type="number" min="0" max="100" value={luggage} onChange={e=>{setLuggage(Number(e.target.value));invalidate()}}/></label>}

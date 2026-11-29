@@ -14,8 +14,8 @@
     "modules": 17,
     "statusCounts": {
       "unverified": 5,
-      "partial": 51,
-      "missing": 41,
+      "partial": 52,
+      "missing": 40,
       "implemented": 13
     },
     "percentClaim": null,
@@ -1156,12 +1156,22 @@
         "F139",
         "F082"
       ],
-      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceEvidence": "Read-only original To be served, Completed Service, More/No Show and Completed surfaces; official Help Center order-management article and quoted No Show search. Source writes not performed.",
       "sourceTransactionResultVerified": false,
-      "status": "missing",
-      "code": [],
-      "tests": [],
-      "notes": "현재 상태는 REQUESTED/CONFIRMED/REJECTED/CANCELLED뿐이다.",
+      "status": "partial",
+      "code": [
+        "lib/booking-fulfillment.ts",
+        "lib/fulfillment-types.ts",
+        "lib/fulfillment-sql.ts",
+        "components/booking-fulfillment.tsx",
+        "lib/booking-amendments.ts",
+        "lib/order-source.ts"
+      ],
+      "tests": [
+        "scripts/verify-fulfillment.mjs",
+        "scripts/verify-fulfillment-upgrade.mjs"
+      ],
+      "notes": "v0.35 independent service outcome/revision/audit, explicit record/correct permissions, frozen local time, public/internal split, scoped pagination and CAS/idempotency. Closed outcomes block cancel/amend atomically. Old quote/order review cannot be reused after outcome record/reset. No automatic charge, stock or PDF changes. Original write effects, reversal and money/stock behavior remain unverified; no full parity claim.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -2812,20 +2822,27 @@
         "lib/product-rules.ts",
         "lib/product-content.ts",
         "lib/rich-text.ts",
-        "lib/translation-fields.ts"
+        "lib/translation-fields.ts",
+        "components/date-input.tsx",
+        "lib/calendar-locale.ts",
+        "lib/holidays.ts",
+        "lib/holiday-data.json",
+        "lib/i18n-extra.ts"
       ],
       "tests": [
         "scripts/verify-i18n.mjs",
         "scripts/verify-commerce.mjs",
         "scripts/verify-product-rules.mjs",
         "scripts/verify-rich-content.mjs",
-        "scripts/verify-product-operations.mjs"
+        "scripts/verify-product-operations.mjs",
+        "scripts/verify-locale-calendar.mjs",
+        "scripts/verify-holidays.mjs"
       ],
-      "notes": "사용자 요청 6개 UI 언어, 9개 요금 통화와 KRW 정산. 원본 13개 언어/38개 통화 메뉴는 전체 번역·결제 지원 검증이 아니다. v0.13: 본문/이미지/번역과 현지 마감·DST/자정·정률 안내의 검증을 추가. 유효기간형 상품·모든 전역 설정 등 전체 수용 조건은 아직 미충족이므로 partial 유지.",
+      "notes": "사용자 요청 6개 UI 언어, 9개 요금 통화와 KRW 정산. 원본 13개 언어/38개 통화 메뉴는 전체 번역·결제 지원 검증이 아니다. v0.13: 본문/이미지/번역과 현지 마감·DST/자정·정률 안내의 검증을 추가. 유효기간형 상품·모든 전역 설정 등 전체 수용 조건은 아직 미충족이므로 partial 유지. v0.35: selected-locale month/weekdays/controls and shared frontend dates, locale URL persistence, explicit language-country holiday defaults/override, national/collective/adjusted-working distinctions, reviewed2026/27 government corrections and provisional2028–2030/no-data states. Dates remain ISO and do not mutate prices/inventory/blackout. Actual six-locale390px DOM/CSS/date propagation and scoped frontend/admin booking UAT; pixel capture unavailable due CDP timeout. Full source13-language/global-setting parity remains partial.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null,
-      "implementationVersion": "0.13.0"
+      "implementationVersion": "0.35.0"
     },
     {
       "id": "SYS-02",

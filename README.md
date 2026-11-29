@@ -1,6 +1,6 @@
 # JHT B2B Booking System
 
-정호여행사 파트너 포털 · **v0.34.0 · 2026-11-29 KST**
+정호여행사 파트너 포털 · **v0.35.0 · 2026-11-29 KST**
 
 [프론트](https://jungho-partner-desk.sksmsrkk.chatgpt.site) · [가입·계정](https://jungho-partner-desk.sksmsrkk.chatgpt.site/partner) · [정산·인보이스](https://jungho-partner-desk.sksmsrkk.chatgpt.site/settlements) · [어드민](https://jungho-partner-desk.sksmsrkk.chatgpt.site/admin) · [GitHub](https://github.com/sksmsrkk-glitch/JHT_B2B_BookingSys)
 
@@ -15,6 +15,18 @@
 - [BookingMeta 관찰과 구현 대응](docs/benchmark.md)
 - [CSV 이전 계약·13종 템플릿·현재 한계](docs/migration.md)
 - [98% 목표의 검증 기준과 구현 순서](docs/parity-plan.md) · [110개 기능 계약 원장](docs/bookingmeta-parity.json)
+
+## v0.35 프론트 언어·달력·JHT 로고와 서비스 이용 결과
+
+브라우저/Windows 언어와 독립적인 6개 언어 날짜 선택기를 상품·패키지·여행자 생년월일·예약 변경·정산 및 운영 날짜 입력에 연결했다. 월·요일·버튼·날짜 오류 안내를 선택 언어로 표시하고 API 날짜는 ISO 값으로 유지한다. 정산·예약 상세의 공유 문구와 만료 시각 형식을 보완하고 언어 변경 시 URL도 갱신한다. 언어별 기본 휴일 국가(KR/US/CN/JP/ID/ES)를 제공하고 주말·국가 공휴일을 빨간색, 중국 조정근무일을 파란색으로 표시한다. 2026/2027 정부 연간 자료와 보정값을 대조하고 2028–2030 잠정 자료 및 범위 밖 자료 없음 상태를 구분한다. [구현·검수 범위](docs/frontend-localization.md).
+
+이용 완료/No Show는 기존 예약 상태와 별도로 기록한다. 현재 예약 버전·이용 기록 개정·실제 현지 시각·권한·열린 요청을 원자 검증하고 공개 안내와 내부 근거를 분리한다. 정정·미기록 되돌림 이력을 보존하며 이용 기록만으로 청구·재고·PDF를 변경하지 않는다. 이용 기록 후 되돌렸어도 이전 변경 견적과 주문 전체 처리 검토는 재사용할 수 없다. 기존 직원에게 새 기록/정정 권한을 자동 부여하지 않는다. [운영 계약·권한·원본 미확인](docs/booking-fulfillment.md).
+
+공통 프론트·어드민 로고와 favicon은 사용자가 제공한 투명 PNG의 상단 JHT만 표시한다. 원본 금색 그라데이션·글자 형태를 유지하고 하단 구분선·JUNG HO TRAVEL 영역을 제외한다.
+
+새 격리 로컬 D1/R2에서 **2,209개 검사 / 48개 스위트**가 통과했다(이용 결과118·달력18·휴일25 신규161개 포함). 실제 브라우저에서 6개 언어 상품/예약/정산·달력, 휴일 국가 기본값·색상·390px 폭·국가 변경·동일 날짜 반영을 확인했다. 전체 업무 회귀 후의 로고/국가 선택 유지/누락된 선택 상품 문구의 빈 문자열 처리 보완은 최종 빌드·번역12개 검사와 브라우저에서 별도 확인한다. 픽셀 캡처는 Aside CDP 시간 초과로 미검증이다. 메일 통합16개 제외 사유는 아래와 같다.
+
+현재 스키마는 78테이블·33마이그레이션(0000–0032)이다. BookingMeta의 서비스 완료/No Show 메뉴는 읽기 전용으로 확인했고 원본 업무 변경을 실행하지 않았다. 원본 결과·금전/재고 효과·되돌림 의미는 미확인이라 SB-01은 부분 구현으로만 분류한다. 전체 98% 완료 주장은 하지 않는다.
 
 ## v0.34 재무 통계·이익·CSV
 

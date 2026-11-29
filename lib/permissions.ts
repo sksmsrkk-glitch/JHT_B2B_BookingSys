@@ -1,4 +1,6 @@
 export const permissionLabels={
+ 'bookings.fulfill':'서비스 완료·No Show 기록',
+ 'bookings.fulfillment.correct':'이용 결과 정정·되돌림',
  'statistics.financial.read':'원가 포함 재무 통계·CSV 조회',
  'statistics.read':'예약·수량·인원 통계 조회',
  'operations.read':'예약 운영 업무함·내부 메모 조회','operations.write':'담당 OP·업무 메모·표식·기한 편집',
@@ -16,6 +18,8 @@ export const permissionLabels={
 export type Permission=keyof typeof permissionLabels;
 export const permissionKeys=Object.keys(permissionLabels) as Permission[];
 export const permissionDependencies:Partial<Record<Permission,Permission[]>>={
+ 'bookings.fulfill':['operations.read'],
+ 'bookings.fulfillment.correct':['bookings.fulfill'],
  'statistics.financial.read':['statistics.read','payables.read','operations.read'],
  'statistics.read':['bookings.read'],
  'operations.read':['bookings.read'],'operations.write':['operations.read'],
@@ -34,6 +38,8 @@ export function validatePermissions(values:unknown):Permission[]{
  const required=expandedPermissions(values as Permission[]);if(required.length!==values.length)throw Error('편집·처리에 필요한 조회 권한도 선택해 주세요.');return values as Permission[];
 }
 export const rolePresets={
+ fulfillment:expandedPermissions(['bookings.fulfill']),
+ fulfillmentSupervisor:expandedPermissions(['bookings.fulfillment.correct']),
  financialStatistics:expandedPermissions(['statistics.financial.read']),
  procurement:expandedPermissions(['procurement.write']),
  supplierFinance:expandedPermissions(['payables.write']),
@@ -52,6 +58,7 @@ export function calendarFields<T extends Record<string,any>>(rows:T[],pricing:bo
 }
 
 export function actionPermissions(action:string,method:string,input:any):Permission[]{
+ if(action==='fulfillment-edit')return [input?.op==='reset'||input?.op==='correct'?'bookings.fulfillment.correct':'bookings.fulfill'];
  const fixed:Record<string,Permission[]>={'agent-voucher-generate':['documents.generate'],'order-document-generate':['documents.generate'],'orders-admin':['bookings.read'],admin:['bookings.read'],'inquiries-admin':['inquiries.read'],settings:['settings.read'],'document-settings':['documents.settings'],'document-generate':['documents.generate'],'mail-send':['documents.send'],'mail-check':['documents.send'],'mail-connect':['documents.settings'],'partners-admin':['partners.manage'],'settlement-post':['finance.write'],'settlement-void':['finance.write'],'translation-admin':method==='GET'?['catalog.read']:input?.op==='publish'?['catalog.write','catalog.publish']:['catalog.write']};
  if(action==='financial-statistics')return ['statistics.financial.read'];
  if(action==='traveler-statistics')return ['statistics.read'];

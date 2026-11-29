@@ -218,6 +218,20 @@
       "when": 1795916685888,
       "tag": "0030_wise_captain_cross",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "6",
+      "when": 1795919612412,
+      "tag": "0031_wild_katie_power",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "6",
+      "when": 1795920663830,
+      "tag": "0032_soft_stryfe",
+      "breakpoints": true
     }
   ]
 }

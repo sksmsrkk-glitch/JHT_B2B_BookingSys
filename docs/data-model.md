@@ -1,9 +1,13 @@
 # 데이터 모델
 
-현재 저장소가 선언한 D1의 76개 테이블은 `db/schema.ts`와 `drizzle/0000`부터 `0030`까지의 SQL이 기준이다. 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
+현재 저장소가 선언한 D1의 78개 테이블은 `db/schema.ts`와 `drizzle/0000`부터 `0032`까지의 SQL이 기준이다. 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
+
+v0.35의 `booking_fulfillments`는 예약별 이용 결과 현재 상태·독립 개정·참조 예약 버전·실제 시각·공개 안내·내부 근거를 저장한다. `booking_fulfillment_events`는 이전/이후 값·처리자·사유·멱등 키를 보존한다. 이용 결과 기록은 예약 상태/버전·재고·청구·PDF를 변경하지 않는다. `amendment_quotes.fulfillment_revision`은 견적 시점의 이용 기록 개정을 고정하므로 결과 기록 후 되돌린 경우에도 이전 변경 견적을 재사용할 수 없다. [상세 계약](booking-fulfillment.md).
 
 ```mermaid
 erDiagram
+  BOOKINGS ||--o| BOOKING_FULFILLMENTS : independent_service_outcome
+  BOOKINGS ||--o{ BOOKING_FULFILLMENT_EVENTS : immutable_outcome_history
   BOOKINGS ||--o| BOOKING_WORKFLOWS : internal_current_work
   BOOKINGS ||--o{ BOOKING_WORKFLOW_EVENTS : immutable_revision_audit
   PURCHASE_ORDERS ||--o{ SUPPLIER_VOUCHERS : immutable_service_editions
