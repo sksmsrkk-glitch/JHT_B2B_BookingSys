@@ -134,4 +134,21 @@ CSV 상품 이전|CSV product migration|CSV商品迁移|CSV商品移行|Migrasi 
 업체 승인 완료|Approved agency|旅行社已批准|代理店承認済み|Agen disetujui|Agencia aprobada
 업체 신청 반려|Rejected agency|旅行社已拒绝|代理店却下|Agen ditolak|Agencia rechazada
 업체 이용 정지|Suspended agency|旅行社已停用|代理店停止中|Agen ditangguhkan|Agencia suspendida
+상품 판매 권한|Product sales access|商品销售权限|商品販売権限|Akses penjualan produk|Acceso a ventas de productos
+업체 전용 설정, 활성 그룹, 공개 설정 순으로 적용합니다. 설정이 없으면 판매를 허용합니다.|Company exceptions override active group rules, then public rules. No rule means sales are allowed.|依次应用旅行社专属、有效分组和公开规则。无规则时允许销售。|代理店専用、 有効なグループ、公開ルールの順に適用。未設定は販売可能です。|Aturan agen khusus mengesampingkan grup aktif, lalu aturan publik. Tanpa aturan, penjualan diizinkan.|Se aplica la regla de la agencia, luego del grupo activo y luego la pública. Sin reglas, se permite vender.
+판매 중지 시 해당 대상의 상품 노출과 신규 견적을 차단합니다. 기존 예약과 문서는 유지됩니다.|Blocking a product hides it for that audience and prevents new quotes. Existing reservations and documents stay available.|停用商品后，对应对象无法查看商品或获取新报价。已有预订和文件仍可查看。|販売停止後は対象者への商品表示と新規見積を停止。既存予約と書類は引き続き参照できます。|Memblokir produk menyembunyikannya bagi target dan mencegah penawaran baru. Reservasi dan dokumen lama tetap tersedia.|El bloqueo oculta el producto al público seleccionado e impide nuevas cotizaciones. Las reservas y documentos existentes siguen disponibles.
+판매 허용|Sales allowed|允许销售|販売可能|Penjualan diizinkan|Venta permitida
+판매 중지|Sales blocked|禁止销售|販売停止|Penjualan diblokir|Venta bloqueada
+상위 판매 정책 상속|Inherit sales policy|继承销售规则|販売ルールを継承|Ikuti aturan penjualan|Heredar regla de venta
+판매 변경|Sales action|销售操作|販売の変更|Tindakan penjualan|Acción de venta
+검색된 상품 전체 선택|Select all filtered products|选择所有筛选商品|検索結果の商品をすべて選択|Pilih semua produk tersaring|Seleccionar todos los productos filtrados
+상품 선택 해제|Clear products|清除商品选择|商品選択を解除|Hapus pilihan produk|Quitar selección de productos
+개별 판매 설정|Explicit sales policies|专属销售规则|個別販売ルール|Aturan penjualan khusus|Reglas de venta específicas
+전체 판매 설정|All policies|所有规则|すべてのルール|Semua aturan|Todas las reglas
+판매 차단|Block sales|禁止销售|販売を停止|Blokir penjualan|Bloquear venta
+판매 재개|Allow sales|允许销售|販売を再開|Izinkan penjualan|Permitir venta
+상품 판매 설정 변경|Change product sales|更改商品销售|商品販売設定を変更|Ubah penjualan produk|Cambiar venta de productos
+상품 판매 설정을 확인해 주세요.|Check the product sales policy.|请检查商品销售规则。|商品販売ルールを確認してください。|Periksa aturan penjualan produk.|Compruebe la regla de venta del producto.
+상품 판매 변경은 1~1,000개를 선택해 주세요.|Select 1 to 1,000 product sales changes.|请选择1至1,000项商品销售更改。|商品販売の変更は1～1,000件を選択してください。|Pilih1 hingga1.000 perubahan penjualan produk.|Seleccione entre1 y1.000 cambios de venta de productos.
+이 계정에서 이용할 수 없는 상품입니다.|This product is not available for this account.|此账户无法预订该商品。|このアカウントでは利用できない商品です。|Produk ini tidak tersedia untuk akun ini.|Este producto no está disponible para esta cuenta.
 `;

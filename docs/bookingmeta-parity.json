@@ -24,12 +24,12 @@
     "requiredFor98": "At least 108 of 110 retained contracts (>=98%) must meet reviewed acceptance with deployed evidence, and every critical gate must pass. Do not round up or silently exclude incomplete external integrations.",
     "lastEvidenceVersion": "0.38.0",
     "latestContractUpdate": {
-      "version": "0.41.0",
+      "version": "0.42.0",
       "contracts": [
         "AGENT-04",
         "AGENT-05"
       ],
-      "scope": "Local implementation and source read-only observations; per-release deployment evidence and full source acceptance remain separate."
+      "scope": "Product-level sales range implementation under explicit JHT precedence, source Active/Inactive controls observed read-only; full source acceptance and per-release deployment evidence remain separate."
     }
   },
   "criticalGates": [
@@ -701,10 +701,11 @@
       "status": "missing",
       "code": [],
       "tests": [],
-      "notes": "원본 AddOn 탭 존재만 확인. 실제 계산·동기화·재고 조건은 발견 과제로 남긴다.",
+      "notes": "원본 AddOn 탭 존재만 확인. 실제 계산·동기화·재고 조건은 발견 과제로 남긴다. 2026-11-29 read-only re-audit: airport-transfer Advanced Settings/AddOn eventually rendered Add-On Name, Starting price, Available calendars, Operation, No Data and New Add-On after initially blank transitional snapshots. Do not infer lack of content from early snapshots. New Add-On initially inserts an unsaved blank row; an independent fresh browser tab still shows No Data. The draft was not saved or published. The unsaved draft editor exposes Add-On Name, Booking Limits, optional No exceeding booking quantity, Description, Apply Pricing Strategy Open/Close (off excludes agent price strategy), Supplier/product, Inventory Type, date timeslots/repeat and Purchase Price. Saved calculation and inventory semantics remain unverified; source Save/Publish was not executed. Status remains missing.",
       "externalDependencies": [],
       "retainedInDenominator": true,
-      "releaseAcceptance": null
+      "releaseAcceptance": null,
+      "lastSourceAuditVersion": "0.42.0"
     },
     {
       "id": "SP-09",
@@ -2180,18 +2181,22 @@
         "lib/commerce.ts",
         "lib/orders.ts",
         "lib/booking-amendments.ts",
-        "docs/agency-pricing.md"
+        "docs/agency-pricing.md",
+        "lib/agency-sales-core.ts",
+        "components/agency-sales.tsx"
       ],
       "tests": [
         "scripts/verify-agency-pricing-core.mjs",
         "scripts/verify-agency-pricing-api.mjs",
-        "scripts/verify-agency-pricing-locale.mjs"
+        "scripts/verify-agency-pricing-locale.mjs",
+        "scripts/verify-agency-sales-core.mjs",
+        "scripts/verify-agency-sales-api.mjs"
       ],
-      "notes": "v0.41 implements group membership/status/copy, individual/product/package/option/pax/slot/date/weekday adjustments, fixed-currency conversion, atomic bulk preview/apply+replay, shared server quote/order/original-agency amendment and frozen invoice pricing. Source per-company display/billing currency, per-group product activation effect, online quotation sharing, long audit pagination and original calculation equivalence remain incomplete/unverified. Final booked currency stays KRW.",
+      "notes": "v0.41 implements group membership/status/copy, individual/product/package/option/pax/slot/date/weekday adjustments, fixed-currency conversion, atomic bulk preview/apply+replay, shared server quote/order/original-agency amendment and frozen invoice pricing. Source per-company display/billing currency, per-group product activation effect, online quotation sharing, long audit pagination and original calculation equivalence remain incomplete/unverified. Final booked currency stays KRW. v0.42 adds product sales allow/block/inherit for individual agencies, active groups and public audiences; filtered catalog/detail/calendar and server quote/cart/order/amendment protection, shared revision stale-offer rejection, historical documents preserved. Original Disable/Activate actions remain unexecuted; source transaction equivalence and foreign billing/online quote scope remain partial.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null,
-      "lastEvidenceVersion": "0.41.0"
+      "lastEvidenceVersion": "0.42.0"
     },
     {
       "id": "AGENT-05",
@@ -2217,18 +2222,22 @@
         "lib/commerce.ts",
         "lib/orders.ts",
         "lib/booking-amendments.ts",
-        "docs/agency-pricing.md"
+        "docs/agency-pricing.md",
+        "lib/agency-sales-core.ts",
+        "components/agency-sales.tsx"
       ],
       "tests": [
         "scripts/verify-agency-pricing-core.mjs",
         "scripts/verify-agency-pricing-api.mjs",
-        "scripts/verify-agency-pricing-locale.mjs"
+        "scripts/verify-agency-pricing-locale.mjs",
+        "scripts/verify-agency-sales-core.mjs",
+        "scripts/verify-agency-sales-api.mjs"
       ],
-      "notes": "v0.41 separates public/ungrouped/company policies and precision; public catalog/calendar exclude private pricing, approved Master/Sub quote by actual agency. Original B2C independent signup/group membership, anonymous purchase/payment and complete source policy-result equivalence are not implemented or accepted; user-authorized B2B approval boundary remains.",
+      "notes": "v0.41 separates public/ungrouped/company policies and precision; public catalog/calendar exclude private pricing, approved Master/Sub quote by actual agency. Original B2C independent signup/group membership, anonymous purchase/payment and complete source policy-result equivalence are not implemented or accepted; user-authorized B2B approval boundary remains. v0.42 adds product sales allow/block/inherit for individual agencies, active groups and public audiences; filtered catalog/detail/calendar and server quote/cart/order/amendment protection, shared revision stale-offer rejection, historical documents preserved. Original Disable/Activate actions remain unexecuted; source transaction equivalence and foreign billing/online quote scope remain partial.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null,
-      "lastEvidenceVersion": "0.41.0"
+      "lastEvidenceVersion": "0.42.0"
     },
     {
       "id": "AGENT-06",

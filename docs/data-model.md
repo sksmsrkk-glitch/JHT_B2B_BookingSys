@@ -4,6 +4,8 @@
 
 v0.41의 `agency_pricing_state`는 검증된 그룹·멤버·업체/상품/SKU 전용·공개/미지정 정책을 한 문서에 보관한다. `agency_pricing_events`는 작업자별 요청 키/지문과 단조 개정·사유·변경 전후 정책을 보존한다. 두 원장의 저장과 `commerce_state` 증가를 한 D1 거래로 처리한다. 예약·주문은 선택된 단가·정책 조정·프로모션·환율을 당시 스냅샷에 보존하며 현재 정책 변경으로 덮어쓰지 않는다. [상세 구조·한도·검증](agency-pricing.md).
 
+v0.42는 가격 정책 JSON의 선택적 `sales` 배열에 `{target,targetId,productId,enabled}`를 보관한다. 이전 문서의 배열 누락은 제한 없음이며 null 입력은 해당 설정 제거다. 테이블/SQL 마이그레이션은 추가하지 않고 같은 감사·판매 개정 원자 거래를 사용한다. [형식·우선순위·한도](agency-product-sales.md).
+
 ## v0.39 공급사 패키지 연결과 확보
 
 0037의 `booking_supplier_ticket_states`는 예약별 현재 개정·연결 예약 버전·템플릿·HELD/ISSUED/REVIEW/NONE·고정 binding/itemIds·현재 allocation ID를 보존한다. `supplier_ticket_holds.item_id`는 유일하며 일반 FREE 원본의 중복 배정을 막는다. 원본 코드나 과거 allocation 문서를 수정하지 않는다. 0038은 `amendment_quotes.supplier_ticket_revision`의 초기값0을 추가해 회수·재확보 ABA를 차단한다. 기존 예약·견적 값은 보존하고 확보를 만들어 넣지 않는다.

@@ -1,5 +1,6 @@
 import {supplierPackageChoices} from './supplier-package-source';
 import {agencyPriceSource} from './agency-pricing-source';
+import {assertProductSale,productSaleAllowed} from './agency-sales-core';
 import {agencyPriceOverview,editAgencyPrices} from './agency-pricing-admin';
 import {publicPriceCatalog,publicPriceCalendar} from './agency-pricing-public';
 import {unusedTicketsSql} from './ticket-sql';
@@ -67,6 +68,7 @@ const noStore={'Cache-Control':'private, no-store'};
 const db=()=>{if(!env.DB)throw new AppError('데이터베이스 연결을 확인해 주세요.',503);return env.DB};
 export const isAdmin=(_email:string,userId='')=>isPlatformAdmin({userId});
 async function identity(){const user=await getChatGPTUser();if(!user)throw new AppError('로그인이 필요합니다.',401);return user;}
+async function catalogAudience(){const context=await partnerContext(await getChatGPTUser());return agencyPriceSource(context.kind==='MEMBER'&&context.canBook?context.agency.id:null,context.kind!=='MEMBER'||!context.canBook);}
 async function rows(user:any,admin=false){const scope=!admin&&isAdmin(user.email,user.userId)?{sql:'b.owner_id=?',args:[user.userId]}:await bookingScope(user,admin);return (await db().prepare('SELECT b.*,'+fulfillmentColumns+' FROM bookings b'+fulfillmentJoin+' WHERE '+scope.sql+' ORDER BY b.created_at DESC LIMIT '+(admin?'300':'200')).bind(...scope.args).all()).results.map(booking);}
 async function bookingPage(user:any,admin:boolean,params:URLSearchParams){
  const scope=await bookingScope(user,admin),page=Number(params.get('page')||1);if(!Number.isSafeInteger(page)||page<1||page>100000)throw new AppError('페이지를 확인해 주세요.');
@@ -107,10 +109,10 @@ export async function api(request:Request,action:string){
    const user=await getChatGPTUser(),access=await staffAccess(user),context=await partnerContext(user,permits(access,'bookings.create'));
    const session={user:user?{id:user.userId,name:user.displayName,email:user.email,isAdmin:canUseAdmin(access),isStaff:access.internal,isRoot:access.root,permissions:access.permissions,staffRole:access.roleName}:null,partner:access.internal&&context.kind==='NONE'?{kind:'STAFF',canBook:false}:context};
    if(action==='session')return Response.json(session,{headers:noStore});
-   const translated=await translatedCatalog(clean(url.searchParams.get('locale'),10)||'ko'),catalog=await publicPriceCatalog(translated.catalog);return Response.json({catalog:url.searchParams.get('catalogView')==='cards'?catalog.map(productCard):catalog,...session,aiConnected:!!(env.OPENAI_API_KEY&&env.OPENAI_MODEL),modelConnected:!!env.OPENAI_MODEL,demo:true},{headers:noStore});
+   const translated=await translatedCatalog(clean(url.searchParams.get('locale'),10)||'ko'),audience=await agencyPriceSource(context.kind==='MEMBER'&&context.canBook?context.agency.id:null,context.kind!=='MEMBER'||!context.canBook),catalog=await publicPriceCatalog(translated.catalog,audience);return Response.json({catalog:url.searchParams.get('catalogView')==='cards'?catalog.map(productCard):catalog,...session,aiConnected:!!(env.OPENAI_API_KEY&&env.OPENAI_MODEL),modelConnected:!!env.OPENAI_MODEL,demo:true},{headers:noStore});
   }
-  if(action==='public-product'){const productId=clean(url.searchParams.get('productId'),80);if(!productId)throw new AppError('상품을 선택해 주세요.');const {catalog}=await translatedCatalog(clean(url.searchParams.get('locale'),10)||'ko',productId);return Response.json({product:(await publicPriceCatalog(catalog))[0]},{headers:noStore});}
-  if(action==='availability'){const rawData=url.searchParams.get('optionId')?await sellingCalendar(clean(url.searchParams.get('productId'),80),clean(url.searchParams.get('from'),10),clean(url.searchParams.get('to'),10),clean(url.searchParams.get('optionId'),80),clean(url.searchParams.get('slotId'),80)||undefined,undefined,false):await availability(clean(url.searchParams.get('productId'),80),clean(url.searchParams.get('from'),10),clean(url.searchParams.get('to'),10)),data=await publicPriceCalendar(rawData);return Response.json(url.searchParams.get('view')==='calendar'?publicCalendar(data):('product' in data?{...data,product:publicProduct(data.product)}:data),{headers:noStore});}
+  if(action==='public-product'){const productId=clean(url.searchParams.get('productId'),80);if(!productId)throw new AppError('상품을 선택해 주세요.');const audience=await catalogAudience();assertProductSale(audience,productId);const {catalog}=await translatedCatalog(clean(url.searchParams.get('locale'),10)||'ko',productId);return Response.json({product:(await publicPriceCatalog(catalog,audience))[0]},{headers:noStore});}
+  if(action==='availability'){const audience=await catalogAudience();assertProductSale(audience,clean(url.searchParams.get('productId'),80));const rawData=url.searchParams.get('optionId')?await sellingCalendar(clean(url.searchParams.get('productId'),80),clean(url.searchParams.get('from'),10),clean(url.searchParams.get('to'),10),clean(url.searchParams.get('optionId'),80),clean(url.searchParams.get('slotId'),80)||undefined,undefined,false):await availability(clean(url.searchParams.get('productId'),80),clean(url.searchParams.get('from'),10),clean(url.searchParams.get('to'),10)),data=await publicPriceCalendar(rawData,audience);return Response.json(url.searchParams.get('view')==='calendar'?publicCalendar(data):('product' in data?{...data,product:publicProduct(data.product)}:data),{headers:noStore});}
   const user=await identity(),access=await staffAccess(user),can=(permission:Permission)=>permits(access,permission);let authorizationInput:any={};if(request.method==='POST'){try{authorizationInput=JSON.parse(raw)}catch{}}await authorizeStaffAction(access,action,request.method,authorizationInput);const authorization=authorizationFor(access,user.userId,actionPermissions(action,request.method,authorizationInput));
   if(access.internal&&['agent-vouchers','agent-voucher-download','order-document-download','document-download','settlements','settlements-csv','settlement-detail'].includes(action)&&!can(['agent-vouchers','agent-voucher-download','document-download','order-document-download'].includes(action)?'documents.read':'finance.read')&&(await partnerContext(user)).kind!=='MEMBER')throw new AppError('문서·정산 조회 권한이 필요합니다.',403);
   if(request.method==='POST'&&request.headers.has('X-JHT-Subject')&&request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('로그인 계정이 변경되었습니다.',401);
@@ -266,7 +268,7 @@ export async function api(request:Request,action:string){
    const bucket=Math.floor(Date.now()/60000),limitId=user.userId+':'+bucket;
    const count:any=await db().prepare('INSERT INTO chat_limits (id,count,expires_at) VALUES (?,1,?) ON CONFLICT(id) DO UPDATE SET count=count+1 RETURNING count').bind(limitId,Date.now()+3600000).first();
    if(count.count>8)throw new AppError('잠시 후 다시 질문해 주세요.',429);
-   const catalog=await listProducts();
+   const salesAudience=await catalogAudience(),catalog=(await listProducts()).filter(p=>productSaleAllowed(salesAudience,p.id));
    const own=await rows(user),safeBookings=own.slice(0,10).map((b:any)=>({reference:b.reference,product:b.product_title,date:b.service_date,status:b.status,travelers:b.travelers,total:b.total,currency:b.currency}));
    let answer='',mode='basic',notice='AI 연결 대기 · 등록된 상품/정책을 바탕으로 기본 안내합니다.';
    if(env.OPENAI_API_KEY&&env.OPENAI_MODEL){

@@ -4,7 +4,7 @@ Sites 플랫폼의 사용자 ID를 인증 주체로 사용한다. POST는 같은
 
 | 경로 | 메서드 | 범위·내용 |
 | --- | --- | --- |
-| /api/admin/agency-pricing | GET, POST | agency-pricing.read/write, catalog.read 의존. 그룹·멤버·업체/상품/SKU/인원/시간/기간 규칙·공개/미지정 요금. PREVIEW → 동일 개정/해시·사유/요청 키/확인으로 APPLY, 최대100규칙, 전체 CAS/권한 검사·재시도·고정 예약 가격 보존. [운영·원자 거래](agency-pricing.md) |
+| /api/admin/agency-pricing | GET, POST | agency-pricing.read/write, catalog.read 의존. 그룹·멤버·업체/상품/SKU/인원/시간/기간 규칙·공개/미지정 요금. PREVIEW → 동일 개정/해시·사유/요청 키/확인으로 APPLY, 최대100가격 규칙 또는 sales-bulk 최대1,000판매 조합(허용/중지/상속), 전체 CAS/권한 검사·재시도·고정 예약 가격 보존. [운영·원자 거래](agency-pricing.md) |
 | /api/admin/statistics/financial | GET | statistics.financial.read(8개 조회 의존). mode=choices 또는 현재 원장 필터/그룹/페이지; format=csv&export=bookings/groups/days는 같은 조건 전체 최대10,000후보. RANGE366일/ALL sparse·KRW·private/no-store. POST는405. [세부 계약](financial-statistics.md) |
 | /api/bookings/vouchers | GET | bookingId. 내부 documents.read 또는 승인 업체 Master/Sub 범위의 Agent 문서 메타데이터. 생성 token은 documents.generate에만 반환 |
 | /api/admin/bookings/vouchers | POST | documents.generate·X-JHT-Subject·requestKey·현재 token·검토/사유.14선택 locale·여행자/금액·수집 명단·참조/안내·선택 reissue |

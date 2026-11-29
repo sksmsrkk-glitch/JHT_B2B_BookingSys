@@ -1,5 +1,6 @@
 import {preloadedModelGuard} from './supplier-package-source';
 import {applyAgencyUnitPricing,type AgencyPriceContext} from './agency-pricing-core';
+import {assertProductSale} from './agency-sales-core';
 import {enrichOrganization} from './catalog-organization-source';
 import {catalogSort,productOrder,selectedClassification} from './catalog-organization-types';
 import {authorizedBatch,authorizedRun,type AuthorizationGuard} from './authorization-transaction';
@@ -156,6 +157,7 @@ export async function applyPricing(p:Product,date:string,grossMinor:number,rev:n
  return {currency:'KRW',total,pricing:{sourceCurrency:currency,unitPrice,gross:major(grossMinor,currency),discount:major(discountMinor,currency),net:major(netMinor,currency),promotion:best?{id:best.promo.id,name:best.promo.name,type:best.promo.type,value:best.promo.value}:null,fx,lines,...(agencyPricing?{agencyPricing}:{}),rule:agencyPricing?'일자 요금 → 업체·그룹·공개 단가 → 단일 최대 할인 → KRW 환산·원 단위 반올림':'일자 요금 우선 → 단일 최대 할인 → KRW 환산·원 단위 반올림'}};
 }
 export async function pricedSelection(input:any,excludeBookingId='',context?:BatchPricingContext,agency?:AgencyPriceContext){
+ assertProductSale(agency,clean(input.productId,80));
  if(context&&excludeBookingId)throw new AppError('신규 주문 견적 문맥을 확인해 주세요.',500);const rev=context?.revision??await revision(),p=context?context.products.get(clean(input.productId,80)):await findProduct(clean(input.productId,80));if(!p)throw new AppError('상품을 찾을 수 없습니다.',404);
  if(p.sellingModel?.enabled)return quoteSelling(input,p,rev,excludeBookingId,context,agency);
  const base=selection(input,Date.now(),[{...p,price:p.price??0}]),date=base.serviceDate,window=assertBookingWindow(p,date),row:any=context?context.legacyRows.find(c=>c.product_id===p.id&&c.date===date):await db().prepare(`SELECT c.*,${usedSql.replace("b.status IN ('REQUESTED','CONFIRMED')","b.status IN ('REQUESTED','CONFIRMED') AND b.id<>?")} AS used FROM product_calendar c WHERE product_id=? AND date=?`).bind(excludeBookingId,p.id,date).first();

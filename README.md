@@ -1,8 +1,8 @@
 # JHT B2B Booking System
 
-현재 구현: **v0.41.0**. 업체·그룹·상품/SKU별 정률·정액 가격과 공개 기준가를 서버 견적·주문함·예약·주문·변경·인보이스까지 연결했습니다. [가격 정책·운영·권한·검증 범위](docs/agency-pricing.md). 전체 BookingMeta98% 목표는 진행 중이며 원본 거래 동등성·실제153개 상품 이전·외부 연동·전체 성능 수용을 완료한 상태는 아닙니다.
+현재 구현: **v0.42.0**. 업체·그룹·상품/SKU별 정률·정액 가격과 공개 기준가를 서버 견적·주문함·예약·주문·변경·인보이스까지 연결했습니다. [가격 정책·운영·권한·검증 범위](docs/agency-pricing.md). 전체 BookingMeta98% 목표는 진행 중이며 원본 거래 동등성·실제153개 상품 이전·외부 연동·전체 성능 수용을 완료한 상태는 아닙니다.
 
-정호여행사 파트너 포털 · **v0.41.0 · 2026-11-29 KST**
+정호여행사 파트너 포털 · **v0.42.0 · 2026-11-29 KST**
 
 [프론트](https://jungho-partner-desk.sksmsrkk.chatgpt.site) · [가입·계정](https://jungho-partner-desk.sksmsrkk.chatgpt.site/partner) · [정산·인보이스](https://jungho-partner-desk.sksmsrkk.chatgpt.site/settlements) · [어드민](https://jungho-partner-desk.sksmsrkk.chatgpt.site/admin) · [GitHub](https://github.com/sksmsrkk-glitch/JHT_B2B_BookingSys)
 
@@ -18,6 +18,14 @@
 - [BookingMeta 관찰과 구현 대응](docs/benchmark.md)
 - [CSV 이전 계약·13종 템플릿·현재 한계](docs/migration.md)
 - [98% 목표의 검증 기준과 구현 순서](docs/parity-plan.md) · [110개 기능 계약 원장](docs/bookingmeta-parity.json)
+
+## v0.42 업체·그룹별 상품 판매 범위
+
+[판매 범위 운영·권한·원본 관찰과 한계](docs/agency-product-sales.md). 업체·활성 그룹·공개 대상별 상품 판매 허용/중지/상속을 개별·일괄 관리한다. 실제 프론트 목록·직접 상세·달력·견적·주문함 재계산·주문/예약 변경에 같은 서버 소속을 적용하고, 이전 견적은 판매 개정 변경으로 접수를 거절한다. 기존 예약·고정 금액·같은 인보이스와 물리 공유 재고는 보존한다. 그룹 복사도 판매 정책을 포함한다. 설정당 최대1,000개 조합/전체3,000개이며 기존100개 테이블·41마이그레이션을 유지한다.
+
+격리 로컬 D1/R2에서 **69개 검사군·3,074개 항목**과 TypeScript·공식 빌드를 통과했다. 신규 판매 core39·HTTP34, 실제 언어/React SSR41을 포함한다. 6개 언어 판매 화면에서 사용자 작성 값을 제외한 한국어 잔여 표시와390px 요청 폭의 DOM 가로 넘침을 점검했다. 브라우저에서2상품 일괄 중지 후 승인 업체 카탈로그2→0, 상속 복구 후0→2의 실제 상품 카드 표시를 확인했다. 이전 자동 승인 검토가 메일 설정 Worker 재시작을 거절하여 메일 통합16개는 제외했으며 구체 사유는 제공되지 않았다. 최종 브라우저 복구·배포 결과는 릴리스 기록을 따른다.
+
+원본 그룹 상품의 Active/Inactive와 Disable/Inactivate In Bulk/All, Activate In Bulk/All은 읽기 전용으로 확인했으며 실행 결과는 미검증이다. 최종 회귀·브라우저·배포 결과는 릴리스 근거를 따른다.110개 계약 상태 수와98% 미완료를 유지한다.
 
 ## v0.41 업체·그룹·공개 가격 정책
 

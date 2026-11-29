@@ -1,13 +1,14 @@
 import {AppError} from './booking-logic';
+import {normalizeProductSale,saleKey,type AgencyProductSale} from './agency-sales-core';
 
 export const priceCurrencies:Record<string,number>={KRW:0,USD:2,EUR:2,JPY:0,CNY:2,THB:2,SGD:2,TWD:2,HKD:2};
 export const adjustmentKinds=['INCREASE_PERCENT','DECREASE_PERCENT','INCREASE_AMOUNT','DECREASE_AMOUNT'] as const;
 export type PriceAdjustment={kind:typeof adjustmentKinds[number];value:number;currency:string};
 export type AgencyPriceGroup={id:string;name:string;active:boolean;agencyIds:string[];adjustment:PriceAdjustment};
 export type AgencyPriceRule={id:string;target:'GROUP'|'AGENCY'|'PUBLIC';targetId:string;productId:string;packageId:string;optionId:string;slotId:string;pax:'ALL'|'ADULT'|'CHILD'|'INFANT'|'UNIT';from:string;to:string;weekdays:number[];active:boolean;adjustment:PriceAdjustment};
-export type AgencyPriceDocument={precision:number|null;publicPrecision:number|null;publicPlan:PriceAdjustment|null;ungroupedPlan:PriceAdjustment|null;groups:AgencyPriceGroup[];rules:AgencyPriceRule[]};
+export type AgencyPriceDocument={precision:number|null;publicPrecision:number|null;publicPlan:PriceAdjustment|null;ungroupedPlan:PriceAdjustment|null;groups:AgencyPriceGroup[];rules:AgencyPriceRule[];sales?:AgencyProductSale[]};
 export type AgencyPriceContext={document:AgencyPriceDocument;agencyId:string|null;publicOnly:boolean;revision:number;rates:any[];bookingDate:string};
-export const defaultAgencyPrices=():AgencyPriceDocument=>({precision:null,publicPrecision:null,publicPlan:null,ungroupedPlan:null,groups:[],rules:[]});
+export const defaultAgencyPrices=():AgencyPriceDocument=>({precision:null,publicPrecision:null,publicPlan:null,ungroupedPlan:null,groups:[],rules:[],sales:[]});
 const error=(m:string):never=>{throw new AppError(m,400)};
 function id(v:unknown,empty=false){if(empty&&(v===undefined||v===''))return '';if(typeof v!=='string'||!/^[a-zA-Z0-9_-]{1,80}$/.test(v))error('Check the pricing identity.');return v as string;}
 function flag(v:unknown){if(typeof v!=='boolean')error('Check the pricing status.');return v as boolean;}
@@ -39,6 +40,9 @@ export function normalizeAgencyPrices(v:any):AgencyPriceDocument{
  if(new Set(groups.map(g=>g.id)).size!==groups.length||new Set(groups.map(g=>g.name.toLocaleLowerCase('en-US'))).size!==groups.length||new Set(rules.map(r=>r.id)).size!==rules.length)error('Duplicate pricing identities.');
  for(const g of groups)for(const a of g.agencyIds){if(members.has(a))error('An agency can belong to only one pricing group.');members.add(a);}
  const buckets=new Map<string,AgencyPriceRule[]>(),groupIds=new Set(groups.map(g=>g.id));
+ if(v.sales!==undefined&&(!Array.isArray(v.sales)||v.sales.length>3000))error('Check the product sales policy.');
+ const sales=(v.sales??[]).map(normalizeProductSale) as AgencyProductSale[];
+ if(new Set(sales.map(saleKey)).size!==sales.length||sales.some(s=>s.target==='GROUP'&&!groupIds.has(s.targetId)))error('Check the product sales policy.');
  for(const r of rules){
   if(r.target==='GROUP'&&!groupIds.has(r.targetId))error('Check the pricing rule group.');
   if(r.active){const key=ruleScope(r),bucket=buckets.get(key)??[];bucket.push(r);buckets.set(key,bucket);}
@@ -47,7 +51,7 @@ export function normalizeAgencyPrices(v:any):AgencyPriceDocument{
   const intervals=bucket.filter(r=>r.weekdays.includes(weekday)).sort((a,b)=>(a.from||'0000-01-01').localeCompare(b.from||'0000-01-01'));
   let until='';for(const r of intervals){const start=r.from||'0000-01-01';if(until&&start<=until)error('Overlapping pricing rules require review.');until=r.to||'9999-12-31';}
  }
- const result={precision:v.precision,publicPrecision:v.publicPrecision,publicPlan:v.publicPlan===null?null:normalizeAdjustment(v.publicPlan),ungroupedPlan:v.ungroupedPlan===null?null:normalizeAdjustment(v.ungroupedPlan),groups:groups.sort((a,b)=>a.id.localeCompare(b.id)),rules:rules.sort((a,b)=>a.id.localeCompare(b.id))};
+ const result={precision:v.precision,publicPrecision:v.publicPrecision,publicPlan:v.publicPlan===null?null:normalizeAdjustment(v.publicPlan),ungroupedPlan:v.ungroupedPlan===null?null:normalizeAdjustment(v.ungroupedPlan),groups:groups.sort((a,b)=>a.id.localeCompare(b.id)),rules:rules.sort((a,b)=>a.id.localeCompare(b.id)),sales:sales.sort((a,b)=>saleKey(a).localeCompare(saleKey(b)))};
  if(new TextEncoder().encode(JSON.stringify(result)).byteLength>500000)error('Pricing configuration is too large.');
  return result;
 }
