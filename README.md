@@ -1,6 +1,6 @@
 # JHT B2B Booking System
 
-정호여행사 파트너 포털 · **v0.31.0 · 2026-11-29 KST**
+정호여행사 파트너 포털 · **v0.32.0 · 2026-11-29 KST**
 
 [프론트](https://jungho-partner-desk.sksmsrkk.chatgpt.site) · [가입·계정](https://jungho-partner-desk.sksmsrkk.chatgpt.site/partner) · [정산·인보이스](https://jungho-partner-desk.sksmsrkk.chatgpt.site/settlements) · [어드민](https://jungho-partner-desk.sksmsrkk.chatgpt.site/admin) · [GitHub](https://github.com/sksmsrkk-glitch/JHT_B2B_BookingSys)
 
@@ -15,6 +15,16 @@
 - [BookingMeta 관찰과 구현 대응](docs/benchmark.md)
 - [CSV 이전 계약·13종 템플릿·현재 한계](docs/migration.md)
 - [98% 목표의 검증 기준과 구현 순서](docs/parity-plan.md) · [110개 기능 계약 원장](docs/bookingmeta-parity.json)
+
+## v0.32 예약 운영 업무함
+
+예약별 담당 OP·내부 메모·표식·대기 대상(Agent/Supplier/OP/없음)·보류/다음 조치·한국 시간 기한과 미처리 업무함을 연결했다. 예약이 바뀌면 완료한 업무도 재검토 대상으로 다시 표시하고 원래 고객 메모·상태·재고·문서는 보존한다. 동일 키 복구·동시 편집 거부·실행자/담당자 자격 검증·변경 전후 이력을 포함한다. [운영 순서·권한·입력·검증 범위](docs/booking-workflow.md).
+
+공개 목록16페이지와 Active Products8페이지에서 중복 없는153개 상품 ID가 동일함을 읽기 전용 대사했다. 상품별 기준 목록은 비공개 근거 파일로 보존하며 실제 상세/가격/달력/미디어 CSV 대사와 구분한다. 실제 원본 상품 이전0개/공개 합성4개를 유지한다.
+
+새 격리 로컬 D1/R2에서 **1,676개 검사 / 40개 스위트**가 통과했다(운영 업무94·단계 이전/저장 직전 충돌13개 포함). 실제 브라우저에서 같은 업무의 상세/업무함 연결·보류/대기 대상 필터·기한 초과·읽기 전용 직원 제한·파트너 비노출·저장 응답 유실의 동일 요청 복구·입력/창 잠금·390px DOM 폭을 확인했다. 알 수 없는 저장 응답 안내를 다듬고 최종 빌드/전체 회귀를 다시 통과했다. 웹 픽셀 검수와 운영 최대 부하는 미완료다. 메일 통합16개는 이전 자동 승인 검토의 메일 설정 테스트 Worker 재시작 거부로 제외했으며 구체적인 거부 사유는 제공되지 않았다.
+
+SB-02의 명시적 운영 업무 계약은 코드/로컬 회귀·UAT로 수용하되 원본의 실제 저장·집계 의미와 SLA/알림을 검증한 것으로 취급하지 않는다. 전체110개 계약과 별도 중요 게이트를 유지하며 전체98% 달성은 미완료다.
 
 ## v0.31 상품 분류·노출 순서
 

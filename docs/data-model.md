@@ -1,9 +1,11 @@
 # 데이터 모델
 
-현재 저장소가 선언한 D1의 74개 테이블은 `db/schema.ts`와 `drizzle/0000`부터 `0028`까지의 SQL이 기준이다. 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
+현재 저장소가 선언한 D1의 76개 테이블은 `db/schema.ts`와 `drizzle/0000`부터 `0029`까지의 SQL이 기준이다. 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
 
 ```mermaid
 erDiagram
+  BOOKINGS ||--o| BOOKING_WORKFLOWS : internal_current_work
+  BOOKINGS ||--o{ BOOKING_WORKFLOW_EVENTS : immutable_revision_audit
   PURCHASE_ORDERS ||--o{ SUPPLIER_VOUCHERS : immutable_service_editions
   BOOKINGS ||--o{ AGENT_VOUCHERS : localized_service_editions
   BOOKINGS ||--o{ FINANCIAL_FILES : target_scoped_evidence
@@ -161,3 +163,7 @@ order_quotes는 소유자·업체/계정·개정·만료와 항목별 원본 견
 ## 상품 분류 · v0.31
 
 `catalog_taxonomy`는 검증한6단계 정의/경로를 저장한다. `catalog_tag_links`는 상품/패키지/태그의 유일 연결이며 `booking_classifications`는 예약ID/버전의 불변 운영 분류다. INSERT 및 예약 버전 trigger가 생성/복사하고 상품·패키지 변경 시에만 새 현재 분류를 캡처한다. 기존 예약은 소급 생성하지 않는다. 제품JSON의 sortOrder는 순서를 고정한다. [모델·이전·권한](catalog-organization.md).
+
+## 예약 운영 업무 · v0.32
+
+`booking_workflows`는 예약PK·현재 차수·OP subject·업무 상태·기한·검토한 예약 버전·JSON·수정자/시각이다. `booking_workflow_events`는 처리자/요청 키 고유·예약/차수 고유이며 원본/수정 문서·사유·당시 예약 버전을 보존한다. 기존 예약에는 임의의 업무/이력을 생성하지 않는다. 예약 버전 변화의 재검토·미처리 표시는 원본 업무를 덮어쓰지 않는 파생 상태다. [권한·보관·충돌](booking-workflow.md).

@@ -1,5 +1,11 @@
 import { sqliteTable,primaryKey, text, integer, uniqueIndex, index, check } from 'drizzle-orm/sqlite-core';
 import {sql} from 'drizzle-orm';
+export const bookingWorkflows=sqliteTable('booking_workflows',{
+ bookingId:text('booking_id').primaryKey(),revision:integer('revision').notNull(),operatorId:text('operator_id').notNull(),state:text('state').notNull(),dueAt:integer('due_at'),reviewedBookingVersion:integer('reviewed_booking_version'),document:text('document').notNull(),updatedAt:integer('updated_at').notNull(),updatedBy:text('updated_by').notNull()
+},t=>[index('workflow_owner_state_due').on(t.operatorId,t.state,t.dueAt),index('workflow_due').on(t.dueAt)]);
+export const bookingWorkflowEvents=sqliteTable('booking_workflow_events',{
+ id:text('id').primaryKey(),bookingId:text('booking_id').notNull(),revision:integer('revision').notNull(),bookingVersion:integer('booking_version').notNull(),actor:text('actor').notNull(),actorName:text('actor_name').notNull(),requestKey:text('request_key').notNull(),fingerprint:text('fingerprint').notNull(),reason:text('reason').notNull(),beforeJson:text('before_json').notNull(),afterJson:text('after_json').notNull(),createdAt:integer('created_at').notNull()
+},t=>[uniqueIndex('workflow_actor_request').on(t.actor,t.requestKey),uniqueIndex('workflow_booking_revision').on(t.bookingId,t.revision)]);
 export const quotes=sqliteTable('quotes',{
  id:text('id').primaryKey(),ownerId:text('owner_id').notNull(),productId:text('product_id').notNull(),
  snapshot:text('snapshot').notNull(),expiresAt:integer('expires_at').notNull(),createdAt:integer('created_at').notNull(),agencyId:text('agency_id'),agentAccountId:text('agent_account_id')

@@ -15,14 +15,14 @@
     "statusCounts": {
       "unverified": 5,
       "partial": 47,
-      "missing": 46,
-      "implemented": 12
+      "missing": 45,
+      "implemented": 13
     },
     "percentClaim": null,
     "formula": "Only implemented contracts may contribute numerator after review, regression/UAT and deployed-version linkage; partial/missing/unverified remain zero. Retain unknown and external-dependent records in denominator unless user explicitly approves a scope change.",
     "important": "These are draft code-audit statuses, not released parity acceptance results. Do not present implemented/denominator as a confirmed BookingMeta completion percentage.",
     "requiredFor98": "At least 108 of 110 retained contracts (>=98%) must meet reviewed acceptance with deployed evidence, and every critical gate must pass. Do not round up or silently exclude incomplete external integrations.",
-    "lastEvidenceVersion": "0.31.0"
+    "lastEvidenceVersion": "0.32.0"
   },
   "criticalGates": [
     {
@@ -43,7 +43,7 @@
     {
       "id": "G-MIGRATION",
       "requirement": "Actual source CSV export profile is mapped; row/ID/relationship/price/calendar/media/translation/raw-field counts reconcile; rollback and safe cutover are demonstrated.",
-      "state": "partial v0.17: file download/manual matching, SHA256/R2 verification, HTML relinking, publication gate and pre-link recovery tested. One public JHT logo copied only to localhost. Actual 153-product CSV/media reconciliation and cutover remain unverified; docs/migration-media.md."
+      "state": "partial v0.17: file download/manual matching, SHA256/R2 verification, HTML relinking, publication gate and pre-link recovery tested. One public JHT logo copied only to localhost. Actual 153-product CSV/media reconciliation and cutover remain unverified; docs/migration-media.md. v0.32 read-only inventory: all153 public IDs across16 pages match all153 Active IDs across8 admin pages, no duplicates or missing IDs. Identity-only manifest stays private; no actual source CSV/details/pricing/calendar/media or cutover acceptance."
     },
     {
       "id": "G-PERFORMANCE",
@@ -1179,13 +1179,47 @@
       ],
       "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
       "sourceTransactionResultVerified": false,
-      "status": "missing",
-      "code": [],
-      "tests": [],
-      "notes": "원본 Operation and Mark·Pending·Operated by는 관찰됨. SLA/기한은 새 운영 규칙으로 추가 확정이 필요하다.",
+      "status": "implemented",
+      "code": [
+        "lib/booking-workflow.ts",
+        "lib/booking-workflow-types.ts",
+        "components/booking-workflow.tsx",
+        "components/workflow-board.tsx",
+        "app/api/admin/workflows/route.ts"
+      ],
+      "tests": [
+        "scripts/verify-booking-workflow.mjs",
+        "scripts/verify-booking-workflow-upgrade.mjs"
+      ],
+      "notes": "원본 Operation and Mark·Pending·Operated by는 관찰됨. SLA/기한은 새 운영 규칙으로 추가 확정이 필요하다. v0.32 implements internal OP assignment/note/markers/hold/next-action/Korean deadline, paginated full queue and audit, per-reservation review/version reopen, CAS/idempotency and atomic actor/assignee guards. v0.32 full1676-check/40-suite regression and local browser acceptance cover the explicit OP/note/markers/hold/next-action/deadline/queue contract; source Sell/Recipient/Noted-by filtering and original write results remain explicitly unverified. Follow-up source Pending labels Agent/Supplier/OP/None are now observed and represented by separate pendingParty metadata/filter; unrecorded stays explicit. docs/booking-workflow.md.",
       "externalDependencies": [],
       "retainedInDenominator": true,
-      "releaseAcceptance": null
+      "releaseAcceptance": {
+        "appVersion": "0.32.0",
+        "scope": "Explicit SB-02 internal booking workflow acceptance; not an assertion of all source transaction semantics or overall98%.",
+        "requirements": [
+          "Eligible OP assignment with live actor/assignee guard",
+          "Private note and markers with audit history",
+          "Hold reason, explicit Pending party, next action and Korean deadline",
+          "Paginated pending queue and whole-filter totals",
+          "Current booking review, stale completion reopening",
+          "CAS/idempotency/replay and actor/assignee/booking conflict rollback",
+          "Reader/partner privacy and browser form/modal lock"
+        ],
+        "tests": [
+          "scripts/verify-booking-workflow.mjs:94",
+          "scripts/verify-booking-workflow-upgrade.mjs:13",
+          "Full isolated regression1676/40"
+        ],
+        "uat": "Local real-browser synthetic save, shared detail/queue, Pending Agent/Supplier filter, response corruption/replay, readonly and partner boundary,390pxDOM.",
+        "deploymentProvenance": "Exact source/native saved-version linkage is recorded in private release-v032.json after publication.",
+        "limits": [
+          "Source save outcomes and Pending underlying semantics unverified",
+          "Source Sales/Recipient/Noted-by filtering remains in broader booking search work",
+          "No external alerts/SLA automation or service completion/NoShow claimed",
+          "PixelQA and hosted scale unverified; global critical gates unchanged"
+        ]
+      }
     },
     {
       "id": "SB-03",

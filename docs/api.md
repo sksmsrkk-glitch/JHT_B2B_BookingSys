@@ -156,3 +156,7 @@ GET /api/admin/orders/finance?orderId=… 는 finance.read 전용 항목별 현�
 `GET /api/admin/catalog-organization`는 catalog.read, 원자 조회한 현재 운영 버전·정의·최소 상품/패키지 메타·연결을 반환한다. POST는 catalog.write, save-group/delete-group은 catalog.publish도 요구한다. 동일 출처 JSON·현재 X-JHT-Subject와 revision이 필수다. 작업은 save-group/save-tag/delete-group/delete-tag/assign/sort이며 전체 CAS·직원 권한·감사를 한 transaction으로 처리한다. 공개 catalog DTO에는 공개·활성 경로 및 활성 패키지 태그만 포함한다. `/api/bookings/detail`의 internalClassification은 bookings.read 직원에게만 제공하며 별도 보존 자료에서 조회한다. 고객의 snapshot.classification은 선택한 공개 분류만 포함한다.
 
 새 공개 태그 그룹을 CSV로 적용할 때 migrations.manage와 catalog.publish를 같은 transaction에서 검사한다. 새 CSV 계획v2는 정의 차이와 이전 정의 해시를 보존한다. 소급 예약 분류는 만들지 않는다. [입력·한계](catalog-organization.md).
+
+## 예약 운영 업무 · v0.32
+
+`GET /api/admin/workflows`는 operations.read와 bookings.read가 필요하다. 기본 mode는 업무함이며 q/marker/state/pendingParty/assigneeMode/operatorId/due/needsReview/bookingStatus/from/to/dateBasis/page를 받는다. state=PENDING은 파생 미처리·보류, ALL은 전체다. mode=choices는 활성 담당 후보, mode=detail&bookingId=…는 현재 예약/업무와 이력50개를 반환한다. beforeRevision 커서로 이전 이력을 조회한다. POST op=save는 operations.write·같은 Origin JSON·현재 X-JHT-Subject·bookingId/bookingVersion/revision/operatorId/document/reviewed/reason/requestKey가 필요하다. document는 pendingParty(NONE/AGENT/SUPPLIER/OP)/state/note/markers/nextAction/holdReason/dueAt(절대 ms 또는 null)이다. 담당자 이름·검토 버전·처리자·시각은 서버가 결정한다. 별도 권한이 있는 직원에게만 기존 `/api/bookings/detail`의 internalWorkflow를 제공한다. [제한·상태·충돌·복구](booking-workflow.md).

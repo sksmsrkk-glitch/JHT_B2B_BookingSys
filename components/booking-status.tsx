@@ -1,4 +1,5 @@
 'use client';
+import BookingWorkflow from './booking-workflow';
 import ClassificationTags from './classification-tags';
 import '@/app/catalog-organization.css';
 import {BookingPurchases} from './procurement-admin';
@@ -35,6 +36,7 @@ export default function BookingDetail({initial,canManage,onChanged}:{initial:any
  return <div className="booking-detail"><span className="eyebrow">RESERVATION DETAIL</span><h2>{b.reference}</h2><StatusBadge status={b.status}/><p className="booking-status-description">{t(statusDescription(b.status))}</p><h3>{t(b.product_title)}</h3><dl><dt>{t("서비스 날짜")}</dt><dd>{b.service_date} · {b.snapshot.timezone??'Asia/Seoul'}</dd><dt>{t("인원")}</dt><dd>{b.travelers}{t("명")}</dd><dt>{t("수량")}</dt><dd>{b.snapshot.quantity}</dd><dt>{t("예약 금액")}</dt><dd>{money(b.total)}</dd><dt>{t("담당자")}</dt><dd>{b.contact_name} · {b.contact_email}</dd><dt>{t("파트너 참조")}</dt><dd>{b.partner_reference||t('미기재')}</dd><dt>{t("요청 사항")}</dt><dd>{b.note||t('없음')}</dd></dl>
   {order&&<p className="booking-order-link">{t('주문번호')} <a href={(canManage?'/admin?section=orders&':'/my-bookings?')+'orderId='+encodeURIComponent(order.id)}>{order.reference}</a> · {order.position}/{order.itemCount}</p>}<SelectionDetail snapshot={b.snapshot}/><ClassificationTags tags={b.snapshot.classification}/>{canManage&&classification&&<section><h4>예약 당시 운영 분류</h4>{classification.coverage==='UNRECORDED_LEGACY'?<p>분류 기록 도입 이전 예약입니다. 당시 분류를 추정하지 않습니다.</p>:<ClassificationTags internal tags={classification.tags}/>}</section>}<BookingIntakeDetail snapshot={b.snapshot}/><BookingRulesSummary rules={b.snapshot.bookingRules} timezone={b.snapshot.timezone}/><section><h4>{t("예약 당시 조건")}</h4><p>{t(b.snapshot.product.policy)}</p></section>
   {error&&<div className="alert error" role="alert">{t(error)}</div>}{notice&&<div className="cm-notice" role="status">{notice}</div>}
+  {canManage&&can('operations.read')&&<BookingWorkflow bookingId={b.id} bookingVersion={b.statusVersion} onChanged={()=>{load().catch(e=>setError(e.message))}}/>}
   <BookingAmendments booking={b} history={amendments} capabilities={capabilities} onResult={accept} openCancellation={openCancellation||openChange}/>
   {canManage&&can('procurement.read')&&<BookingPurchases bookingId={b.id} bookingVersion={b.statusVersion}/>}
   <BookingDispatch booking={b} data={dispatchData} onRefresh={load} openCancellation={openCancellation}/>
