@@ -14,8 +14,8 @@
     "modules": 17,
     "statusCounts": {
       "unverified": 5,
-      "partial": 67,
-      "missing": 25,
+      "partial": 71,
+      "missing": 21,
       "implemented": 13
     },
     "percentClaim": null,
@@ -40,7 +40,8 @@
         "SYS-03"
       ],
       "scope": "Session-derived site.read/write/publish, purpose-bound immutable images,6-language portal/home/page/notice editor, one-click private draft save, reviewed publication/withdrawal/restore/retire, exact rich text/link/timestamp review, recovery after lost response/reload, responsive frontend and eligible initial SSR with genuine absent/ineligible-page404. New5 CMS suites660 checks and aggregate92 suites4865 checks passed;16 mail-configured checks remain excluded after the prior automatic approval rejection. TypeScript/official build pass. Aside role/calendar/recovery/publish/editor checks and mobile PNG retained; desktop CDP timeout, no DOM width overflow. Final local editor QA preserved all555 booking rows byte-equivalently and commerce revision502; earlier additive upgrade preserved838 booking count/revision670 in the previous fixture. Actual deployment/CI is verified through native results; source/UAT/performance/CSV reconciliation and110-contract acceptance remain incomplete. Baseline counts and percentage remain unchanged."
-    }
+    },
+    "statusAsOf": "v0.46 deployed evidence plus v0.47 current verified implementation portions; not parity acceptance"
   },
   "criticalGates": [
     {
@@ -2701,10 +2702,30 @@
       ],
       "sourceEvidence": "Read-only live Aside original UI observation 2026-11-30 plus official user-access-page guide (PAGE-01/SYS-02); source mutation/transaction results unverified. Private evidence:2026-11-30/site-content-v046/source.",
       "sourceTransactionResultVerified": false,
-      "status": "missing",
-      "code": [],
-      "tests": [],
-      "notes": "원본 Web Page 화면이 관찰됐지만 전체 편집 구성/저장 결과는 미검증이다.",
+      "status": "partial",
+      "code": [
+        "lib/site-content-state.ts",
+        "lib/site-content-http.ts",
+        "lib/site-content-public.ts",
+        "lib/site-content-projection.ts",
+        "lib/site-assets.ts",
+        "components/site-presentation.tsx",
+        "components/site-content-public.tsx",
+        "drizzle/0044_site_content.sql",
+        "components/site-content-admin.tsx",
+        "components/site-content-fields.tsx",
+        "components/site-asset-library.tsx",
+        "lib/site-content-client.ts",
+        "lib/site-content-editor-messages.ts"
+      ],
+      "tests": [
+        "scripts/verify-site-content-core.mjs",
+        "scripts/verify-site-content-api.mjs",
+        "scripts/verify-site-content-http.mjs",
+        "scripts/verify-site-content-locale.mjs",
+        "scripts/verify-site-content-editor.mjs"
+      ],
+      "notes": "v0.46 local editor/public API/role/recovery verification, exact source CI and hosted readonly QA establish implemented CMS portions; original transaction equivalence, full website preview/domain connection/performance/UAT remain incomplete.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null,
@@ -2737,6 +2758,12 @@
         "remaining": "Exact-source CI/hosted verification recorded separately; source transaction equivalence, original UAT/performance, actual source CSV reconciliation and110-contract acceptance remain incomplete. Explicit differences:40-component cap, selected-document-only preview, custom PC/mobile address scheme and domain requests without DNS connection.",
         "editorBrowser": "Isolated owned Aside: reviewed save/publish to same anonymous frontend, committed response loss/reload recovery without duplicate writes/uploads, product multi-select/image picker, partial schedule discard, read/editor/publisher permissions,6 language calendars and holiday-country red styles, saved draft preview/history. Mobile PNG retained; desktop CDP timeout, DOM width verified.",
         "deploymentEvidence": "Deployment is recorded by native Site version/source SHA and readonly hosted verification, not inferred from a source snapshot."
+      },
+      "releaseEvidence": {
+        "sourceCommit": "1c5d04b6ce30cb69efd3f7bf9000b47215f03835",
+        "savedVersionNumber": 44,
+        "record": "2026-11-30/release-v046.json",
+        "acceptance": null
       }
     },
     {
@@ -3240,10 +3267,30 @@
       ],
       "sourceEvidence": "Read-only live Aside original UI observation 2026-11-30 plus official user-access-page guide (PAGE-01/SYS-02); source mutation/transaction results unverified. Private evidence:2026-11-30/site-content-v046/source.",
       "sourceTransactionResultVerified": false,
-      "status": "missing",
-      "code": [],
-      "tests": [],
-      "notes": "JHT 브랜드는 소스 고정이며 운영 설정 UI가 없다.",
+      "status": "partial",
+      "code": [
+        "lib/site-content-state.ts",
+        "lib/site-content-http.ts",
+        "lib/site-content-public.ts",
+        "lib/site-content-projection.ts",
+        "lib/site-assets.ts",
+        "components/site-presentation.tsx",
+        "components/site-content-public.tsx",
+        "drizzle/0044_site_content.sql",
+        "components/site-content-admin.tsx",
+        "components/site-content-fields.tsx",
+        "components/site-asset-library.tsx",
+        "lib/site-content-client.ts",
+        "lib/site-content-editor-messages.ts"
+      ],
+      "tests": [
+        "scripts/verify-site-content-core.mjs",
+        "scripts/verify-site-content-api.mjs",
+        "scripts/verify-site-content-http.mjs",
+        "scripts/verify-site-content-locale.mjs",
+        "scripts/verify-site-content-editor.mjs"
+      ],
+      "notes": "v0.46 local editor/public API/role/recovery verification, exact source CI and hosted readonly QA establish implemented CMS portions; original transaction equivalence, full website preview/domain connection/performance/UAT remain incomplete.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null,
@@ -3276,6 +3323,12 @@
         "remaining": "Exact-source CI/hosted verification recorded separately; source transaction equivalence, original UAT/performance, actual source CSV reconciliation and110-contract acceptance remain incomplete. Explicit differences:40-component cap, selected-document-only preview, custom PC/mobile address scheme and domain requests without DNS connection.",
         "editorBrowser": "Isolated owned Aside: reviewed save/publish to same anonymous frontend, committed response loss/reload recovery without duplicate writes/uploads, product multi-select/image picker, partial schedule discard, read/editor/publisher permissions,6 language calendars and holiday-country red styles, saved draft preview/history. Mobile PNG retained; desktop CDP timeout, DOM width verified.",
         "deploymentEvidence": "Deployment is recorded by native Site version/source SHA and readonly hosted verification, not inferred from a source snapshot."
+      },
+      "releaseEvidence": {
+        "sourceCommit": "1c5d04b6ce30cb69efd3f7bf9000b47215f03835",
+        "savedVersionNumber": 44,
+        "record": "2026-11-30/release-v046.json",
+        "acceptance": null
       }
     },
     {
@@ -3292,10 +3345,30 @@
       ],
       "sourceEvidence": "Read-only live Aside original UI observation 2026-11-30 plus official user-access-page guide (PAGE-01/SYS-02); source mutation/transaction results unverified. Private evidence:2026-11-30/site-content-v046/source.",
       "sourceTransactionResultVerified": false,
-      "status": "missing",
-      "code": [],
-      "tests": [],
-      "notes": "원본 Enabled/Disabled 탭은 관찰, 일정/대상 정책 전체는 미확인이다.",
+      "status": "partial",
+      "code": [
+        "lib/site-content-state.ts",
+        "lib/site-content-http.ts",
+        "lib/site-content-public.ts",
+        "lib/site-content-projection.ts",
+        "lib/site-assets.ts",
+        "components/site-presentation.tsx",
+        "components/site-content-public.tsx",
+        "drizzle/0044_site_content.sql",
+        "components/site-content-admin.tsx",
+        "components/site-content-fields.tsx",
+        "components/site-asset-library.tsx",
+        "lib/site-content-client.ts",
+        "lib/site-content-editor-messages.ts"
+      ],
+      "tests": [
+        "scripts/verify-site-content-core.mjs",
+        "scripts/verify-site-content-api.mjs",
+        "scripts/verify-site-content-http.mjs",
+        "scripts/verify-site-content-locale.mjs",
+        "scripts/verify-site-content-editor.mjs"
+      ],
+      "notes": "v0.46 local editor/public API/role/recovery verification, exact source CI and hosted readonly QA establish implemented CMS portions; original transaction equivalence, full website preview/domain connection/performance/UAT remain incomplete.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null,
@@ -3328,6 +3401,12 @@
         "remaining": "Exact-source CI/hosted verification recorded separately; source transaction equivalence, original UAT/performance, actual source CSV reconciliation and110-contract acceptance remain incomplete. Explicit differences:40-component cap, selected-document-only preview, custom PC/mobile address scheme and domain requests without DNS connection.",
         "editorBrowser": "Isolated owned Aside: reviewed save/publish to same anonymous frontend, committed response loss/reload recovery without duplicate writes/uploads, product multi-select/image picker, partial schedule discard, read/editor/publisher permissions,6 language calendars and holiday-country red styles, saved draft preview/history. Mobile PNG retained; desktop CDP timeout, DOM width verified.",
         "deploymentEvidence": "Deployment is recorded by native Site version/source SHA and readonly hosted verification, not inferred from a source snapshot."
+      },
+      "releaseEvidence": {
+        "sourceCommit": "1c5d04b6ce30cb69efd3f7bf9000b47215f03835",
+        "savedVersionNumber": 44,
+        "record": "2026-11-30/release-v046.json",
+        "acceptance": null
       }
     },
     {
@@ -3441,15 +3520,36 @@
         "F054",
         "F055"
       ],
-      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceEvidence": "Readonly live Aside original four Welcome Board settings, 2026-11-30. Private evidence:2026-11-30/welcome-board-v047/source. No source Save/New templates/upload/download transaction executed.",
       "sourceTransactionResultVerified": false,
-      "status": "missing",
-      "code": [],
-      "tests": [],
-      "notes": "원본 경로/메뉴·설정 화면만 관찰. 출력 서식 전체와 실제 발행은 미검증이다.",
+      "status": "partial",
+      "code": [
+        "lib/welcome-board-core.ts",
+        "lib/welcome-board-state.ts",
+        "lib/welcome-board-http.ts",
+        "lib/welcome-board-presentation.ts",
+        "lib/welcome-board-pdf.ts",
+        "lib/welcome-board-messages.ts",
+        "components/welcome-board-admin.tsx",
+        "components/booking-welcome-board.tsx",
+        "drizzle/0045_known_black_bird.sql"
+      ],
+      "tests": [
+        "scripts/verify-welcome-boards.mjs",
+        "scripts/verify-welcome-board-pdfs.mjs",
+        "scripts/verify-welcome-board-http.mjs"
+      ],
+      "notes": "v0.47 service templates/default or explicit multi-choice,6 UI locales/7 document choices, PNG/agency logo bindings, current confirmed/shared assignment PDF/HTML with roles/tenant/revocation/concurrent-source rechecks. Original save/output equivalence, inferred service-type mapping, bulk/field-printer UAT, actual CSV/performance remain incomplete. Current source native publication is recorded separately after verified deployment.",
       "externalDependencies": [],
       "retainedInDenominator": true,
-      "releaseAcceptance": null
+      "releaseAcceptance": null,
+      "workInProgress": {
+        "source": "docs/welcome-boards.md",
+        "targetVersion": "0.47.0",
+        "checks": 221,
+        "publication": null,
+        "overallAcceptance": null
+      }
     },
     {
       "id": "SYS-08",
@@ -3700,6 +3800,17 @@
       "detail": "Official guide distinguishes customer multilingual name from private internal memo and states consumed coupon uses are never restored after unfinished/refunded orders. Corrects earlier unverified release assumption; no contract removed, denominator110 retained.",
       "source": "https://helpcenter.bookingmeta.com/hc/en-001/articles/26263847025561-Coupon-Usage-Guide",
       "sourceTransactionResultVerified": false
+    },
+    {
+      "dateKST": "2026-11-30",
+      "kind": "evidence-based-partial-status-correction",
+      "contracts": [
+        "PAGE-01",
+        "SYS-02",
+        "SYS-03",
+        "SYS-07"
+      ],
+      "detail": "Connect v0.46 deployed CMS evidence and v0.47 Welcome Board implementation. Four missing -> partial; implemented numerator and denominator110 unchanged; no percentage or released parity acceptance claimed."
     }
   ]
 }

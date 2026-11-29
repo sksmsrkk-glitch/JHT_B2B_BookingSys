@@ -11,6 +11,7 @@ import '@/app/catalog-organization.css';
 import {BookingPurchases} from './procurement-admin';
 import ChangeRequestPanel from './change-request-panel';
 import BookingAmendments from './booking-amendments';
+import BookingWelcomeBoard from './booking-welcome-board';
 import BookingDispatch from './booking-dispatch';
 import CancellationPanel from './cancellation-panel';
 import {openCancellationStates} from '@/lib/cancellation-types';
@@ -51,6 +52,7 @@ export default function BookingDetail({initial,canManage,onChanged}:{initial:any
   {canManage&&can('operations.read')&&<BookingWorkflow bookingId={b.id} bookingVersion={b.statusVersion} onChanged={()=>{load().catch(e=>setError(e.message))}}/>}
   <BookingAmendments booking={b} history={amendments} capabilities={capabilities} onResult={accept} openCancellation={openCancellation||openChange}/>
   {canManage&&can('procurement.read')&&<BookingPurchases bookingId={b.id} bookingVersion={b.statusVersion}/>}
+  <BookingWelcomeBoard bookingId={b.id} refreshKey={b.status+':'+b.statusVersion+':'+(dispatchData?.revision??0)}/>
   <BookingDispatch booking={b} data={dispatchData} onRefresh={load} openCancellation={openCancellation}/>
   <ChangeRequestPanel booking={b} requests={changeRequests} capabilities={capabilities} onResult={accept} openCancellation={openCancellation}/><CancellationPanel booking={b} requests={cancellations} capabilities={{...capabilities,requestCancel:capabilities?.requestCancel&&!openChange}} onResult={accept}/>
   <ReservationDocuments booking={b} documents={documentData} email={emailData} canManage={canManage} capabilities={capabilities} onResult={accept}/>

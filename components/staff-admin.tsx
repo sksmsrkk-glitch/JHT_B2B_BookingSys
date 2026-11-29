@@ -6,12 +6,13 @@ import {expandedPermissions,permissionLabels,type Permission} from '@/lib/permis
 import {useAdminPermissions} from './admin-permissions';
 import {Modal} from './shared';
 import {useI18n} from './i18n';
+import {welcomeTextLabel} from '@/lib/welcome-board-messages';
 import {siteEditorText} from '@/lib/site-content-editor-messages';
 const statusLabels:Record<string,string>={ACTIVE:'사용 중',INACTIVE:'역할 중지',INVITED:'초대 대기',SUSPENDED:'이용 중지'};
 const presetLabels:Record<string,string>={affiliateManager:'제휴자·수수료 관리',couponManager:'쿠폰 관리·사용 이력',agencyPricing:'업체별 가격 관리',addonManager:'추가 옵션 관리',supplierTickets:'공급사 티켓 입고·배정',supplierTicketSupervisor:'공급사 코드·회수 감독',ticketClerk:'JHT 이용권 검표',ticketSupervisor:'JHT 이용권 검표 감독',packageOperations:'패키지 운영 조건',bookingExporter:'예약 내보내기',exportManager:'내보내기 양식 관리',fulfillment:'서비스 이용 기록',fulfillmentSupervisor:'이용 기록 정정 관리자',financialStatistics:'재무 통계 조회',procurement:'공급사 발주·매입',supplierFinance:'공급사 정산·원가 검토',product:'상품·판매 관리',operator:'예약 OP',finance:'재무',readonly:'조회 전용',administrator:'전체 관리자'};
 const blank={id:'',name:'',description:'',status:'ACTIVE',permissions:[] as Permission[],revision:0};
 export default function StaffAdmin(){
- const {locale}=useI18n(),presetName=(key:string)=>['siteEditor','sitePublisher'].includes(key)?siteEditorText(locale,key):presetLabels[key],permissionName=(key:Permission)=>key.startsWith('site.')?siteEditorText(locale,key):permissionLabels[key];
+ const {locale}=useI18n(),presetName=(key:string)=>key==='welcomeManager'?welcomeTextLabel(locale,'title')+' · '+welcomeTextLabel(locale,'apply'):key==='welcomePrinter'?welcomeTextLabel(locale,'title')+' · '+welcomeTextLabel(locale,'pdf'):['siteEditor','sitePublisher'].includes(key)?siteEditorText(locale,key):presetLabels[key],permissionName=(key:Permission)=>key.startsWith('welcome.')?welcomeTextLabel(locale,'title')+' · '+welcomeTextLabel(locale,key==='welcome.read'?'history':key==='welcome.write'?'apply':'pdf'):key.startsWith('site.')?siteEditorText(locale,key):permissionLabels[key];
  const {user,can}=useAdminPermissions(),[data,setData]=useState<any>(null),[error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false),[editing,setEditing]=useState<any>(null),[action,setAction]=useState<any>(null),[reason,setReason]=useState(''),[inviteUrl,setInviteUrl]=useState(''),[form,setForm]=useState({name:'',email:'',roleId:''});
  const load=()=>request('/api/admin/staff').then(setData);useEffect(()=>{load().catch(e=>setError(e.message))},[]);
  const allowed=(permissions:Permission[])=>permissions.every(can),act=async(body:any)=>{setBusy(true);setError('');setNotice('');try{const d=await request('/api/admin/staff',body);setData(d);if(d.inviteUrl)setInviteUrl(d.inviteUrl);setNotice(d.notice||'직원·권한 설정을 저장했습니다.');return d;}catch(e:any){setError(e.message)}finally{setBusy(false)}};

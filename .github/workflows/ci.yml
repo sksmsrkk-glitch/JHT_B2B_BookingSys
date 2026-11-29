@@ -20,3 +20,8 @@ jobs:
           node scripts/verify-site-content-api.mjs
           node scripts/verify-site-content-locale.mjs
           node scripts/verify-site-content-editor.mjs
+
+      - name: Validate welcome board settings and PDF layouts
+        run: |
+          node scripts/verify-welcome-boards.mjs
+          node scripts/verify-welcome-board-pdfs.mjs

@@ -1,12 +1,14 @@
 # JHT B2B Booking System
 
-현재 구현 소스: **v0.46.0**. 웹·모바일 포털/홈페이지·별도 페이지·공지·이미지 보관함의6개 언어 편집, 전후 검토·발행·철회·이전 버전 복원, 응답 유실 후 같은 요청 복구를 연결했습니다. [사이트·페이지 운영 순서와 검증 범위](docs/site-content.md), [v0.46 릴리스](docs/releases/v0.46.0.md). 제휴/수수료, 쿠폰, 복수 패키지·공유 재고, 예약·동일 문서·정산과 CSV 이전 구조를 유지합니다. 전체 BookingMeta98% 목표는 진행 중이며 원본 거래 동등성·실제153개 상품 이전·외부 연동·운영 성능 수용은 미완료입니다. 운영 적용은 실제 배포 결과와 릴리스 기록을 기준으로 확인합니다.
+현재 구현 소스: **v0.47.0**. 픽업·샌딩·편도·대절별 Welcome Board 양식과 기본/다중 선택, 로고·업체 연결,6언어 UI와7개 문서 언어, 최신 예약·배정의 PDF/인쇄를 같은 프론트·어드민 상세에 연결합니다. [운영 순서와 검증 범위](docs/welcome-boards.md), [v0.47 릴리스](docs/releases/v0.47.0.md). 사이트 콘텐츠·제휴/수수료·쿠폰·복수 패키지/공유 재고·확정서/인보이스·정산과 CSV 이전 구조를 유지합니다. 전체 BookingMeta98% 목표는 진행 중이며 원본 거래 동등성·실제153개 상품 이전·외부 연동·운영 성능 수용은 미완료입니다. 운영 적용은 실제 배포 결과와 릴리스 기록을 기준으로 확인합니다.
 
-정호여행사 파트너 포털 · **v0.46.0 · 2026-11-30 KST**
+정호여행사 파트너 포털 · **v0.47.0 · 2026-11-30 KST**
 
 [프론트](https://jungho-partner-desk.sksmsrkk.chatgpt.site) · [가입·계정](https://jungho-partner-desk.sksmsrkk.chatgpt.site/partner) · [정산·인보이스](https://jungho-partner-desk.sksmsrkk.chatgpt.site/settlements) · [어드민](https://jungho-partner-desk.sksmsrkk.chatgpt.site/admin) · [GitHub](https://github.com/sksmsrkk-glitch/JHT_B2B_BookingSys)
 
 상품 선택부터 예약 접수, 운영자 확정·반려·취소, PDF, 파트너 정산을 같은 서버 데이터로 연결한다. 업체 가입 승인, Master/Sub 권한, 복수 패키지·공유 재고와 다국어 프론트를 지원한다.
+
+v0.47의 관련 검증은11개 검사군·982개 항목(신규 Welcome Board221개 포함)이다. 이전 v0.46의 전체92개/4865개 기록과 구분하며, 전체95개를 새로 모두 실행한 결과나 전체98% 수용으로 표시하지 않는다. 실제 브라우저·정확한 소스 CI·호스팅 적용은 [릴리스 기록](docs/releases/v0.47.0.md)을 따른다.
 
 
 쿠폰 전역 스위치는 기본 꺼짐이며 관리 권한을 기존 직원에게 자동 부여하지 않는다. 취소/환급에도 쿠폰 사용 횟수는 복원하지 않으며 서비스 재고 복구와 구분한다.
@@ -15,6 +17,7 @@
 
 ## 문서와 구성도
 
+- [Welcome Board: 서비스별 양식·로고·최신 배정 PDF/인쇄](docs/welcome-boards.md)
 - [웹·모바일 콘텐츠 관리: 편집·발행·이미지·공지·권한](docs/site-content.md)
 - [시스템 아키텍처·구성도·사용자 흐름·권한](docs/architecture.md)
 - [추가 옵션·수량/가격·공유 재고·문서·CSV](docs/addons.md)

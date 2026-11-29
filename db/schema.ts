@@ -1,5 +1,11 @@
 import { sqliteTable,sqliteView,primaryKey, text, integer, uniqueIndex, index, check } from 'drizzle-orm/sqlite-core';
 import {sql} from 'drizzle-orm';
+export const welcomeBoards=sqliteTable('welcome_boards',{
+ service:text('service').primaryKey(),revision:integer('revision').notNull(),document:text('document').notNull(),updatedAt:integer('updated_at').notNull()
+},t=>[check('welcome_board_valid',sql`${t.service} IN('PICKUP','DROPOFF','ONE_WAY','CHARTER') AND typeof(${t.revision})='integer' AND ${t.revision}>0 AND json_valid(${t.document}) AND COALESCE(json_extract(${t.document},'$.service'),'')=${t.service}`)]);
+export const welcomeBoardEvents=sqliteTable('welcome_board_events',{
+ id:text('id').primaryKey(),service:text('service').notNull(),actor:text('actor').notNull(),requestKey:text('request_key').notNull(),fingerprint:text('fingerprint').notNull(),operation:text('operation').notNull(),revision:integer('revision').notNull(),reason:text('reason').notNull(),beforeJson:text('before_json').notNull(),afterJson:text('after_json').notNull(),createdAt:integer('created_at').notNull()
+},t=>[uniqueIndex('welcome_board_actor_key').on(t.actor,t.requestKey),uniqueIndex('welcome_board_revision').on(t.service,t.revision),check('welcome_board_event_valid',sql`${t.service} IN('PICKUP','DROPOFF','ONE_WAY','CHARTER') AND ${t.operation} IN('SAVE','RESTORE') AND ${t.revision}>0 AND length(${t.fingerprint})=64 AND json_valid(${t.beforeJson}) AND json_valid(${t.afterJson})`)]);
 // Site content is independent of selling/inventory state. Public reads use only
 // published_json; saving a draft never replaces the published snapshot.
 export const siteDocuments=sqliteTable('site_documents',{
