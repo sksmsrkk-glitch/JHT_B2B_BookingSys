@@ -1,5 +1,11 @@
 // Frontend interface labels. Product and partner-entered content use separate reviewed translations.
 export const extraLocaleRows=String.raw`
+추천 정보를 확인하지 못했습니다. 다시 시도해 주세요.|Referral information could not be verified. Please try again.|无法核实推荐信息，请重试。|紹介情報を確認できませんでした。再試行してください。|Informasi rujukan belum dapat diverifikasi. Silakan coba lagi.|No se pudo verificar la información de referencia. Inténtalo de nuevo.
+이 추천 링크는 만료되었거나 사용할 수 없습니다.|This referral link has expired or is unavailable.|此推荐链接已过期或不可用。|この紹介リンクは期限切れか利用できません。|Tautan rujukan ini kedaluwarsa atau tidak tersedia.|Este enlace de referencia ha caducado o no está disponible.
+추천 정보 저장을 확인하지 못했습니다. 다시 시도해 주세요.|Referral capture could not be verified. Try again.|无法核实推荐信息，请重试。|紹介情報を確認できませんでした。再試行してください。|Informasi rujukan belum dapat diverifikasi. Coba lagi.|No se pudo verificar la referencia. Inténtalo de nuevo.
+제휴자·수수료 그룹 조회|View affiliates and commission groups|查看推广员与佣金组|紹介者・手数料グループの閲覧|Lihat afiliasi dan grup komisi|Consultar afiliados y grupos de comisiones
+제휴자·추천·수수료 설정 관리|Manage affiliates, referrals and commission settings|管理推广员、推荐和佣金设置|紹介者・紹介・手数料設定の管理|Kelola afiliasi, rujukan, dan pengaturan komisi|Gestionar afiliados, referencias y comisiones
+제휴자·수수료 관리|Affiliate and commission management|推广员与佣金管理|紹介者・手数料管理|Pengelolaan afiliasi dan komisi|Gestión de afiliados y comisiones
 예약 상세를 불러오는 중입니다.|Loading booking details.|正在加载预订详情。|予約詳細を読み込み中です。|Memuat detail pemesanan.|Cargando los detalles de la reserva.
 예약 상세를 다시 불러와 주세요.|Please reload the booking details.|请重新加载预订详情。|予約詳細を再読み込みしてください。|Muat ulang detail pemesanan.|Vuelve a cargar los detalles de la reserva.
 다시 불러오기|Reload|重新加载|再読み込み|Muat ulang|Volver a cargar

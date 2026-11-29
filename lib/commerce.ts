@@ -1,3 +1,4 @@
+import {currencyDigits as fxCurrencies} from './procurement-types';
 import {preloadedModelGuard} from './supplier-package-source';
 import {applyAgencyUnitPricing,type AgencyPriceContext} from './agency-pricing-core';
 import {assertProductSale} from './agency-sales-core';
@@ -49,7 +50,7 @@ export async function calendar(productId:string,from:string,to:string){
  const booked=await db().prepare("SELECT service_date,SUM(CAST(json_extract(snapshot,'$.quantity') AS INTEGER)) used FROM bookings WHERE product_id=? AND service_date>=? AND service_date<=? AND status IN ('REQUESTED','CONFIRMED') GROUP BY service_date").bind(productId,from,to).all<any>();
  return days.map(date=>{const row=r.results.find(x=>x.date===date);const legacyUsed=Number(booked.results.find(x=>x.service_date===date)?.used??0);return row?{...row,price:row.price===null?null:major(row.price,p.currency??'KRW'),remaining:Math.max(0,row.capacity-row.used),configured:true}:{product_id:productId,date,price:null,capacity:0,blackout:0,note:'',used:legacyUsed,remaining:0,revision:0,configured:false};});
 }
-export async function overview(productId?:string,from?:string,to?:string){const [products,promos,rates,audit,rev]=await Promise.all([listProducts(true),db().prepare('SELECT document FROM promotions ORDER BY updated_at DESC LIMIT 500').all<any>(),db().prepare('SELECT document FROM exchange_rates ORDER BY currency').all<any>(),db().prepare('SELECT actor,operation,summary,created_at FROM commerce_audit ORDER BY created_at DESC LIMIT 80').all(),revision()]);return {products,promotions:promos.results.map(x=>JSON.parse(x.document)),rates:rates.results.map(x=>JSON.parse(x.document)),audit:audit.results,revision:rev,currencies,calendar:productId&&from&&to?await calendar(productId,from,to):[]};}
+export async function overview(productId?:string,from?:string,to?:string){const [products,promos,rates,audit,rev]=await Promise.all([listProducts(true),db().prepare('SELECT document FROM promotions ORDER BY updated_at DESC LIMIT 500').all<any>(),db().prepare('SELECT document FROM exchange_rates ORDER BY currency').all<any>(),db().prepare('SELECT actor,operation,summary,created_at FROM commerce_audit ORDER BY created_at DESC LIMIT 80').all(),revision()]);return {products,promotions:promos.results.map(x=>JSON.parse(x.document)),rates:rates.results.map(x=>JSON.parse(x.document)),audit:audit.results,revision:rev,currencies,fxCurrencies,calendar:productId&&from&&to?await calendar(productId,from,to):[]};}
 
 // All edit statements and the revision compare-and-swap run in one D1 transaction.
 export async function commit(expected:number,actor:string,op:string,summary:string,statements:D1PreparedStatement[],guard='',guardArgs:any[]=[],authorization?:AuthorizationGuard){
@@ -124,7 +125,7 @@ export async function edit(input:any,actor:string,authorization?:AuthorizationGu
  }
  if(input.op==='save-fx'){
   const v=input.rate??{},currency=clean(v.currency,3),from=dateValue(v.from),to=dateValue(v.to);
-  if(currency==='KRW'||!(currency in currencies)||from>to||typeof v.rate!=='number'||!Number.isFinite(v.rate)||v.rate<0.000001||v.rate>1000000)throw new AppError('환율·통화·유효기간을 확인해 주세요.');
+  if(currency!==v.currency||currency==='KRW'||!Object.hasOwn(fxCurrencies,currency)||from>to||typeof v.rate!=='number'||!Number.isFinite(v.rate)||v.rate<0.000001||v.rate>1000000)throw new AppError('환율·통화·유효기간을 확인해 주세요.');
   const rate={currency,from,to,rate:Math.round(v.rate*1000000)/1000000,source:clean(v.source,200),updatedAt:Date.now()};if(!rate.source)throw new AppError('환율 출처 또는 설정 근거를 입력해 주세요.');
   const s=db().prepare(`INSERT INTO exchange_rates(currency,document,updated_at) SELECT ?,?,? WHERE ${cas} ON CONFLICT(currency) DO UPDATE SET document=excluded.document,updated_at=excluded.updated_at`).bind(currency,JSON.stringify(rate),Date.now(),expected);
   return {...await commit(expected,actor,input.op,`1 ${currency} = ${rate.rate} KRW · ${from}~${to}`,[s],'',[],authorization),rate};

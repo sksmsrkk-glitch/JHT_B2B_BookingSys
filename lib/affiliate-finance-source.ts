@@ -1,0 +1,50 @@
+import {AppError,digest} from './booking-logic';
+import {affiliateDb as db} from './affiliate-security';
+import {affiliateDocument,assertAffiliateOffer,affiliatePosition,affiliateCanonical} from './affiliate-core';
+import {financialSnapshotSql} from './financial-source';
+import {agentChargeColumns,agentChargeSummary,agentOperatingSql,agentOtherCashSql} from './agent-finance-sql';
+import {affiliateManagedEvent} from './affiliate-finance-sql';
+import {convertCost} from './procurement-types';
+import type {AffiliateBookingPosition,AffiliateReview,AffiliatePayment} from './affiliate-types';
+import {authorizedBatch,type AuthorizationGuard} from './authorization-transaction';
+
+const vector=(table:string,columns:string[],where:string,order='id')=>`(SELECT json_group_array(json_object(${columns.map(c=>"'"+c+"',v."+c).join(',')})) FROM (SELECT ${columns.join(',')} FROM ${table} WHERE ${where} ORDER BY ${order}) v)`;
+export const affiliateFinanceSnapshotSql=(id='?')=>`(SELECT json_object('attribution',json_object('affiliate',afa.affiliate_id,'owner',afa.owner_id,'agency',afa.agency_id,'order',afa.order_id,'currency',afa.currency,'config',afa.config_revision,'binding',afa.binding_revision,'document',afa.document),'booking',json_object('owner',afb.owner_id,'agency',afb.agency_id,'status',afb.status,'version',afb.status_version,'total',afb.total,'snapshot',afb.snapshot),'financial',${financialSnapshotSql('AGENT','afb.id')},'reviews',${vector('affiliate_reviews',['id','revision','currency','approved_minor','booking_source','document'], 'booking_id=afb.id','revision')},'payments',${vector('affiliate_payments',['id','review_id','type','currency','amount_minor','document','voided_at','voided_by','void_key'],'booking_id=afb.id')},'managed',${vector('agent_financial_entries',['id','event_id','category','effect','amount','source_currency','source_minor','fx_micros','converted_krw','voided_at','voided_by','attachment_ids'],"booking_id=afb.id AND event_id LIKE 'affiliate:%'")},'configRevision',(SELECT revision FROM affiliate_state WHERE id='global'),'profile',(SELECT p.value FROM affiliate_state s,json_each(s.document,'$.profiles') p WHERE s.id='global' AND json_extract(p.value,'$.id')=afa.affiliate_id)) FROM affiliate_attributions afa JOIN bookings afb ON afb.id=afa.booking_id WHERE afa.booking_id=${id})`;
+const broken=():never=>{throw new AppError('Affiliate financial records do not reconcile. Ask an administrator to review them.',409);};
+const parse=(raw:string)=>{try{return JSON.parse(raw);}catch{return broken();}};
+const verified=<T>(fn:()=>T):T=>{try{return fn();}catch{return broken();}};
+export async function affiliateFinanceSource(id:string,authorization?:AuthorizationGuard){
+ const result=await authorizedBatch<any>(db(),[
+  db().prepare(`SELECT a.*,b.reference,b.product_title,b.service_date,b.owner_id current_owner,b.agency_id current_agency,b.status,b.status_version,b.total,b.cancellation_fee,b.snapshot booking_snapshot,${affiliateFinanceSnapshotSql('b.id')} source_snapshot,${financialSnapshotSql('AGENT','b.id')} financial_snapshot,${agentChargeColumns()},${agentOperatingSql('b.id')} operating_net,${agentOtherCashSql('b.id')} other_cash_net FROM affiliate_attributions a JOIN bookings b ON b.id=a.booking_id WHERE a.booking_id=?`).bind(id),
+  db().prepare('SELECT * FROM affiliate_reviews WHERE booking_id=? ORDER BY revision LIMIT 1001').bind(id),
+  db().prepare('SELECT * FROM affiliate_payments WHERE booking_id=? ORDER BY created_at,id LIMIT 1001').bind(id),
+  db().prepare('SELECT * FROM agent_financial_entries WHERE booking_id=? ORDER BY id LIMIT 501').bind(id),
+  db().prepare("SELECT revision,document FROM affiliate_state WHERE id='global'")
+ ],authorization);
+ const row=result[0].results[0];if(!row)throw new AppError('This booking has no affiliate attribution.',404);
+ const reviews=result[1].results,payments=result[2].results,entries=result[3].results;if(reviews.length>1000||payments.length>1000||entries.length>500)throw new AppError('Affiliate financial record limit exceeded.',413);
+ const attribution=parse(row.document),offer=verified(()=>assertAffiliateOffer(attribution.offer)),bookSnapshot=parse(row.booking_snapshot),current:AffiliateBookingPosition={status:row.status,version:row.status_version,totalKrw:row.total,units:bookSnapshot.quantity};
+ if(offer.affiliateId!==row.affiliate_id||offer.currency!==row.currency||row.current_owner!==row.owner_id||row.current_agency!==row.agency_id)broken();
+ const managed=entries.filter(e=>affiliateManagedEvent(e.event_id)),used=new Set<string>();
+ let review:AffiliateReview|null=null,previousKrw=0,previousMinor=0;
+ for(let i=0;i<reviews.length;i++){
+  const r=reviews[i],doc=parse(r.document),source=parse(r.booking_source);if(r.revision!==i+1||r.currency!==offer.currency||doc.approvedMinor!==r.approved_minor||doc.approvedKrw!==convertCost(r.approved_minor,offer.currency,offer.rates[offer.currency])||JSON.stringify(affiliateCanonical(doc.position))!==JSON.stringify(affiliateCanonical(source)))broken();
+  const delta=doc.approvedKrw-previousKrw;if(doc.expenseDeltaKrw!==delta)broken();
+  if(delta){const e=managed.find(e=>e.id===doc.journalEntryId);if(!e||e.event_id!=='affiliate:review:'+r.id||e.effect!==(delta>0?'OPERATING_COST':'OPERATING_INCOME')||e.category!==(delta>0?'AFFILIATE_COMMISSION':'AFFILIATE_COMMISSION_RETURN')||e.amount!==Math.abs(delta)||e.source_currency!=='KRW'||e.source_minor!==e.amount||e.fx_micros!==1000000||e.converted_krw!==e.amount||e.voided_at||e.settlement_id)broken();used.add(e.id);}else if(doc.journalEntryId!==null)broken();
+  previousKrw=doc.approvedKrw;previousMinor=r.approved_minor;review={id:r.id,currency:r.currency,position:source,approvedMinor:r.approved_minor,reason:r.reason};
+ }
+ const cash:AffiliatePayment[]=payments.map(p=>{
+  const d=parse(p.document),e=managed.find(e=>e.id===d.journalEntryId);if(!e||e.event_id!=='affiliate:payment:'+p.id||p.affiliate_id!==offer.affiliateId||p.currency!==offer.currency||!reviews.some(r=>r.id===p.review_id)||e.category!==(p.type==='PAYMENT'?'AFFILIATE_COMMISSION':'AFFILIATE_COMMISSION_RETURN')||e.effect!==(p.type==='PAYMENT'?'CASH_OUT':'CASH_IN')||e.amount!==d.actualKrw||e.source_currency!==p.currency||e.source_minor!==p.amount_minor||e.fx_micros!==d.fxMicros||e.converted_krw!==convertCost(p.amount_minor,p.currency,d.fxMicros)||e.voided_at!==p.voided_at||e.settlement_id)broken();used.add(e.id);return {id:p.id,type:p.type,currency:p.currency,amountMinor:p.amount_minor,voided:!!p.voided_at};
+ });
+ if(used.size!==managed.length)broken();
+ const position=verified(()=>affiliatePosition(offer,current,review,cash)),state=result[4].results[0],document=verified(()=>affiliateDocument(parse(state.document))),profile=document.profiles.find(p=>p.id===offer.affiliateId)??broken();
+ const financial=parse(row.financial_snapshot),ledger=typeof financial.ledger==='string'?parse(financial.ledger):financial.ledger,net=ledger.filter((e:any)=>!e.voided).reduce((n:number,e:any)=>n+(e.type==='RECEIPT'?e.amount:-e.amount),0),summary={...agentChargeSummary(row),operatingNet:row.operating_net,otherCashNet:row.other_cash_net};
+ const target={b:{...row,id,owner_id:row.current_owner,agency_id:row.current_agency,snapshot:row.booking_snapshot},snapshot:row.financial_snapshot,balance:{charge:financial.currentCharge,net,due:Math.max(0,financial.currentCharge-net),refundDue:Math.max(0,net-financial.currentCharge),needsReview:!!financial.needsReview}};
+ return {row,offer,current,profile,configRevision:state.revision,reviews,payments,entries,review,previousApprovedKrw:previousKrw,previousApprovedMinor:previousMinor,position,legacyConflict:entries.some(e=>!e.voided_at&&['AFFILIATE_COMMISSION','AFFILIATE_COMMISSION_RETURN'].includes(e.category)&&!affiliateManagedEvent(e.event_id)),snapshot:row.source_snapshot,token:await digest(row.source_snapshot),target,entryState:{count:entries.length,absoluteAmount:entries.filter(e=>!e.voided_at).reduce((n,e)=>n+e.amount,0),summary}};
+}
+export async function affiliateFinanceDetail(id:string,authorization?:AuthorizationGuard){const s=await affiliateFinanceSource(id,authorization);return {bookingId:id,reference:s.row.reference,orderId:s.row.order_id,productTitle:s.row.product_title,serviceDate:s.row.service_date,affiliate:{id:s.profile.id,name:s.profile.name,code:s.profile.code,kind:s.profile.kind},offer:s.offer,position:s.position,legacyConflict:s.legacyConflict,token:s.token,receivingAccounts:s.profile.receivingAccounts,reviews:s.reviews.map(r=>({id:r.id,revision:r.revision,...parse(r.document),reason:r.reason,actor:r.actor,createdAt:r.created_at})),payments:s.payments.map(p=>({id:p.id,type:p.type,currency:p.currency,amountMinor:p.amount_minor,reviewId:p.review_id,...parse(p.document),actor:p.actor,occurredAt:p.occurred_at,createdAt:p.created_at,voidedAt:p.voided_at}))};}
+export async function affiliateOwnDetail(id:string,affiliateId:string,authorization:AuthorizationGuard){
+ const owned=await db().prepare('SELECT booking_id FROM affiliate_attributions WHERE booking_id=? AND affiliate_id=?').bind(id,affiliateId).first();if(!owned)throw new AppError('Affiliate booking not found.',404);
+ const guard={sql:'('+authorization.sql+') AND EXISTS(SELECT 1 FROM affiliate_attributions WHERE booking_id=? AND affiliate_id=?)',args:[...authorization.args,id,affiliateId]},s=await affiliateFinanceSource(id,guard);
+ return {bookingId:id,reference:s.row.reference,orderId:s.row.order_id,productTitle:s.row.product_title,serviceDate:s.row.service_date,currency:s.offer.currency,position:s.position,rule:s.offer.rule,reviews:s.reviews.map(r=>({id:r.id,approvedMinor:r.approved_minor,status:parse(r.booking_source).status,createdAt:r.created_at})),payments:s.payments.map(p=>{const d=parse(p.document);return {id:p.id,type:p.type,currency:p.currency,amountMinor:p.amount_minor,occurredOn:d.occurredOn,paymentTimezone:d.paymentTimezone,method:d.method,voidedAt:p.voided_at,destination:d.destination?{type:d.destination.type,bankName:d.destination.bankName,number:'••••'+d.destination.number.slice(-4)}:null};})};
+}

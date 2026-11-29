@@ -4,6 +4,13 @@ Sites 플랫폼의 사용자 ID를 인증 주체로 사용한다. POST는 같은
 
 | 경로 | 메서드 | 범위·내용 |
 | --- | --- | --- |
+| /api/admin/affiliates | GET, POST | affiliates.read/write. overview·choices(활성 내부 직원 최소 선택 정보). finance.read 계좌 원문/finance.write 편집 분리. SETTINGS/PROFILE/GROUP/MEMBERS PREVIEW→개정·해시·사유·검토·요청 키 APPLY. 최근 설정 이력80건이며 재무 이력 모드는 미지원. [전체 범위](affiliates.md) |
+| /api/admin/affiliates/accounts | POST | affiliates.write. INVITE/REVOKE/REINSTATE PREVIEW→같은 설정/계정 개정·해시·사유/검토·요청 키 APPLY. 원본 초대 링크는 신규 발급 성공 시 한 번 반환. 이메일 전송 없음 |
+| /api/affiliates/referral | POST | visit는 공개·동일 origin JSON, 상태/만료만 반환하며 HttpOnly 쿠키 설정. claim은 로그인·X-JHT-Subject·요청 키·서버 쿠키 검사, 내부 직원/자기 추천/만료/이전 방문 차단 |
+| /api/affiliates/invitation | POST | 로그인·X-JHT-Subject·일치 이메일. preview 최소 본인 정보, accept는 명시적 검토·요청 키. 계정 연결만 허용하며 직원/업체 승인 권한 부여 없음 |
+| /api/affiliates/me | GET | 로그인·X-JHT-Subject. 현재 활성 외부 제휴자 본인 프로필/그룹/추천 스위치만 반환. 임의 제휴자 쿼리 및 내부 직원 접근 차단 |
+| /api/admin/affiliates/finance | GET, POST | affiliates.read + finance.read 조회 / finance.write 변경. X-JHT-Subject 필수. GET bookingId의 당시 규칙·현재 금액/검토·지급/반환/정정·수령 계좌. REVIEW/PAYMENT/RETURN/VOID PREVIEW→현재 스냅샷 토큰·해시·사유/검토·요청 키 APPLY, 실제 현금은 actualConfirmed 필수. 비용과 현금을 분리·중복 차단. GET mode=list/csv는 q/affiliateId/from/to/status/currency/review/page/locale의 같은 조건으로 전체 합계·50건 페이지 또는 최대10,000후보 전체 CSV. 실제 송금은 실행하지 않음 |
+| /api/affiliates/finance | GET | 현재 CLAIMED/활성 외부 신원과 X-JHT-Subject 필수. mode=list/csv 또는 mode=detail&bookingId. 본인 귀속만, 임의 affiliateId·직원 접근·중복/알 수 없는 필터 차단. 내부 사유·직원·원문 계좌/거래 참조·금융 토큰 미반환, POST 미지원 |
 | /api/products/coupons | GET | 공개 boolean `enabled` 한 개. 코드·이름·대상·메모·사용량은 공개하지 않음 |
 | /api/admin/coupons | GET, POST | coupons.read/write. history는 coupons.history 추가, choices는 상품/패키지. DEFINITION/SETTINGS PREVIEW→개정/해시/사유/검토/요청 키 APPLY. 고객/계정/날짜/주문 사용 이력 및 실제 JO/JT 링크. [규칙·거래·문서](coupons.md) |
 | /api/products/addons | GET | productId/date/packageId/optionId/slotId/locale. 공개 참고가·가능 여부·잔여 수량만 반환. bookingId 지정 시 로그인 및 동일 업체/예약 변경 권한 검사 후 본인 점유만 제외. 공급사/원가 비공개 |
