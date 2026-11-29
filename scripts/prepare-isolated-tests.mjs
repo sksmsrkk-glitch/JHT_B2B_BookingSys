@@ -1,0 +1,12 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import net from 'node:net';
+import {createHash,randomUUID} from 'node:crypto';
+const root=process.cwd(),runtime=path.resolve('.sites-runtime');
+const busy=await new Promise((resolve,reject)=>{const socket=net.connect({host:'127.0.0.1',port:8787});socket.once('connect',()=>{socket.destroy();resolve(true);});socket.once('error',e=>{socket.destroy();if(e.code==='ECONNREFUSED')resolve(false);else reject(e);});socket.setTimeout(1500,()=>{socket.destroy();reject(Error('Could not verify local test port'));});});
+if(busy)throw Error('Stop the existing local server on127.0.0.1:8787 before preparing a new isolated test fixture.');
+const files=fs.readdirSync('drizzle').filter(f=>/^\d{4}.*\.sql$/.test(f)).sort();if(!files.length||files.some((f,i)=>Number(f.slice(0,4))!==i))throw Error('A complete sequential migration history is required.');
+fs.mkdirSync(runtime,{recursive:true});const folder=path.join(runtime,'regression-'+Date.now()+'-'+randomUUID().slice(0,8));if(!folder.startsWith(runtime+path.sep))throw Error('Test fixture must remain inside .sites-runtime.');fs.mkdirSync(folder);
+const sqlFile=path.join(folder,'schema.sql'),sql=files.map(f=>fs.readFileSync(path.join(root,'drizzle',f),'utf8')).join('\n\n');fs.writeFileSync(sqlFile,sql);
+const fixture={folder,sqlFile,persistTo:path.join(folder,'state'),migrationFiles:files.length,migrations:files,schemaSha256:createHash('sha256').update(sql).digest('hex'),createdAt:new Date().toISOString(),scope:'NEW isolated LOCAL D1/R2 only. Existing fixtures, source systems and production are not reset or modified.'};
+fs.writeFileSync(path.join(folder,'fixture.json'),JSON.stringify(fixture,null,2));fs.writeFileSync(path.join(runtime,'regression-current.json'),JSON.stringify(fixture,null,2));console.log(JSON.stringify(fixture,null,2));

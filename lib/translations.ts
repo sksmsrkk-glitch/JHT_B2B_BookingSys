@@ -10,8 +10,8 @@ import {overlayProductText,productTextFields,productTranslationSource,translatio
 const db=()=>{if(!env.DB)throw new AppError('데이터베이스 연결이 필요합니다.',503);return env.DB};
 const localeOf=(v:unknown)=>{const l=clean(v,10);if(!(translationLocales as readonly string[]).includes(l))throw new AppError('번역 언어를 확인해 주세요.');return l};
 const model=()=>env.TRANSLATION_MODEL||env.OPENAI_MODEL;
-export async function translatedCatalog(locale:string,productId?:string){
- const source=(productId?[await findProduct(productId,true)]:(await listProducts(true))).filter(p=>p.status==='PUBLISHED'),toPublic=(p:any)=>publicProduct({...p,...(p.sellingModel?{sellingModel:publicModel(p.sellingModel)}:{})});
+export async function translatedCatalog(locale:string,productId?:string,productIds?:readonly string[]){
+ const source=(productId?[await findProduct(productId,true)]:(await listProducts(true))).filter(p=>p.status==='PUBLISHED'&&(!productIds||productIds.includes(p.id))),toPublic=(p:any)=>publicProduct({...p,...(p.sellingModel?{sellingModel:publicModel(p.sellingModel)}:{})});
  if(productId&&!source.length)throw new AppError('상품을 찾을 수 없습니다.',404);
  if(locale==='ko'||!locale)return {catalog:source.map(toPublic)};localeOf(locale);
  const rows=(await db().prepare(`SELECT * FROM product_translations WHERE locale=? AND status='REVIEWED'${productId?' AND product_id=?':''}`).bind(locale,...(productId?[productId]:[])).all<any>()).results,byId=new Map(rows.map(r=>[r.product_id,r]));

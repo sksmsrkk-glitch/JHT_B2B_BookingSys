@@ -1,8 +1,22 @@
 # 데이터 모델
 
-v0.45 소스는117개 테이블·44개 마이그레이션(0000–0043)을 선언한다. 이전 v0.44는109개/43개였다. 운영 DB의 실제 적용은 배포 기록과 구분해 확인한다. `db/schema.ts`와 `drizzle` SQL이 기준이며 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
+v0.46 소스는122개 업무 테이블·45개 마이그레이션(0000–0044)을 선언한다. 이전 v0.45는117개/44개, v0.44는109개/43개였다. 운영 DB의 실제 적용은 배포 기록과 구분해 확인한다. `db/schema.ts`와 `drizzle` SQL이 기준이며 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
 
-## 다음 작업 · 제휴자와 수수료
+## v0.46 사이트 콘텐츠
+
+0044는 기존 업무 테이블을 변경하지 않고 `site_documents`(정규 초안·공개 JSON/각 개정·최초 발행 시 고정 식별 정보), `site_content_events`(작업자/요청 키별 불변 전후 이력), `site_assets`(용도·파일 해시·UPLOADING/READY/RETIRED 상태), `site_asset_events`(READY/사용 중지 이력), `site_content_refs`(초안/공개본·정확한 개정별 상품/페이지/이미지 참조)를 추가한다. 기존 격리 로컬 DB에 추가 적용한 후 예약838건과 판매 개정670은 유지됐다. 아래는 논리 참조이며 모든 연결이 물리 외래 키라는 뜻은 아니다.
+
+```mermaid
+erDiagram
+  SITE_DOCUMENTS ||--o{ SITE_CONTENT_EVENTS : revisions
+  SITE_DOCUMENTS ||--o{ SITE_CONTENT_REFS : draft_and_public_editions
+  SITE_ASSETS ||--o{ SITE_ASSET_EVENTS : immutable_lifecycle
+  SITE_ASSETS ||--o{ SITE_CONTENT_REFS : image_references
+```
+
+문서 복원은 새 초안을 만들고 공개 상태는 유지한다. 이미지 사용 중지는 초안과 공개 참조 모두 없어야 가능하며 불명확한 업로드 결과 때문에 저장 객체를 삭제하지 않는다. 공개 응답에는 내부 이름·메모·요청 키·R2 키를 포함하지 않는다. [거래·권한·상한·운영 순서](site-content.md).
+
+## v0.45 제휴자와 수수료
 
 drizzle/0043_affiliates.sql의8개 테이블은 제휴 설정/프로필/그룹, 명령별 이력, 계정/초대 해시, 익명 방문 해시와 단일 소유자 claim, 사용자 연결, 예약별 비공개 귀속, 검토, 지급/반환을 분리한다. 설정 revision과 별도의 capture_seq가 방문 순서를 보장하며 binding에 원래 만료를 보존한다. 초대·방문·실제 JT/JO/주문함 귀속을 같은 저장 거래에 연결했고 고객 예약 스냅샷에 수수료를 추가하지 않는다. affiliate_reviews의 현재 상태/버전/금액/수량·승인 원화/차이와 affiliate_payments의 원본 통화/실제 원화·저장 환율/차이·수령 계좌·증빙·정정을 기존 Agent 원장/financial_events와 같은 batch로 연결했다. 관리된 원장은 affiliate: 이벤트 출처로 일반 개별 정정·중복을 차단한다. 이 연결과 정산 목록/집계/CSV/본인 조회에는 추가 DDL이 없다. 목록은 실제 귀속/예약/최신 검토와 연결 현금을 읽고, 통화별 정수 합계를 계산하며 현재 설정/권한·본인 신원을 같은 읽기 거래에서 재검사한다. exchange_rates는38개 정산 통화를 저장하되 판매 상품 통화는9개로 유지한다. 운영 적용은 실제 호스팅 배포 결과를 따른다. 이전0000–0042는 수정하지 않았고 이번0043만 배포 전 재생성했다. [검증·현재 범위](affiliates.md).
 

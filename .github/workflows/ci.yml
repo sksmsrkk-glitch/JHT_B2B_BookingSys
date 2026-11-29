@@ -9,8 +9,14 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24'
           cache: npm
       - run: npm run install:ci
       - run: npm run check
       - run: npm run build
+      - name: Validate site content transactions and editors
+        run: |
+          node scripts/verify-site-content-core.mjs
+          node scripts/verify-site-content-api.mjs
+          node scripts/verify-site-content-locale.mjs
+          node scripts/verify-site-content-editor.mjs

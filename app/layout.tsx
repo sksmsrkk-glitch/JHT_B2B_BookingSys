@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "./tickets.css";
+import "./site-content.css";
 import {I18nProvider} from "@/components/i18n";
+import {SitePresentationProvider} from '@/components/site-presentation';
 
 export const metadata: Metadata = {
   title: "Jung Ho Travel · Partner Desk",
@@ -19,7 +21,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="antialiased"><I18nProvider>{children}</I18nProvider></body>
+      <body className="antialiased"><I18nProvider><SitePresentationProvider>{children}</SitePresentationProvider></I18nProvider></body>
     </html>
   );
 }

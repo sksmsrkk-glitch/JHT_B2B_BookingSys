@@ -4,6 +4,11 @@ Sites 플랫폼의 사용자 ID를 인증 주체로 사용한다. POST는 같은
 
 | 경로 | 메서드 | 범위·내용 |
 | --- | --- | --- |
+| /api/admin/site-content | GET, POST | site.read 조회, site.write 초안/복원/이미지 사용 중지/업로드 복구, site.publish 발행/철회. X-JHT-Subject 필수. overview/document/history/choices/assets/preview 및 본인 요청 결과 operation 조회. SAVE는 reviewed:false·요청 키 APPLY로 초안만 한 번에 저장. 발행/철회/복원은 PREVIEW→전후 검토 해시·사유·확인·요청 키 APPLY. [전체 계약](site-content.md) |
+| /api/admin/site-assets | POST | site.write, 현재 주체·Origin·목적별 형식/크기·Idempotency-Key. 원본 바이트/SHA와 같은 예약을 재사용하며 UPLOADING→READY 이력 원자 저장 |
+| /api/admin/site-assets/:id | GET, HEAD | site.read 직원 전용 READY 이미지. 역할/파일 개정·실제 바이트 SHA 재검사, private/no-store |
+| /api/site-content | GET, HEAD | 공개 포털/홈페이지/공지/별도 페이지. locale/surface/slug만 허용하며 실제 계정의 audience/업체 판매 범위는 서버가 결정. 내부 설정·메모 제외 |
+| /api/site-assets/:id | GET, HEAD | 현재 공개 참조·정확한 공개 개정·기기/대상/상품 범위가 허용하는 파일만 응답. R2 읽기 후 권한·개정과 바이트 SHA 재검사 |
 | /api/admin/affiliates | GET, POST | affiliates.read/write. overview·choices(활성 내부 직원 최소 선택 정보). finance.read 계좌 원문/finance.write 편집 분리. SETTINGS/PROFILE/GROUP/MEMBERS PREVIEW→개정·해시·사유·검토·요청 키 APPLY. 최근 설정 이력80건이며 재무 이력 모드는 미지원. [전체 범위](affiliates.md) |
 | /api/admin/affiliates/accounts | POST | affiliates.write. INVITE/REVOKE/REINSTATE PREVIEW→같은 설정/계정 개정·해시·사유/검토·요청 키 APPLY. 원본 초대 링크는 신규 발급 성공 시 한 번 반환. 이메일 전송 없음 |
 | /api/affiliates/referral | POST | visit는 공개·동일 origin JSON, 상태/만료만 반환하며 HttpOnly 쿠키 설정. claim은 로그인·X-JHT-Subject·요청 키·서버 쿠키 검사, 내부 직원/자기 추천/만료/이전 방문 차단 |

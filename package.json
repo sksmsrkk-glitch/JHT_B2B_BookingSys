@@ -1,6 +1,6 @@
 {
   "name": "jht-b2b-booking-system",
-  "version": "0.45.0",
+  "version": "0.46.0",
   "private": true,
   "engines": {
     "node": ">=22.13.0"
@@ -14,7 +14,9 @@
     "db:generate": "drizzle-kit generate",
     "check": "tsc --noEmit",
     "test:integration": "node scripts/verify-all.mjs",
-    "data:holidays": "node scripts/generate-holidays.mjs"
+    "data:holidays": "node scripts/generate-holidays.mjs",
+    "test:prepare": "node scripts/prepare-isolated-tests.mjs",
+    "test:worker": "node scripts/local-test-worker.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

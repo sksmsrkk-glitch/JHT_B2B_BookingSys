@@ -1,0 +1,24 @@
+import type {Locale} from './i18n-data';
+export const siteLocales=['ko','en','zh-CN','ja','id','es'] as const satisfies readonly Locale[];
+export type SiteText=Record<Locale,string>;
+export type SiteSurface='DESKTOP'|'MOBILE'|'BOTH';
+export type SiteAudience='PUBLIC'|'PARTNER'|'STAFF';
+export type SiteKind='PORTAL'|'PAGE'|'NOTICE';
+export type SiteLink={kind:'NONE'}|{kind:'URL';url:string}|{kind:'PRODUCT'|'PAGE';id:string};
+export type SiteImage={id:string;assetId:string;alt:SiteText;link:SiteLink};
+export type SiteFeatured={id:string;productId:string;description:SiteText;imageAssetId:string|null};
+export type SiteContact={id:string;type:'WHATSAPP'|'LINE'|'VIBER'|'WECHAT'|'QQ'|'TEL';value:string;url:string;qrAssetId:string|null};
+export type SitePortal={kind:'PORTAL';id:string;surface:'DESKTOP'|'MOBILE';name:string;remarks:string;title:SiteText;slogan:SiteText;copyright:SiteText;certification:SiteText;logoAssetId:string|null;faviconAssetId:string|null;requestedDomain:string;phonePrefix:string;phone:string;email:string;otherType:string;otherValue:string;banners:SiteImage[];featuredEnabled:boolean;featured:SiteFeatured[];contacts:SiteContact[];navigationPageIds:string[];noticeScrolling:'AUTO'|'NONE'};
+export type SiteDisplay={layout:'SINGLE'|'GRID'|'CAROUSEL'|'SLIDE';columns:number;intervalSeconds:number};
+export type SiteTitleComponent={id:string;name:string;type:'TITLE';enabled:boolean;title:SiteText;subtitle:SiteText;align:'LEFT'|'CENTER'|'RIGHT';accent:string|null;link:SiteLink};
+export type SiteImagesComponent=SiteDisplay & {id:string;name:string;type:'IMAGES';enabled:boolean;images:SiteImage[]};
+export type SiteProductsComponent=SiteDisplay & {id:string;name:string;type:'PRODUCTS';enabled:boolean;title:SiteText;items:SiteFeatured[]};
+/** Rich text is a JHT extension; original observed component types are title, image and product. */
+export type SiteRichComponent={id:string;name:string;type:'RICH_TEXT';enabled:boolean;html:SiteText};
+export type SiteComponent=SiteTitleComponent|SiteImagesComponent|SiteProductsComponent|SiteRichComponent;
+export type SitePage={kind:'PAGE';id:string;pageType:'HOME'|'CUSTOM';surface:SiteSurface;name:string;remarks:string;slug:string;title:SiteText;enabled:boolean;audience:SiteAudience;background:string|null;components:SiteComponent[]};
+export type SiteNotice={kind:'NOTICE';id:string;surface:SiteSurface;name:string;remarks:string;title:SiteText;html:SiteText;enabled:boolean;audience:SiteAudience;startsAt:number|null;endsAt:number|null};
+export type SiteDocument=SitePortal|SitePage|SiteNotice;
+export type SiteReference={kind:'ASSET'|'PRODUCT'|'PAGE';id:string;active:boolean;productId:string|null;pageId:string|null};
+export type SiteStoredDocument={kind:SiteKind;id:string;revision:number;draft:SiteDocument;publishedRevision:number;published:SiteDocument|null;createdAt:number;updatedAt:number;publishedAt:number};
+export type SiteViewer={level:'PUBLIC'|'PARTNER'|'STAFF';surface:'DESKTOP'|'MOBILE';locale:Locale;now:number};
