@@ -1,6 +1,6 @@
 # 데이터 모델
 
-현재 개발 저장소는 88개 테이블·36개 마이그레이션(0000–0035)을 선언한다. 운영 DB의 실제 적용은 배포 기록과 구분해 확인한다. `db/schema.ts`와 `drizzle` SQL이 기준이며 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
+현재 개발 저장소는 93개 테이블·37개 마이그레이션(0000–0036)을 선언한다. 운영 DB의 실제 적용은 배포 기록과 구분해 확인한다. `db/schema.ts`와 `drizzle` SQL이 기준이며 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
 
 ## v0.37 선언 모델
 
@@ -199,3 +199,19 @@ order_quotes는 소유자·업체/계정·개정·만료와 항목별 원본 견
 ## v0.36 내보내기 저장 모델
 
 `export_templates`는 현재 양식·정책, `export_template_versions`는 불변 개정·변경 사유·처리자·멱등 요청을 저장한다. `booking_exports`는 생성자·양식 버전·고정 조건·R2 snapshot 해시·상태·lease·시도 수·출력 해시·30일 접근 만료를 저장한다. `booking_export_events`는 생성/실패/다운로드 시작 이력이다. 예약·재고·원장을 변경하지 않으며 접수 데이터와 결과는 비공개R2에 저장한다. [계약](booking-exports.md).
+
+## v0.38 공급사 티켓 모델
+
+```mermaid
+erDiagram
+  SUPPLIERS ||--o{ SUPPLIER_RESOURCES : provides
+  SUPPLIER_RESOURCES ||--o{ SUPPLIER_TICKET_TEMPLATES : inventory_unit
+  SUPPLIER_TICKET_TEMPLATES ||--o{ SUPPLIER_TICKET_BATCHES : intake
+  SUPPLIER_TICKET_BATCHES ||--o{ SUPPLIER_TICKET_ITEMS : original_codes
+  SUPPLIER_TICKET_TEMPLATES ||--o{ SUPPLIER_TICKET_ALLOCATIONS : history
+  BOOKINGS ||--o{ SUPPLIER_TICKET_ALLOCATIONS : versioned_assignment
+  SUPPLIER_TICKET_ALLOCATIONS ||--o{ SUPPLIER_TICKET_ITEMS : current_assignment
+  SUPPLIER_TICKET_TEMPLATES ||--o{ SUPPLIER_TICKET_EVENTS : immutable_audit
+```
+
+0036은 위5개 supplier_ticket 테이블과 공급사별 코드 해시/활성 배정 유일 제약을 추가한다. 배정의 불변 itemIds가 과거 이력을 보존하고, 현재 item allocation_id는 배정 중인 관계만 나타낸다. 회수 시 행을 삭제하지 않는다. [상태·정책](supplier-tickets.md).

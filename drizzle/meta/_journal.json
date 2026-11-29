@@ -253,6 +253,13 @@
       "when": 1795929941588,
       "tag": "0035_minor_green_goblin",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "6",
+      "when": 1795933225799,
+      "tag": "0036_kind_inhumans",
+      "breakpoints": true
     }
   ]
 }

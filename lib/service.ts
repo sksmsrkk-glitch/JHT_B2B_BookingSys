@@ -1,4 +1,5 @@
 import {unusedTicketsSql} from './ticket-sql';
+import {supplierTicketOverview,editSupplierTickets,bookingSupplierTickets} from './supplier-tickets';
 import {automaticConfirmationStatements,finishConfirmedBookingArtifacts} from './automatic-confirmation';
 import {ticketDetail,ticketLog,ticketLogChoices} from './ticket-read';
 import {editTickets} from './ticket-mutations';
@@ -111,6 +112,9 @@ export async function api(request:Request,action:string){
   if(request.method==='POST'&&request.headers.has('X-JHT-Subject')&&request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('로그인 계정이 변경되었습니다.',401);
   if(request.method==='POST'&&['ticket-admin','ticket-document-generate','fulfillment-edit','workflows','organization','financial-note-retry','order-agent-finance','agent-journal','agent-billing','supplier-billing','financial-file-retire','supplier-vouchers','agent-voucher-generate'].includes(action)&&request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('로그인 계정이 변경되었습니다. 화면을 다시 열어 주세요.',401);
   if(action==='cart'&&request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('로그인 계정이 변경되었습니다. 화면을 새로고침해 주세요.',401);
+  if(action==='supplier-tickets'&&request.method==='POST'&&request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('로그인 계정이 변경되었습니다.',401);
+  if(action==='supplier-tickets'&&request.method==='GET')return Response.json(await supplierTicketOverview(url.searchParams,can('supplier-tickets.codes.read'),authorization),{headers:noStore});
+  if(action==='booking-supplier-tickets'&&request.method==='GET')return Response.json(await bookingSupplierTickets(url.searchParams.get('bookingId'),user),{headers:noStore});
   if(action==='cart'&&request.method==='GET')return Response.json(await readCart(user,can('bookings.create')),{headers:noStore});
   if(action==='booking-tickets'&&request.method==='GET')return Response.json(await ticketDetail(url.searchParams.get('bookingId'),user,url.searchParams.get('beforeRevision')),{headers:noStore});
   if(action==='ticket-document-download'&&request.method==='GET')return await downloadTicketDocument(url.searchParams,user);
@@ -178,6 +182,7 @@ export async function api(request:Request,action:string){
   if(action==='financial-file-retire')return Response.json(await retireFinancialFile(input,user,authorization),{headers:noStore});
   if(action==='supplier-vouchers')return Response.json(await generateSupplierVoucher(input,user,authorization),{headers:noStore});
   if(action==='procurement')return Response.json(await editPurchase(input,user,authorization),{headers:noStore});
+  if(action==='supplier-tickets')return Response.json(await editSupplierTickets(input,user,authorization),{headers:noStore});
   if(action==='supplier-finance')return Response.json(await editSupplierPayment(input,user,authorization),{headers:noStore});
   if(action==='cart')return Response.json(await editCart(input,user,can('bookings.create')),{headers:noStore});
   if(action==='order-status'){const result=await changeOrderStatus(input,user,authorization);return Response.json({...await orderResponse(result.orderId,user,access),...result},{headers:noStore});}

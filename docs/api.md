@@ -184,3 +184,7 @@ GET /api/admin/orders/finance?orderId=… 는 finance.read 전용 항목별 현�
 GET `/api/bookings/tickets?bookingId=...`는 승인 업체/본인 또는 tickets.read 범위의 이용권·검표 이력이다. beforeRevision은 이력 커서다. 원본 코드는 업체 소유 또는 tickets.codes.read에만 반환한다. GET `/api/bookings/tickets/document?setId=...&locale=...`는 현재 유효 차수의 비공개 PDF이며 POST는 bookingId/locale로 현재 파일을 생성·복구한다. 생성과 다운로드에 문서 권한도 필요하고, 승인 업체 소유자는 본인 범위에서 사용할 수 있다.
 
 GET `/api/admin/tickets`는 전역 tickets.read로 필터/50행 페이지, mode=choices는 발행 기록 기준 선택지를 반환한다. POST는 lookup/redeem/reverse/reissue와 각각 tickets.read/verify/correct/issue를 요구한다. 모든 POST는 Origin·JSON·현재 X-JHT-Subject를 검증하고 검표는 최신 개정·검토 동의·처리 사유·안정된 requestKey를 요구한다. 원본 코드 조회 권한과 검표 권한은 구분하며 lookup/전역 이력에는 전체 코드를 반환하지 않는다. [상세 요청 계약·상태·보존 규칙](package-tickets.md).
+
+## v0.38 공급사 원본 티켓
+
+GET/POST /api/admin/supplier-tickets는 템플릿·배치·원본 코드·가용/만료·예약 배정/회수/재사용 원장을 제공한다. supplier-tickets.read/write/codes.read/issue/correct를 분리하고 POST의 현재 X-JHT-Subject를 필수 검사한다. GET /api/bookings/supplier-tickets?bookingId=…는 현재 승인 Master/Sub 또는 별도 내부 권한의 동일 배정을 반환하며, 예약 버전/상태와 배정 변경 시 코드를 숨긴다. 데이터·권한·전체 원본 코드가 다른 업체/공개 응답으로 넘어가지 않는다. [상세 필터·거래](supplier-tickets.md).

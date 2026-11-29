@@ -78,3 +78,7 @@ SB-06/SYS-06을 missing→partial로 갱신한다. 내부 예약 한 행/26필�
 SP-06과 RED-01/02/03을 missing→partial로 갱신한다. 명시적 SYSTEM 정책·고정 현지 유효기간·성인/아동/유아별 코드·부분 검표·정정/재발행·불변 이용권 PDF·동일 프론트/어드민 데이터와 실제 사용 후 변경/취소 차단을 추가했다. 실제 원본 검표 결과, 공급사 사전 매입/주문별 바우처·가용/만료 자원, Confirmation No. 통합 검색·실물 스캐너/운영 부하는 남아 있다. SUP-03/04와 실제 153개 CSV 이전을 유지한다.
 
 110개 계약은 13 implemented / 58 partial / 34 missing / 5 unverified, percentClaim=null이다. 구현 분자는 늘리지 않으며 98% 수용 기준·외부 연결·중요 게이트를 줄이지 않는다. [정확한 범위·검증·한계](package-tickets.md).
+
+## v0.38 공급사 티켓 원장
+
+SUP-03/04를 missing→partial로 갱신한다. 원본 코드 입고 배치·인원/현지 유효기간·가용량·확정 예약 수동 배정·동일 프론트/어드민 표시·회수 검토/감독자 재사용을 추가했다. 패키지 자동 점유/배정·주문별 원본 파일·원본 배치/입장/취소 결과·정산 연결·실제153개 이전과 운영 부하는 남아 있다. 110개 계약은13 implemented/60 partial/32 missing/5 unverified이며 percentClaim:null, releaseAcceptance:null을 유지한다. 전체98% 완료를 주장하지 않는다.

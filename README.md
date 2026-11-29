@@ -1,6 +1,6 @@
 # JHT B2B Booking System
 
-정호여행사 파트너 포털 · **v0.37.0 · 2026-11-29 KST**
+정호여행사 파트너 포털 · **v0.38.0 · 2026-11-29 KST**
 
 [프론트](https://jungho-partner-desk.sksmsrkk.chatgpt.site) · [가입·계정](https://jungho-partner-desk.sksmsrkk.chatgpt.site/partner) · [정산·인보이스](https://jungho-partner-desk.sksmsrkk.chatgpt.site/settlements) · [어드민](https://jungho-partner-desk.sksmsrkk.chatgpt.site/admin) · [GitHub](https://github.com/sksmsrkk-glitch/JHT_B2B_BookingSys)
 
@@ -15,6 +15,10 @@
 - [BookingMeta 관찰과 구현 대응](docs/benchmark.md)
 - [CSV 이전 계약·13종 템플릿·현재 한계](docs/migration.md)
 - [98% 목표의 검증 기준과 구현 순서](docs/parity-plan.md) · [110개 기능 계약 원장](docs/bookingmeta-parity.json)
+
+## v0.38 공급사 티켓 수불·가용량
+
+공급사 원본 코드 CSV 배치 입고·유효기간/인원별 가용량·확정 예약 배정·회수 검토/승인 후 재사용을 연결했다. 어드민과 승인 Master/Sub의 예약 상세가 같은 원본 코드를 읽으며, 예약 변경/취소 시 코드를 숨긴다. 판매 재고와 공급사 코드의 수량·재사용 정책은 별도다. 기존 SYSTEM 정책을 공급사 코드로 자동 치환하지 않으며, 패키지 자동 점유/배정·주문별 원본 파일·외부 공급사 입장/취소 검증은 남아 있다. [운영·CSV·거래·권한·미완료 범위](docs/supplier-tickets.md). URL로 선택한 프론트 언어도 페이지 이동 후 유지한다.
 
 ## v0.37 패키지 운영 조건·JHT 이용권·검표
 

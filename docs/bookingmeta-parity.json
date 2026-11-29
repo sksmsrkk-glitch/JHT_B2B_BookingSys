@@ -14,15 +14,15 @@
     "modules": 17,
     "statusCounts": {
       "unverified": 5,
-      "partial": 58,
-      "missing": 34,
+      "partial": 60,
+      "missing": 32,
       "implemented": 13
     },
     "percentClaim": null,
     "formula": "Only implemented contracts may contribute numerator after review, regression/UAT and deployed-version linkage; partial/missing/unverified remain zero. Retain unknown and external-dependent records in denominator unless user explicitly approves a scope change.",
     "important": "These are draft code-audit statuses, not released parity acceptance results. Do not present implemented/denominator as a confirmed BookingMeta completion percentage.",
     "requiredFor98": "At least 108 of 110 retained contracts (>=98%) must meet reviewed acceptance with deployed evidence, and every critical gate must pass. Do not round up or silently exclude incomplete external integrations.",
-    "lastEvidenceVersion": "0.37.0"
+    "lastEvidenceVersion": "0.38.0"
   },
   "criticalGates": [
     {
@@ -1941,10 +1941,20 @@
       ],
       "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
       "sourceTransactionResultVerified": false,
-      "status": "missing",
-      "code": [],
-      "tests": [],
-      "notes": "표/탭 관찰만 있음. 티켓 업로드·발행·상태 변경 결과 미검증.",
+      "status": "partial",
+      "code": [
+        "lib/supplier-tickets.ts",
+        "lib/supplier-ticket-core.ts",
+        "components/supplier-ticket-admin.tsx",
+        "components/booking-supplier-tickets.tsx",
+        "drizzle/0036_kind_inhumans.sql"
+      ],
+      "tests": [
+        "scripts/verify-supplier-ticket-core.mjs",
+        "scripts/verify-supplier-ticket-locale.mjs",
+        "scripts/verify-supplier-ticket-api.mjs"
+      ],
+      "notes": "v0.38: 실제 공급사 코드의 독립 배치/유효기간/가용량/수동 확정 예약 배정/회수·승인 근거 후 재사용과 동일 scoped frontend view. 원본 업로드/발행·공급사 입장/취소는 미검증. 패키지 PRELOADED 자동 점유/배정·PER_ORDER 원본 파일·정산 연결·운영 부하는 미완료. releaseAcceptance=null; 98% 목표 유지.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -1961,10 +1971,20 @@
       ],
       "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
       "sourceTransactionResultVerified": false,
-      "status": "missing",
-      "code": [],
-      "tests": [],
-      "notes": "이는 JHT 옵션 수량 재고와 다른 티켓 리소스 모델이다.",
+      "status": "partial",
+      "code": [
+        "lib/supplier-tickets.ts",
+        "lib/supplier-ticket-core.ts",
+        "components/supplier-ticket-admin.tsx",
+        "components/booking-supplier-tickets.tsx",
+        "drizzle/0036_kind_inhumans.sql"
+      ],
+      "tests": [
+        "scripts/verify-supplier-ticket-core.mjs",
+        "scripts/verify-supplier-ticket-locale.mjs",
+        "scripts/verify-supplier-ticket-api.mjs"
+      ],
+      "notes": "v0.38: 실제 공급사 코드의 독립 배치/유효기간/가용량/수동 확정 예약 배정/회수·승인 근거 후 재사용과 동일 scoped frontend view. 원본 업로드/발행·공급사 입장/취소는 미검증. 패키지 PRELOADED 자동 점유/배정·PER_ORDER 원본 파일·정산 연결·운영 부하는 미완료. releaseAcceptance=null; 98% 목표 유지.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
