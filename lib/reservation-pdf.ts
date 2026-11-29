@@ -33,6 +33,7 @@ export async function renderReservationPdf(kind:'confirmation'|'invoice',booking
  if(kind==='invoice'){
   section('요금 내역 / Price breakdown');const currency=pricing?.sourceCurrency??booking.currency;
   if(pricing?.lines?.length){for(const item of pricing.lines)field(item.label+' '+item.count+' x '+cash(item.unitPrice,currency),cash(item.total,currency))}else field('기본 요금 '+s.quantity+' x '+cash(pricing?.unitPrice??s.product.price,currency),cash(pricing?.gross??booking.total,currency));
+  if(pricing?.agencyPricing){field('기준 요금 / Base amount',cash(pricing.agencyPricing.baseGross,currency));field('요금 정책 조정 / Price plan',cash(pricing.agencyPricing.adjustment,currency))}
   if(pricing?.discount>0)field('할인 / '+pricing.promotion.name,'-'+cash(pricing.discount,currency));if(currency!=='KRW'){field('외화 합계 / Subtotal',cash(pricing.net,currency));field('예약 당시 환율 / FX','1 '+currency+' = KRW '+pricing.fx.rate)}
   if(s.priceAdjustment)field('합의 금액 조정 / Agreed adjustment',cash(s.priceAdjustment.amount,'KRW')+' · '+s.priceAdjustment.reason);
   room(75);y-=12;page.drawRectangle({x:M,y:y-55,width:CW,height:55,color:pale});draw('청구 금액 / TOTAL DUE',M+15,y-13,12,teal);const total=text(cash(booking.total,'KRW'));draw(total,W-M-15-measure(total,19),y-17,19);y-=76;

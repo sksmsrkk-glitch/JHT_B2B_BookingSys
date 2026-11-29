@@ -1,4 +1,5 @@
 import {prepareTicketTransitions} from './ticket-lifecycle';
+import {agencyPriceSource} from './agency-pricing-source';
 import {supplierPackageRevisionSql} from './supplier-ticket-sql';
 import {ensureBookingTicketDocument} from './ticket-documents';
 import {unfulfilledSql} from './fulfillment-sql';
@@ -28,7 +29,7 @@ export type AmendmentRequestContext={id:string;revision:number;termsHash?:string
 function requestGuard(bookingId:string,context?:AmendmentRequestContext){return context?{sql:"EXISTS(SELECT 1 FROM change_requests r JOIN bookings b ON b.id=r.booking_id WHERE r.id=? AND r.booking_id=? AND r.revision=? AND r.base_version=b.status_version AND r.status IN "+open+(context.event?" AND r.status='CONSENTED' AND r.terms_hash=? AND r.expires_at=? AND CAST(strftime('%s','now') AS INTEGER)*1000<r.expires_at":'')+")",args:[context.id,bookingId,context.revision,...(context.event?[context.termsHash,context.deadline]:[])]}:{sql:'NOT EXISTS(SELECT 1 FROM change_requests WHERE booking_id=? AND status IN '+open+')',args:[bookingId]};}
 export async function previewAmendment(input:any,user:PortalUser,authorization:AuthorizationGuard,context?:AmendmentRequestContext){
  const bookingId=text(input.bookingId,80,'예약',true),base=version(input.expectedVersion),b=await row(bookingId);assertActive(b);if(b.status_version!==base)throw new AppError('예약이 변경되었습니다. 최신 상태를 확인해 주세요.',409);
- const snapshot:any=await pricedSelection(input.selection??{},bookingId),c=details(input.contact,b),oldSnapshot=JSON.parse(b.snapshot);snapshot.partner=oldSnapshot.partner??null;
+ const snapshot:any=await pricedSelection(input.selection??{},bookingId,undefined,await agencyPriceSource(b.agency_id??null)),c=details(input.contact,b),oldSnapshot=JSON.parse(b.snapshot);snapshot.partner=oldSnapshot.partner??null;
  if(input.agreedTotal!==undefined&&input.agreedTotal!==null){const total=input.agreedTotal,reason=text(input.priceReason,500,'합의 금액 조정 사유',true);if(!Number.isSafeInteger(total)||total<0||total>10000000000||reason.length<2)throw new AppError('합의 금액과 조정 사유를 확인해 주세요.');snapshot.priceAdjustment={automaticTotal:snapshot.total,agreedTotal:total,amount:total-snapshot.total,reason};snapshot.total=total;}
  const id=crypto.randomUUID(),now=Date.now(),expiresAt=Math.min(now+600000,snapshot.bookingCutoffAt??Infinity);
  const request=requestGuard(bookingId,context);

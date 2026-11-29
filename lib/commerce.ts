@@ -1,4 +1,5 @@
 import {preloadedModelGuard} from './supplier-package-source';
+import {applyAgencyUnitPricing,type AgencyPriceContext} from './agency-pricing-core';
 import {enrichOrganization} from './catalog-organization-source';
 import {catalogSort,productOrder,selectedClassification} from './catalog-organization-types';
 import {authorizedBatch,authorizedRun,type AuthorizationGuard} from './authorization-transaction';
@@ -136,8 +137,9 @@ export async function edit(input:any,actor:string,authorization?:AuthorizationGu
 }
 
 function roundedRatio(n:bigint,d:bigint){return Number((n+d/BigInt(2))/d);}
-export async function applyPricing(p:Product,date:string,grossMinor:number,rev:number,unitPrice?:number,lines?:any[],context?:BatchPricingContext){
+export async function applyPricing(p:Product,date:string,grossMinor:number,rev:number,unitPrice?:number,lines?:any[],context?:BatchPricingContext,agency?:{context:AgencyPriceContext;quantity:number;packageId?:string;optionId?:string;slotId?:string}){
  const currency=p.currency??'KRW';
+ let agencyPricing:any=null;if(agency){if(agency.context.revision!==rev)throw new AppError('Pricing changed. Refresh and review again.',409);const calculated=applyAgencyUnitPricing(agency.context,{productId:p.id,date,currency,packageId:agency.packageId,optionId:agency.optionId,slotId:agency.slotId},lines??[{type:p.unit==='PERSON'?'ADULT':'UNIT',label:p.unit==='PERSON'?'성인':'예약 수량',count:agency.quantity,unitPrice:unitPrice??0}]);grossMinor=calculated.grossMinor;agencyPricing=calculated.agencyPricing;if(lines||agencyPricing)lines=calculated.lines;if(unitPrice!==undefined)unitPrice=calculated.lines[0].unitPrice;}
  const promos=context?.promotions??(await db().prepare('SELECT document FROM promotions').all<any>()).results.map(x=>JSON.parse(x.document));
  const bookingDate=context?.bookingDate??today(),eligible=promos.filter(x=>x.enabled&&(!x.productIds.length||x.productIds.includes(p.id))&&date>=x.start&&date<=x.end&&bookingDate>=x.bookingStart&&bookingDate<=x.bookingEnd&&x.weekdays.includes(new Date(date).getUTCDay())&&(x.type==='PERCENT'||x.currency===currency));
  const discounts=eligible.map(promo=>({promo,amount:Math.min(grossMinor,promo.type==='PERCENT'?roundedRatio(BigInt(grossMinor)*BigInt(Math.round(promo.value*100)),BigInt(10000)):minor(promo.value,currency))})).sort((a,b)=>b.amount-a.amount||a.promo.id.localeCompare(b.promo.id));
@@ -151,17 +153,17 @@ export async function applyPricing(p:Product,date:string,grossMinor:number,rev:n
  if(!Number.isSafeInteger(total)||total>10000000000)throw new AppError('예약 금액이 허용 범위를 초과합니다.');
 
  if(!context&&rev!==await revision())throw new AppError('판매 조건이 변경되었습니다. 다시 계산해 주세요.',409);
- return {currency:'KRW',total,pricing:{sourceCurrency:currency,unitPrice,gross:major(grossMinor,currency),discount:major(discountMinor,currency),net:major(netMinor,currency),promotion:best?{id:best.promo.id,name:best.promo.name,type:best.promo.type,value:best.promo.value}:null,fx,lines,rule:'일자 요금 우선 → 단일 최대 할인 → KRW 환산·원 단위 반올림'}};
+ return {currency:'KRW',total,pricing:{sourceCurrency:currency,unitPrice,gross:major(grossMinor,currency),discount:major(discountMinor,currency),net:major(netMinor,currency),promotion:best?{id:best.promo.id,name:best.promo.name,type:best.promo.type,value:best.promo.value}:null,fx,lines,...(agencyPricing?{agencyPricing}:{}),rule:agencyPricing?'일자 요금 → 업체·그룹·공개 단가 → 단일 최대 할인 → KRW 환산·원 단위 반올림':'일자 요금 우선 → 단일 최대 할인 → KRW 환산·원 단위 반올림'}};
 }
-export async function pricedSelection(input:any,excludeBookingId='',context?:BatchPricingContext){
+export async function pricedSelection(input:any,excludeBookingId='',context?:BatchPricingContext,agency?:AgencyPriceContext){
  if(context&&excludeBookingId)throw new AppError('신규 주문 견적 문맥을 확인해 주세요.',500);const rev=context?.revision??await revision(),p=context?context.products.get(clean(input.productId,80)):await findProduct(clean(input.productId,80));if(!p)throw new AppError('상품을 찾을 수 없습니다.',404);
- if(p.sellingModel?.enabled)return quoteSelling(input,p,rev,excludeBookingId,context);
+ if(p.sellingModel?.enabled)return quoteSelling(input,p,rev,excludeBookingId,context,agency);
  const base=selection(input,Date.now(),[{...p,price:p.price??0}]),date=base.serviceDate,window=assertBookingWindow(p,date),row:any=context?context.legacyRows.find(c=>c.product_id===p.id&&c.date===date):await db().prepare(`SELECT c.*,${usedSql.replace("b.status IN ('REQUESTED','CONFIRMED')","b.status IN ('REQUESTED','CONFIRMED') AND b.id<>?")} AS used FROM product_calendar c WHERE product_id=? AND date=?`).bind(excludeBookingId,p.id,date).first();
  if(!row){if(p.price===null)throw new AppError('이 상품은 담당자 견적 확인이 필요합니다.');throw new AppError('이 날짜는 판매 일정과 재고가 등록되지 않았습니다.',409);}
  const currency=p.currency??'KRW',effectivePrice=row.price===null?p.price:major(row.price,currency);if(effectivePrice===null)throw new AppError('이 상품은 담당자 견적 확인이 필요합니다.');
  if(row.blackout)throw new AppError('Black-out으로 판매가 중지된 날짜입니다.',409);
  if(row.capacity-row.used<base.quantity)throw new AppError('선택한 날짜의 잔여 재고가 부족합니다.',409);
- const unitMinor=minor(effectivePrice,currency),grossMinor=unitMinor*base.quantity,priced=await applyPricing(p,date,grossMinor,rev,major(unitMinor,currency),undefined,context);
+ const unitMinor=minor(effectivePrice,currency),grossMinor=unitMinor*base.quantity,priced=await applyPricing(p,date,grossMinor,rev,major(unitMinor,currency),undefined,context,agency?{context:agency,quantity:base.quantity}:undefined);
  return {...base,product:structuredClone(p),classification:selectedClassification(p),...priced,timezone:window.timezone,bookingCutoffAt:window.cutoffAt,bookingRules:window.bookingRules,bookingRequirements:effectiveBookingRequirements(p),commerceRevision:rev,calendarRevision:row.revision,availability:{remaining:row.capacity-row.used,unit:p.unit}};
 }
 

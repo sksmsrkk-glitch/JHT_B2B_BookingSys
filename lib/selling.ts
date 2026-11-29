@@ -1,4 +1,5 @@
 import {perOrderReady,perOrderSelectionGuard,preloadedModelGuard,supplierAvailability,supplierMinimumAvailable,assertSupplierSelection} from './supplier-package-source';
+import type {AgencyPriceContext} from './agency-pricing-core';
 import {normalizePackageOperations,freezeOperations,operationDateAvailable} from './package-operations';
 import {assertLinkedPackages} from './catalog-organization-source';
 import {selectedClassification} from './catalog-organization-types';
@@ -134,7 +135,7 @@ export async function editSelling(input:any,actor:string,authorization?:Authoriz
  throw new AppError('지원하지 않는 패키지 관리 작업입니다.');
 }
 
-export async function quoteSelling(input:any,product:Product,rev:number,excludeBookingId='',context?:BatchPricingContext){
+export async function quoteSelling(input:any,product:Product,rev:number,excludeBookingId='',context?:BatchPricingContext,agency?:AgencyPriceContext){
  const m=product.sellingModel!;if(!m.enabled)throw new AppError('패키지 판매가 중지되었습니다.',409);
  const {pkg,option,pool,slot}=choose(m,id(input.optionId),id(input.slotId));if(input.packageId!==pkg.id)throw new AppError('패키지와 옵션의 소속이 일치하지 않습니다.');
  const date=dateValue(input.serviceDate),window=assertBookingWindow({...product,bookingRules:option.bookingRules??product.bookingRules},date,slot!.start);
@@ -147,7 +148,7 @@ export async function quoteSelling(input:any,product:Product,rev:number,excludeB
  if(!day?.available||day.remaining<stockQuantity)throw new AppError(day?.blackout||day?.poolBlackout?'선택한 날짜·시간대는 Black-out 상태입니다.':'선택한 시간대의 요금·재고가 미설정되었거나 잔여 수량이 부족합니다.',409);
  const currency=product.currency??'KRW';
  const lines=option.pricingMode==='PAX'?[{type:'ADULT',label:'성인',count:adults,unitPrice:day.adultPrice},{type:'CHILD',label:'아동',count:children,unitPrice:day.childPrice},{type:'INFANT',label:'유아',count:infants,unitPrice:day.infantPrice}].filter(x=>x.count>0):[{type:'UNIT',label:'예약 수량',count:quantity,unitPrice:day.unitPrice}];
- const breakdown=lines.map(x=>({...x,total:major(minor(x.unitPrice,currency)*x.count,currency)})),grossMinor=lines.reduce((sum,x)=>sum+minor(x.unitPrice,currency)*x.count,0),priced=await applyPricing(product,date,grossMinor,rev,undefined,breakdown,context);
+ const breakdown=lines.map(x=>({...x,total:major(minor(x.unitPrice,currency)*x.count,currency)})),grossMinor=lines.reduce((sum,x)=>sum+minor(x.unitPrice,currency)*x.count,0),priced=await applyPricing(product,date,grossMinor,rev,undefined,breakdown,context,agency?{context:agency,quantity,packageId:pkg.id,optionId:option.id,slotId:slot!.id}:undefined);
  const interval=timeInterval(pool,slot!);
  const {sellingModel:config,...productSnapshot}=product;
  const operations=freezeOperations(pkg.operations,{serviceDate:date,timezone:window.timezone,travelers,selection:{adults,children,infants}});

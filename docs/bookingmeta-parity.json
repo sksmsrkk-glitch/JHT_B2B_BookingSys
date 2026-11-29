@@ -14,15 +14,23 @@
     "modules": 17,
     "statusCounts": {
       "unverified": 5,
-      "partial": 60,
-      "missing": 32,
+      "partial": 62,
+      "missing": 30,
       "implemented": 13
     },
     "percentClaim": null,
     "formula": "Only implemented contracts may contribute numerator after review, regression/UAT and deployed-version linkage; partial/missing/unverified remain zero. Retain unknown and external-dependent records in denominator unless user explicitly approves a scope change.",
     "important": "These are draft code-audit statuses, not released parity acceptance results. Do not present implemented/denominator as a confirmed BookingMeta completion percentage.",
     "requiredFor98": "At least 108 of 110 retained contracts (>=98%) must meet reviewed acceptance with deployed evidence, and every critical gate must pass. Do not round up or silently exclude incomplete external integrations.",
-    "lastEvidenceVersion": "0.38.0"
+    "lastEvidenceVersion": "0.38.0",
+    "latestContractUpdate": {
+      "version": "0.41.0",
+      "contracts": [
+        "AGENT-04",
+        "AGENT-05"
+      ],
+      "scope": "Local implementation and source read-only observations; per-release deployment evidence and full source acceptance remain separate."
+    }
   },
   "criticalGates": [
     {
@@ -2159,15 +2167,31 @@
         "F023",
         "F125"
       ],
-      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceEvidence": "F023/F125/F113 plus2026-11-29 signed-in Aside read-only group/form/bulk/SKU/B2C/precision observations. No original Save/Copy/Enable/Disable transaction executed.",
       "sourceTransactionResultVerified": false,
-      "status": "missing",
-      "code": [],
-      "tests": [],
-      "notes": "일반 상품 프로모션은 업체별 가격 정책을 대체하지 않는다.",
+      "status": "partial",
+      "code": [
+        "lib/agency-pricing-core.ts",
+        "lib/agency-pricing-source.ts",
+        "lib/agency-pricing-admin.ts",
+        "lib/agency-pricing-public.ts",
+        "app/api/admin/agency-pricing/route.ts",
+        "components/agency-pricing.tsx",
+        "lib/commerce.ts",
+        "lib/orders.ts",
+        "lib/booking-amendments.ts",
+        "docs/agency-pricing.md"
+      ],
+      "tests": [
+        "scripts/verify-agency-pricing-core.mjs",
+        "scripts/verify-agency-pricing-api.mjs",
+        "scripts/verify-agency-pricing-locale.mjs"
+      ],
+      "notes": "v0.41 implements group membership/status/copy, individual/product/package/option/pax/slot/date/weekday adjustments, fixed-currency conversion, atomic bulk preview/apply+replay, shared server quote/order/original-agency amendment and frozen invoice pricing. Source per-company display/billing currency, per-group product activation effect, online quotation sharing, long audit pagination and original calculation equivalence remain incomplete/unverified. Final booked currency stays KRW.",
       "externalDependencies": [],
       "retainedInDenominator": true,
-      "releaseAcceptance": null
+      "releaseAcceptance": null,
+      "lastEvidenceVersion": "0.41.0"
     },
     {
       "id": "AGENT-05",
@@ -2180,15 +2204,31 @@
       "sourceRefs": [
         "F113"
       ],
-      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceEvidence": "F023/F125/F113 plus2026-11-29 signed-in Aside read-only group/form/bulk/SKU/B2C/precision observations. No original Save/Copy/Enable/Disable transaction executed.",
       "sourceTransactionResultVerified": false,
-      "status": "missing",
-      "code": [],
-      "tests": [],
-      "notes": "B2C 자체 판매 범위는 원본 UI에서 관찰됐지만 현재 포털은 승인 B2B 접수만 지원한다.",
+      "status": "partial",
+      "code": [
+        "lib/agency-pricing-core.ts",
+        "lib/agency-pricing-source.ts",
+        "lib/agency-pricing-admin.ts",
+        "lib/agency-pricing-public.ts",
+        "app/api/admin/agency-pricing/route.ts",
+        "components/agency-pricing.tsx",
+        "lib/commerce.ts",
+        "lib/orders.ts",
+        "lib/booking-amendments.ts",
+        "docs/agency-pricing.md"
+      ],
+      "tests": [
+        "scripts/verify-agency-pricing-core.mjs",
+        "scripts/verify-agency-pricing-api.mjs",
+        "scripts/verify-agency-pricing-locale.mjs"
+      ],
+      "notes": "v0.41 separates public/ungrouped/company policies and precision; public catalog/calendar exclude private pricing, approved Master/Sub quote by actual agency. Original B2C independent signup/group membership, anonymous purchase/payment and complete source policy-result equivalence are not implemented or accepted; user-authorized B2B approval boundary remains.",
       "externalDependencies": [],
       "retainedInDenominator": true,
-      "releaseAcceptance": null
+      "releaseAcceptance": null,
+      "lastEvidenceVersion": "0.41.0"
     },
     {
       "id": "AGENT-06",
