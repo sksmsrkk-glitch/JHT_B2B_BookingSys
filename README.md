@@ -1,8 +1,8 @@
 # JHT B2B Booking System
 
-현재 구현: **v0.40.0**. 주문별 공급사 원본 파일의 업로드·여행자 수 검토·차수 발행·같은 원본 다운로드·변경/취소 후 공유 중지를 연결했습니다. [상세 운영과 검증 범위](docs/supplier-order-files.md). 전체 BookingMeta98% 목표는 진행 중이며 원본 거래 동등성·실제153개 상품 이전·외부 연동·전체 성능 수용을 완료한 상태는 아닙니다.
+현재 구현: **v0.40.1**. 주문별 공급사 원본 파일의 업로드·여행자 수 검토·차수 발행·같은 원본 다운로드·변경/취소 후 공유 중지를 연결했습니다. 원본 파일 갱신 후 최신 내용으로 재검토해도 부모 주문 처리가 막히던 오류를 수정했습니다. [상세 운영과 검증 범위](docs/supplier-order-files.md). 전체 BookingMeta98% 목표는 진행 중이며 원본 거래 동등성·실제153개 상품 이전·외부 연동·전체 성능 수용을 완료한 상태는 아닙니다.
 
-정호여행사 파트너 포털 · **v0.40.0 · 2026-11-29 KST**
+정호여행사 파트너 포털 · **v0.40.1 · 2026-11-29 KST**
 
 [프론트](https://jungho-partner-desk.sksmsrkk.chatgpt.site) · [가입·계정](https://jungho-partner-desk.sksmsrkk.chatgpt.site/partner) · [정산·인보이스](https://jungho-partner-desk.sksmsrkk.chatgpt.site/settlements) · [어드민](https://jungho-partner-desk.sksmsrkk.chatgpt.site/admin) · [GitHub](https://github.com/sksmsrkk-glitch/JHT_B2B_BookingSys)
 
@@ -17,6 +17,12 @@
 - [BookingMeta 관찰과 구현 대응](docs/benchmark.md)
 - [CSV 이전 계약·13종 템플릿·현재 한계](docs/migration.md)
 - [98% 목표의 검증 기준과 구현 순서](docs/parity-plan.md) · [110개 기능 계약 원장](docs/bookingmeta-parity.json)
+
+## v0.40.1 원본 파일 갱신 후 주문 전체 처리
+
+부모 주문의 처리 토큰과 최종 거래 검사가 같은 공급사 코드·원본 파일 개정 합계를 사용하도록 통일했다. 기존 검토 이후 원본 업로드·발행이 발생하면 전체 처리를 차단하고, 최신 내용으로 다시 검토하면 처리한다. 전체 취소 시 모든 자식 예약·공유 재고가 원자적으로 반영되며 공개된 원본 파일 다운로드도 중단한다. 같은 요청 재전송으로 재고를 두 번 복구하지 않는다.
+
+격리 로컬 D1/R2 대상 검사 **402개·8개 검사군**과 TypeScript 검사를 통과했다. 최신 원본 개정의 SQLite 거래 검증34개, 실제 HTTP60개, 주문65개, 주문 전체 처리62개, 업그레이드55개, 이용 결과63개, 공급사 자동화40개, 공급사 티켓23개다. v0.40의 전체64개 검사군을 이번 수정에서 다시 실행했다는 뜻은 아니다. 메일 통합16개는 앞선 자동 승인 검토의 메일 설정 Worker 재시작 거절로 제외했다(구체 사유 미제공). 배포·GitHub 상태는 릴리스 기록을 따른다. 업체별 가격 그룹은 원본 재조사 중이며 아직 구현하지 않았다.
 
 ## v0.40 주문별 공급사 원본 파일
 
