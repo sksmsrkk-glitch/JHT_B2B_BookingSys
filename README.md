@@ -19,8 +19,6 @@ v0.47의 과거 관련 검증은11개 검사군·982개 항목(신규 Welcome Bo
 
 ## 문서와 구성도
 
-- [예약 예외 검토: 필수 입력·원가·공유 재고·변경·배정](docs/booking-exceptions.md)
-
 - [예약 예외 검토: 필수 정보·원가·공유 재고·변경·배정·No Show](docs/booking-exceptions.md)
 
 - [Welcome Board: 서비스별 양식·로고·최신 배정 PDF/인쇄](docs/welcome-boards.md)
