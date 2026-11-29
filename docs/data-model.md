@@ -1,6 +1,8 @@
 # 데이터 모델
 
-v0.47 소스는124개 업무 테이블·46개 마이그레이션(0000–0045)을 선언한다. 이전 v0.46은122개/45개, v0.45는117개/44개였다. 운영 DB의 실제 적용은 배포 기록과 구분해 확인한다. `db/schema.ts`와 `drizzle` SQL이 기준이며 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
+v0.51 소스는128개 업무 테이블·48개 마이그레이션(0000–0047)을 선언한다. 이전 v0.47~v0.50은124개/46개였다. 운영 DB의 실제 적용은 배포 기록과 구분해 확인한다. `db/schema.ts`와 `drizzle` SQL이 기준이며 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
+
+0046/0047은 `physical_resources`(마스터 JSON·개정·정규 차량번호 유일성), `physical_reservations`(예약별 ACTIVE/REVIEW/RELEASED·불변 자원 스냅샷), `physical_holds`(예약/자원별 버퍼 포함 UTC 구간), `physical_events`(요청 키·불변 전후/결과·예약 시스템 이력)를 추가한다. 조회는 작업 유형으로 마스터/예약 이력을 구분하므로 두 종류의 원시 ID가 같아도 혼합하지 않는다. 예약 변경/종료 트리거와0047의 교정된 JSON expression 인덱스는 실제 SQLite/D1 검증 대상이다. [스키마·운영·제한](physical-resources.md).
 
 0045는 `welcome_boards`(서비스별 정규 양식 JSON·단조 개정)와 `welcome_board_events`(actor/request key·개정별 불변 전후 설정)를 추가한다. 로고 참조는 기존 `site_content_refs`의 WELCOME/PUBLISHED 영역에 같은 batch로 저장하며 기존 이미지 사용 중지 검사에 참여한다. 출력물은 현재 예약/배정으로 요청마다 생성하며 예약/요금/재고·기존 확정서/인보이스 테이블은 수정하지 않는다.
 

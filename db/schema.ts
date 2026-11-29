@@ -1,5 +1,17 @@
 import { sqliteTable,sqliteView,primaryKey, text, integer, uniqueIndex, index, check } from 'drizzle-orm/sqlite-core';
 import {sql} from 'drizzle-orm';
+export const physicalResources=sqliteTable('physical_resources',{
+ id:text('id').primaryKey(),revision:integer('revision').notNull(),document:text('document').notNull(),updatedAt:integer('updated_at').notNull()
+},t=>[uniqueIndex('physical_vehicle_plate').on(sql`json_extract(${t.document},'$.plate')`).where(sql`json_extract(${t.document},'$.kind')='VEHICLE'`),check('physical_resource_valid',sql`${t.revision}>0 AND json_valid(${t.document})`)]);
+export const physicalReservations=sqliteTable('physical_reservations',{
+ bookingId:text('booking_id').primaryKey(),revision:integer('revision').notNull(),bookingVersion:integer('booking_version').notNull(),status:text('status').notNull(),document:text('document').notNull(),updatedAt:integer('updated_at').notNull()
+},t=>[check('physical_reservation_valid',sql`${t.revision}>0 AND ${t.bookingVersion}>=0 AND ${t.status} IN('ACTIVE','RELEASED','REVIEW') AND json_valid(${t.document})`)]);
+export const physicalHolds=sqliteTable('physical_holds',{
+ bookingId:text('booking_id').notNull(),resourceId:text('resource_id').notNull(),busyStart:integer('busy_start').notNull(),busyEnd:integer('busy_end').notNull()
+},t=>[primaryKey({columns:[t.bookingId,t.resourceId]}),index('physical_resource_interval').on(t.resourceId,t.busyStart,t.busyEnd),check('physical_hold_interval',sql`${t.busyEnd}>${t.busyStart}`)]);
+export const physicalEvents=sqliteTable('physical_events',{
+ id:text('id').primaryKey(),actor:text('actor').notNull(),requestKey:text('request_key').notNull(),fingerprint:text('fingerprint').notNull(),operation:text('operation').notNull(),targetId:text('target_id').notNull(),reason:text('reason').notNull(),beforeJson:text('before_json').notNull(),afterJson:text('after_json').notNull(),result:text('result').notNull(),createdAt:integer('created_at').notNull()
+},t=>[uniqueIndex('physical_actor_key').on(t.actor,t.requestKey),index('physical_event_target').on(t.targetId,t.createdAt),check('physical_event_json',sql`json_valid(${t.beforeJson}) AND json_valid(${t.afterJson}) AND json_valid(${t.result})`)]);
 export const welcomeBoards=sqliteTable('welcome_boards',{
  service:text('service').primaryKey(),revision:integer('revision').notNull(),document:text('document').notNull(),updatedAt:integer('updated_at').notNull()
 },t=>[check('welcome_board_valid',sql`${t.service} IN('PICKUP','DROPOFF','ONE_WAY','CHARTER') AND typeof(${t.revision})='integer' AND ${t.revision}>0 AND json_valid(${t.document}) AND COALESCE(json_extract(${t.document},'$.service'),'')=${t.service}`)]);

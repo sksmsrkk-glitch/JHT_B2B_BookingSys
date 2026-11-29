@@ -13,28 +13,29 @@
     "denominator": 110,
     "modules": 17,
     "statusCounts": {
-      "unverified": 5,
-      "partial": 72,
-      "missing": 20,
+      "unverified": 4,
+      "partial": 74,
+      "missing": 19,
       "implemented": 13
     },
     "percentClaim": null,
     "formula": "Only implemented contracts may contribute numerator after review, regression/UAT and deployed-version linkage; partial/missing/unverified remain zero. Retain unknown and external-dependent records in denominator unless user explicitly approves a scope change.",
     "important": "These are draft code-audit statuses, not released parity acceptance results. Do not present implemented/denominator as a confirmed BookingMeta completion percentage.",
     "requiredFor98": "At least 108 of 110 retained contracts (>=98%) must meet reviewed acceptance with deployed evidence, and every critical gate must pass. Do not round up or silently exclude incomplete external integrations.",
-    "lastEvidenceVersion": "0.50.0",
+    "lastEvidenceVersion": "0.51.0",
     "latestContractUpdate": {
-      "version": "0.48.0",
+      "version": "0.51.0",
       "contracts": [
-        "SB-04"
+        "DISP-01",
+        "DISP-04"
       ],
-      "scope": "Same-batch current-record exception review, domain permission redaction, shared competitor inventory, stored intake and reviewed cost vector, current changes/assignment/outcome, and explicit unconnected-sync UNKNOWN. Actual source formulas/transactions/CSV/scale and full acceptance remain incomplete."
+      "scope": "Independent JHT physical-resource master/availability/capacity/language/buffer, exclusive atomic reservations, idempotent concurrency and booking lifecycle trigger. Source physical master/conflict execution was not observed; manual-text assignments are not automatically mapped. Original equivalence and global acceptance remain incomplete."
     },
     "workInProgress": {
-      "targetVersion": "0.50.0",
-      "state": "Final browser asset validation and deferred screens: 15 related suites / 945 unique assertions, controlled local chunk failure/reload, synthetic browser booking/confirm/shared PDFs/cancel stock restoration. Exact deployment evidence tracked separately; counts and full acceptance unchanged."
+      "targetVersion": "0.51.0",
+      "state": "Physical resource scoped local tests, browser locale/calendar and reservation flow; exact deployment/CI evidence recorded separately. No full parity acceptance."
     },
-    "statusAsOf": "v0.47 deployed exact8317d93/native45 plus v0.48 verified implementation portions; source-equivalence and global acceptance remain incomplete."
+    "statusAsOf": "v0.50 deployed exact b1cae0a/native48 plus v0.51 scoped verified implementation; exact final deployment evidence tracked per release."
   },
   "criticalGates": [
     {
@@ -45,7 +46,7 @@
     {
       "id": "G-INVENTORY",
       "requirement": "Parallel bookings, shared pools/slots, cancellation/rejection/changes and resource assignment cannot oversell or double-release.",
-      "state": "partial through v0.33: local legacy/shared option/time-pool order/cart, cancellation/rejection/amendment and atomic replay/concurrency contracts are tested; assignment remains separate operational metadata. Physical resource capacity/time locking, original transaction equivalence and hosted maximum concurrent inventory remain incomplete."
+      "state": "partial through v0.33: local legacy/shared option/time-pool order/cart, cancellation/rejection/amendment and atomic replay/concurrency contracts are tested; assignment remains separate operational metadata. Physical resource capacity/time locking, original transaction equivalence and hosted maximum concurrent inventory remain incomplete. v0.51 adds independent managed physical-resource ID/capacity/language/availability/buffer reservations and booking lifecycle release, actual local concurrency/replay/whole-order paths. Unmanaged manual assignments, ridesharing, source algorithms and hosted maximum scale remain incomplete."
     },
     {
       "id": "G-MONEY",
@@ -70,7 +71,7 @@
     {
       "id": "G-UX",
       "requirement": "Six required languages, core desktop/mobile and keyboard/error recovery flow succeed with migrated representative content, without clipping or missing semantic fields.",
-      "state": "partial through v0.33: six-language public core and multilingual/Thai PDF subsets plus scoped local admin/partner DOM flows, errors/retry/readonly restrictions and390px requested viewport are checked. Actual migrated content/full mobile/native-language UAT and web pixel QA remain incomplete; repeated Aside CDP screenshot timeouts are documented."
+      "state": "partial through v0.33: six-language public core and multilingual/Thai PDF subsets plus scoped local admin/partner DOM flows, errors/retry/readonly restrictions and390px requested viewport are checked. Actual migrated content/full mobile/native-language UAT and web pixel QA remain incomplete; repeated Aside CDP screenshot timeouts are documented. v0.51 resource master/window editor and calendar are checked in six locales/default holiday countries, with mobile Spanish screenshot. Resource clocks use explicit24h HH:mm text instead of OS-language AM/PM. Full platform/migrated content UAT remains incomplete."
     }
   ],
   "contracts": [
@@ -1562,10 +1563,21 @@
       ],
       "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
       "sourceTransactionResultVerified": false,
-      "status": "missing",
-      "code": [],
-      "tests": [],
-      "notes": "Re-observation: Supplier Resource List concerns supplier product/SKU, not evidence of a physical vehicle/driver/guide master. Individual assignment has manual driver/guide/contact/plate/language/IM/group/pickup-time inputs; actual availability/capacity/overlap/save result unverified. v0.18 supplier catalog is separate; dispatch remains missing. Read-only 7-screen re-audit: driver/guide/plate are plain text; Transfer management is model matching/rules/log; Account is user/role; duplicate reminder concerns order fields. No physical resource ID/capacity/availability/overlap behavior observed. Do not infer absence or silently drop this baseline criterion.",
+      "status": "partial",
+      "code": [
+        "lib/dispatch-resource-logic.ts",
+        "lib/dispatch-resources.ts",
+        "components/physical-resources.tsx",
+        "components/booking-resource-reservations.tsx",
+        "drizzle/0046_faithful_earthquake.sql",
+        "drizzle/0047_handy_longshot.sql"
+      ],
+      "tests": [
+        "scripts/verify-physical-resource-core.mjs",
+        "scripts/verify-physical-resource-api.mjs",
+        "scripts/verify-physical-resource-locale.mjs"
+      ],
+      "notes": "Re-observation: Supplier Resource List concerns supplier product/SKU, not evidence of a physical vehicle/driver/guide master. Individual assignment has manual driver/guide/contact/plate/language/IM/group/pickup-time inputs; actual availability/capacity/overlap/save result unverified. v0.18 supplier catalog is separate; dispatch remains missing. Read-only 7-screen re-audit: driver/guide/plate are plain text; Transfer management is model matching/rules/log; Account is user/role; duplicate reminder concerns order fields. No physical resource ID/capacity/availability/overlap behavior observed. Do not infer absence or silently drop this baseline criterion. v0.51 adds independently specified managed physical IDs, optional supplier, IANA availability/blackout, actual seats/luggage/language, exclusive buffered intervals, atomic competing reservations and automatic booking-change/rejection/cancellation release. No source physical-resource/save/conflict result was verified; manual names are not auto-resolved, ridesharing/external schedules and representative hosted maximum scale remain incomplete.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -1643,10 +1655,21 @@
       ],
       "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
       "sourceTransactionResultVerified": false,
-      "status": "unverified",
-      "code": [],
-      "tests": [],
-      "notes": "원본 충돌 검사 결과는 미관찰. JHT 새 구현에 필요한 독립 보호 규칙이며 구현도 아직 없다. Read-only 7-screen re-audit: driver/guide/plate are plain text; Transfer management is model matching/rules/log; Account is user/role; duplicate reminder concerns order fields. No physical resource ID/capacity/availability/overlap behavior observed. Do not infer absence or silently drop this baseline criterion.",
+      "status": "partial",
+      "code": [
+        "lib/dispatch-resource-logic.ts",
+        "lib/dispatch-resources.ts",
+        "components/physical-resources.tsx",
+        "components/booking-resource-reservations.tsx",
+        "drizzle/0046_faithful_earthquake.sql",
+        "drizzle/0047_handy_longshot.sql"
+      ],
+      "tests": [
+        "scripts/verify-physical-resource-core.mjs",
+        "scripts/verify-physical-resource-api.mjs",
+        "scripts/verify-physical-resource-locale.mjs"
+      ],
+      "notes": "원본 충돌 검사 결과는 미관찰. JHT 새 구현에 필요한 독립 보호 규칙이며 구현도 아직 없다. Read-only 7-screen re-audit: driver/guide/plate are plain text; Transfer management is model matching/rules/log; Account is user/role; duplicate reminder concerns order fields. No physical resource ID/capacity/availability/overlap behavior observed. Do not infer absence or silently drop this baseline criterion. v0.51 adds independently specified managed physical IDs, optional supplier, IANA availability/blackout, actual seats/luggage/language, exclusive buffered intervals, atomic competing reservations and automatic booking-change/rejection/cancellation release. No source physical-resource/save/conflict result was verified; manual names are not auto-resolved, ridesharing/external schedules and representative hosted maximum scale remain incomplete.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null

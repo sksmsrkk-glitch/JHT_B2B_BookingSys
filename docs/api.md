@@ -1,5 +1,7 @@
 # API와 서버 권한
 
+v0.51은 직원 전용 자원 마스터/예약 점유 API를 추가한다. `resources.read/write`, 기존 `dispatch.read/write`를 구분하고 변경 트랜잭션에서 현재 권한을 재검사한다. [경로·본문·개정·재전송 계약](physical-resources.md).
+
 v0.50은 화면 코드를 분리하며 데이터/API 계약과 서버 권한은 변경하지 않는다. 로딩/실패 안내와 빌드 자산 검사만 추가한다. [브라우저 자산](browser-assets.md).
 
 v0.49 `GET /api/bookings/detail`과 전체 예약 상세를 반환하는 처리 응답은 `viewerSubject` 및 `capabilities.sections`를 제공한다. 현재 주체가 보낸 `X-JHT-Subject`가 있으면 일치 여부를 검사하며, 헤더 없는 기존 GET도 인증/업체 범위를 검사한다. 부속 영역의 표시 안내는 각 영역 API의 권한 검사를 대체하지 않는다. [영역별 계약·겸임 계정·화면 갱신](booking-detail-operations.md).

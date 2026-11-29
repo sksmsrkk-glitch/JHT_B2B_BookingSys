@@ -54,6 +54,7 @@ import {quoteOrder,createOrder,orderList,orderDetail,orderForBooking} from './or
 import {changeRequestList,changeChoices,changeQueue,partnerChange,reviewChange,requestChangePreview} from './change-requests';
 import {amendmentHistory,amendmentOverview,previewAmendment,applyAmendment,originalReplayBooking} from './booking-amendments';
 import {dispatchBoard,dispatchChoices,dispatchForBooking,editDispatch} from './dispatch';
+import {physicalResourceList,physicalReservationDetail,editPhysicalResource} from './dispatch-resources';
 import {supplierOverview,editSupplier} from './suppliers';
 import {cancellationList,cancellationQueue,partnerCancellation,reviewCancellation} from './cancellation-requests';
 import {translateText,isLocale} from './i18n-data';
@@ -158,6 +159,8 @@ export async function api(request:Request,action:string){
   if(action==='workflows'&&request.method==='GET')return Response.json(url.searchParams.get('mode')==='choices'?await workflowChoices(user):url.searchParams.get('mode')==='detail'?await workflowDetail(url.searchParams):await workflowBoard(url.searchParams,user),{headers:noStore});
   if(action==='financial-statistics'&&request.method==='GET')return url.searchParams.get('format')==='csv'?await financialStatisticsCsv(url.searchParams):Response.json(url.searchParams.get('mode')==='choices'?await financialStatisticsChoices(user,can('catalog.read')):await financialStatistics(url.searchParams),{headers:noStore});
   if(action==='traveler-statistics'&&request.method==='GET')return Response.json(url.searchParams.get('mode')==='choices'?await travelerChoices(can('catalog.read')):await travelerReport(url.searchParams,can('catalog.read')),{headers:noStore});
+  if(action==='physical-resources'&&request.method==='GET')return Response.json(await physicalResourceList(url.searchParams),{headers:noStore});
+  if(action==='resource-reservations'&&request.method==='GET')return Response.json(await physicalReservationDetail(clean(url.searchParams.get('bookingId'),80)),{headers:noStore});
   if(action==='dispatch'&&request.method==='GET')return Response.json(url.searchParams.get('mode')==='tag-choices'?await bookingTagChoices(can('catalog.read')):url.searchParams.get('mode')==='choices'?await dispatchChoices(url.searchParams):await dispatchBoard(url.searchParams),{headers:noStore});
   if((action==='agent-billing'||action==='supplier-billing')&&request.method==='GET')return Response.json(await billingOverview(action==='agent-billing'?'AGENT':'SUPPLIER',clean(url.searchParams.get('targetId'),80)),{headers:noStore});
   if(action==='agent-vouchers'&&request.method==='GET')return Response.json(await agentVouchers(clean(url.searchParams.get('bookingId'),80),user),{headers:noStore});
@@ -229,6 +232,10 @@ export async function api(request:Request,action:string){
   if(action==='partner-cancellation'||action==='cancellation-review'){const result=action==='partner-cancellation'?await partnerCancellation(input,user,can('bookings.create')):await reviewCancellation(input,user,authorization);return Response.json({...await reservationResponse(result.bookingId,user,access,can('bookings.read')),...result},{headers:noStore});}
   if(action==='amendments'){if(input.op==='preview')return Response.json(await previewAmendment(input,user,authorization),{headers:noStore});if(input.op!=='apply')throw new AppError('예약 변경 작업을 확인해 주세요.');const result=await applyAmendment(input,user,authorization);return Response.json({...await reservationResponse(result.bookingId,user,access,true),...result},{headers:noStore});}
   if(action==='workflows')return Response.json(await editWorkflow(input,user,authorization),{headers:noStore});
+  if(action==='physical-resources'||action==='resource-reservations'){
+   if(action==='physical-resources'&&input.op!=='save-resource'||action==='resource-reservations'&&!['reserve','release'].includes(input.op))throw new AppError('Check the resource action.');
+   return Response.json(await editPhysicalResource(input,user,authorization),{headers:noStore});
+  }
   if(action==='dispatch')return Response.json(await editDispatch(input,user,authorization),{headers:noStore});
   if(action==='suppliers')return Response.json(await editSupplier(input,user,authorization),{headers:noStore});
   if(action==='partner-apply')return Response.json(await applyAgency(input,user),{headers:noStore});

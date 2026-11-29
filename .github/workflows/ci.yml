@@ -18,6 +18,10 @@ jobs:
         run: |
           node scripts/verify-client-asset-integrity.mjs
           node scripts/verify-deferred-screen.mjs
+      - name: Validate physical resource rules, schema and languages
+        run: |
+          node scripts/verify-physical-resource-core.mjs
+          node scripts/verify-physical-resource-locale.mjs
       - name: Validate site content transactions and editors
         run: |
           node scripts/verify-site-content-core.mjs

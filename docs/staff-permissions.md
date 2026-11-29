@@ -1,5 +1,7 @@
 # 내부 직원·업무 역할
 
+v0.51의 자원 마스터 조회/편집에는 `resources.read/write`가 필요하다. 예약별 일정 조회는 `dispatch.read`, 저장·해제는 `dispatch.write`와 `resources.read`다. 기존 역할을 자동 확대하지 않으며 Master/Sub 파트너에게 내부 자원 권한을 부여하지 않는다. [운영 사용법](physical-resources.md).
+
 v0.49에서는 예약 조회와 이용권/공급사 원본/Welcome Board 표시 권한을 구분한다. 직원 겸 승인 Master/Sub는 자기 업체/본인 예약 범위를 유지하며, 전사 예약 조회만으로 타 업체 이용권·출력 권한이 생기지 않는다. 새 권한을 기존 역할에 자동 추가하지 않는다. [표시와 API 권한 계약](booking-detail-operations.md).
 
 v0.12.0 · 2026-11-28. 사이트 소유자의 기본 권한, 내부 직원의 업무 권한, 파트너 업체 Master/Sub는 별도 관리한다. 실제 직원은 자동 등록하지 않는다.
