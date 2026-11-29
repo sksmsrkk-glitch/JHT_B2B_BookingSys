@@ -1,3 +1,4 @@
+import {exportFilters,exportConditions} from './booking-export-core';
 import {fulfillmentDetail,editFulfillment} from './booking-fulfillment';
 import {fulfillmentJoin,fulfillmentColumns} from './fulfillment-sql';
 import {fulfillmentStates,fulfillmentClosed} from './fulfillment-types';
@@ -58,10 +59,8 @@ export const isAdmin=(_email:string,userId='')=>isPlatformAdmin({userId});
 async function identity(){const user=await getChatGPTUser();if(!user)throw new AppError('로그인이 필요합니다.',401);return user;}
 async function rows(user:any,admin=false){const scope=!admin&&isAdmin(user.email,user.userId)?{sql:'b.owner_id=?',args:[user.userId]}:await bookingScope(user,admin);return (await db().prepare('SELECT b.*,'+fulfillmentColumns+' FROM bookings b'+fulfillmentJoin+' WHERE '+scope.sql+' ORDER BY b.created_at DESC LIMIT '+(admin?'300':'200')).bind(...scope.args).all()).results.map(booking);}
 async function bookingPage(user:any,admin:boolean,params:URLSearchParams){
- const fulfillment=params.get('fulfillment')||'';if(fulfillment&&!['REVIEW',...fulfillmentStates].includes(fulfillment))throw new AppError('이용 결과 필터를 확인해 주세요.');
- const scope=await bookingScope(user,admin),page=Number(params.get('page')||1),q=clean(params.get('q'),100),status=clean(params.get('status'),30);if(!Number.isSafeInteger(page)||page<1||page>100000)throw new AppError('페이지를 확인해 주세요.');if(status&&!reservationStatuses.includes(status as any))throw new AppError('예약 상태 필터를 확인해 주세요.');
- let where=scope.sql;const args:any[]=[...scope.args];if(q){where+=" AND (b.reference LIKE ? OR b.product_title LIKE ? OR b.contact_name LIKE ? OR b.partner_reference LIKE ? OR json_extract(b.snapshot,'$.selection.packageName') LIKE ? OR json_extract(b.snapshot,'$.selection.optionName') LIKE ? OR json_extract(b.snapshot,'$.selection.slotName') LIKE ?)";args.push(...Array(7).fill('%'+q+'%'));}if(status){where+=' AND b.status=?';args.push(status)}
- if(fulfillment==='REVIEW')where+=" AND fs.state IN ('COMPLETED','NO_SHOW') AND (fs.booking_version<>b.status_version OR b.status<>'CONFIRMED')";else if(fulfillment){where+=" AND COALESCE(fs.state,'UNRECORDED')=?";args.push(fulfillment);if(fulfillment==='UNRECORDED')where+=" AND b.status='CONFIRMED'";}
+ const scope=await bookingScope(user,admin),page=Number(params.get('page')||1);if(!Number.isSafeInteger(page)||page<1||page>100000)throw new AppError('페이지를 확인해 주세요.');
+ const conditions=exportConditions(exportFilters({q:params.get('q')??'',status:params.get('status')??'',fulfillment:params.get('fulfillment')??''})),where='('+scope.sql+') AND '+conditions.sql,args=[...scope.args,...conditions.args];
  const [count,items]=await db().batch<any>([db().prepare('SELECT COUNT(*) AS total FROM bookings b'+fulfillmentJoin+' WHERE '+where).bind(...args),db().prepare('SELECT b.*,'+fulfillmentColumns+' FROM bookings b'+fulfillmentJoin+' WHERE '+where+' ORDER BY b.created_at DESC,b.id LIMIT 50 OFFSET ?').bind(...args,(page-1)*50)]);return {bookings:items.results.map(booking),page,pageSize:50,total:count.results[0].total};
 }
 async function reservationResponse(id:string,user:any,access:StaffAccess,admin:boolean){

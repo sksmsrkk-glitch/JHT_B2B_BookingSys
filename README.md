@@ -1,6 +1,6 @@
 # JHT B2B Booking System
 
-정호여행사 파트너 포털 · **v0.35.0 · 2026-11-29 KST**
+정호여행사 파트너 포털 · **v0.36.0 · 2026-11-29 KST**
 
 [프론트](https://jungho-partner-desk.sksmsrkk.chatgpt.site) · [가입·계정](https://jungho-partner-desk.sksmsrkk.chatgpt.site/partner) · [정산·인보이스](https://jungho-partner-desk.sksmsrkk.chatgpt.site/settlements) · [어드민](https://jungho-partner-desk.sksmsrkk.chatgpt.site/admin) · [GitHub](https://github.com/sksmsrkk-glitch/JHT_B2B_BookingSys)
 
@@ -15,6 +15,14 @@
 - [BookingMeta 관찰과 구현 대응](docs/benchmark.md)
 - [CSV 이전 계약·13종 템플릿·현재 한계](docs/migration.md)
 - [98% 목표의 검증 기준과 구현 순서](docs/parity-plan.md) · [110개 기능 계약 원장](docs/bookingmeta-parity.json)
+
+## v0.36 예약 내보내기·양식·이력
+
+일반 예약 검색 결과를 CSV/실제 Excel OOXML로 생성한다. 26개 허용 필드·순서·사용자 제목·6개 파일 언어·역할별 양식·불변 버전, 생성 당시 데이터 고정·SHA256·30일 다운로드와 작업/서버 다운로드 시작 이력을 제공한다. 기존 직원에게 내보내기 권한을 자동 부여하지 않는다. 원본의 SKU별 행·공급사 양식·환산/대량 발송은 남아 있어 SB-06/SYS-06은 부분 구현이다. [사용법·권한·복구·한계](docs/booking-exports.md).
+
+새 격리 로컬 D1/R2에서 **2,306개 검사 / 50개 스위트**가 통과했다(신규 내보내기96개와 기존 번역 누락 문구 검사1개 포함). 실제 브라우저에서 양식 열 순서/사용자 제목/일본어 파일 생성·다운로드와6개 언어/390px 폭을 확인했고 별도의 ZIP/XML 판독기로 받은 Excel을 검증했다. 픽셀 캡처와 메일 통합16개는 미검증이다.
+
+스키마는82테이블·34마이그레이션(0000–0033)이다. 전체98% 목표와 실제153상품 CSV 이전·외부 연결·운영 성능 검수는 미완료다. 검증·배포의 정확한 결과는 이번 릴리스 기록을 따른다.
 
 ## v0.35 프론트 언어·달력·JHT 로고와 서비스 이용 결과
 

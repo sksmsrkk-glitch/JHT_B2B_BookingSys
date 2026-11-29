@@ -14,8 +14,8 @@
     "modules": 17,
     "statusCounts": {
       "unverified": 5,
-      "partial": 52,
-      "missing": 40,
+      "partial": 54,
+      "missing": 38,
       "implemented": 13
     },
     "percentClaim": null,
@@ -1321,12 +1321,21 @@
         "F076",
         "F051"
       ],
-      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceEvidence": "2026-11-29 read-only Smart Bookings Export + existing custom template editor. Original save/export/mail was not executed; actual source bytes/job outcomes remain unverified.",
       "sourceTransactionResultVerified": false,
-      "status": "missing",
-      "code": [],
-      "tests": [],
-      "notes": "정산 CSV는 FIN-05의 기능이며 일반 예약/배정 export와 같지 않다.",
+      "status": "partial",
+      "code": [
+        "lib/booking-export-core.ts",
+        "lib/booking-exports.ts",
+        "components/booking-exports.tsx",
+        "app/api/admin/exports/route.ts",
+        "drizzle/0033_steady_brood.sql"
+      ],
+      "tests": [
+        "scripts/verify-booking-exports.mjs",
+        "scripts/verify-booking-export-api.mjs"
+      ],
+      "notes": "v0.36 internal booking-per-row CSV/real OOXML, shared list filters,26 fields,6 header/value locales, ordered/custom titles, role+field policies, immutable template versions/snapshot/hash, explicit generation lease/failure/recovery and download-start history. SKU adult/child rows, supplier templates, free numeric/date formats, arbitrary multilingual heading sets, FX/background and asynchronous bill delivery remain incomplete; partner general-export UI absent. docs/booking-exports.md. No parity percentage or source transaction success claim.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -2966,12 +2975,21 @@
         "F051",
         "F122"
       ],
-      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceEvidence": "2026-11-29 read-only Smart Bookings Export + existing custom template editor. Original save/export/mail was not executed; actual source bytes/job outcomes remain unverified.",
       "sourceTransactionResultVerified": false,
-      "status": "missing",
-      "code": [],
-      "tests": [],
-      "notes": "",
+      "status": "partial",
+      "code": [
+        "lib/booking-export-core.ts",
+        "lib/booking-exports.ts",
+        "components/booking-exports.tsx",
+        "app/api/admin/exports/route.ts",
+        "drizzle/0033_steady_brood.sql"
+      ],
+      "tests": [
+        "scripts/verify-booking-exports.mjs",
+        "scripts/verify-booking-export-api.mjs"
+      ],
+      "notes": "v0.36 internal booking-per-row CSV/real OOXML, shared list filters,26 fields,6 header/value locales, ordered/custom titles, role+field policies, immutable template versions/snapshot/hash, explicit generation lease/failure/recovery and download-start history. SKU adult/child rows, supplier templates, free numeric/date formats, arbitrary multilingual heading sets, FX/background and asynchronous bill delivery remain incomplete; partner general-export UI absent. docs/booking-exports.md. No parity percentage or source transaction success claim.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null

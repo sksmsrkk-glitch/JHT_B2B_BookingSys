@@ -1,6 +1,6 @@
 # 데이터 모델
 
-현재 저장소가 선언한 D1의 78개 테이블은 `db/schema.ts`와 `drizzle/0000`부터 `0032`까지의 SQL이 기준이다. 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
+현재 저장소가 선언한 D1의 82개 테이블은 `db/schema.ts`와 `drizzle/0000`부터 `0033`까지의 SQL이 기준이다. 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
 
 v0.35의 `booking_fulfillments`는 예약별 이용 결과 현재 상태·독립 개정·참조 예약 버전·실제 시각·공개 안내·내부 근거를 저장한다. `booking_fulfillment_events`는 이전/이후 값·처리자·사유·멱등 키를 보존한다. 이용 결과 기록은 예약 상태/버전·재고·청구·PDF를 변경하지 않는다. `amendment_quotes.fulfillment_revision`은 견적 시점의 이용 기록 개정을 고정하므로 결과 기록 후 되돌린 경우에도 이전 변경 견적을 재사용할 수 없다. [상세 계약](booking-fulfillment.md).
 
@@ -179,3 +179,7 @@ order_quotes는 소유자·업체/계정·개정·만료와 항목별 원본 견
 
 
 0030은 bookings의 `booking_service_status(service_date,status)`, `booking_created_status(created_at,status)` 인덱스만 추가한다.31개 마이그레이션/76개 테이블이며 재무 통계용 복제 원장·역사 snapshot을 만들지 않는다. [현재 원장 집계 계약](financial-statistics.md).
+
+## v0.36 내보내기 저장 모델
+
+`export_templates`는 현재 양식·정책, `export_template_versions`는 불변 개정·변경 사유·처리자·멱등 요청을 저장한다. `booking_exports`는 생성자·양식 버전·고정 조건·R2 snapshot 해시·상태·lease·시도 수·출력 해시·30일 접근 만료를 저장한다. `booking_export_events`는 생성/실패/다운로드 시작 이력이다. 예약·재고·원장을 변경하지 않으며 접수 데이터와 결과는 비공개R2에 저장한다. [계약](booking-exports.md).

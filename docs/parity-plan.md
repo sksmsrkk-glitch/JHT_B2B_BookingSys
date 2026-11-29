@@ -68,3 +68,7 @@ v0.33은 제품 다중 선택·주간/월간·기간 이동, 명시적 예약/�
 ## v0.34 재무 통계 보강
 
 STAT-01/02/04에 현재 원장 청구/수납/원가/검토 완료 이익·동일 필터 CSV·과거 날짜/기간 무제한 조회를 연결했다. 원본 Current/History의 비영 행·합계도 읽기 전용으로 다시 확인했다. 원본 소수점 환산 원화, 일부 cost율·부모/하위 상태·binding/과거 보관 DB 의미는 미확인/차이로 보존한다. 세 계약은 missing→partial이며110개 분모와 percentClaim:null을 유지한다. 원본과의 완전 동등성이나98%를 선언하지 않는다. [정확한 구현 범위](financial-statistics.md).
+
+## v0.36 예약 내보내기
+
+SB-06/SYS-06을 missing→partial로 갱신한다. 내부 예약 한 행/26필드/6언어·양식 개정/역할·필드 권한·고정 스냅샷·실제 CSV/OOXML·작업 및 다운로드 시작 이력을 추가한다. 원본 SKU별 행/공급사 양식/환산·자유 표시 서식·비동기 청구 발송과 원본 실제 bytes/작업 결과는 남아 있다. 110개 계약은13 implemented/54 partial/38 missing/5 unverified, percentClaim=null이며98%를 달성하지 않았다. [계약과 한계](booking-exports.md).

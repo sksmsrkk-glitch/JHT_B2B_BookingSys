@@ -174,3 +174,7 @@ GET /api/admin/orders/finance?orderId=… 는 finance.read 전용 항목별 현�
 `GET /api/bookings/fulfillment?bookingId=...`는 업체/본인 범위의 현재 결과와 공개 이력을 반환한다. `beforeRevision`으로 과거 이력을 조회한다. 내부 근거는 `operations.read` 권한에만 제공한다. `POST /api/admin/bookings/fulfillment`는 `bookings.fulfill`(기록), `bookings.fulfillment.correct`(정정/미기록 복귀)와 고정 로그인 주체·예약/이용 개정·멱등 키를 검증한다. 공개 경로 POST는 405다. 목록의 `fulfillment` 필터는 UNRECORDED/COMPLETED/NO_SHOW/REVIEW를 지원한다. [상세](booking-fulfillment.md).
 
 프론트 날짜 선택은 6개 언어로 표시하지만 API 요청은 기존 `YYYY-MM-DD`를 유지한다. UI 로케일이 예약의 운영 시간대·금액·고정 원문을 바꾸지 않는다.
+
+## v0.36 예약 내보내기
+
+`/api/admin/exports`는 전역 직원 `bookings.export`가 필요하다. GET 기본/`before`는 양식·본인 작업(추가 `exports.audit` 시 타 직원 포함), `mode=preview`는 공통 q/status/fulfillment 및 from/to/basis 조건의 건수·첫20개, `mode=history&jobId`는 복합 커서 이력, `mode=template-history&templateId`는 `exports.manage`의 개정 이력, `mode=download&jobId`는 준비된 비공개 파일이다. POST는 동일 Origin·JSON·고정 X-JHT-Subject·80KB/40000자 한도이며 `save-template`, `create`, `run`을 지원한다. `create`는 양식 개정·필터·형식·안정된 requestKey가 필요하고 `run`은 기존 jobId로만 고정 데이터를 생성/복구한다. 파일마다 현재 양식·필드 권한과 소유/감사 범위를 재검증한다. [상세](booking-exports.md).

@@ -232,6 +232,13 @@
       "when": 1795920663830,
       "tag": "0032_soft_stryfe",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "6",
+      "when": 1795925912942,
+      "tag": "0033_steady_brood",
+      "breakpoints": true
     }
   ]
 }
