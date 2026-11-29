@@ -14,34 +14,31 @@
     "modules": 17,
     "statusCounts": {
       "unverified": 5,
-      "partial": 71,
-      "missing": 21,
+      "partial": 72,
+      "missing": 20,
       "implemented": 13
     },
     "percentClaim": null,
     "formula": "Only implemented contracts may contribute numerator after review, regression/UAT and deployed-version linkage; partial/missing/unverified remain zero. Retain unknown and external-dependent records in denominator unless user explicitly approves a scope change.",
     "important": "These are draft code-audit statuses, not released parity acceptance results. Do not present implemented/denominator as a confirmed BookingMeta completion percentage.",
     "requiredFor98": "At least 108 of 110 retained contracts (>=98%) must meet reviewed acceptance with deployed evidence, and every critical gate must pass. Do not round up or silently exclude incomplete external integrations.",
-    "lastEvidenceVersion": "0.45.0",
+    "lastEvidenceVersion": "0.48.0",
     "latestContractUpdate": {
-      "version": "0.45.0",
+      "version": "0.48.0",
       "contracts": [
-        "MKT-04",
-        "MKT-05"
+        "SB-04"
       ],
-      "scope": "Affiliate/referral/configuration/identity, actual JT/JO/cart attribution, reviewed commission finance, admin/own reporting/CSV and38-currency FX UI released. Isolated87 suites4205 unique checks passed; mail-configured Worker integration16 excluded after prior automatic approval rejection. Exact9fe06e7fd96948ab436a595856425ffbae470432 GitHub CI succeeded; native public Site version43 deployed successfully,12 anonymous and4 owner hosted GETs verified. Source transaction equivalence, hosted staff/partner UAT, full performance and110-contract acceptance remain incomplete; no percentage claim."
+      "scope": "Same-batch current-record exception review, domain permission redaction, shared competitor inventory, stored intake and reviewed cost vector, current changes/assignment/outcome, and explicit unconnected-sync UNKNOWN. Actual source formulas/transactions/CSV/scale and full acceptance remain incomplete."
     },
     "workInProgress": {
-      "targetVersion": "0.46.0",
-      "state": "v0.46 source/editor/API verified; deployment tracked by native Site version and source SHA",
+      "targetVersion": "0.48.0",
+      "state": "Current253 core/SQLite/HTTP-adapter +23 actual local Worker and8 related suites total816 checks passed; final browser/release provenance tracked separately",
       "contracts": [
-        "PAGE-01",
-        "SYS-02",
-        "SYS-03"
+        "SB-04"
       ],
-      "scope": "Session-derived site.read/write/publish, purpose-bound immutable images,6-language portal/home/page/notice editor, one-click private draft save, reviewed publication/withdrawal/restore/retire, exact rich text/link/timestamp review, recovery after lost response/reload, responsive frontend and eligible initial SSR with genuine absent/ineligible-page404. New5 CMS suites660 checks and aggregate92 suites4865 checks passed;16 mail-configured checks remain excluded after the prior automatic approval rejection. TypeScript/official build pass. Aside role/calendar/recovery/publish/editor checks and mobile PNG retained; desktop CDP timeout, no DOM width overflow. Final local editor QA preserved all555 booking rows byte-equivalently and commerce revision502; earlier additive upgrade preserved838 booking count/revision670 in the previous fixture. Actual deployment/CI is verified through native results; source/UAT/performance/CSV reconciliation and110-contract acceptance remain incomplete. Baseline counts and percentage remain unchanged."
+      "scope": "Seven observed exception tags; documented independent JHT rules and explicit unconnected service-sync uncertainty. No original or production synthetic business writes."
     },
-    "statusAsOf": "v0.46 deployed evidence plus v0.47 current verified implementation portions; not parity acceptance"
+    "statusAsOf": "v0.47 deployed exact8317d93/native45 plus v0.48 verified implementation portions; source-equivalence and global acceptance remain incomplete."
   },
   "criticalGates": [
     {
@@ -1331,12 +1328,22 @@
       "sourceRefs": [
         "F082"
       ],
-      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceEvidence": "2026-11-30 read-only Aside Smart Bookings /order More Filter: seven exception tags including No Show. Original checkbox server formula and transaction outcomes unverified.",
       "sourceTransactionResultVerified": false,
-      "status": "missing",
-      "code": [],
-      "tests": [],
-      "notes": "원본 체크박스 존재가 서버 검사의 실제 의미를 확정하지 않는다.",
+      "status": "partial",
+      "code": [
+        "lib/booking-exception-core.ts",
+        "lib/booking-exception-http.ts",
+        "lib/booking-exception-messages.ts",
+        "lib/procurement-sql.ts",
+        "components/booking-exceptions.tsx",
+        "app/api/admin/booking-exceptions/route.ts"
+      ],
+      "tests": [
+        "scripts/verify-booking-exceptions.mjs",
+        "scripts/verify-booking-exception-http.mjs"
+      ],
+      "notes": "v0.48 partial: same-batch bounded report with stored intake validation, reviewed current charge/purchase cost, shared base/add-on interval stock and quotas including filtered-out competitors, changes, assignment and current/stale No Show. Domain-specific permissions redact categories and counts; current actor/role/subject rechecked. Internal detail/workflow links resolve underlying facts. Service-information sync remains explicitly UNKNOWN because external delivery is unconnected; original formulas, hosted scale, source actual transactions and full acceptance incomplete. docs/booking-exceptions.md.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null

@@ -1,3 +1,5 @@
+import {costVectorSql} from './procurement-sql';
+export {costVectorSql} from './procurement-sql';
 import {env} from 'cloudflare:workers';
 import {AppError,digest} from './booking-logic';
 import {authorizedBatch,type AuthorizationGuard} from './authorization-transaction';
@@ -17,7 +19,6 @@ export function orderNeedsReview(p:any,b:any){return p.booking_version!==b.statu
 export const netMinorSql=(alias='p')=>`COALESCE((SELECT SUM(CASE WHEN e.type='PAYMENT' THEN e.amount_minor ELSE -e.amount_minor END) FROM supplier_payments e WHERE e.order_id=${alias}.id AND e.voided_at=0 AND e.category IN ('PURCHASE_PRICE','REFUND','PRICE_DIFFERENCE_PAYMENT','PRICE_DIFFERENCE_REFUND')),0)`;
 export const netCashSql=(alias='p')=>`COALESCE((SELECT SUM(CASE WHEN e.type='PAYMENT' THEN e.actual_krw ELSE -e.actual_krw END) FROM supplier_payments e WHERE e.order_id=${alias}.id AND e.voided_at=0),0)`;
 // Ordered subquery gives one stable, D1-generated vector; payment-only revisions do not invalidate reviewed costs.
-export const costVectorSql=(bookingExpression:string)=>`(SELECT json_group_array(json_object('id',v.id,'status',v.status,'bookingVersion',v.booking_version,'document',v.document,'chargeMinor',v.charge_minor,'chargeKrw',v.charge_krw)) FROM (SELECT id,status,booking_version,document,charge_minor,charge_krw FROM purchase_orders WHERE booking_id=${bookingExpression} ORDER BY id) v)`;
 export async function costVector(bookingId:string){return (await purchaseDb().prepare('SELECT '+costVectorSql('?')+' AS vector').bind(bookingId).first<any>()).vector;}
 export function safeFinancialTotals(value:any){for(const v of Object.values(value))if(typeof v==='number'&&!Number.isSafeInteger(v))throw new AppError('금액 합계가 정확히 표현할 수 있는 범위를 초과했습니다. 조회 범위를 줄여 주세요.',413);}
 export function orderView(p:any,b:any,financial:boolean){safeFinancialTotals({paid:p.net_paid,cash:p.net_cash});const d=JSON.parse(p.document),limit=p.status==='ORDERED'?p.cost_minor:p.charge_minor;return {id:p.id,code:p.code,bookingId:p.booking_id,supplierId:p.supplier_id,resourceId:p.resource_id,status:p.status,revision:p.revision,bookingVersion:p.booking_version,currency:p.currency,costMinor:p.cost_minor,chargeMinor:p.charge_minor,costKrw:p.cost_krw,chargeKrw:p.charge_krw,dueOn:p.due_on,document:d,createdAt:p.created_at,updatedAt:p.updated_at,needsReview:orderNeedsReview(p,b),...(financial?{billingSummary:p.billing_json?JSON.parse(p.billing_json):{status:'UNSETTLED',stale:false},financial:{netPaid:p.net_paid??0,netCashKrw:p.net_cash??0,paymentLimit:limit,due:Math.max(0,p.charge_minor-(p.net_paid??0)),prepaymentDue:p.status==='ORDERED'?Math.max(0,p.cost_minor-(p.net_paid??0)):0,refundDue:Math.max(0,(p.net_paid??0)-limit)}}:{})};}

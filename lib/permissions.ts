@@ -1,4 +1,5 @@
 export const permissionLabels={
+ 'exceptions.read':'예약 예외·판정 근거 조회',
  'welcome.read':'Welcome Board 양식·이력 조회','welcome.write':'Welcome Board 양식·로고 연결 편집','welcome.generate':'최신 예약·배정 Welcome Board 출력',
  'site.read':'사이트 콘텐츠·초안 조회','site.write':'사이트 콘텐츠·이미지 초안 편집','site.publish':'사이트 콘텐츠 발행·철회',
  'affiliates.read':'제휴자·수수료 그룹 조회','affiliates.write':'제휴자·추천·수수료 설정 관리',
@@ -27,6 +28,7 @@ export const permissionLabels={
 export type Permission=keyof typeof permissionLabels;
 export const permissionKeys=Object.keys(permissionLabels) as Permission[];
 export const permissionDependencies:Partial<Record<Permission,Permission[]>>={
+ 'exceptions.read':['operations.read'],
  'welcome.write':['welcome.read'],'welcome.generate':['bookings.read','dispatch.read','documents.read'],
  'site.write':['site.read'],'site.publish':['site.read'],
  'affiliates.write':['affiliates.read'],
@@ -56,6 +58,7 @@ export function validatePermissions(values:unknown):Permission[]{
  const required=expandedPermissions(values as Permission[]);if(required.length!==values.length)throw Error('편집·처리에 필요한 조회 권한도 선택해 주세요.');return values as Permission[];
 }
 export const rolePresets={
+ exceptionReviewer:expandedPermissions(['exceptions.read']),
  welcomeManager:expandedPermissions(['welcome.write']),welcomePrinter:expandedPermissions(['welcome.generate']),
  siteEditor:expandedPermissions(['site.write']),sitePublisher:expandedPermissions(['site.publish']),
  affiliateManager:expandedPermissions(['affiliates.write']),
@@ -80,7 +83,7 @@ export const rolePresets={
  readonly:expandedPermissions(['statistics.read','bookings.read','catalog.read','documents.read','finance.read','pricing.read','inventory.read','promotions.read','fx.read','audit.read']),
  administrator:[...permissionKeys]
 } as const;
-export const sectionPermissions:Record<string,Permission[]>={'welcome-boards':['welcome.read'],'site-content':['site.read'],addons:['addons.read'],'agency-pricing':['agency-pricing.read'],'supplier-tickets':['supplier-tickets.read'],tickets:['tickets.read'],exports:['bookings.export'],'financial-statistics':['statistics.financial.read'],statistics:['statistics.read'],operations:['operations.read'],procurement:['procurement.read'],payables:['payables.read'],orders:['bookings.read'],changes:['bookings.read'],dispatch:['dispatch.read'],suppliers:['suppliers.read'],bookings:['bookings.read'],cancellations:['bookings.read'],products:['catalog.read'],organization:['catalog.read'],variants:['catalog.read'],pricing:['pricing.read'],inventory:['inventory.read'],promotions:['promotions.read'],coupons:['coupons.read'],affiliates:['affiliates.read'],fx:['fx.read'],audit:['audit.read'],partners:['partners.manage'],settlements:['finance.read'],inquiries:['inquiries.read'],settings:['settings.read'],migrations:['migrations.manage'],staff:['staff.manage']};
+export const sectionPermissions:Record<string,Permission[]>={exceptions:['exceptions.read'],'welcome-boards':['welcome.read'],'site-content':['site.read'],addons:['addons.read'],'agency-pricing':['agency-pricing.read'],'supplier-tickets':['supplier-tickets.read'],tickets:['tickets.read'],exports:['bookings.export'],'financial-statistics':['statistics.financial.read'],statistics:['statistics.read'],operations:['operations.read'],procurement:['procurement.read'],payables:['payables.read'],orders:['bookings.read'],changes:['bookings.read'],dispatch:['dispatch.read'],suppliers:['suppliers.read'],bookings:['bookings.read'],cancellations:['bookings.read'],products:['catalog.read'],organization:['catalog.read'],variants:['catalog.read'],pricing:['pricing.read'],inventory:['inventory.read'],promotions:['promotions.read'],coupons:['coupons.read'],affiliates:['affiliates.read'],fx:['fx.read'],audit:['audit.read'],partners:['partners.manage'],settlements:['finance.read'],inquiries:['inquiries.read'],settings:['settings.read'],migrations:['migrations.manage'],staff:['staff.manage']};
 
 export function calendarFields<T extends Record<string,any>>(rows:T[],pricing:boolean,inventory:boolean):T[]{
  if(!pricing&&!inventory)return [];if(pricing&&inventory)return rows;

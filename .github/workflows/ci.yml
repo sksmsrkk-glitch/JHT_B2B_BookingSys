@@ -25,3 +25,6 @@ jobs:
         run: |
           node scripts/verify-welcome-boards.mjs
           node scripts/verify-welcome-board-pdfs.mjs
+
+      - name: Validate booking exception evidence and access
+        run: node scripts/verify-booking-exceptions.mjs
