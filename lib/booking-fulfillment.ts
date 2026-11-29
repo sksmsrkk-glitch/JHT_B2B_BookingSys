@@ -1,3 +1,4 @@
+import {unusedTicketsSql} from './ticket-sql';
 import {env} from 'cloudflare:workers';
 import {AppError,digest} from './booking-logic';
 import {authorizedBatch,type AuthorizationGuard} from './authorization-transaction';
@@ -42,9 +43,9 @@ export async function editFulfillment(input:any,user:PortalUser,authorization:Au
  const after:Document={state,occurredAt,timezone,publicNote,evidence,internalNote},next=revision+1,marker=crypto.randomUUID();
  // The reservation and fulfillment revisions, outstanding requests and current
  // staff role are asserted in the same transaction as outcome+immutable audit.
- const guard="EXISTS(SELECT 1 FROM bookings WHERE id=? AND status_version=?"+(op==='reset'?'':" AND status='CONFIRMED'")+") AND COALESCE((SELECT revision FROM booking_fulfillments WHERE booking_id=?),0)=? AND NOT EXISTS(SELECT 1 FROM cancellation_requests WHERE booking_id=? AND status IN ('PENDING','AWAITING_CONSENT','CONSENTED')) AND NOT EXISTS(SELECT 1 FROM change_requests WHERE booking_id=? AND status IN ('PENDING','AWAITING_CONSENT','CONSENTED'))";
+ const guard="EXISTS(SELECT 1 FROM bookings WHERE id=? AND status_version=?"+(op==='reset'?'':" AND status='CONFIRMED'")+") AND COALESCE((SELECT revision FROM booking_fulfillments WHERE booking_id=?),0)=? AND NOT EXISTS(SELECT 1 FROM cancellation_requests WHERE booking_id=? AND status IN ('PENDING','AWAITING_CONSENT','CONSENTED')) AND NOT EXISTS(SELECT 1 FROM change_requests WHERE booking_id=? AND status IN ('PENDING','AWAITING_CONSENT','CONSENTED'))"+(state==='NO_SHOW'?' AND '+unusedTicketsSql('?'):'');
  try{await authorizedBatch(db(),[
-  db().prepare('INSERT INTO mutation_guards(id,valid) SELECT ?,CASE WHEN '+guard+' THEN 1 ELSE 0 END').bind(marker,bookingId,bookingVersion,bookingId,revision,bookingId,bookingId),
+  db().prepare('INSERT INTO mutation_guards(id,valid) SELECT ?,CASE WHEN '+guard+' THEN 1 ELSE 0 END').bind(marker,bookingId,bookingVersion,bookingId,revision,bookingId,bookingId,...(state==='NO_SHOW'?[bookingId,bookingId]:[])),
   db().prepare('INSERT INTO booking_fulfillments(booking_id,revision,booking_version,state,occurred_at,document,updated_at,updated_by) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(booking_id) DO UPDATE SET revision=excluded.revision,booking_version=excluded.booking_version,state=excluded.state,occurred_at=excluded.occurred_at,document=excluded.document,updated_at=excluded.updated_at,updated_by=excluded.updated_by').bind(bookingId,next,bookingVersion,state,occurredAt,JSON.stringify(after),now,user.userId),
   db().prepare('INSERT INTO booking_fulfillment_events(id,booking_id,revision,booking_version,operation,actor,actor_name,request_key,fingerprint,reason,before_json,after_json,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)').bind(crypto.randomUUID(),bookingId,next,bookingVersion,op,user.userId,user.displayName||user.email,key,fp,reason,JSON.stringify(prior),JSON.stringify(after),now),
   db().prepare('DELETE FROM mutation_guards WHERE id=?').bind(marker)

@@ -30,3 +30,5 @@ v0.32 재조사: Smart Bookings 목록의 Sell/OP와 Operation and Mark의 Recip
 
 
 v0.33 재조사: 원본 Order Statistic 필터·지표/미납 관련 안내와 Tourist statistics의 제품 다중 선택/Submit·Week/Month·이전/다음 기간·날짜 셀을 읽었다. 원본 거래/저장은0회다. 일부 Tourist 셀 표시값과 같은 표시 상품의 Smart Passenger가 달라 수량/예약/실제 사람 합계인지 확정하지 않는다. JHT는 예약·주문·수량·기록 인원을 별도 명시하고 당시 분류·상태를 함께 조회한다. 원본 전체 통계 산식·바인딩·취소/그룹·실물 원장 대사와 운영 부하는 미확인이다. [독립 집계 계약](traveler-statistics.md).
+
+v0.37 재관찰: Redeem/Redeem Log와 공급사 Ticket Bucket/Availability, LEGOLAND 패키지의 시스템/사전 매입/주문별 출처, 자동/수동 확정, 주문/여행자별 코드, 이용일 0~24시와 네 가지 픽업 모드를 읽었다. 공급사 화면은 데이터가 없었다. 실제 검표·저장·발행·발송·원본 재고 변경은 실행하지 않았다. JHT의 SYSTEM 코드·카테고리 수량 검표·정정/재발행·같은 PDF·권한/버전/소유 범위는 로컬 D1/R2·HTTP·브라우저로 독립 검증했다. 원본 결과·공급사 배치/만료·외부 입장 효력·Confirmation No. 통합 조회·실물 스캐너·부하는 검증되지 않아 SP-06/RED-01/02/03을 부분 구현으로 둔다. [구현과 남은 범위](package-tickets.md).

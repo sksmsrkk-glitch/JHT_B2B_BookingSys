@@ -1,0 +1,19 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import ts from 'typescript';
+import React from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+const cache=new Map(),deps={react:React,'react/jsx-runtime':await import('react/jsx-runtime')};
+function load(name){if(cache.has(name))return cache.get(name);const module={exports:{}};vm.runInNewContext(ts.transpileModule(fs.readFileSync(name,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText,{module,exports:module.exports,require:id=>deps[id]??load(id.startsWith('./')?'lib/'+id.slice(2)+'.ts':id),Intl,Date});cache.set(name,module.exports);return module.exports}
+const i18n=load('lib/i18n-data.ts');let passed=0;const check=(v,label)=>{assert.ok(v,label);passed++;console.log('PASS '+label)},sources=['components/booking-tickets.tsx','components/ticket-admin.tsx','components/package-operations.tsx','lib/ticket-labels.ts'],keys=new Set();
+for(const file of sources){const source=ts.createSourceFile(file,fs.readFileSync(file,'utf8'),ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);const walk=n=>{if(ts.isStringLiteral(n)&&/[가-힣]/.test(n.text))keys.add(n.text);ts.forEachChild(n,walk)};walk(source)}
+const operationLabels=fs.readFileSync('lib/package-operations.ts','utf8').match(/export const (?:confirmationModes|redeemMethods|transferModes|ticketCategories)=\{[^\n]+/g).join('\n');for(const m of operationLabels.matchAll(/'([^']*[가-힣][^']*)'/g))keys.add(m[1]);
+for(const locale of i18n.locales.filter(l=>l.id!=='ko'))check([...keys].every(k=>i18n.translateText(k,locale.id)!==k&&!/[가-힣]/.test(i18n.translateText(k,locale.id))),'all new voucher/verification/package UI literals and dynamic labels translate to '+locale.id);
+const frozen={policy:{confirmation:'AUTOMATIC',redeemMethod:'ORDER',transfer:'NONE',transferInstructions:'Synthetic pickup note'},validFrom:Date.parse('2027-01-01T00:00:00Z'),validUntil:Date.parse('2027-01-02T00:00:00Z'),timezone:'Asia/Seoul',counts:{ADULT:2,CHILD:1,INFANT:0}},labels=load('lib/ticket-labels.ts'),policy=load('lib/ticket-policy-document.ts');
+let locale='en';deps['./i18n']={useI18n:()=>({locale,t:s=>i18n.translateText(s,locale)})};deps['./date-input']={default:()=>null};deps['@/lib/package-operations']={confirmationModes:{MANUAL:'운영자 수동 확정',AUTOMATIC:'자동 확정'},redeemMethods:{ORDER:'예약 항목당 코드 1개',TRAVELER:'여행자마다 코드 1개'},transferModes:{NONE:'픽업 없음'},defaultPackageOperations:()=>frozen.policy};deps['@/lib/ticket-labels']=labels;
+const component=load('components/package-operations.tsx');
+for(const l of i18n.locales){locale=l.id;const html=renderToStaticMarkup(React.createElement(component.PackageOperationsSummary,{operations:frozen}));check(html.includes('Asia/Seoul')&&html.includes('Synthetic pickup note')&&html.includes(i18n.translateText('패키지 운영 조건',locale)),'actual frozen summary renders locale '+locale+' and preserves original operator content');}
+const fields=policy.packageOperationDocument(frozen);check(fields.length===6&&fields.some(([k,v])=>k==='Code validity'&&v.includes('Asia/Seoul')&&v.includes('end excluded')),'commercial-document policy includes local validity and exclusive end');check(fields.some(([k,v])=>k==='Admission tickets'&&v.includes('internal service codes'))&&!JSON.stringify(fields).includes('JHTR-'),'commercial-document policy explains separate venue admission and includes no mutable secret code');
+check(renderToStaticMarkup(React.createElement(component.PackageOperationsSummary,{operations:null}))==='','legacy policy-free booking invents no summary');
+console.log(JSON.stringify({passed,sourceLabels:keys.size,scope:'Actual six-locale dictionary and SSR of shared package summary, all Korean string literals in new UI files and operation/status labels; frozen commercial policy rendering and no invented legacy policy. Browser interactions and PDF glyph rendering are separate.'}));

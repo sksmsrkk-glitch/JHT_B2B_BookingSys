@@ -1,0 +1,3 @@
+export const ticketUsedSql=(alias:string)=>"(json_extract("+alias+".used,'$.ADULT')+json_extract("+alias+".used,'$.CHILD')+json_extract("+alias+".used,'$.INFANT'))";
+export const unusedTicketsSql=(booking='b.id')=>"NOT EXISTS(SELECT 1 FROM booking_ticket_states used_ticket_guard WHERE used_ticket_guard.booking_id="+booking+" AND used_ticket_guard.used_count>0) AND NOT EXISTS(SELECT 1 FROM ticket_codes active_used WHERE active_used.booking_id="+booking+" AND active_used.status='ACTIVE' AND "+ticketUsedSql('active_used')+'>0)';
+export const ticketRevisionSql=(booking='b.id')=>'(SELECT COALESCE((SELECT revision FROM booking_ticket_states ticket_version WHERE ticket_version.booking_id='+booking+'),0))';

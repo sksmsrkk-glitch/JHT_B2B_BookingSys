@@ -72,3 +72,9 @@ STAT-01/02/04에 현재 원장 청구/수납/원가/검토 완료 이익·동일
 ## v0.36 예약 내보내기
 
 SB-06/SYS-06을 missing→partial로 갱신한다. 내부 예약 한 행/26필드/6언어·양식 개정/역할·필드 권한·고정 스냅샷·실제 CSV/OOXML·작업 및 다운로드 시작 이력을 추가한다. 원본 SKU별 행/공급사 양식/환산·자유 표시 서식·비동기 청구 발송과 원본 실제 bytes/작업 결과는 남아 있다. 110개 계약은13 implemented/54 partial/38 missing/5 unverified, percentClaim=null이며98%를 달성하지 않았다. [계약과 한계](booking-exports.md).
+
+## v0.37 패키지 운영 조건·검표 기반
+
+SP-06과 RED-01/02/03을 missing→partial로 갱신한다. 명시적 SYSTEM 정책·고정 현지 유효기간·성인/아동/유아별 코드·부분 검표·정정/재발행·불변 이용권 PDF·동일 프론트/어드민 데이터와 실제 사용 후 변경/취소 차단을 추가했다. 실제 원본 검표 결과, 공급사 사전 매입/주문별 바우처·가용/만료 자원, Confirmation No. 통합 검색·실물 스캐너/운영 부하는 남아 있다. SUP-03/04와 실제 153개 CSV 이전을 유지한다.
+
+110개 계약은 13 implemented / 58 partial / 34 missing / 5 unverified, percentClaim=null이다. 구현 분자는 늘리지 않으며 98% 수용 기준·외부 연결·중요 게이트를 줄이지 않는다. [정확한 범위·검증·한계](package-tickets.md).

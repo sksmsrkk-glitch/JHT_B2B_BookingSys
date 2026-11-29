@@ -239,6 +239,20 @@
       "when": 1795925912942,
       "tag": "0033_steady_brood",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "6",
+      "when": 1795927969969,
+      "tag": "0034_quick_lilith",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "6",
+      "when": 1795929941588,
+      "tag": "0035_minor_green_goblin",
+      "breakpoints": true
     }
   ]
 }

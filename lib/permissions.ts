@@ -1,4 +1,5 @@
 export const permissionLabels={
+ 'packages.operations':'패키지 확정·검표·픽업 운영 조건 설정','tickets.read':'발행 티켓·검표 이력 조회','tickets.codes.read':'티켓 원본 코드 조회','tickets.verify':'티켓 수량 검표','tickets.correct':'검표 기록 정정','tickets.issue':'기존 티켓 무효화·재발행',
  'bookings.export':'예약 검색 결과 CSV·Excel 내보내기','exports.manage':'예약 내보내기 양식 관리','exports.personal':'연락처·예약 메모 내보내기','exports.audit':'다른 직원의 예약 내보내기 작업·파일 조회',
  'bookings.fulfill':'서비스 완료·No Show 기록',
  'bookings.fulfillment.correct':'이용 결과 정정·되돌림',
@@ -19,6 +20,7 @@ export const permissionLabels={
 export type Permission=keyof typeof permissionLabels;
 export const permissionKeys=Object.keys(permissionLabels) as Permission[];
 export const permissionDependencies:Partial<Record<Permission,Permission[]>>={
+ 'packages.operations':['catalog.write','pricing.write','inventory.write'],'tickets.read':['bookings.read'],'tickets.codes.read':['tickets.read'],'tickets.verify':['tickets.read'],'tickets.correct':['tickets.verify'],'tickets.issue':['tickets.codes.read'],
  'bookings.export':['bookings.read'],'exports.manage':['bookings.export'],'exports.personal':['bookings.export'],'exports.audit':['bookings.export'],
  'bookings.fulfill':['operations.read'],
  'bookings.fulfillment.correct':['bookings.fulfill'],
@@ -40,6 +42,9 @@ export function validatePermissions(values:unknown):Permission[]{
  const required=expandedPermissions(values as Permission[]);if(required.length!==values.length)throw Error('편집·처리에 필요한 조회 권한도 선택해 주세요.');return values as Permission[];
 }
 export const rolePresets={
+ ticketClerk:expandedPermissions(['tickets.verify']),
+ ticketSupervisor:expandedPermissions(['tickets.correct','tickets.issue','documents.generate']),
+ packageOperations:expandedPermissions(['packages.operations']),
  bookingExporter:expandedPermissions(['bookings.export']),
  exportManager:expandedPermissions(['exports.manage']),
  fulfillment:expandedPermissions(['bookings.fulfill']),
@@ -53,7 +58,7 @@ export const rolePresets={
  readonly:expandedPermissions(['statistics.read','bookings.read','catalog.read','documents.read','finance.read','pricing.read','inventory.read','promotions.read','fx.read','audit.read']),
  administrator:[...permissionKeys]
 } as const;
-export const sectionPermissions:Record<string,Permission[]>={exports:['bookings.export'],'financial-statistics':['statistics.financial.read'],statistics:['statistics.read'],operations:['operations.read'],procurement:['procurement.read'],payables:['payables.read'],orders:['bookings.read'],changes:['bookings.read'],dispatch:['dispatch.read'],suppliers:['suppliers.read'],bookings:['bookings.read'],cancellations:['bookings.read'],products:['catalog.read'],organization:['catalog.read'],variants:['catalog.read'],pricing:['pricing.read'],inventory:['inventory.read'],promotions:['promotions.read'],fx:['fx.read'],audit:['audit.read'],partners:['partners.manage'],settlements:['finance.read'],inquiries:['inquiries.read'],settings:['settings.read'],migrations:['migrations.manage'],staff:['staff.manage']};
+export const sectionPermissions:Record<string,Permission[]>={tickets:['tickets.read'],exports:['bookings.export'],'financial-statistics':['statistics.financial.read'],statistics:['statistics.read'],operations:['operations.read'],procurement:['procurement.read'],payables:['payables.read'],orders:['bookings.read'],changes:['bookings.read'],dispatch:['dispatch.read'],suppliers:['suppliers.read'],bookings:['bookings.read'],cancellations:['bookings.read'],products:['catalog.read'],organization:['catalog.read'],variants:['catalog.read'],pricing:['pricing.read'],inventory:['inventory.read'],promotions:['promotions.read'],fx:['fx.read'],audit:['audit.read'],partners:['partners.manage'],settlements:['finance.read'],inquiries:['inquiries.read'],settings:['settings.read'],migrations:['migrations.manage'],staff:['staff.manage']};
 
 export function calendarFields<T extends Record<string,any>>(rows:T[],pricing:boolean,inventory:boolean):T[]{
  if(!pricing&&!inventory)return [];if(pricing&&inventory)return rows;
@@ -62,6 +67,7 @@ export function calendarFields<T extends Record<string,any>>(rows:T[],pricing:bo
 }
 
 export function actionPermissions(action:string,method:string,input:any):Permission[]{
+ if(action==='ticket-admin')return method==='GET'||input?.op==='lookup'?['tickets.read']:input?.op==='redeem'?['tickets.verify']:input?.op==='reverse'?['tickets.correct']:input?.op==='reissue'?['tickets.issue']:['tickets.read'];
  if(action==='fulfillment-edit')return [input?.op==='reset'||input?.op==='correct'?'bookings.fulfillment.correct':'bookings.fulfill'];
  const fixed:Record<string,Permission[]>={'agent-voucher-generate':['documents.generate'],'order-document-generate':['documents.generate'],'orders-admin':['bookings.read'],admin:['bookings.read'],'inquiries-admin':['inquiries.read'],settings:['settings.read'],'document-settings':['documents.settings'],'document-generate':['documents.generate'],'mail-send':['documents.send'],'mail-check':['documents.send'],'mail-connect':['documents.settings'],'partners-admin':['partners.manage'],'settlement-post':['finance.write'],'settlement-void':['finance.write'],'translation-admin':method==='GET'?['catalog.read']:input?.op==='publish'?['catalog.write','catalog.publish']:['catalog.write']};
  if(action==='financial-statistics')return ['statistics.financial.read'];

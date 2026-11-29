@@ -1,6 +1,22 @@
 # 데이터 모델
 
-현재 저장소가 선언한 D1의 82개 테이블은 `db/schema.ts`와 `drizzle/0000`부터 `0033`까지의 SQL이 기준이다. 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
+현재 개발 저장소는 88개 테이블·36개 마이그레이션(0000–0035)을 선언한다. 운영 DB의 실제 적용은 배포 기록과 구분해 확인한다. `db/schema.ts`와 `drizzle` SQL이 기준이며 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
+
+## v0.37 선언 모델
+
+```mermaid
+erDiagram
+  BOOKINGS ||--o| BOOKING_TICKET_STATES : independent_revision
+  BOOKINGS ||--o{ TICKET_SETS : immutable_editions
+  TICKET_SETS ||--o{ TICKET_CODES : random_group_or_traveler_codes
+  TICKET_SETS ||--o{ TICKET_DOCUMENTS : locale_pdf_variants
+  TICKET_CODES ||--o{ TICKET_EVENTS : redeem_or_reverse
+  TICKET_CODES ||--o{ TICKET_LOOKUPS : search_or_scan
+  BOOKINGS ||--o{ AMENDMENT_QUOTES : reviewed_ticket_revision
+```
+
+예약별 현재 검표 개정/집계, 불변 발행 차수, 카테고리별 코드/사용 수량, 불변 발행·검표·정정 이력, 별도 조회 이력, 차수·언어별 PDF lease/해시를 저장한다. 이전 코드는 덮어쓰지 않고 VOID로 보존한다. amendment_quotes.ticket_revision은 기존 행에 0으로 추가된다. 0035는 ticket_events와 ticket_lookups의 code_id/created_at 인덱스다. [상세](package-tickets.md).
+
 
 v0.35의 `booking_fulfillments`는 예약별 이용 결과 현재 상태·독립 개정·참조 예약 버전·실제 시각·공개 안내·내부 근거를 저장한다. `booking_fulfillment_events`는 이전/이후 값·처리자·사유·멱등 키를 보존한다. 이용 결과 기록은 예약 상태/버전·재고·청구·PDF를 변경하지 않는다. `amendment_quotes.fulfillment_revision`은 견적 시점의 이용 기록 개정을 고정하므로 결과 기록 후 되돌린 경우에도 이전 변경 견적을 재사용할 수 없다. [상세 계약](booking-fulfillment.md).
 

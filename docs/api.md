@@ -178,3 +178,9 @@ GET /api/admin/orders/finance?orderId=… 는 finance.read 전용 항목별 현�
 ## v0.36 예약 내보내기
 
 `/api/admin/exports`는 전역 직원 `bookings.export`가 필요하다. GET 기본/`before`는 양식·본인 작업(추가 `exports.audit` 시 타 직원 포함), `mode=preview`는 공통 q/status/fulfillment 및 from/to/basis 조건의 건수·첫20개, `mode=history&jobId`는 복합 커서 이력, `mode=template-history&templateId`는 `exports.manage`의 개정 이력, `mode=download&jobId`는 준비된 비공개 파일이다. POST는 동일 Origin·JSON·고정 X-JHT-Subject·80KB/40000자 한도이며 `save-template`, `create`, `run`을 지원한다. `create`는 양식 개정·필터·형식·안정된 requestKey가 필요하고 `run`은 기존 jobId로만 고정 데이터를 생성/복구한다. 파일마다 현재 양식·필드 권한과 소유/감사 범위를 재검증한다. [상세](booking-exports.md).
+
+## v0.37: 이용권과 검표
+
+GET `/api/bookings/tickets?bookingId=...`는 승인 업체/본인 또는 tickets.read 범위의 이용권·검표 이력이다. beforeRevision은 이력 커서다. 원본 코드는 업체 소유 또는 tickets.codes.read에만 반환한다. GET `/api/bookings/tickets/document?setId=...&locale=...`는 현재 유효 차수의 비공개 PDF이며 POST는 bookingId/locale로 현재 파일을 생성·복구한다. 생성과 다운로드에 문서 권한도 필요하고, 승인 업체 소유자는 본인 범위에서 사용할 수 있다.
+
+GET `/api/admin/tickets`는 전역 tickets.read로 필터/50행 페이지, mode=choices는 발행 기록 기준 선택지를 반환한다. POST는 lookup/redeem/reverse/reissue와 각각 tickets.read/verify/correct/issue를 요구한다. 모든 POST는 Origin·JSON·현재 X-JHT-Subject를 검증하고 검표는 최신 개정·검토 동의·처리 사유·안정된 requestKey를 요구한다. 원본 코드 조회 권한과 검표 권한은 구분하며 lookup/전역 이력에는 전체 코드를 반환하지 않는다. [상세 요청 계약·상태·보존 규칙](package-tickets.md).

@@ -14,15 +14,15 @@
     "modules": 17,
     "statusCounts": {
       "unverified": 5,
-      "partial": 54,
-      "missing": 38,
+      "partial": 58,
+      "missing": 34,
       "implemented": 13
     },
     "percentClaim": null,
     "formula": "Only implemented contracts may contribute numerator after review, regression/UAT and deployed-version linkage; partial/missing/unverified remain zero. Retain unknown and external-dependent records in denominator unless user explicitly approves a scope change.",
     "important": "These are draft code-audit statuses, not released parity acceptance results. Do not present implemented/denominator as a confirmed BookingMeta completion percentage.",
     "requiredFor98": "At least 108 of 110 retained contracts (>=98%) must meet reviewed acceptance with deployed evidence, and every critical gate must pass. Do not round up or silently exclude incomplete external integrations.",
-    "lastEvidenceVersion": "0.34.0"
+    "lastEvidenceVersion": "0.37.0"
   },
   "criticalGates": [
     {
@@ -615,12 +615,28 @@
         "F098",
         "F101"
       ],
-      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceEvidence": "2026-11-29 read-only BookingMeta Redeem/Log, Supplier ticket screens and LEGOLAND package choices; no original verify/save/send executed. JHT SYSTEM implementation independently tested locally.",
       "sourceTransactionResultVerified": false,
-      "status": "missing",
-      "code": [],
-      "tests": [],
-      "notes": "원본 선택 필드가 관찰됐지만 전체 선택지와 서버 처리 의미는 미확인이다.",
+      "status": "partial",
+      "code": [
+        "lib/package-operations.ts",
+        "lib/ticket-lifecycle.ts",
+        "lib/ticket-mutations.ts",
+        "lib/ticket-read.ts",
+        "lib/ticket-documents.ts",
+        "lib/service.ts",
+        "components/booking-tickets.tsx",
+        "components/ticket-admin.tsx",
+        "docs/package-tickets.md"
+      ],
+      "tests": [
+        "scripts/verify-ticket-core.mjs",
+        "scripts/verify-ticket-redemption.mjs",
+        "scripts/verify-ticket-locale.mjs",
+        "scripts/verify-ticket-api.mjs",
+        "scripts/verify-ticket-order-api.mjs"
+      ],
+      "notes": "v0.37: SYSTEM 정책의 자동/수동 확정·예약/여행자별 코드·현지 유효기간·픽업 안내를 견적/예약/상업 문서/이용권에 고정한다. 기존 정책 없는 예약은 유지한다. 원본 거래 결과·공급사 사전 매입/주문별 바우처·픽업 실제 배정/요금 결합은 미검증/후속이다.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -1664,12 +1680,28 @@
         "F065",
         "F080"
       ],
-      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceEvidence": "2026-11-29 read-only BookingMeta Redeem/Log, Supplier ticket screens and LEGOLAND package choices; no original verify/save/send executed. JHT SYSTEM implementation independently tested locally.",
       "sourceTransactionResultVerified": false,
-      "status": "missing",
-      "code": [],
-      "tests": [],
-      "notes": "",
+      "status": "partial",
+      "code": [
+        "lib/package-operations.ts",
+        "lib/ticket-lifecycle.ts",
+        "lib/ticket-mutations.ts",
+        "lib/ticket-read.ts",
+        "lib/ticket-documents.ts",
+        "lib/service.ts",
+        "components/booking-tickets.tsx",
+        "components/ticket-admin.tsx",
+        "docs/package-tickets.md"
+      ],
+      "tests": [
+        "scripts/verify-ticket-core.mjs",
+        "scripts/verify-ticket-redemption.mjs",
+        "scripts/verify-ticket-locale.mjs",
+        "scripts/verify-ticket-api.mjs",
+        "scripts/verify-ticket-order-api.mjs"
+      ],
+      "notes": "v0.37: JHT 코드를 조회해 예약·상품/패키지/옵션·성인/아동/유아별 발행/사용 수량·좌석 안내·시간대를 확인한다. 원본 Confirmation No. 통합 조회·외부 공급사 입장권·실물 스캐너/QR은 남아 있다.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -1685,12 +1717,28 @@
         "F065",
         "F080"
       ],
-      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceEvidence": "2026-11-29 read-only BookingMeta Redeem/Log, Supplier ticket screens and LEGOLAND package choices; no original verify/save/send executed. JHT SYSTEM implementation independently tested locally.",
       "sourceTransactionResultVerified": false,
-      "status": "missing",
-      "code": [],
-      "tests": [],
-      "notes": "Confirm 실행·유효성/되돌림 정책은 원본 미검증. 보호 규칙은 독립 수용 기준이다.",
+      "status": "partial",
+      "code": [
+        "lib/package-operations.ts",
+        "lib/ticket-lifecycle.ts",
+        "lib/ticket-mutations.ts",
+        "lib/ticket-read.ts",
+        "lib/ticket-documents.ts",
+        "lib/service.ts",
+        "components/booking-tickets.tsx",
+        "components/ticket-admin.tsx",
+        "docs/package-tickets.md"
+      ],
+      "tests": [
+        "scripts/verify-ticket-core.mjs",
+        "scripts/verify-ticket-redemption.mjs",
+        "scripts/verify-ticket-locale.mjs",
+        "scripts/verify-ticket-api.mjs",
+        "scripts/verify-ticket-order-api.mjs"
+      ],
+      "notes": "v0.37: SYSTEM 코드에 현지 유효기간·권한/현재 소유 범위·예약/전체/개별 개정·남은 카테고리 수량·열린 요청/이용 결과를 원자 검증한다. 동일 요청 재시도/병렬 검표·정정·재발행·변경/취소 차단과 동일 PDF를 로컬/브라우저로 검증했다. 원본 실제 거래·공급사 자원·실물 입장/운영 부하는 미검증이다.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -1705,12 +1753,28 @@
       "sourceRefs": [
         "F080"
       ],
-      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceEvidence": "2026-11-29 read-only BookingMeta Redeem/Log, Supplier ticket screens and LEGOLAND package choices; no original verify/save/send executed. JHT SYSTEM implementation independently tested locally.",
       "sourceTransactionResultVerified": false,
-      "status": "missing",
-      "code": [],
-      "tests": [],
-      "notes": "",
+      "status": "partial",
+      "code": [
+        "lib/package-operations.ts",
+        "lib/ticket-lifecycle.ts",
+        "lib/ticket-mutations.ts",
+        "lib/ticket-read.ts",
+        "lib/ticket-documents.ts",
+        "lib/service.ts",
+        "components/booking-tickets.tsx",
+        "components/ticket-admin.tsx",
+        "docs/package-tickets.md"
+      ],
+      "tests": [
+        "scripts/verify-ticket-core.mjs",
+        "scripts/verify-ticket-redemption.mjs",
+        "scripts/verify-ticket-locale.mjs",
+        "scripts/verify-ticket-api.mjs",
+        "scripts/verify-ticket-order-api.mjs"
+      ],
+      "notes": "v0.37: 예약/외부 예약/주문 참조 검색·상품/그 상품의 패키지·업체·기간/상태·검표/조회 담당자와 마지막 검표/조회 시각을 제공한다. 재발행 이전 코드도 보존하고 전체 코드는 로그에서 숨긴다. 원본 전 기록/조건 조합·History/보관 저장소와 운영 규모 대사는 미검증이다.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null

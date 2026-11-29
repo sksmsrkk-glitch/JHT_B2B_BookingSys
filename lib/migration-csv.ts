@@ -6,7 +6,7 @@ export const migrationFields = {
  products:['sortOrder','externalId','title','subtitle','region','category','unit','currency','price','maxPeople','maxLuggage','duration','description','includes','excludes','policy','meetingPoint','videoUrl','country','city','poi','itinerary','instructions','bookingInfo','timezone','contentJson','bookingRulesJson','bookingRequirementsJson'],
  pools:['productExternalId','externalId','name','scope','unit','unitLabel','countInfants'],
  slots:['productExternalId','poolExternalId','externalId','name','start','end','enabled'],
- packages:['productExternalId','externalId','name','description','enabled'],
+ packages:['productExternalId','externalId','name','description','enabled','operationsJson'],
  options:['productExternalId','packageExternalId','externalId','name','description','poolExternalId','slotExternalIds','pricingMode','adultPrice','childPrice','infantPrice','unitPrice','unitsPerBooking','minAdults','minPax','maxPax','childMinAge','childMaxAge','language','pickup','enabled','bookingRulesJson','bookingRequirementsJson'],
  product_calendar:['productExternalId','date','price','capacity','blackout','note'],
  pool_calendar:['productExternalId','poolExternalId','date','capacity','blackout','note'],

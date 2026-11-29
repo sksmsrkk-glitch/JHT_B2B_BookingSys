@@ -1,6 +1,6 @@
 # JHT B2B Booking System
 
-정호여행사 파트너 포털 · **v0.36.0 · 2026-11-29 KST**
+정호여행사 파트너 포털 · **v0.37.0 · 2026-11-29 KST**
 
 [프론트](https://jungho-partner-desk.sksmsrkk.chatgpt.site) · [가입·계정](https://jungho-partner-desk.sksmsrkk.chatgpt.site/partner) · [정산·인보이스](https://jungho-partner-desk.sksmsrkk.chatgpt.site/settlements) · [어드민](https://jungho-partner-desk.sksmsrkk.chatgpt.site/admin) · [GitHub](https://github.com/sksmsrkk-glitch/JHT_B2B_BookingSys)
 
@@ -15,6 +15,14 @@
 - [BookingMeta 관찰과 구현 대응](docs/benchmark.md)
 - [CSV 이전 계약·13종 템플릿·현재 한계](docs/migration.md)
 - [98% 목표의 검증 기준과 구현 순서](docs/parity-plan.md) · [110개 기능 계약 원장](docs/bookingmeta-parity.json)
+
+## v0.37 패키지 운영 조건·JHT 이용권·검표
+
+명시적 SYSTEM 정책의 자동/수동 확정·예약 항목/여행자별 코드·현지 유효기간·픽업 안내를 견적과 예약에 고정한다. 성인·아동·유아별 부분 검표·감독자 정정·재발행과 동일 프론트/어드민 이용권 PDF를 연결했다. 기존 상품에는 정책을 자동 부여하지 않는다. 외부 관광지 입장권과 구분되는 JHT 내부 서비스 코드이며, 공급사 사전 매입/주문별 바우처는 후속 범위다. [사용 순서·정책·권한·API·CSV·한계](docs/package-tickets.md).
+
+격리 로컬 D1/R2의 전체 회귀 **2,463개 / 54개 스위트** 통과 후 화면·권한 안내를 보완했다. 이후 대상 검사 **135개 / 4개 스위트**(검표 SQL 74, 언어/SSR 14, HTTP 34, 혼합 주문·변경 HTTP 13)가 통과했다. 중복 실행한 PASS는 합산하지 않는다. 실제 브라우저에서 설정 저장 → 프론트 견적·접수 → 같은 어드민 목록, 검표·정정·재발행, 옛 코드의 처리 차단, 업체 정지 시 표시 코드 제거, 다운로드 해시 일치, 6개 언어·390px 영역을 확인했다. 6개 언어 이용권 PDF 12페이지는 렌더링해 글자·배치를 검수했다. 브라우저 픽셀 캡처와 메일 통합 16개는 미검증이다.
+
+스키마는 **88개 테이블·36개 마이그레이션(0000–0035)**이다. SP-06/RED-01/02/03은 SYSTEM 기반의 부분 구현으로 갱신한다. 110개 계약은 13 implemented / 58 partial / 34 missing / 5 unverified이며 완료율을 선언하지 않는다. 실제 153개 상품 CSV/미디어 이전·공급사 티켓·외부 연동·운영 부하와 전체 98% 검수는 남아 있다. 실제 배포 성공 여부는 Sites 릴리스 기록을 따른다.
 
 ## v0.36 예약 내보내기·양식·이력
 

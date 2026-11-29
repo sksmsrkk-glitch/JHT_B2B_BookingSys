@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./tickets.css";
 import {I18nProvider} from "@/components/i18n";
 
 export const metadata: Metadata = {
