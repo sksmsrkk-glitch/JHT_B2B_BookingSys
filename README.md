@@ -1,8 +1,8 @@
 # JHT B2B Booking System
 
-현재 구현: **v0.42.0**. 업체·그룹·상품/SKU별 정률·정액 가격과 공개 기준가를 서버 견적·주문함·예약·주문·변경·인보이스까지 연결했습니다. [가격 정책·운영·권한·검증 범위](docs/agency-pricing.md). 전체 BookingMeta98% 목표는 진행 중이며 원본 거래 동등성·실제153개 상품 이전·외부 연동·전체 성능 수용을 완료한 상태는 아닙니다.
+현재 구현: **v0.43.0**. 업체·그룹·상품/SKU별 정률·정액 가격과 공개 기준가를 서버 견적·주문함·예약·주문·변경·인보이스까지 연결했습니다. [가격 정책·운영·권한·검증 범위](docs/agency-pricing.md). 전체 BookingMeta98% 목표는 진행 중이며 원본 거래 동등성·실제153개 상품 이전·외부 연동·전체 성능 수용을 완료한 상태는 아닙니다.
 
-정호여행사 파트너 포털 · **v0.42.0 · 2026-11-29 KST**
+정호여행사 파트너 포털 · **v0.43.0 · 2026-11-29 KST**
 
 [프론트](https://jungho-partner-desk.sksmsrkk.chatgpt.site) · [가입·계정](https://jungho-partner-desk.sksmsrkk.chatgpt.site/partner) · [정산·인보이스](https://jungho-partner-desk.sksmsrkk.chatgpt.site/settlements) · [어드민](https://jungho-partner-desk.sksmsrkk.chatgpt.site/admin) · [GitHub](https://github.com/sksmsrkk-glitch/JHT_B2B_BookingSys)
 
@@ -11,13 +11,18 @@
 ## 문서와 구성도
 
 - [시스템 아키텍처·구성도·사용자 흐름·권한](docs/architecture.md)
+- [추가 옵션·수량/가격·공유 재고·문서·CSV](docs/addons.md)
 - [전체 데이터 모델·테이블·관계도](docs/data-model.md)
 - [API와 서버 권한 경계](docs/api.md)
 - [운영자·Master·Sub 사용 순서](docs/operations.md)
 - [업체별 가격 그룹·상품/SKU 전용 요금·공개가·일괄 변경](docs/agency-pricing.md)
 - [BookingMeta 관찰과 구현 대응](docs/benchmark.md)
-- [CSV 이전 계약·13종 템플릿·현재 한계](docs/migration.md)
+- [CSV 이전 계약·15종 템플릿·현재 한계](docs/migration.md)
 - [98% 목표의 검증 기준과 구현 순서](docs/parity-plan.md) · [110개 기능 계약 원장](docs/bookingmeta-parity.json)
+
+## v0.43 추가 옵션
+
+추가 서비스의 적용 패키지·수량 제한·단가·업체 가격 적용 여부와 무제한/독립 일자별/기본 서비스 공유 재고를 같은 서버 견적·주문함·개별/여러 항목 예약·변경·상태·PDF에 연결했다. 매입 원가는 내부 불변 이력에만 보존하며 공개 스냅샷에 넣지 않는다. 추가 옵션 CSV2종을 포함한15종 정규 이전 계약과105개 테이블·42개 마이그레이션(0000–0041)을 선언한다. [동작·검증·원본과 남은 차이](docs/addons.md). 격리 환경의73개 검사군·고유3,248개 항목, TypeScript와 공식 빌드를 통과했다.6개 언어 관리 화면과 달력의 기본 국가·월/요일·주말/공휴일 색을 브라우저에서 확인했다. 메일 통합16개는 이전 자동 승인 검토의 메일 설정 Worker 재시작 거절로 제외했다(구체 사유 미제공). 브라우저에서 추가 옵션1개·192,500원 접수와 어드민 동일 행을 확인했고6개 언어 옵션/견적/예약 목록 금액이 일치했다. 모바일 DOM 가로 넘침은 없으며 픽셀 캡처는 Aside CDP 시간 초과로 미확보다. 최종 배포 결과는 릴리스 기록을 따른다.
 
 ## v0.42 업체·그룹별 상품 판매 범위
 

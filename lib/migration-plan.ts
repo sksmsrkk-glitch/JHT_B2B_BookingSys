@@ -1,3 +1,4 @@
+import {migrationAddons} from './migration-addons';
 import {normalizePackageOperations} from './package-operations';
 import {organizationImport} from './migration-organization';
 import {emptyTaxonomy,type CatalogTaxonomy} from './catalog-organization-types';
@@ -14,7 +15,7 @@ import {productTextFields,productTranslationSource,validateTranslation,translati
 
 export type MigrationIssue={file:string;record:number;message:string};
 export type ImportProduct=Product&{source:Record<string,string>};
-export type MigrationPlan={products:ImportProduct[];models:{productId:string;document:any}[];productDays:any[];poolDays:any[];optionDays:any[];assets:any[];translations:any[];references:any[];errors:MigrationIssue[];warnings:MigrationIssue[];counts:Record<string,number>;sourceRows:number;organization?:{baseHash:string;newGroups:any[];newTags:any[]};tagLinks?:any[];version:1|2};
+export type MigrationPlan={products:ImportProduct[];models:{productId:string;document:any}[];addonModels?:{productId:string;document:any}[];addonDays?:any[];addonPoolDays?:any[];productDays:any[];poolDays:any[];optionDays:any[];assets:any[];translations:any[];references:any[];errors:MigrationIssue[];warnings:MigrationIssue[];counts:Record<string,number>;sourceRows:number;organization?:{baseHash:string;newGroups:any[];newTags:any[]};tagLinks?:any[];version:1|2};
 const text=(v:string,max:number,label:string,required=false)=>{v=v?.trim()??'';if((required&&!v)||v.length>max)throw Error(`${label}: ${required?'필수 값 및 ':''}최대 ${max}자를 확인해 주세요.`);return v;};
 const num=(v:string,fallback:number,min:number,max:number,label:string)=>{const n=v===''?fallback:Number(v);if(!Number.isSafeInteger(n)||n<min||n>max)throw Error(label+': 정수 범위를 확인해 주세요.');return n;};
 const bool=(v:string,fallback=true)=>{if(v==='')return fallback;if(['true','1','yes','Y'].includes(v))return true;if(['false','0','no','N'].includes(v))return false;throw Error('불리언 값은 true/false 또는 1/0이어야 합니다.');};
@@ -72,8 +73,9 @@ export async function buildMigrationPlan(files:MigrationFile[],existing:CatalogT
   }
  }catch(e:any){issue(r,e.message);}
  for(const p of plan.products)if(models.has(p.id))try{const document=normalizeModel(models.get(p.id),p.currency!);p.sellingModel=document;plan.models.push({productId:p.id,document});}catch(e:any){issue({file:p.source.externalId,record:0},'패키지/공유 재고 구조: '+e.message);}
+ Object.assign(plan,await migrationAddons(rows,plan.products,child,ref,issue));
  const org=await organizationImport(rows,plan.products,existing,migrationId,(pid,eid)=>child('package',pid,eid));for(const p of plan.products)p.classification=org.classifications[p.id];plan.organization=org.organization;plan.tagLinks=org.tagLinks;plan.references.push(...org.references);plan.errors.push(...org.errors);Object.assign(plan.counts,org.counts);
- for(const r of rows.filter(r=>!['products','pools','slots','packages','options','tag_groups','tags','tag_links'].includes(r.entity)))try{
+ for(const r of rows.filter(r=>!['products','pools','slots','packages','options','tag_groups','tags','tag_links','addons','addon_calendar'].includes(r.entity)))try{
   const v=r.v,p=product(v),currency=p.currency!;
   if(r.entity.endsWith('_calendar')){
    const date=dateValue(v.date),base={productId:p.id,date,blackout:Number(bool(v.blackout,false)),note:text(v.note,300,'운영 메모')};
@@ -96,6 +98,7 @@ export async function buildMigrationPlan(files:MigrationFile[],existing:CatalogT
  const poolDayKeys=new Set(plan.poolDays.map(d=>d.poolId+'/'+d.date));for(const d of plan.optionDays){const p=plan.products.find(p=>p.id===d.productId)!,o=p.sellingModel?.packages.flatMap(x=>x.options).find(o=>o.id===d.optionId);if(!o||!poolDayKeys.has(o.poolId+'/'+d.date))issue({file:p.source.externalId,record:0},'옵션 운영일에 대응하는 공유 재고일이 없습니다: '+d.date);}
  for(const p of plan.products)if(!plan.productDays.some(d=>d.productId===p.id)&&!plan.optionDays.some(d=>d.productId===p.id))issue({file:p.source.externalId,record:0},'판매일·재고 미등록: 초안은 이전할 수 있으나 예약을 받을 수 없습니다.',true);
  for(const k of ['products','models','productDays','poolDays','optionDays','assets','translations','references'] as const)plan.counts[k]=plan[k].length;
+ for(const key of ['addonModels','addonDays','addonPoolDays'] as const)plan.counts[key]=plan[key]?.length??0;plan.counts.addons=plan.addonModels?.reduce((n,m)=>n+m.document.addons.length,0)??0;
  if(!plan.products.length)issue({file:'products',record:0},'products CSV에 유효한 상품이 없습니다.');
  if(new TextEncoder().encode(JSON.stringify(plan)).byteLength>1800000)throw new AppError('검증 계획이 1.8MB를 초과합니다. 상품 단위로 배치를 나눠 주세요.',413);
  return plan;

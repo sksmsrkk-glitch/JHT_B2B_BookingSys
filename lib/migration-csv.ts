@@ -12,11 +12,14 @@ export const migrationFields = {
  pool_calendar:['productExternalId','poolExternalId','date','capacity','blackout','note'],
  option_calendar:['productExternalId','optionExternalId','slotExternalId','date','adultPrice','childPrice','infantPrice','unitPrice','quota','blackout','note'],
  media:['productExternalId','externalId','kind','url','name','alt','sort'],
+ addons:['productExternalId','externalId','name','description','enabled','packageExternalIds','limitToBookingQuantity','maxQuantity','applyAgencyPricing','unitPrice','inventory','poolExternalId','supplierId','resourceId','cost','costCurrency','translationsJson'],
+ addon_calendar:['productExternalId','addonExternalId','date','unitPrice','capacity','blackout'],
  translations:['productExternalId','locale','fieldsJson']
 } as const;
 export type MigrationEntity=keyof typeof migrationFields;
 export type MigrationFile={entity:MigrationEntity;name:string;text:string;delimiter?:string;mapping?:Record<string,string>};
 export const requiredMigrationFields:Record<MigrationEntity,readonly string[]>={
+ addons:['productExternalId','externalId','name','unitPrice','inventory'],addon_calendar:['productExternalId','addonExternalId','date'],
  tag_groups:['externalId','name'],tags:['externalId','groupExternalId','name'],tag_links:['productExternalId','tagExternalId'],
  products:['externalId','title','region','unit','currency','description','policy'],pools:['productExternalId','externalId','name','scope','unit'],slots:['productExternalId','poolExternalId','externalId','name','start','end'],packages:['productExternalId','externalId','name'],options:['productExternalId','packageExternalId','externalId','name','poolExternalId','slotExternalIds','pricingMode'],product_calendar:['productExternalId','date','capacity'],pool_calendar:['productExternalId','poolExternalId','date','capacity'],option_calendar:['productExternalId','optionExternalId','slotExternalId','date'],media:['productExternalId','externalId','kind','url'],translations:['productExternalId','locale','fieldsJson']
 };

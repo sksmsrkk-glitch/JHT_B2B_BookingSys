@@ -1,10 +1,25 @@
 # 데이터 모델
 
-현재 개발 저장소는 100개 테이블·41개 마이그레이션(0000–0040)을 선언한다. 운영 DB의 실제 적용은 배포 기록과 구분해 확인한다. `db/schema.ts`와 `drizzle` SQL이 기준이며 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
+현재 개발 저장소는 105개 테이블·42개 마이그레이션(0000–0041)을 선언한다. 운영 DB의 실제 적용은 배포 기록과 구분해 확인한다. `db/schema.ts`와 `drizzle` SQL이 기준이며 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
 
 v0.41의 `agency_pricing_state`는 검증된 그룹·멤버·업체/상품/SKU 전용·공개/미지정 정책을 한 문서에 보관한다. `agency_pricing_events`는 작업자별 요청 키/지문과 단조 개정·사유·변경 전후 정책을 보존한다. 두 원장의 저장과 `commerce_state` 증가를 한 D1 거래로 처리한다. 예약·주문은 선택된 단가·정책 조정·프로모션·환율을 당시 스냅샷에 보존하며 현재 정책 변경으로 덮어쓰지 않는다. [상세 구조·한도·검증](agency-pricing.md).
 
 v0.42는 가격 정책 JSON의 선택적 `sales` 배열에 `{target,targetId,productId,enabled}`를 보관한다. 이전 문서의 배열 누락은 제한 없음이며 null 입력은 해당 설정 제거다. 테이블/SQL 마이그레이션은 추가하지 않고 같은 감사·판매 개정 원자 거래를 사용한다. [형식·우선순위·한도](agency-product-sales.md).
+
+## v0.43 추가 옵션
+
+0041의 `product_addon_models`는 내부 공급사/원가를 포함한 현재 정의, `addon_calendar`는 운영일·가격 상속·판매 중지, `addon_pool_calendar`는 독립 일자별 총량, `addon_allocations`는 예약/추가 옵션별 점유, `addon_events`는 모델/달력/IMPORT 작업의 불변 전후 원본을 보존한다. `all_stock_allocations` 뷰는 기존 점유와 추가 옵션 점유를 UNION ALL로 합친다. 기존 테이블/예약을 재작성하지 않는다. 기존 예약의 모델 개정은 원가 조회의 당시 원본이며 공개 스냅샷에는 원가를 포함하지 않는다. [전체 계약](addons.md).
+
+```mermaid
+erDiagram
+  PRODUCTS ||--o| PRODUCT_ADDON_MODELS : current_definition
+  PRODUCTS ||--o{ ADDON_CALENDAR : operating_dates
+  PRODUCTS ||--o{ ADDON_POOL_CALENDAR : independent_daily_stock
+  PRODUCTS ||--o{ ADDON_EVENTS : immutable_revisions
+  BOOKINGS ||--o{ ADDON_ALLOCATIONS : selected_stock
+```
+
+논리 관계를 표시한 구성도이며 모든 선이 SQL 외래키 선언을 의미하지는 않는다. 기존 점유와 추가 옵션 점유는 통합 뷰를 통해 같은 활성 예약/시간 경계로 조회한다.
 
 ## v0.39 공급사 패키지 연결과 확보
 

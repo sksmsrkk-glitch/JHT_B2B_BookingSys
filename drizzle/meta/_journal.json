@@ -288,6 +288,13 @@
       "when": 1795946382391,
       "tag": "0040_agency_pricing",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "6",
+      "when": 1795952251350,
+      "tag": "0041_product_addons",
+      "breakpoints": true
     }
   ]
 }

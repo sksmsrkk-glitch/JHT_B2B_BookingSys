@@ -1,3 +1,4 @@
+import {addonLocaleRows} from './addon-messages';
 import {extraLocaleRows} from './i18n-extra';
 import {exportLocaleRows} from './export-messages';
 import {ticketLocaleRows} from './ticket-messages';
@@ -657,4 +658,5 @@ export const messages:Record<string,Record<string,string>>={};
 for(const row of (rows+'\n'+extraLocaleRows+'\n'+exportLocaleRows+'\n'+ticketLocaleRows+'\n'+supplierFileLocaleRows).trim().split('\n').filter(row=>row.trim())){const v=row.split('|');if(v.length!==6)throw Error('Invalid language row: '+v[0]);const m=Object.fromEntries(['ko','en','zh-CN','ja','id','es'].map((l,i)=>[l,v[i]]));messages[v[0]]=m;messages[v[1]]=m;}
 // New pricing aliases must not change established navigation or shared wording.
 for(const row of agencyPriceLocaleRows.trim().split('\n').filter(row=>row.trim())){const v=row.split('|');if(v.length!==6)throw Error('Invalid agency language row: '+v[0]);const m=Object.fromEntries(['ko','en','zh-CN','ja','id','es'].map((l,i)=>[l,v[i]]));messages[v[0]]??=m;messages[v[1]]??=m;}
+for(const row of addonLocaleRows.trim().split('\n').filter(row=>row.trim())){const v=row.split('|');if(v.length!==6)throw Error('Invalid add-on language row: '+v[0]);const m=Object.fromEntries(['ko','en','zh-CN','ja','id','es'].map((l,i)=>[l,v[i]]));messages[v[0]]??=m;messages[v[1]]??=m;}
 export function translateText(source:string|null|undefined,locale:Locale){if(source===null||source===undefined)return '';if(locale==='ko')return messages[source]?.ko??source;const normalized=source.trim().replace(/\s+/g,' ');const direct=messages[source]?.[locale];if(direct!==undefined)return direct;const translated=messages[normalized]?.[locale];return translated===undefined?source:(source.match(/^\s*/)?.[0]??'')+translated+(source.match(/\s*$/)?.[0]??'');}

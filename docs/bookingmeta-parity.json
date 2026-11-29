@@ -14,8 +14,8 @@
     "modules": 17,
     "statusCounts": {
       "unverified": 5,
-      "partial": 62,
-      "missing": 30,
+      "partial": 63,
+      "missing": 29,
       "implemented": 13
     },
     "percentClaim": null,
@@ -24,12 +24,11 @@
     "requiredFor98": "At least 108 of 110 retained contracts (>=98%) must meet reviewed acceptance with deployed evidence, and every critical gate must pass. Do not round up or silently exclude incomplete external integrations.",
     "lastEvidenceVersion": "0.38.0",
     "latestContractUpdate": {
-      "version": "0.42.0",
+      "version": "0.43.0",
       "contracts": [
-        "AGENT-04",
-        "AGENT-05"
+        "SP-08"
       ],
-      "scope": "Product-level sales range implementation under explicit JHT precedence, source Active/Inactive controls observed read-only; full source acceptance and per-release deployment evidence remain separate."
+      "scope": "Add-on vertical flow and CSV implemented/tested locally; source transaction parity, own time schedule, full regression and deployment acceptance remain separate."
     }
   },
   "criticalGates": [
@@ -698,14 +697,30 @@
       ],
       "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
       "sourceTransactionResultVerified": false,
-      "status": "missing",
-      "code": [],
-      "tests": [],
-      "notes": "원본 AddOn 탭 존재만 확인. 실제 계산·동기화·재고 조건은 발견 과제로 남긴다. 2026-11-29 read-only re-audit: airport-transfer Advanced Settings/AddOn eventually rendered Add-On Name, Starting price, Available calendars, Operation, No Data and New Add-On after initially blank transitional snapshots. Do not infer lack of content from early snapshots. New Add-On initially inserts an unsaved blank row; an independent fresh browser tab still shows No Data. The draft was not saved or published. The unsaved draft editor exposes Add-On Name, Booking Limits, optional No exceeding booking quantity, Description, Apply Pricing Strategy Open/Close (off excludes agent price strategy), Supplier/product, Inventory Type, date timeslots/repeat and Purchase Price. Saved calculation and inventory semantics remain unverified; source Save/Publish was not executed. Status remains missing.",
+      "status": "partial",
+      "code": [
+        "lib/addon-core.ts",
+        "lib/addon-source.ts",
+        "lib/addon-stock.ts",
+        "lib/addon-admin.ts",
+        "lib/migration-addons.ts",
+        "components/addon-admin.tsx",
+        "components/addons.tsx",
+        "drizzle/0041_product_addons.sql",
+        "docs/addons.md"
+      ],
+      "tests": [
+        "scripts/verify-addon-core.mjs",
+        "scripts/verify-addon-api.mjs",
+        "scripts/verify-addon-locale.mjs",
+        "scripts/verify-addon-migration.mjs"
+      ],
+      "notes": "v0.43 local implementation: definitions, all/specified package scope, per-unit quantity and agency-pricing toggle, independent daily or shared base stock, required operating dates/blackouts, server combined pricing/promotions/FX, cart/order/amendments/status restoration, immutable private supplier cost history, same confirmation/invoice, Agent voucher and CSV/XLSX field. SQLite47/HTTP77/CSV19/locale31 and73 unique suites/3248 checks pass; six-language admin form/calendar DOM reviewed. Browser actual intake and identical admin row (one add-on, KRW192500), six-language picker/quote/list and calendar color/country DOM evidence pass. Final deployment evidence is pending and releaseAcceptance remains null. Source: unsaved editor and an independent fresh No Data tab establish that research did not save/publish. Inventory dropdown Unlimited and Set available stock on daily base; Daily availability exposed only Equal to; all/specified package choices and parent-quantity cap, strategy Open/Close, supplier/product, Purchase Price and period/day/time-slot fields observed. Original saved pricing/commission/stock transactions, independent add-on hours, automatic supplier orders, real CSV reconciliation and full-scale performance remain unverified/incomplete. Source and production business records were not mutated.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null,
-      "lastSourceAuditVersion": "0.42.0"
+      "lastSourceAuditVersion": "0.43.0",
+      "implementationState": "Validated isolated end-to-end implementation, full regression and browser flows; publication pending"
     },
     {
       "id": "SP-09",

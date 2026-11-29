@@ -1,6 +1,7 @@
 import {preloadedModelGuard} from './supplier-package-source';
 import {applyAgencyUnitPricing,type AgencyPriceContext} from './agency-pricing-core';
 import {assertProductSale} from './agency-sales-core';
+import {withAddons,type AddonBatchData} from './addon-source';
 import {enrichOrganization} from './catalog-organization-source';
 import {catalogSort,productOrder,selectedClassification} from './catalog-organization-types';
 import {authorizedBatch,authorizedRun,type AuthorizationGuard} from './authorization-transaction';
@@ -78,7 +79,7 @@ export async function edit(input:any,actor:string,authorization?:AuthorizationGu
   const price=v.price===null?null:major(minor(v.price,currency),currency),title=clean(v.title,200),description=clean(v.description,10000),region=clean(v.region,80),policy=clean(v.policy,3000);
   if(!title||!region||!description||!policy)throw new AppError('상품명·지역·설명·예약 정책을 입력해 주세요.');
   if(old&&((old.currency??'KRW')!==currency||old.unit!==v.unit)){
-   const count:any=await db().prepare('SELECT (SELECT COUNT(*) FROM product_calendar WHERE product_id=?)+(SELECT COUNT(*) FROM option_calendar WHERE product_id=?) n').bind(id,id).first();if(count.n)throw new AppError('운영일이 등록된 상품의 통화·요금 기준은 변경할 수 없습니다. 새 상품을 생성해 주세요.',409);
+   const count:any=await db().prepare("SELECT (SELECT COUNT(*) FROM product_calendar WHERE product_id=?)+(SELECT COUNT(*) FROM option_calendar WHERE product_id=?)+(SELECT COUNT(*) FROM product_addon_models WHERE product_id=? AND json_array_length(document,'$.addons')>0) n").bind(id,id,id).first();if(count.n)throw new AppError('운영일이 등록된 상품의 통화·요금 기준은 변경할 수 없습니다. 새 상품을 생성해 주세요.',409);
   }
   const product:Product={id,title,subtitle:clean(v.subtitle,200),region,category:clean(v.category,80),unit:v.unit,price,currency,status,description,policy,maxPeople:integer(v.maxPeople,1,100,'최대 승객'),maxLuggage:integer(v.maxLuggage,0,100,'최대 수하물'),duration:clean(v.duration,80),includes:strings(v.includes),excludes:strings(v.excludes),meetingPoint:clean(v.meetingPoint,500),videoUrl:videoLink(v.videoUrl),tag:clean(v.tag,40),tone:['navy','green','blue','sand'].includes(v.tone)?v.tone:'navy',revision:(old?.revision??0)+1,demo:!!v.demo};
   try{product.sortOrder=catalogSort(v.sortOrder??old?.sortOrder??0)}catch(e){throw new AppError((e as Error).message)}
@@ -159,19 +160,19 @@ export async function applyPricing(p:Product,date:string,grossMinor:number,rev:n
 export async function pricedSelection(input:any,excludeBookingId='',context?:BatchPricingContext,agency?:AgencyPriceContext){
  assertProductSale(agency,clean(input.productId,80));
  if(context&&excludeBookingId)throw new AppError('신규 주문 견적 문맥을 확인해 주세요.',500);const rev=context?.revision??await revision(),p=context?context.products.get(clean(input.productId,80)):await findProduct(clean(input.productId,80));if(!p)throw new AppError('상품을 찾을 수 없습니다.',404);
- if(p.sellingModel?.enabled)return quoteSelling(input,p,rev,excludeBookingId,context,agency);
+ if(p.sellingModel?.enabled)return withAddons(await quoteSelling(input,p,rev,excludeBookingId,context,agency),input,p,context,agency,excludeBookingId);
  const base=selection(input,Date.now(),[{...p,price:p.price??0}]),date=base.serviceDate,window=assertBookingWindow(p,date),row:any=context?context.legacyRows.find(c=>c.product_id===p.id&&c.date===date):await db().prepare(`SELECT c.*,${usedSql.replace("b.status IN ('REQUESTED','CONFIRMED')","b.status IN ('REQUESTED','CONFIRMED') AND b.id<>?")} AS used FROM product_calendar c WHERE product_id=? AND date=?`).bind(excludeBookingId,p.id,date).first();
  if(!row){if(p.price===null)throw new AppError('이 상품은 담당자 견적 확인이 필요합니다.');throw new AppError('이 날짜는 판매 일정과 재고가 등록되지 않았습니다.',409);}
  const currency=p.currency??'KRW',effectivePrice=row.price===null?p.price:major(row.price,currency);if(effectivePrice===null)throw new AppError('이 상품은 담당자 견적 확인이 필요합니다.');
  if(row.blackout)throw new AppError('Black-out으로 판매가 중지된 날짜입니다.',409);
  if(row.capacity-row.used<base.quantity)throw new AppError('선택한 날짜의 잔여 재고가 부족합니다.',409);
  const unitMinor=minor(effectivePrice,currency),grossMinor=unitMinor*base.quantity,priced=await applyPricing(p,date,grossMinor,rev,major(unitMinor,currency),undefined,context,agency?{context:agency,quantity:base.quantity}:undefined);
- return {...base,product:structuredClone(p),classification:selectedClassification(p),...priced,timezone:window.timezone,bookingCutoffAt:window.cutoffAt,bookingRules:window.bookingRules,bookingRequirements:effectiveBookingRequirements(p),commerceRevision:rev,calendarRevision:row.revision,availability:{remaining:row.capacity-row.used,unit:p.unit}};
+ return withAddons({...base,product:structuredClone(p),classification:selectedClassification(p),...priced,timezone:window.timezone,bookingCutoffAt:window.cutoffAt,bookingRules:window.bookingRules,bookingRequirements:effectiveBookingRequirements(p),commerceRevision:rev,calendarRevision:row.revision,availability:{remaining:row.capacity-row.used,unit:p.unit}},input,p,context,agency,excludeBookingId);
 }
 
 export async function availability(productId:string,from:string,to:string){const p=await findProduct(productId);return {productId:p.id,currency:p.currency??'KRW',unit:p.unit,timezone:productTimezone(p.timezone),days:(await calendar(p.id,from,to)).map(x=>{let window;try{window=bookingWindow(p,x.date)}catch{}const price=x.price??p.price;return {date:x.date,price,remaining:x.remaining,blackout:!!x.blackout,configured:x.configured,bookingCutoffAt:window?.cutoffAt??null,available:price!==null&&x.configured&&!x.blackout&&x.remaining>0&&!!window?.open}})};}
 
-export type BatchPricingContext={revision:number;products:Map<string,Product>;promotions:any[];rates:any[];legacyRows:any[];optionRows:any[];poolRows:any[];used:any[];bookingDate:string};
+export type BatchPricingContext={revision:number;products:Map<string,Product>;promotions:any[];rates:any[];legacyRows:any[];optionRows:any[];poolRows:any[];used:any[];bookingDate:string;addonData?:AddonBatchData};
 // Private server-side context for one new-order quotation. Every row is limited
 // to the requested product/date keys; the quote INSERT repeats this revision.
 export async function orderPricingContext(inputs:any[]):Promise<BatchPricingContext>{
@@ -186,8 +187,9 @@ export async function orderPricingContext(inputs:any[]):Promise<BatchPricingCont
   db().prepare('SELECT c.*,'+usedSql+' AS used FROM product_calendar c '+wanted('c')).bind(dates),
   db().prepare('SELECT c.* FROM option_calendar c '+wanted('c')).bind(dates),
   db().prepare('SELECT c.* FROM pool_calendar c '+wanted('c')).bind(dates),
-  db().prepare("SELECT a.* FROM stock_allocations a JOIN bookings b ON b.id=a.booking_id "+wanted('a')+" WHERE b.status IN ('REQUESTED','CONFIRMED')").bind(dates)
+  db().prepare("SELECT a.* FROM all_stock_allocations a JOIN bookings b ON b.id=a.booking_id "+wanted('a')+" WHERE b.status IN ('REQUESTED','CONFIRMED')").bind(dates),
+  ...(inputs.some(i=>Array.isArray(i.addOns)&&i.addOns.length)?[db().prepare('SELECT product_id,document,revision FROM product_addon_models WHERE product_id'+inIds).bind(ids),db().prepare('SELECT c.* FROM addon_calendar c '+wanted('c')).bind(dates),db().prepare('SELECT c.* FROM addon_pool_calendar c '+wanted('c')).bind(dates)]:[])
  ]);
  const products=new Map<string,Product>();for(const id of new Set(wants.map(i=>i.productId))){const stored=r[1].results.find(p=>p.id===id),base=catalog.find(p=>p.id===id),p:Product|undefined=stored?{...JSON.parse(stored.document),revision:stored.revision}:base?{...base,currency:'KRW',status:'PUBLISHED',demo:true}:undefined;if(!p||p.status!=='PUBLISHED')continue;const m=r[2].results.find(x=>x.product_id===id);products.set(id,{...p,hasDailyPrice:r[4].results.some(x=>x.product_id===id),...(m?{sellingModel:publicModel(JSON.parse(m.document))}:{}),media:r[3].results.filter(x=>x.product_id===id).slice(0,20).map(x=>({id:x.id,url:'/api/media/'+x.id,kind:x.kind,name:x.name,alt:x.alt,sort:x.sort}))});}
- return {revision:r[0].results[0].revision,products:new Map((await enrichOrganization([...products.values()])).map(p=>[p.id,p])),promotions:r[5].results.map(x=>JSON.parse(x.document)),rates:r[6].results.map(x=>JSON.parse(x.document)),legacyRows:r[7].results,optionRows:r[8].results,poolRows:r[9].results,used:r[10].results,bookingDate:today()};
+ return {revision:r[0].results[0].revision,products:new Map((await enrichOrganization([...products.values()])).map(p=>[p.id,p])),promotions:r[5].results.map(x=>JSON.parse(x.document)),rates:r[6].results.map(x=>JSON.parse(x.document)),legacyRows:r[7].results,optionRows:r[8].results,poolRows:r[9].results,used:r[10].results,...(r[11]?{addonData:{models:r[11].results,calendar:r[12].results,pools:r[13].results}}:{}),bookingDate:today()};
 }

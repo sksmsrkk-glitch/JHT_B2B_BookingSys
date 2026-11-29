@@ -6,7 +6,7 @@ import {Upload,RefreshCw,FileDown,CheckCircle2,AlertTriangle} from 'lucide-react
 import {request} from '@/lib/client';
 import {migrationFields,requiredMigrationFields,parseCsv,suggestedMapping,type MigrationFile,type MigrationEntity} from '@/lib/migration-csv';
 
-const labels:Record<MigrationEntity,string>={tag_groups:'태그 그룹',tags:'계층형 태그',tag_links:'상품·패키지 태그 연결',products:'상품 원문',pools:'공유 재고 그룹',slots:'시간대',packages:'패키지',options:'판매 옵션·연령 요금',product_calendar:'일반 상품 판매일',pool_calendar:'공유 재고 운영일',option_calendar:'옵션·시간대 판매일',media:'이미지·동영상 원본 목록',translations:'언어별 번역 초안'};
+const labels:Record<MigrationEntity,string>={addons:'추가 옵션·공급사 원가',addon_calendar:'추가 옵션 운영일·재고',tag_groups:'태그 그룹',tags:'계층형 태그',tag_links:'상품·패키지 태그 연결',products:'상품 원문',pools:'공유 재고 그룹',slots:'시간대',packages:'패키지',options:'판매 옵션·연령 요금',product_calendar:'일반 상품 판매일',pool_calendar:'공유 재고 운영일',option_calendar:'옵션·시간대 판매일',media:'이미지·동영상 원본 목록',translations:'언어별 번역 초안'};
 const states:Record<string,string>={STAGED:'검증 완료 · 등록 대기',INVALID:'오류 수정 필요',APPLIED:'초안 등록 완료',ROLLED_BACK:'되돌림 완료'};
 type Selected=MigrationFile&{headers:string[]};
 export default function MigrationAdmin({onCatalogChange}:{onCatalogChange:()=>void}){

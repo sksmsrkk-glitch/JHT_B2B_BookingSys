@@ -1,6 +1,9 @@
 import {supplierPackageChoices} from './supplier-package-source';
 import {agencyPriceSource} from './agency-pricing-source';
 import {assertProductSale,productSaleAllowed} from './agency-sales-core';
+import {addonAdminChoices,addonAdminOverview,addonBookingSources,editAddons} from './addon-admin';
+import {publicAddonAvailability} from './addon-source';
+import {withAddonInventory,addonAllocationStatements} from './addon-stock';
 import {agencyPriceOverview,editAgencyPrices} from './agency-pricing-admin';
 import {publicPriceCatalog,publicPriceCalendar} from './agency-pricing-public';
 import {unusedTicketsSql} from './ticket-sql';
@@ -56,7 +59,7 @@ import {bookingSettlement,recordSettlement,settlementCsv,settlementOverview,void
 import {editTranslation,translatedCatalog,translationEditor} from './translations';
 import {faq} from './catalog';
 import {productCard,publicCalendar,publicProduct} from './catalog-public';
-import {listProducts,overview,edit,availability,pricedSelection,revision} from './commerce';
+import {findProduct,listProducts,overview,edit,availability,pricedSelection,revision} from './commerce';
 import {AppError,clean,contact,digest,selection,outputText} from './booking-logic';
 import {allocationStatement,editSelling,sellingBookingGuard,sellingCalendar,sellingOverview} from './selling';
 import {changeReservationStatus,reservationDetail,serializeBooking as booking} from './reservation-workflow';
@@ -112,6 +115,7 @@ export async function api(request:Request,action:string){
    const translated=await translatedCatalog(clean(url.searchParams.get('locale'),10)||'ko'),audience=await agencyPriceSource(context.kind==='MEMBER'&&context.canBook?context.agency.id:null,context.kind!=='MEMBER'||!context.canBook),catalog=await publicPriceCatalog(translated.catalog,audience);return Response.json({catalog:url.searchParams.get('catalogView')==='cards'?catalog.map(productCard):catalog,...session,aiConnected:!!(env.OPENAI_API_KEY&&env.OPENAI_MODEL),modelConnected:!!env.OPENAI_MODEL,demo:true},{headers:noStore});
   }
   if(action==='public-product'){const productId=clean(url.searchParams.get('productId'),80);if(!productId)throw new AppError('상품을 선택해 주세요.');const audience=await catalogAudience();assertProductSale(audience,productId);const {catalog}=await translatedCatalog(clean(url.searchParams.get('locale'),10)||'ko',productId);return Response.json({product:(await publicPriceCatalog(catalog,audience))[0]},{headers:noStore});}
+  if(action==='addons-availability'){const productId=clean(url.searchParams.get('productId'),80),bookingId=clean(url.searchParams.get('bookingId'),80);let audience=await catalogAudience();if(bookingId){const user=await identity(),access=await staffAccess(user),scope=await bookingScope(user,permits(access,'bookings.amend'));const booking=await db().prepare('SELECT agency_id FROM bookings b WHERE b.id=? AND '+scope.sql).bind(bookingId,...scope.args).first<any>();if(!booking)throw new AppError('예약을 찾을 수 없습니다.',404);audience=await agencyPriceSource(booking.agency_id??null,!booking.agency_id)}assertProductSale(audience,productId);return Response.json(await publicAddonAvailability(await findProduct(productId),clean(url.searchParams.get('date'),10),clean(url.searchParams.get('packageId'),80),clean(url.searchParams.get('optionId'),80),clean(url.searchParams.get('slotId'),80),clean(url.searchParams.get('locale'),10)||'ko',audience,bookingId),{headers:noStore});}
   if(action==='availability'){const audience=await catalogAudience();assertProductSale(audience,clean(url.searchParams.get('productId'),80));const rawData=url.searchParams.get('optionId')?await sellingCalendar(clean(url.searchParams.get('productId'),80),clean(url.searchParams.get('from'),10),clean(url.searchParams.get('to'),10),clean(url.searchParams.get('optionId'),80),clean(url.searchParams.get('slotId'),80)||undefined,undefined,false):await availability(clean(url.searchParams.get('productId'),80),clean(url.searchParams.get('from'),10),clean(url.searchParams.get('to'),10)),data=await publicPriceCalendar(rawData,audience);return Response.json(url.searchParams.get('view')==='calendar'?publicCalendar(data):('product' in data?{...data,product:publicProduct(data.product)}:data),{headers:noStore});}
   const user=await identity(),access=await staffAccess(user),can=(permission:Permission)=>permits(access,permission);let authorizationInput:any={};if(request.method==='POST'){try{authorizationInput=JSON.parse(raw)}catch{}}await authorizeStaffAction(access,action,request.method,authorizationInput);const authorization=authorizationFor(access,user.userId,actionPermissions(action,request.method,authorizationInput));
   if(access.internal&&['agent-vouchers','agent-voucher-download','order-document-download','document-download','settlements','settlements-csv','settlement-detail'].includes(action)&&!can(['agent-vouchers','agent-voucher-download','document-download','order-document-download'].includes(action)?'documents.read':'finance.read')&&(await partnerContext(user)).kind!=='MEMBER')throw new AppError('문서·정산 조회 권한이 필요합니다.',403);
@@ -152,6 +156,7 @@ export async function api(request:Request,action:string){
   if(action==='partner-account'&&request.method==='GET'){const context=await partnerContext(user,can('bookings.create'));return Response.json(access.internal&&context.kind==='NONE'?{kind:'STAFF',canBook:false}:context,{headers:noStore});}
   if(action==='partner-team'&&request.method==='GET')return Response.json(await partnerTeam(user),{headers:noStore});
   if(action==='partners-admin'&&request.method==='GET')return Response.json(await listAgencies(),{headers:noStore});
+  if(action==='addons-admin'&&request.method==='GET'){if(url.searchParams.get('bookingId')){if(!can('bookings.read'))throw new AppError('예약 조회 권한이 필요합니다.',403);return Response.json(await addonBookingSources(clean(url.searchParams.get('bookingId'),80)),{headers:noStore})}return Response.json(url.searchParams.get('mode')==='choices'?await addonAdminChoices():{...await addonAdminOverview(clean(url.searchParams.get('productId'),80),url.searchParams.get('from')||undefined,url.searchParams.get('to')||undefined,url.searchParams.get('before')?Number(url.searchParams.get('before')):undefined),canManage:can('addons.write')},{headers:noStore});}
   if(action==='agency-pricing'&&request.method==='GET')return Response.json({...await agencyPriceOverview(),canManage:can('agency-pricing.write')},{headers:noStore});
   if(action==='order-agent-finance'&&request.method==='GET')return Response.json(await orderAgentFinance(clean(url.searchParams.get('orderId'),80)),{headers:noStore});
   if(action==='financial-notes'&&request.method==='GET')return Response.json(await financialNotes(url.searchParams,user),{headers:noStore});
@@ -211,6 +216,7 @@ export async function api(request:Request,action:string){
   if(action==='settlement-post'){const result=await recordSettlement(input,user,authorization);return Response.json({...await bookingSettlement(clean(input.bookingId,80),user,true),...result},{headers:noStore});}
   if(action==='settlement-void'){const result=await voidSettlement(input,user,authorization);return Response.json({...await bookingSettlement(result.bookingId,user,true),...result},{headers:noStore});}
   if(action==='translation-admin')return Response.json(await editTranslation(input,user.email,authorization),{headers:noStore});
+  if(action==='addons-admin')return Response.json(await editAddons(input,user.userId,authorization),{headers:noStore});
   if(action==='agency-pricing')return Response.json({...await editAgencyPrices(input,user.userId,authorization),canManage:true},{headers:noStore});
   if(action==='commerce')return Response.json(calendarResponse(await edit(input,user.email,authorization),access),{headers:noStore});
   if(action==='selling')return Response.json(calendarResponse(await editSelling(input,user.email,authorization),access),{headers:noStore});
@@ -244,11 +250,12 @@ export async function api(request:Request,action:string){
    const answers=validateAnswerSelection(normalizeBookingAnswers(input.bookingAnswers,snap.bookingRequirements,snap.travelers,snap.serviceDate),snap),fp=await digest({quoteId,...details,...(answers?{bookingAnswers:answers}:{})});if(answers)snap.bookingAnswers=answers;
    const window=assertBookingWindow({...p,bookingRules:snap.bookingRules??p.bookingRules},snap.serviceDate,snap.selection?.start??'24:00');
    const id=crypto.randomUUID(),ref='JT-'+new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(Date.now()).replaceAll('-','')+'-'+id.slice(0,6).toUpperCase();
-   const guard=snap.selection?sellingBookingGuard(snap):{sql:`EXISTS(SELECT 1 FROM product_calendar c WHERE c.product_id=? AND c.date=? AND c.blackout=0 AND c.capacity-COALESCE((SELECT SUM(CAST(json_extract(b.snapshot,'$.quantity') AS INTEGER)) FROM bookings b WHERE b.product_id=c.product_id AND b.service_date=c.date AND b.status IN ('REQUESTED','CONFIRMED')),0)>=?)`,args:[p.id,snap.serviceDate,snap.quantity]};
+   const baseGuard=snap.selection?sellingBookingGuard(snap):{sql:`EXISTS(SELECT 1 FROM product_calendar c WHERE c.product_id=? AND c.date=? AND c.blackout=0 AND c.capacity-COALESCE((SELECT SUM(CAST(json_extract(b.snapshot,'$.quantity') AS INTEGER)) FROM bookings b WHERE b.product_id=c.product_id AND b.service_date=c.date AND b.status IN ('REQUESTED','CONFIRMED')),0)>=?)`,args:[p.id,snap.serviceDate,snap.quantity]};
+   const guard=withAddonInventory(baseGuard,snap);
    const accountGuard=activePartnerGuard(context,user.userId);
    const insert=db().prepare(`INSERT INTO bookings (id,reference,owner_id,quote_id,idempotency_key,fingerprint,status,product_id,product_title,service_date,travelers,currency,total,contact_name,contact_email,partner_reference,note,snapshot,created_at,agency_id,agent_account_id) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,? WHERE (SELECT COALESCE(MAX(revision),0) FROM commerce_state WHERE id='global')=? AND ${guard.sql} AND ${accountGuard.sql} AND CAST(strftime('%s','now') AS INTEGER)*1000<? ON CONFLICT DO NOTHING`).bind(id,ref,user.userId,quoteId,key,fp,'REQUESTED',p.id,snap.product.title,snap.serviceDate,snap.travelers,'KRW',snap.total,details.contactName,details.contactEmail,details.partnerReference,details.note,JSON.stringify(snap),Date.now(),snap.partner?.agencyId??null,snap.partner?.accountId??null,snap.commerceRevision,...guard.args,...accountGuard.args,window.cutoffAt);
    const autoRow={id,reference:ref,owner_id:user.userId,product_id:p.id,product_title:snap.product.title,service_date:snap.serviceDate,travelers:snap.travelers,snapshot:JSON.stringify(snap)};
-   let intakeFailure:any;try{await db().batch([insert,...(snap.selection?[allocationStatement(id,snap)]:[]),...await automaticConfirmationStatements([autoRow])])}catch(e){intakeFailure=e}
+   let intakeFailure:any;try{await db().batch([insert,...(snap.selection?[allocationStatement(id,snap)]:[]),...addonAllocationStatements(id,snap),...await automaticConfirmationStatements([autoRow])])}catch(e){intakeFailure=e}
 
    const created:any=await db().prepare('SELECT * FROM bookings WHERE owner_id=? AND (idempotency_key=? OR quote_id=?) LIMIT 1').bind(user.userId,key,quoteId).first();
    if(!created){if(intakeFailure instanceof AppError)throw intakeFailure;if(intakeFailure&&!String(intakeFailure).includes('mutation_guard_valid'))throw intakeFailure;throw new AppError('판매 재고·공급사 티켓이 부족하거나 조건이 변경되었습니다. 다시 계산해 주세요.',409);}if(intakeFailure)await requirePartner(user,can('bookings.create'));
