@@ -4,6 +4,8 @@ Sites 플랫폼의 사용자 ID를 인증 주체로 사용한다. POST는 같은
 
 | 경로 | 메서드 | 범위·내용 |
 | --- | --- | --- |
+| /api/products/coupons | GET | 공개 boolean `enabled` 한 개. 코드·이름·대상·메모·사용량은 공개하지 않음 |
+| /api/admin/coupons | GET, POST | coupons.read/write. history는 coupons.history 추가, choices는 상품/패키지. DEFINITION/SETTINGS PREVIEW→개정/해시/사유/검토/요청 키 APPLY. 고객/계정/날짜/주문 사용 이력 및 실제 JO/JT 링크. [규칙·거래·문서](coupons.md) |
 | /api/products/addons | GET | productId/date/packageId/optionId/slotId/locale. 공개 참고가·가능 여부·잔여 수량만 반환. bookingId 지정 시 로그인 및 동일 업체/예약 변경 권한 검사 후 본인 점유만 제외. 공급사/원가 비공개 |
 | /api/admin/addons | GET, POST | addons.read/write. mode=choices 또는 productId/from/to/before, bookingId의 당시 원가 조회는bookings.read도 필요. MODEL/CALENDAR PREVIEW→같은 개정·해시·검토/사유/요청 키 APPLY. 기존 예약 보존·합산 재고 검사 |
 | /api/admin/agency-pricing | GET, POST | agency-pricing.read/write, catalog.read 의존. 그룹·멤버·업체/상품/SKU/인원/시간/기간 규칙·공개/미지정 요금. PREVIEW → 동일 개정/해시·사유/요청 키/확인으로 APPLY, 최대100가격 규칙 또는 sales-bulk 최대1,000판매 조합(허용/중지/상속), 전체 CAS/권한 검사·재시도·고정 예약 가격 보존. [운영·원자 거래](agency-pricing.md) |

@@ -1,5 +1,9 @@
 // Frontend interface labels. Product and partner-entered content use separate reviewed translations.
 export const extraLocaleRows=String.raw`
+예약 상세를 불러오는 중입니다.|Loading booking details.|正在加载预订详情。|予約詳細を読み込み中です。|Memuat detail pemesanan.|Cargando los detalles de la reserva.
+예약 상세를 다시 불러와 주세요.|Please reload the booking details.|请重新加载预订详情。|予約詳細を再読み込みしてください。|Muat ulang detail pemesanan.|Vuelve a cargar los detalles de la reserva.
+다시 불러오기|Reload|重新加载|再読み込み|Muat ulang|Volver a cargar
+주문 전체 재무·배분 원장 열기|Open order finance and allocation ledger|打开订单财务与分配账簿|注文の財務・配分台帳を開く|Buka buku keuangan dan alokasi pesanan|Abrir el libro financiero y de asignación del pedido
 휴일 기준 국가|Holiday country|节假日国家|祝日の基準国|Negara hari libur|País de festivos
 주말|Weekend|周末|週末|Akhir pekan|Fin de semana
 공휴일|Public holiday|公共假日|祝日|Hari libur nasional|Festivo

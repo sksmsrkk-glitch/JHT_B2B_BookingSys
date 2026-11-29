@@ -1,4 +1,5 @@
 export const permissionLabels={
+ 'coupons.read':'쿠폰 규칙·사용 한도 조회','coupons.write':'쿠폰 생성·범위·상태 관리','coupons.history':'고객별 쿠폰 사용 내역 조회',
  'addons.read':'추가 옵션·공급사 연결·원가 조회','addons.write':'추가 옵션·적용 패키지·요금·재고 관리',
  'agency-pricing.read':'업체별 가격 그룹·전용 요금 조회','agency-pricing.write':'업체 가격·멤버·일괄 요금 관리',
  'supplier-tickets.read':'공급사 티켓 배치·가용량 조회','supplier-tickets.write':'공급사 티켓 템플릿·입고 관리','supplier-tickets.codes.read':'공급사 원본 코드 조회','supplier-tickets.issue':'확정 예약에 공급사 티켓 배정','supplier-tickets.correct':'공급사 티켓 회수·폐기·재사용 검토',
@@ -23,6 +24,7 @@ export const permissionLabels={
 export type Permission=keyof typeof permissionLabels;
 export const permissionKeys=Object.keys(permissionLabels) as Permission[];
 export const permissionDependencies:Partial<Record<Permission,Permission[]>>={
+ 'coupons.read':['catalog.read','pricing.read'],'coupons.write':['coupons.read'],'coupons.history':['coupons.read','bookings.read'],
  'agency-pricing.read':['catalog.read'],'agency-pricing.write':['agency-pricing.read'],
  'addons.read':['catalog.read','pricing.read','inventory.read'],'addons.write':['addons.read','catalog.write','pricing.write','inventory.write','suppliers.read'],
  'supplier-tickets.read':['suppliers.read','bookings.read'],'supplier-tickets.write':['supplier-tickets.read'],'supplier-tickets.codes.read':['supplier-tickets.read'],'supplier-tickets.issue':['supplier-tickets.read'],'supplier-tickets.correct':['supplier-tickets.read'],
@@ -48,6 +50,7 @@ export function validatePermissions(values:unknown):Permission[]{
  const required=expandedPermissions(values as Permission[]);if(required.length!==values.length)throw Error('편집·처리에 필요한 조회 권한도 선택해 주세요.');return values as Permission[];
 }
 export const rolePresets={
+ couponManager:expandedPermissions(['coupons.write','coupons.history']),
   agencyPricing:expandedPermissions(['agency-pricing.write']),
   addonManager:expandedPermissions(['addons.write']),
  supplierTickets:expandedPermissions(['supplier-tickets.write','supplier-tickets.issue']),
@@ -68,7 +71,7 @@ export const rolePresets={
  readonly:expandedPermissions(['statistics.read','bookings.read','catalog.read','documents.read','finance.read','pricing.read','inventory.read','promotions.read','fx.read','audit.read']),
  administrator:[...permissionKeys]
 } as const;
-export const sectionPermissions:Record<string,Permission[]>={addons:['addons.read'],'agency-pricing':['agency-pricing.read'],'supplier-tickets':['supplier-tickets.read'],tickets:['tickets.read'],exports:['bookings.export'],'financial-statistics':['statistics.financial.read'],statistics:['statistics.read'],operations:['operations.read'],procurement:['procurement.read'],payables:['payables.read'],orders:['bookings.read'],changes:['bookings.read'],dispatch:['dispatch.read'],suppliers:['suppliers.read'],bookings:['bookings.read'],cancellations:['bookings.read'],products:['catalog.read'],organization:['catalog.read'],variants:['catalog.read'],pricing:['pricing.read'],inventory:['inventory.read'],promotions:['promotions.read'],fx:['fx.read'],audit:['audit.read'],partners:['partners.manage'],settlements:['finance.read'],inquiries:['inquiries.read'],settings:['settings.read'],migrations:['migrations.manage'],staff:['staff.manage']};
+export const sectionPermissions:Record<string,Permission[]>={addons:['addons.read'],'agency-pricing':['agency-pricing.read'],'supplier-tickets':['supplier-tickets.read'],tickets:['tickets.read'],exports:['bookings.export'],'financial-statistics':['statistics.financial.read'],statistics:['statistics.read'],operations:['operations.read'],procurement:['procurement.read'],payables:['payables.read'],orders:['bookings.read'],changes:['bookings.read'],dispatch:['dispatch.read'],suppliers:['suppliers.read'],bookings:['bookings.read'],cancellations:['bookings.read'],products:['catalog.read'],organization:['catalog.read'],variants:['catalog.read'],pricing:['pricing.read'],inventory:['inventory.read'],promotions:['promotions.read'],coupons:['coupons.read'],fx:['fx.read'],audit:['audit.read'],partners:['partners.manage'],settlements:['finance.read'],inquiries:['inquiries.read'],settings:['settings.read'],migrations:['migrations.manage'],staff:['staff.manage']};
 
 export function calendarFields<T extends Record<string,any>>(rows:T[],pricing:boolean,inventory:boolean):T[]{
  if(!pricing&&!inventory)return [];if(pricing&&inventory)return rows;
@@ -77,6 +80,7 @@ export function calendarFields<T extends Record<string,any>>(rows:T[],pricing:bo
 }
 
 export function actionPermissions(action:string,method:string,input:any):Permission[]{
+ if(action==='coupons-admin')return [method==='GET'?'coupons.read':'coupons.write'];
  if(action==='agency-pricing')return [method==='GET'?'agency-pricing.read':'agency-pricing.write'];
  if(action==='addons-admin')return [method==='GET'?'addons.read':'addons.write'];
  if(action==='supplier-package-choices')return ['packages.operations','suppliers.read'];

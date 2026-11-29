@@ -1,4 +1,5 @@
 import {packageOperationDocument} from './ticket-policy-document';
+import {couponDocumentFields} from './coupon-document';
 import {multilingualPdfText} from './multilingual-pdf-text';
 import {richPlainText,richImages} from './rich-text';
 import {PDFDocument,rgb,type PDFFont,type PDFPage} from 'pdf-lib';
@@ -31,12 +32,14 @@ export async function renderReservationPdf(kind:'confirmation'|'invoice',booking
  if(sel){field('패키지 / Package',sel.packageName);field('판매 옵션 / Option',sel.optionName);field('시간 / Service time',sel.slotName+' '+sel.start+' - '+sel.end+' '+(s.timezone??'Asia/Seoul'));field('인원 / Guests',`성인 ${sel.adults} / 아동 ${sel.children} / 유아 ${sel.infants} (총 ${booking.travelers}명)`);if(sel.pricingMode==='UNIT')field('예약 수량 / Units',sel.quantity);if(sel.language)field('서비스 언어 / Language',sel.language);if(sel.pickup)field('픽업 / Meeting',sel.pickup)}else{field('인원 / Guests',booking.travelers+'명');field('예약 수량 / Units',s.quantity);if(s.luggage)field('수하물 / Luggage',s.luggage);if(s.product.meetingPoint)field('픽업 / Meeting',s.product.meetingPoint)}
  if(s.operations){section(['PRELOADED','PER_ORDER'].includes(s.operations.policy.voucherSource)?'Package operations / Supplier tickets':'Package operations / JHT service voucher');for(const [label,value]of packageOperationDocument(s.operations))field(label,value)}
  if(s.addOns?.length){section('추가 옵션 / Add-ons');for(const a of s.addOns)field(a.name,'× '+a.quantity)}
+ if(kind==='confirmation')for(const [label,value]of couponDocumentFields(s))field(label,value);
  if(kind==='invoice'){
   section('요금 내역 / Price breakdown');const currency=pricing?.sourceCurrency??booking.currency;
   if(pricing?.lines?.length){for(const item of pricing.lines)field(item.label+' '+item.count+' x '+cash(item.unitPrice,currency),cash(item.total,currency))}else field('기본 요금 '+s.quantity+' x '+cash(pricing?.unitPrice??s.product.price,currency),cash(pricing?.gross??booking.total,currency));
   if(pricing?.agencyPricing){field('기준 요금 / Base amount',cash(pricing.agencyPricing.baseGross,currency));field('요금 정책 조정 / Price plan',cash(pricing.agencyPricing.adjustment,currency))}
   if(pricing?.discount>0)field('할인 / '+pricing.promotion.name,'-'+cash(pricing.discount,currency));if(currency!=='KRW'){field('외화 합계 / Subtotal',cash(pricing.net,currency));field('예약 당시 환율 / FX','1 '+currency+' = KRW '+pricing.fx.rate)}
-  if(s.priceAdjustment)field('합의 금액 조정 / Agreed adjustment',cash(s.priceAdjustment.amount,'KRW')+' · '+s.priceAdjustment.reason);
+  if(s.priceAdjustment)field('합의 금액 조정 / Adjustment',cash(s.priceAdjustment.amount,'KRW')+' · '+s.priceAdjustment.reason);
+  for(const [label,value]of couponDocumentFields(s))field(label,value);
   room(75);y-=12;page.drawRectangle({x:M,y:y-55,width:CW,height:55,color:pale});draw('청구 금액 / TOTAL DUE',M+15,y-13,12,teal);const total=text(cash(booking.total,'KRW'));draw(total,W-M-15-measure(total,19),y-17,19);y-=76;
   if(issuer.paymentInstructions){section('결제 안내 / Payment instructions');paragraph(issuer.paymentInstructions)}
   paragraph('본 문서는 예약 금액 청구서이며 결제 완료 증빙 또는 세금계산서가 아닙니다.',9,gray);paragraph('결제 조건은 담당자에게 안내받은 내용을 확인해 주세요.',9,gray);

@@ -1,4 +1,5 @@
 import AddonPicker,{AddonSummary} from './addons';
+import {CouponInput,CouponSummary} from './coupons';
 import DateInput from './date-input';
 'use client';
 import {AgencyPricingSummary} from './agency-pricing';
@@ -16,6 +17,7 @@ import SellingCheckout from './selling-checkout';
 export default function Checkout(props:CheckoutProps){const {t,locale}=useI18n();return props.product.sellingModel?.enabled?<SellingCheckout {...props}/>:<LegacyCheckout {...props}/>}
 function LegacyCheckout({product:p,email,onClose,onSuccess,onAdd,initial,cartOnly}:CheckoutProps){const {t,locale}=useI18n();
  const [date,setDate]=useState(initial?.snapshot.serviceDate??tomorrow()),[quantity,setQuantity]=useState(initial?.snapshot.quantity??1),[travelers,setTravelers]=useState(initial?.snapshot.travelers??2),[luggage,setLuggage]=useState(initial?.snapshot.luggage??0),[quote,setQuote]=useState<any>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[agreed,setAgreed]=useState(false),[name,setName]=useState(''),[mail,setMail]=useState(email),[ref,setRef]=useState(''),[note,setNote]=useState('');const key=useRef('');
+ const [couponCode,setCouponCode]=useState('');
  const [addOns,setAddOns]=useState<Array<{id:string;quantity:number}>>((initial?.snapshot.addOns??[]).map((a:any)=>({id:a.id,quantity:a.quantity})));const quoteTicket=useRef(0);
  const [bookingAnswers,setBookingAnswers]=useState<BookingAnswers|undefined>(initial?.bookingAnswers),[intakeIssues,setIntakeIssues]=useState<IntakeIssue[]>([]);
  const [availability,setAvailability]=useState<any>(null),[loadingDates,setLoadingDates]=useState(false);
@@ -23,7 +25,7 @@ function LegacyCheckout({product:p,email,onClose,onSuccess,onAdd,initial,cartOnl
  const chosen=availability?.days.find((d:any)=>d.date===date);
  const invalidate=()=>{quoteTicket.current++;setQuote(null);setAgreed(false);setError('');setIntakeIssues([])};
  useEffect(()=>{quoteTicket.current++;setQuote(null);setAgreed(false)},[locale]);
- const calculate=async()=>{const ticket=++quoteTicket.current;setBusy(true);setError('');setAgreed(false);try{const d=await request('/api/quotes',{productId:p.id,serviceDate:date,quantity:p.unit==='PERSON'?travelers:quantity,travelers,luggage,addOns,locale});if(ticket===quoteTicket.current){setQuote(d.quote);key.current=crypto.randomUUID()}}catch(e:any){setError(e.message)}finally{setBusy(false)}};
+ const calculate=async()=>{const ticket=++quoteTicket.current;setBusy(true);setError('');setAgreed(false);try{const d=await request('/api/quotes',{productId:p.id,serviceDate:date,quantity:p.unit==='PERSON'?travelers:quantity,travelers,luggage,addOns,locale,couponCode:cartOnly?'':couponCode});if(ticket===quoteTicket.current){setQuote(d.quote);key.current=crypto.randomUUID()}}catch(e:any){setError(e.message)}finally{setBusy(false)}};
  const add=async()=>{if(!quote||busy||!onAdd)return;setBusy(true);setError('');try{await onAdd({snapshot:quote,bookingAnswers})}catch(e:any){setError(e.message)}finally{setBusy(false)}};
  const submit=async(e:React.FormEvent)=>{e.preventDefault();if(cartOnly||!quote||!agreed)return;setBusy(true);setError('');try{const d=await request('/api/bookings',{quoteId:quote.id,contactName:name,contactEmail:mail,partnerReference:ref,note,bookingAnswers},key.current);onSuccess(d.booking)}catch(e:any){setError(e.message);setIntakeIssues(Array.isArray(e.issues)?e.issues:[])}finally{setBusy(false)}};
  return <Modal onClose={()=>{if(!busy)onClose()}} label={t("상품 선택 및 예약 접수")}><div className="checkout">
@@ -39,7 +41,7 @@ function LegacyCheckout({product:p,email,onClose,onSuccess,onAdd,initial,cartOnl
    <div className="cm-booking-availability">{loadingDates?t("운영일을 확인하고 있습니다."):chosen?.available?<>{t('잔여')} {chosen.remaining}{t(p.unit==='PERSON'?'명':p.unit==='VEHICLE'?'대':'그룹')} · {money(chosen.price??0,p.currency)} / {t('단위')}</>:chosen?.blackout?t("Black-out · 판매 중지일입니다."):chosen?.configured?t("선택일 재고가 소진되었거나 판매 기간이 아닙니다."):t("선택일의 요금·재고가 아직 등록되지 않았습니다.")}</div>
    <details className="cm-booking-date-list"><summary>{date.slice(0,7)}{t("판매 가능 날짜 보기")}</summary><div>{availability?.days.map((d:any)=><button key={d.date} type="button" disabled={!d.available} aria-pressed={d.date===date} onClick={()=>{setDate(d.date);invalidate()}}><strong>{Number(d.date.slice(-2))}</strong><small>{d.blackout?t("휴무"):d.available?t("잔여 ")+d.remaining:t("마감")}</small></button>)}</div></details>
    <AddonPicker productId={p.id} date={date} bookingQuantity={p.unit==='PERSON'?travelers:quantity} value={addOns} onChange={v=>{setAddOns(v);invalidate()}} disabled={busy}/>
-   <button type="button" className="button secondary calculate" onClick={calculate} disabled={busy||loadingDates||!chosen?.available}>{busy?<Loader2 size={16} className="spin"/>:<CalendarDays size={16}/>}{t("조건 확인·금액 계산")}</button>
+   {!cartOnly&&<CouponInput value={couponCode} onChange={v=>{setCouponCode(v);invalidate()}} disabled={busy}/>}<button type="button" className="button secondary calculate" onClick={calculate} disabled={busy||loadingDates||!chosen?.available}>{busy?<Loader2 size={16} className="spin"/>:<CalendarDays size={16}/>}{t("조건 확인·금액 계산")}</button>
    {onAdd&&<button type="button" className="button secondary" disabled={!quote||busy} onClick={add}>{t(cartOnly?'항목 변경 저장':'주문함에 추가')}</button>}<BookingIntake requirements={quote?quote.bookingRequirements:effectiveBookingRequirements(p)} travelers={travelers} value={bookingAnswers} onChange={answers=>{setBookingAnswers(answers);setIntakeIssues([])}} issues={intakeIssues} disabled={busy} luggage={p.unit==='VEHICLE'?luggage:undefined}/>{!cartOnly&&<><h3><span>02</span>{t("파트너 담당자")}</h3><div className="field-grid">
     <label>{t("담당자 이름")}<input value={name} onChange={e=>setName(e.target.value)} maxLength={80} autoComplete="name" required placeholder={t("이름")}/></label>
     <label>{t("안내받을 이메일")}<input type="email" value={mail} onChange={e=>setMail(e.target.value)} maxLength={160} autoComplete="email" required/></label>
@@ -52,7 +54,7 @@ function LegacyCheckout({product:p,email,onClose,onSuccess,onAdd,initial,cartOnl
    <dl><dt>{t("지역")}</dt><dd>{t(p.region)}</dd><dt>{t("서비스 날짜")}</dt><dd>{date}</dd><dt>{t("여행자")}</dt><dd>{travelers}{t("명")}</dd>{p.unit!=='PERSON'&&<><dt>{p.unit==='VEHICLE'?t("차량"):t("그룹")}</dt><dd>{quantity}{p.unit==='VEHICLE'?t("대"):t("개")}</dd></>}</dl>
    <ul>{p.includes.map(x=><li key={x}><Check size={14}/>{t(x)}</li>)}</ul>
    {quote?.pricing&&<div className="cm-price-breakdown"><AgencyPricingSummary pricing={quote.pricing}/><p>{t("상품 합계")} <strong>{money(quote.pricing.gross,quote.pricing.sourceCurrency)}</strong></p>{quote.pricing.discount>0&&<p>{t("할인 ·")} {quote.pricing.promotion?.name}<strong>−{money(quote.pricing.discount,quote.pricing.sourceCurrency)}</strong></p>}{quote.pricing.sourceCurrency!=='KRW'&&<small>{t("적용환율: 1")} {quote.pricing.sourceCurrency} = {quote.pricing.fx.rate} KRW</small>}<small>{t("적용 가능한 할인 중 최대 할인 1개만 반영합니다.")}</small></div>}
-   <AddonSummary snapshot={quote}/><div className="quote-total"><span>{t("요청 금액 (KRW)")}</span><strong>{quote?money(quote.total):t("조건 확인 필요")}</strong>{quote&&<small>{t("견적 유효시간:")} {new Date(quote.expiresAt).toLocaleTimeString(locale,{hour:'2-digit',minute:'2-digit',timeZone:quote.timezone??p.timezone??'Asia/Seoul'})}{t("까지")} ({quote.timezone??p.timezone??'Asia/Seoul'})</small>}</div>
+   <AddonSummary snapshot={quote}/><CouponSummary snapshot={quote}/><div className="quote-total"><span>{t("요청 금액 (KRW)")}</span><strong>{quote?money(quote.total):t("조건 확인 필요")}</strong>{quote&&<small>{t("견적 유효시간:")} {new Date(quote.expiresAt).toLocaleTimeString(locale,{hour:'2-digit',minute:'2-digit',timeZone:quote.timezone??p.timezone??'Asia/Seoul'})}{t("까지")} ({quote.timezone??p.timezone??'Asia/Seoul'})</small>}</div>
    <p className="policy-text">{t(p.policy)}</p></div></aside></div>
  </div></Modal>;
 }

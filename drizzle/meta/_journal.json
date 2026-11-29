@@ -295,6 +295,13 @@
       "when": 1795952251350,
       "tag": "0041_product_addons",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "6",
+      "when": 1795957281254,
+      "tag": "0042_coupons",
+      "breakpoints": true
     }
   ]
 }
