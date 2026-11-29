@@ -1,3 +1,5 @@
+import {assertLinkedPackages} from './catalog-organization-source';
+import {selectedClassification} from './catalog-organization-types';
 import {authorizedBatch,authorizedRun,type AuthorizationGuard} from './authorization-transaction';
 import {env} from 'cloudflare:workers';
 import type {Product} from './catalog';
@@ -82,7 +84,7 @@ export async function editSelling(input:any,actor:string,authorization?:Authoriz
  const expected=int(input.revision,0,Number.MAX_SAFE_INTEGER,'편집 버전');if(expected!==await revision())throw new AppError('다른 변경이 먼저 반영되었습니다. 새로고침해 주세요.',409);
  const productId=id(input.productId),p=await findProduct(productId,true),old=await sellingModel(productId,true),currency=p.currency??'KRW';
  if(input.op==='save-model'){
-  const model=normalizeModel(input.model,currency),future=await allocations(productId,today(),'9999-12-31');
+  const model=normalizeModel(input.model,currency);await assertLinkedPackages(productId,model.packages.map(k=>k.id));const future=await allocations(productId,today(),'9999-12-31');
   if(old.enabled&&!model.enabled){const c:any=await db().prepare('SELECT COUNT(*) n FROM option_calendar WHERE product_id=?').bind(productId).first();if(c.n||future.length)throw new AppError('운영일 또는 예약이 있는 상품은 패키지 판매 방식을 유지해 주세요.',409);}
   for(const pool of old.pools){const next=model.pools.find(x=>x.id===pool.id);if(future.some(a=>a.pool_id===pool.id)&&(!next||pool.scope!==next.scope||pool.unit!==next.unit||pool.countInfants!==next.countInfants))throw new AppError('예약이 있는 재고 그룹의 공유 방식·단위를 바꿀 수 없습니다.',409);
    for(const slot of pool.slots){const ns=next?.slots.find(x=>x.id===slot.id);if(future.some(a=>a.pool_id===pool.id&&a.slot_id===slot.id)&&(!ns||ns.start!==slot.start||ns.end!==slot.end))throw new AppError('예약이 있는 시간대는 삭제하거나 시간을 변경할 수 없습니다. 새 시간대를 추가해 주세요.',409);}
@@ -143,7 +145,7 @@ export async function quoteSelling(input:any,product:Product,rev:number,excludeB
  const breakdown=lines.map(x=>({...x,total:major(minor(x.unitPrice,currency)*x.count,currency)})),grossMinor=lines.reduce((sum,x)=>sum+minor(x.unitPrice,currency)*x.count,0),priced=await applyPricing(product,date,grossMinor,rev,undefined,breakdown,context);
  const interval=timeInterval(pool,slot!);
  const {sellingModel:config,...productSnapshot}=product;
- return {product:productSnapshot,serviceDate:date,quantity,travelers,luggage:0,timezone:window.timezone,bookingCutoffAt:window.cutoffAt,bookingRules:window.bookingRules,bookingRequirements:effectiveBookingRequirements(product,option),commerceRevision:rev,...priced,selection:{packageId:pkg.id,packageName:pkg.name,optionId:option.id,optionName:option.name,slotId:slot!.id,slotName:slot!.name,start:slot!.start,end:slot!.end,adults,children,infants,quantity,pricingMode:option.pricingMode,language:option.language,pickup:option.pickup,childMinAge:option.childMinAge,childMaxAge:option.childMaxAge},stock:{poolId:pool.id,poolName:pool.name,scope:pool.scope,unit:pool.unit,unitLabel:pool.unitLabel,quantity:stockQuantity,startMinute:interval.start,endMinute:interval.end,optionId:option.id,slotId:slot!.id},availability:{remaining:day.remaining,unit:pool.unit,unitLabel:pool.unitLabel}};
+ return {product:productSnapshot,classification:selectedClassification(product,pkg.id),serviceDate:date,quantity,travelers,luggage:0,timezone:window.timezone,bookingCutoffAt:window.cutoffAt,bookingRules:window.bookingRules,bookingRequirements:effectiveBookingRequirements(product,option),commerceRevision:rev,...priced,selection:{packageId:pkg.id,packageName:pkg.name,optionId:option.id,optionName:option.name,slotId:slot!.id,slotName:slot!.name,start:slot!.start,end:slot!.end,adults,children,infants,quantity,pricingMode:option.pricingMode,language:option.language,pickup:option.pickup,childMinAge:option.childMinAge,childMaxAge:option.childMaxAge},stock:{poolId:pool.id,poolName:pool.name,scope:pool.scope,unit:pool.unit,unitLabel:pool.unitLabel,quantity:stockQuantity,startMinute:interval.start,endMinute:interval.end,optionId:option.id,slotId:slot!.id},availability:{remaining:day.remaining,unit:pool.unit,unitLabel:pool.unitLabel}};
 }
 
 // Guard evaluated by SQLite in the same transaction as booking + allocation insertion.

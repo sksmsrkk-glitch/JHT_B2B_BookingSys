@@ -3,6 +3,10 @@ export type Locale=typeof locales[number]['id'];
 export const isLocale=(v:string):v is Locale=>locales.some(l=>l.id===v);
 // Columns: Korean source, English, Simplified Chinese, Japanese, Indonesian, Spanish.
 const rows=String.raw`
+상품 분류|Product classification|商品分类|商品分類|Klasifikasi produk|Clasificación de productos
+전체 분류|All classifications|全部分类|すべての分類|Semua klasifikasi|Todas las categorías
+내부용|Internal|内部|内部用|Internal|Interno
+
 정정됨|Reversed|已冲销|訂正済み|Dibalik|Anulado
 
 청구 조정 문서|Charge adjustment documents|账单调整文件|請求調整書類|Dokumen penyesuaian tagihan|Documentos de ajuste de cargos

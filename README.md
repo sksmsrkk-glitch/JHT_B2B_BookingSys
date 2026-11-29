@@ -1,6 +1,6 @@
 # JHT B2B Booking System
 
-정호여행사 파트너 포털 · **v0.30.0 · 2026-11-29 KST**
+정호여행사 파트너 포털 · **v0.31.0 · 2026-11-29 KST**
 
 [프론트](https://jungho-partner-desk.sksmsrkk.chatgpt.site) · [가입·계정](https://jungho-partner-desk.sksmsrkk.chatgpt.site/partner) · [정산·인보이스](https://jungho-partner-desk.sksmsrkk.chatgpt.site/settlements) · [어드민](https://jungho-partner-desk.sksmsrkk.chatgpt.site/admin) · [GitHub](https://github.com/sksmsrkk-glitch/JHT_B2B_BookingSys)
 
@@ -13,8 +13,14 @@
 - [API와 서버 권한 경계](docs/api.md)
 - [운영자·Master·Sub 사용 순서](docs/operations.md)
 - [BookingMeta 관찰과 구현 대응](docs/benchmark.md)
-- [CSV 이전 계약·10종 템플릿·현재 한계](docs/migration.md)
+- [CSV 이전 계약·13종 템플릿·현재 한계](docs/migration.md)
 - [98% 목표의 검증 기준과 구현 순서](docs/parity-plan.md) · [110개 기능 계약 원장](docs/bookingmeta-parity.json)
+
+## v0.31 상품 분류·노출 순서
+
+최대6단계 태그·상품/패키지 연결·공개/내부 경계·공통 노출 순서와 예약 버전별 분류 보존을 추가했다. 공개 분류는 기존 번역 영역에 연결하며 내부 태그는 번역 요청에 포함하지 않는다. CSV13종 계약은 원본 그룹/부모/태그 관계와 정렬값을 보존하고 기존 공통 태그 재사용·원자 적용·즉시 되돌림을 지원한다. 합성153상품/306패키지 배치를 검증했으며 실제 원본 상품 이전0개/실물 CSV 대사 미완료다. [설정·CSV·권한·예약 보존·한계](docs/catalog-organization.md).
+
+새 격리 로컬 D1/R2에서 **1,569개 검사 / 38개 스위트**가 통과했다(상품 분류84·단계 이전8개 포함). 153개 합성 상품·306개 패키지·306개 태그 연결의 CSV 준비/적용/조회/되돌림을 검증했다. 실제 브라우저에서 분류명/상태 저장, 공통 상품 순서 반영, 6단계 공개 분류 필터와390px 가로 넘침·내부 태그 비노출을 확인했다. 읽기 전용 직원의 편집 제한과 공개 상품 상세의 내부 태그 비노출도 확인했다. 웹 픽셀 검수는 Aside CDP 캡처 시간 초과로 미완료다. 원본 태그별 팀 권한·통계, 실제153개 상품 CSV 대사·운영 부하와 전체98% 검수는 미완료다. 기존 자동 승인 검토가 메일 설정을 사용한 테스트 Worker 재시작을 거부해 메일 통합16개를 제외했다. 구체적인 거부 사유는 제공되지 않았다.
 
 ## v0.30 청구 조정 문서
 

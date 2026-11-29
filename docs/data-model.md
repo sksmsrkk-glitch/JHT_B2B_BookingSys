@@ -1,6 +1,6 @@
 # 데이터 모델
 
-현재 저장소가 선언한 D1의 71개 테이블은 `db/schema.ts`와 `drizzle/0000`부터 `0027`까지의 SQL이 기준이다. 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
+현재 저장소가 선언한 D1의 74개 테이블은 `db/schema.ts`와 `drizzle/0000`부터 `0028`까지의 SQL이 기준이다. 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
 
 ```mermaid
 erDiagram
@@ -157,3 +157,7 @@ order_quotes는 소유자·업체/계정·개정·만료와 항목별 원본 견
 ## 청구 조정 문서 · v0.30
 
 `financial_notes`는 예약/주문별 순번·유일 이벤트·공개 원문/발행사·서명 금액·PDF lease/hash를 보존한다. `financial_note_items`는 원본 재무 entry의 유일 대응과 JT 버전을 연결한다. `financial_note_invoice_links`는 실제 발행 인보이스 파일의 불변 참조다. 예약 기본 청구 변경은 같은 booking transaction의 trigger로 초안을 생성한다. 기존 원장은 소급 변경하지 않는다. [동작·한계](financial-notes.md).
+
+## 상품 분류 · v0.31
+
+`catalog_taxonomy`는 검증한6단계 정의/경로를 저장한다. `catalog_tag_links`는 상품/패키지/태그의 유일 연결이며 `booking_classifications`는 예약ID/버전의 불변 운영 분류다. INSERT 및 예약 버전 trigger가 생성/복사하고 상품·패키지 변경 시에만 새 현재 분류를 캡처한다. 기존 예약은 소급 생성하지 않는다. 제품JSON의 sortOrder는 순서를 고정한다. [모델·이전·권한](catalog-organization.md).

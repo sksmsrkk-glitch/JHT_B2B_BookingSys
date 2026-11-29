@@ -14,15 +14,15 @@
     "modules": 17,
     "statusCounts": {
       "unverified": 5,
-      "partial": 45,
-      "missing": 48,
+      "partial": 47,
+      "missing": 46,
       "implemented": 12
     },
     "percentClaim": null,
     "formula": "Only implemented contracts may contribute numerator after review, regression/UAT and deployed-version linkage; partial/missing/unverified remain zero. Retain unknown and external-dependent records in denominator unless user explicitly approves a scope change.",
     "important": "These are draft code-audit statuses, not released parity acceptance results. Do not present implemented/denominator as a confirmed BookingMeta completion percentage.",
     "requiredFor98": "At least 108 of 110 retained contracts (>=98%) must meet reviewed acceptance with deployed evidence, and every critical gate must pass. Do not round up or silently exclude incomplete external integrations.",
-    "lastEvidenceVersion": "0.30.0"
+    "lastEvidenceVersion": "0.31.0"
   },
   "criticalGates": [
     {
@@ -237,13 +237,34 @@
       ],
       "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
       "sourceTransactionResultVerified": false,
-      "status": "missing",
-      "code": [],
-      "tests": [],
-      "notes": "",
+      "status": "partial",
+      "code": [
+        "lib/catalog-organization-types.ts",
+        "lib/catalog-organization-source.ts",
+        "lib/catalog-organization.ts",
+        "lib/commerce.ts",
+        "lib/catalog-public.ts",
+        "lib/migration-organization.ts",
+        "lib/migration-plan.ts",
+        "lib/migration.ts",
+        "lib/translation-fields.ts",
+        "components/catalog-organization.tsx",
+        "components/classification-tags.tsx",
+        "drizzle/0028_orange_rawhide_kid.sql"
+      ],
+      "tests": [
+        "scripts/verify-catalog-organization.mjs",
+        "scripts/verify-catalog-organization-upgrade.mjs",
+        "scripts/verify-migration.mjs"
+      ],
+      "notes": " v0.31: deterministic ascending manual sort with ID ties across admin/public;6-level hierarchy/parent validation, public/internal scope, product/package links, selected-public quote and separately frozen private booking versions, public-only translation material,13-entity CSV with shared definition reuse/atomic apply/rollback. Synthetic153-product/306-package batch exercised. Live source list has153 products, all visible manual values0; source direction/save result unverified. Source tag list empty;6-level/team/order/statistics behavior described but actual team scope/source outcomes and statistics not verified. JHT per-group team permissions and hosted scale/real CSV reconciliation remain incomplete. docs/catalog-organization.md.",
       "externalDependencies": [],
       "retainedInDenominator": true,
-      "releaseAcceptance": null
+      "releaseAcceptance": null,
+      "implementationEvidence": {
+        "version": "0.31.0",
+        "scope": "Synthetic local contracts plus live read-only UI observation; release acceptance remains pending"
+      }
     },
     {
       "id": "PROD-07",
@@ -261,13 +282,34 @@
       ],
       "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
       "sourceTransactionResultVerified": false,
-      "status": "missing",
-      "code": [],
-      "tests": [],
-      "notes": "6단계·자동 부여는 원본 UI 안내의 주장이다. 순환/깊이/권한·소급 변경 방지는 독립 목표 검증 규칙이다.",
+      "status": "partial",
+      "code": [
+        "lib/catalog-organization-types.ts",
+        "lib/catalog-organization-source.ts",
+        "lib/catalog-organization.ts",
+        "lib/commerce.ts",
+        "lib/catalog-public.ts",
+        "lib/migration-organization.ts",
+        "lib/migration-plan.ts",
+        "lib/migration.ts",
+        "lib/translation-fields.ts",
+        "components/catalog-organization.tsx",
+        "components/classification-tags.tsx",
+        "drizzle/0028_orange_rawhide_kid.sql"
+      ],
+      "tests": [
+        "scripts/verify-catalog-organization.mjs",
+        "scripts/verify-catalog-organization-upgrade.mjs",
+        "scripts/verify-migration.mjs"
+      ],
+      "notes": "6단계·자동 부여는 원본 UI 안내의 주장이다. 순환/깊이/권한·소급 변경 방지는 독립 목표 검증 규칙이다. v0.31: deterministic ascending manual sort with ID ties across admin/public;6-level hierarchy/parent validation, public/internal scope, product/package links, selected-public quote and separately frozen private booking versions, public-only translation material,13-entity CSV with shared definition reuse/atomic apply/rollback. Synthetic153-product/306-package batch exercised. Live source list has153 products, all visible manual values0; source direction/save result unverified. Source tag list empty;6-level/team/order/statistics behavior described but actual team scope/source outcomes and statistics not verified. JHT per-group team permissions and hosted scale/real CSV reconciliation remain incomplete. docs/catalog-organization.md.",
       "externalDependencies": [],
       "retainedInDenominator": true,
-      "releaseAcceptance": null
+      "releaseAcceptance": null,
+      "implementationEvidence": {
+        "version": "0.31.0",
+        "scope": "Synthetic local contracts plus live read-only UI observation; release acceptance remains pending"
+      }
     },
     {
       "id": "PROD-08",

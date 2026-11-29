@@ -1,3 +1,5 @@
+import {taxonomySource} from './catalog-organization-source';
+import {normalizeTaxonomy} from './catalog-organization-types';
 import {env} from 'cloudflare:workers';
 import {getChatGPTUser} from '@/app/chatgpt-auth';
 import {staffAccess,permits,staffPermissionGuard} from './staff-access';
@@ -13,10 +15,10 @@ function serializeJob(j:any){return {id:j.id,status:j.status,fingerprint:j.finge
 async function job(id:string){const j=await db().prepare('SELECT * FROM migration_jobs WHERE id=?').bind(id).first<any>();if(!j)throw new AppError('이전 배치를 찾을 수 없습니다.',404);return j;}
 async function loadPlan(j:any):Promise<MigrationPlan>{const obj=await bucket().get(j.plan_key);if(!obj)throw new AppError('보존된 이전 계획을 찾을 수 없습니다.',409);const text=await obj.text();if(await digest(text)!==j.plan_hash)throw new AppError('이전 계획 검증에 실패했습니다.',409);return JSON.parse(text);}
 async function stage(input:any,actor:string){
- const files=input.files,source=JSON.stringify({formatVersion:1,source:'BOOKINGMETA',files}),bytes=new TextEncoder().encode(source).byteLength;
+ const files=input.files,source=JSON.stringify({formatVersion:2,source:'BOOKINGMETA',files}),bytes=new TextEncoder().encode(source).byteLength;
  if(bytes>5*1024*1024)throw new AppError('한 배치 원본은 최대 5MB입니다.',413);
  const rev=await revision(),fingerprint=await digest({source,commerceRevision:rev}),old=await db().prepare('SELECT * FROM migration_jobs WHERE fingerprint=?').bind(fingerprint).first<any>();if(old)return {job:serializeJob(old),replayed:true};
- const plan=await buildMigrationPlan(files),ids=JSON.stringify(plan.products.map(p=>p.id)),conflicts=await db().prepare('SELECT id FROM products WHERE id IN (SELECT value FROM json_each(?))').bind(ids).all<any>();
+ const plan=await buildMigrationPlan(files,(await taxonomySource()).document),ids=JSON.stringify(plan.products.map(p=>p.id)),conflicts=await db().prepare('SELECT id FROM products WHERE id IN (SELECT value FROM json_each(?))').bind(ids).all<any>();
  for(const p of conflicts.results)plan.errors.push({file:'products',record:0,message:'이미 존재하는 이전 상품입니다. 기존 상품은 덮어쓰지 않습니다: '+p.id});
  const keys=JSON.stringify(plan.references.map(r=>r.entity+':'+r.externalKey)),refs=await db().prepare("SELECT entity,external_key FROM migration_references WHERE source='BOOKINGMETA' AND entity||':'||external_key IN(SELECT value FROM json_each(?)) LIMIT 20").bind(keys).all<any>();
  for(const r of refs.results)plan.errors.push({file:r.entity,record:0,message:'이미 이전된 원본 ID입니다: '+r.external_key});
@@ -27,19 +29,23 @@ async function stage(input:any,actor:string){
  await db().prepare('INSERT INTO migration_jobs(id,fingerprint,status,source_key,plan_key,plan_hash,source_bytes,summary,report,actor,created_at,expected_revision,applied_revision,applied_at,rolled_back_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,0,0,0) ON CONFLICT(fingerprint) DO NOTHING').bind(id,fingerprint,status,sourceKey,planKey,planHash,bytes,JSON.stringify(summary),JSON.stringify(report),actor,now,rev).run();
  const saved=await db().prepare('SELECT * FROM migration_jobs WHERE fingerprint=?').bind(fingerprint).first<any>();return {job:serializeJob(saved),replayed:saved.id!==id};
 }
-async function apply(input:any,actor:string,authorization:{sql:string;args:any[]}){
+async function apply(input:any,actor:string,authorization:{sql:string;args:any[]},publication?:{sql:string;args:any[]}){
  const j=await job(clean(input.jobId,80));if(j.status==='APPLIED')return {job:serializeJob(j),replayed:true};
  if(j.status!=='STAGED'||input.reviewed!==true||input.fingerprint!==j.fingerprint)throw new AppError('검증된 배치와 경고를 검토한 뒤 초안 등록해 주세요.',409);
  const plan=await loadPlan(j);if(plan.errors.length)throw new AppError('오류가 있는 배치는 등록할 수 없습니다.',409);
+ if(plan.organization?.newGroups.some(g=>g.public)){if(!publication)throw new AppError('공개 태그 그룹 이전에는 상품 공개 권한이 필요합니다.',403);authorization={sql:'('+authorization.sql+') AND ('+publication.sql+')',args:[...authorization.args,...publication.args]};}
  const expected=await revision();if(input.revision!==expected||expected!==j.expected_revision)throw new AppError('검증 후 운영 데이터가 변경되었습니다. 원본 CSV를 다시 사전 검증해 주세요.',409);
  await db().prepare("INSERT INTO commerce_state(id,revision) VALUES('global',0) ON CONFLICT DO NOTHING").run();
- const now=Date.now(),products=JSON.stringify(plan.products.map(p=>({id:p.id,document:{...p,sellingModel:undefined},revision:1}))),ids=JSON.stringify(plan.products.map(p=>p.id));
+ const taxonomy=await taxonomySource();if(plan.organization&&await digest(taxonomy.document)!==plan.organization.baseHash)throw new AppError('태그 원본이 변경되었습니다. CSV를 다시 검증해 주세요.',409);const nextTaxonomy=plan.organization?normalizeTaxonomy({groups:[...taxonomy.document.groups,...plan.organization.newGroups],tags:[...taxonomy.document.tags,...plan.organization.newTags]}):null;
+ const now=Date.now(),products=JSON.stringify(plan.products.map(p=>({id:p.id,document:{...p,sellingModel:undefined,classification:undefined},revision:1}))),ids=JSON.stringify(plan.products.map(p=>p.id));
  const guard="(SELECT revision FROM commerce_state WHERE id='global')=? AND EXISTS(SELECT 1 FROM migration_jobs WHERE id=? AND status='STAGED') AND NOT EXISTS(SELECT 1 FROM products WHERE id IN(SELECT value FROM json_each(?))) AND "+authorization.sql;
  const args=()=>[expected,j.id,ids,...authorization.args];
  const statements:D1PreparedStatement[]=[db().prepare("UPDATE migration_jobs SET status='APPLYING',applied_at=? WHERE id=? AND "+guard).bind(now,j.id,...args())];
  // Claim and every write share the same D1 transaction; a failed claim changes nothing.
  const afterGuard="(SELECT revision FROM commerce_state WHERE id='global')=? AND EXISTS(SELECT 1 FROM migration_jobs WHERE id=? AND status='APPLYING' AND applied_at=?)";
  const add=(sql:string,values:any[])=>statements.push(db().prepare(sql+' WHERE '+afterGuard).bind(...values,expected,j.id,now));
+ if(nextTaxonomy&&plan.organization&&(plan.organization.newGroups.length||plan.organization.newTags.length))statements.push(db().prepare("INSERT INTO catalog_taxonomy(id,document,revision) SELECT 'global',?,? WHERE "+afterGuard+" ON CONFLICT(id) DO UPDATE SET document=excluded.document,revision=excluded.revision").bind(JSON.stringify(nextTaxonomy),expected+1,expected,j.id,now));
+ add("INSERT INTO catalog_tag_links(product_id,package_id,tag_id,created_at) SELECT json_extract(value,'$.productId'),json_extract(value,'$.packageId'),json_extract(value,'$.tagId'),? FROM json_each(?)",[now,JSON.stringify(plan.tagLinks??[])]);
  add("INSERT INTO products(id,document,revision,updated_at) SELECT json_extract(value,'$.id'),json_extract(value,'$.document'),1,? FROM json_each(?)",[now,products]);
  add("INSERT INTO selling_models(product_id,document,revision,updated_at) SELECT json_extract(value,'$.productId'),json_extract(value,'$.document'),1,? FROM json_each(?)",[now,JSON.stringify(plan.models)]);
  add("INSERT INTO product_calendar(product_id,date,price,capacity,blackout,note,revision) SELECT json_extract(value,'$.productId'),json_extract(value,'$.date'),json_extract(value,'$.price'),json_extract(value,'$.capacity'),json_extract(value,'$.blackout'),json_extract(value,'$.note'),? FROM json_each(?)",[expected+1,JSON.stringify(plan.productDays)]);
@@ -59,7 +65,9 @@ async function rollback(input:any,actor:string,authorization:{sql:string;args:an
  const plan=await loadPlan(j),ids=JSON.stringify(plan.products.map(p=>p.id)),expected=j.applied_revision,now=Date.now();
  const guard="(SELECT revision FROM commerce_state WHERE id='global')=? AND EXISTS(SELECT 1 FROM migration_jobs WHERE id=? AND status='APPLIED') AND NOT EXISTS(SELECT 1 FROM bookings WHERE product_id IN(SELECT value FROM json_each(?))) AND NOT EXISTS(SELECT 1 FROM quotes WHERE product_id IN(SELECT value FROM json_each(?))) AND NOT EXISTS(SELECT 1 FROM product_translations WHERE product_id IN(SELECT value FROM json_each(?)) AND revision<>1) AND "+authorization.sql;
  const args=()=>[expected,j.id,ids,ids,ids,...authorization.args];
- const statements=['product_calendar','pool_calendar','option_calendar','selling_models','product_translations'].map(table=>db().prepare(`DELETE FROM ${table} WHERE product_id IN(SELECT value FROM json_each(?)) AND ${guard}`).bind(ids,...args()));
+ const taxonomy=await taxonomySource(),previous=plan.organization?normalizeTaxonomy({groups:taxonomy.document.groups.filter(g=>!plan.organization!.newGroups.some(n=>n.id===g.id)),tags:taxonomy.document.tags.filter(t=>!plan.organization!.newTags.some(n=>n.id===t.id))}):null;if(previous&&await digest(previous)!==plan.organization!.baseHash)throw new AppError('이전 분류를 안전하게 복구할 수 없습니다. 현재 자료를 유지합니다.',409);
+ const statements=['catalog_tag_links','product_calendar','pool_calendar','option_calendar','selling_models','product_translations'].map(table=>db().prepare(`DELETE FROM ${table} WHERE product_id IN(SELECT value FROM json_each(?)) AND ${guard}`).bind(ids,...args()));
+ if(previous&&plan.organization&&(plan.organization.newGroups.length||plan.organization.newTags.length))statements.push(db().prepare("UPDATE catalog_taxonomy SET document=?,revision=? WHERE id='global' AND "+guard).bind(JSON.stringify(previous),expected+1,...args()));
  statements.push(db().prepare(`DELETE FROM products WHERE id IN(SELECT value FROM json_each(?)) AND ${guard}`).bind(ids,...args()),db().prepare(`DELETE FROM migration_references WHERE batch_id=? AND ${guard}`).bind(j.id,...args()),db().prepare(`DELETE FROM migration_assets WHERE batch_id=? AND ${guard}`).bind(j.id,...args()),db().prepare(`INSERT INTO commerce_audit(id,actor,operation,summary,created_at) SELECT ?,?,'migration-rollback',?,? WHERE ${guard}`).bind(crypto.randomUUID(),actor,j.id+' · '+reason,now,...args()),db().prepare(`UPDATE migration_jobs SET status='ROLLED_BACK',rolled_back_at=? WHERE id=? AND ${guard}`).bind(now,j.id,...args()),db().prepare("UPDATE commerce_state SET revision=revision+1 WHERE id='global' AND revision=? AND EXISTS(SELECT 1 FROM migration_jobs WHERE id=? AND status='ROLLED_BACK' AND rolled_back_at=?)").bind(expected,j.id,now));
  const result=await db().batch(statements);if(result.at(-1)?.meta.changes!==1)throw new AppError('이전 후 상품·재고가 변경됐거나 예약/견적/번역 작업이 있어 일괄 되돌릴 수 없습니다. 현재 데이터는 유지됩니다.',409);return {job:serializeJob(await job(j.id))};
 }
@@ -76,6 +84,6 @@ export async function migrationApi(request:Request){
   if(request.headers.get('origin')!==url.origin||!request.headers.get('content-type')?.includes('application/json'))throw new AppError('같은 사이트의 JSON 요청이 필요합니다.',403);
   if(Number(request.headers.get('content-length')??0)>6*1024*1024)throw new AppError('CSV 요청이 너무 큽니다.',413);
   const reader=request.body?.getReader();if(!reader)throw new AppError('이전 요청이 없습니다.');let bytes=0;const chunks:Uint8Array[]=[];while(true){const r=await reader.read();if(r.done)break;bytes+=r.value.length;if(bytes>6*1024*1024){await reader.cancel();throw new AppError('CSV 요청은 최대 6MB입니다.',413);}chunks.push(r.value);}const body=new Uint8Array(bytes);let offset=0;for(const c of chunks){body.set(c,offset);offset+=c.length;}let input:any;try{input=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(body));}catch{throw new AppError('JSON/UTF-8 요청을 확인해 주세요.');}
-  const authorization=staffPermissionGuard(user.userId,'migrations.manage',access),result=input.op==='stage'?await stage(input,user.email):input.op==='apply'?await apply(input,user.email,authorization):input.op==='rollback'?await rollback(input,user.email,authorization):null;if(!result)throw new AppError('이전 작업을 확인해 주세요.');return Response.json({...result,revision:await revision()},{headers});
+  const authorization=staffPermissionGuard(user.userId,'migrations.manage',access),result=input.op==='stage'?await stage(input,user.email):input.op==='apply'?await apply(input,user.email,authorization,permits(access,'catalog.publish')?staffPermissionGuard(user.userId,'catalog.publish',access):undefined):input.op==='rollback'?await rollback(input,user.email,authorization):null;if(!result)throw new AppError('이전 작업을 확인해 주세요.');return Response.json({...result,revision:await revision()},{headers});
  }catch(e){const error=e instanceof AppError?e:new AppError('CSV 이전 처리에 실패했습니다. 현재 배치 상태를 다시 확인해 주세요.',500);return Response.json({error:error.code},{status:error.status,headers});}
 }

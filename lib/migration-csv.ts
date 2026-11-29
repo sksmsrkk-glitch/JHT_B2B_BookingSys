@@ -1,6 +1,9 @@
 // Shared by the browser mapping preview and the server. No network or database access.
 export const migrationFields = {
- products:['externalId','title','subtitle','region','category','unit','currency','price','maxPeople','maxLuggage','duration','description','includes','excludes','policy','meetingPoint','videoUrl','country','city','poi','itinerary','instructions','bookingInfo','timezone','contentJson','bookingRulesJson','bookingRequirementsJson'],
+ tag_groups:['externalId','name','sort','public','status'],
+ tags:['externalId','groupExternalId','parentExternalId','name','sort','status'],
+ tag_links:['productExternalId','packageExternalId','tagExternalId'],
+ products:['sortOrder','externalId','title','subtitle','region','category','unit','currency','price','maxPeople','maxLuggage','duration','description','includes','excludes','policy','meetingPoint','videoUrl','country','city','poi','itinerary','instructions','bookingInfo','timezone','contentJson','bookingRulesJson','bookingRequirementsJson'],
  pools:['productExternalId','externalId','name','scope','unit','unitLabel','countInfants'],
  slots:['productExternalId','poolExternalId','externalId','name','start','end','enabled'],
  packages:['productExternalId','externalId','name','description','enabled'],
@@ -14,9 +17,10 @@ export const migrationFields = {
 export type MigrationEntity=keyof typeof migrationFields;
 export type MigrationFile={entity:MigrationEntity;name:string;text:string;delimiter?:string;mapping?:Record<string,string>};
 export const requiredMigrationFields:Record<MigrationEntity,readonly string[]>={
+ tag_groups:['externalId','name'],tags:['externalId','groupExternalId','name'],tag_links:['productExternalId','tagExternalId'],
  products:['externalId','title','region','unit','currency','description','policy'],pools:['productExternalId','externalId','name','scope','unit'],slots:['productExternalId','poolExternalId','externalId','name','start','end'],packages:['productExternalId','externalId','name'],options:['productExternalId','packageExternalId','externalId','name','poolExternalId','slotExternalIds','pricingMode'],product_calendar:['productExternalId','date','capacity'],pool_calendar:['productExternalId','poolExternalId','date','capacity'],option_calendar:['productExternalId','optionExternalId','slotExternalId','date'],media:['productExternalId','externalId','kind','url'],translations:['productExternalId','locale','fieldsJson']
 };
-const aliases:Record<string,string[]>={externalId:['Product ID','Product Code','상품ID','상품 ID','상품코드','源ID'],title:['Product Name','Product Title','상품명','产品名称'],description:['Description','상품 설명','상품설명'],region:['Location','지역'],currency:['Currency','통화'],policy:['Cancellation Policy','취소 정책','취소정책'],price:['Price','가격','기본요금'],category:['Category','상품분류'],productExternalId:['Product ID','상품 ID','상품ID'],name:['Name','이름'],date:['Date','서비스일','날짜'],capacity:['Inventory','Stock','재고','수량'],blackout:['Black-out','Blackout','판매중지']};
+const aliases:Record<string,string[]>={externalId:['Product ID','Product Code','상품ID','상품 ID','상품코드','源ID'],title:['Product Name','Product Title','상품명','产品名称'],description:['Description','상품 설명','상품설명'],region:['Location','지역'],currency:['Currency','통화'],policy:['Cancellation Policy','취소 정책','취소정책'],price:['Price','가격','기본요금'],category:['Category','상품분류'],productExternalId:['Product ID','상품 ID','상품ID'],name:['Name','이름'],date:['Date','서비스일','날짜'],capacity:['Inventory','Stock','재고','수량'],blackout:['Black-out','Blackout','판매중지'],sortOrder:['Sort','Sort Order','정렬','표시 순서']};
 const canonical=(s:string)=>s.toLowerCase().replace(/[\s_-]/g,'');
 export function suggestedMapping(entity:MigrationEntity,headers:string[]){return Object.fromEntries(migrationFields[entity].map(field=>[field,headers.find(h=>[field,...(aliases[field]??[])].some(a=>canonical(a)===canonical(h)))??'']));}
 export function parseCsv(text:string,delimiter=','):{headers:string[];rows:string[][]}{
@@ -36,7 +40,7 @@ export function parseCsv(text:string,delimiter=','):{headers:string[];rows:strin
  for(let i=0;i<records.length;i++)if(records[i].length!==headers.length)throw Error(`CSV ${i+2}번째 레코드의 열 수가 헤더와 다릅니다.`);
  return {headers,rows:records};
 }
-export function encodeCsv(rows:unknown[][]){return '\uFEFF'+rows.map(row=>row.map(v=>{let s=v==null?'':String(v);if(/^[\s]*[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';}).join(',')).join('\r\n')+'\r\n';}
+export function encodeCsv(rows:unknown[][]){return '\uFEFF'+rows.map(row=>row.map(v=>{let s=v==null?'':String(v);if(typeof v!=='number'&&/^[\s]*[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';}).join(',')).join('\r\n')+'\r\n';}
 export function mappedCsv(file:MigrationFile){
  if(!Object.hasOwn(migrationFields,file.entity))throw Error('지원하지 않는 CSV 유형입니다.');const parsed=parseCsv(file.text,file.delimiter),fields=migrationFields[file.entity] as readonly string[],mapping=file.mapping??suggestedMapping(file.entity,parsed.headers);
  for(const key of Object.keys(mapping))if(!fields.includes(key))throw Error('지원하지 않는 매핑 필드입니다: '+key);

@@ -150,3 +150,9 @@ GET /api/admin/orders/finance?orderId=… 는 finance.read 전용 항목별 현�
 - `POST /api/admin/financial-notes`: noteId/reason/reviewed/requestKey, finance.write 및 X-JHT-Subject. 발급만 재시도. ledger 변경 없음.
 
 재무 record/void 응답의 noteIds는 그 금액 transaction에서 저장한 문서를 가리킨다. PDF 실패도 원장 저장 성공을 유지하며 문서 상태로 노출한다. [계약](financial-notes.md).
+
+## 상품 분류·순서 · v0.31
+
+`GET /api/admin/catalog-organization`는 catalog.read, 원자 조회한 현재 운영 버전·정의·최소 상품/패키지 메타·연결을 반환한다. POST는 catalog.write, save-group/delete-group은 catalog.publish도 요구한다. 동일 출처 JSON·현재 X-JHT-Subject와 revision이 필수다. 작업은 save-group/save-tag/delete-group/delete-tag/assign/sort이며 전체 CAS·직원 권한·감사를 한 transaction으로 처리한다. 공개 catalog DTO에는 공개·활성 경로 및 활성 패키지 태그만 포함한다. `/api/bookings/detail`의 internalClassification은 bookings.read 직원에게만 제공하며 별도 보존 자료에서 조회한다. 고객의 snapshot.classification은 선택한 공개 분류만 포함한다.
+
+새 공개 태그 그룹을 CSV로 적용할 때 migrations.manage와 catalog.publish를 같은 transaction에서 검사한다. 새 CSV 계획v2는 정의 차이와 이전 정의 해시를 보존한다. 소급 예약 분류는 만들지 않는다. [입력·한계](catalog-organization.md).
