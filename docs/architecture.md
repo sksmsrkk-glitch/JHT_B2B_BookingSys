@@ -1,4 +1,4 @@
-# 시스템 아키텍처 · v0.33
+# 시스템 아키텍처 · v0.34
 
 2026-11-29 KST. 이 문서는 저장소의 현재 구현을 설명한다. BookingMeta의 원본 소스나 데이터베이스를 복제한 시스템이 아니라, 관찰한 업무 흐름을 바탕으로 새로 작성한 독립 구현이다.
 
@@ -30,6 +30,11 @@ flowchart LR
   SVPDF --> R2
   PAYABLE --> REVIEWCOST[전체 원가 검토 · 예약/원가 벡터]
   REVIEWCOST --> MARGIN[검토 완료 예약의 매출총이익]
+  LINES --> FSTAT[재무 통계 · 읽기 권한 · 날짜/업체/발주/태그 필터]
+  PAYABLE --> FSTAT
+  REVIEWCOST --> FSTAT
+  FSTAT --> FEXACT[현재 원장 batch · 정수 합계/미확정 이익]
+  FEXACT --> FRESULT[그룹/예약/일자 · 같은 필터 CSV]
   LINES --> PORTAL
   PORTAL --> CR[파트너 변경 요청]
   CR --> PROPOSAL[OP 조건·차액 제안]

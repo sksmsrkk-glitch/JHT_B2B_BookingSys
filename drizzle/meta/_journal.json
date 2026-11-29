@@ -211,6 +211,13 @@
       "when": 1795911208097,
       "tag": "0029_fancy_blindfold",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "6",
+      "when": 1795916685888,
+      "tag": "0030_wise_captain_cross",
+      "breakpoints": true
     }
   ]
 }

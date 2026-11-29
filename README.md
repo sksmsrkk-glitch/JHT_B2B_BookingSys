@@ -1,6 +1,6 @@
 # JHT B2B Booking System
 
-정호여행사 파트너 포털 · **v0.33.0 · 2026-11-29 KST**
+정호여행사 파트너 포털 · **v0.34.0 · 2026-11-29 KST**
 
 [프론트](https://jungho-partner-desk.sksmsrkk.chatgpt.site) · [가입·계정](https://jungho-partner-desk.sksmsrkk.chatgpt.site/partner) · [정산·인보이스](https://jungho-partner-desk.sksmsrkk.chatgpt.site/settlements) · [어드민](https://jungho-partner-desk.sksmsrkk.chatgpt.site/admin) · [GitHub](https://github.com/sksmsrkk-glitch/JHT_B2B_BookingSys)
 
@@ -15,6 +15,14 @@
 - [BookingMeta 관찰과 구현 대응](docs/benchmark.md)
 - [CSV 이전 계약·13종 템플릿·현재 한계](docs/migration.md)
 - [98% 목표의 검증 기준과 구현 순서](docs/parity-plan.md) · [110개 기능 계약 원장](docs/bookingmeta-parity.json)
+
+## v0.34 재무 통계·이익·CSV
+
+현재 청구·순수납·공급사 기록/예상 원가·검토 완료 총이익/기여 이익을 같은 예약 기준으로 연결했다. 이용일/한국 접수일·기간 제한 없음·지난해·여러 상품·업체/계정·공급사·OP·당시 태그·입금/등록/수동 정산일·손실/이익률 등 조건과 예약/그룹/일자 CSV를 지원한다. 미검토 원가가 있으면 전체 이익은 미확정이며, 수동 정산 완료는 실제 수납과 구분한다. 새 재무 통계 읽기 권한은 기존 직원에게 자동 부여하지 않는다. [사용법·산식·필터·권한·한계](docs/financial-statistics.md).
+
+새 격리 로컬 D1/R2에서 **2,048개 검사 / 44개 스위트**가 통과했다(신규 재무253개 포함). 첫42개 통과 후 다른 검사의 예약 보존 내부 분류명을 오인한 개인정보 검사 범위를 수정하고 마지막2개를 다시 통과했다. 실패 시도의 일부 PASS는 합계에 포함하지 않는다. 실제 브라우저에서 읽기 역할·같은 예약 상세·조건 변경 시 CSV 잠금·다운로드·과거/지난해·390px 표 내부 스크롤을 확인했다. 픽셀 검수와 운영 최대 부하는 미완료다. 전체110개 계약은 유지하고 STAT-01/02/04는 부분 구현으로 분류한다. 원본 소수점 원화·숨은 이익률/부모 상태 산식·History 저장소 대사는 미완료다. 실제153개 상품 CSV 대사·가져오기와 운영 부하·전체98% 검수도 남아 있다. 원본 상품 이전0개/공개 합성4개다.
+
+메일 통합16개는 이전 자동 승인 검토의 메일 설정 테스트 Worker 재시작 거부로 제외한다. 구체적인 거부 사유는 제공되지 않았다.
 
 ## v0.33 상품별 이용 통계·배정 주간 필터
 

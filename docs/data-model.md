@@ -1,6 +1,6 @@
 # 데이터 모델
 
-현재 저장소가 선언한 D1의 76개 테이블은 `db/schema.ts`와 `drizzle/0000`부터 `0029`까지의 SQL이 기준이다. 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
+현재 저장소가 선언한 D1의 76개 테이블은 `db/schema.ts`와 `drizzle/0000`부터 `0030`까지의 SQL이 기준이다. 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
 
 ```mermaid
 erDiagram
@@ -172,3 +172,6 @@ order_quotes는 소유자·업체/계정·개정·만료와 항목별 원본 견
 ## 통계 읽기 모델 · v0.33
 
 새 테이블·마이그레이션은 추가하지 않는다(76개/0000~0029). `bookings` 현재 서비스 날짜/상태/인원/스냅샷, `order_items`의 유일한 booking_id→JO 관계, `booking_classifications`의 현재 예약 버전만 읽는다. 그룹/태그 JSON은 EXISTS 조건으로 사용해 연결 수에 의한 행 증식을 피한다. 일자/상품/전체를 같은 D1 batch에서 집계하며 주문 수의 비가산성과 수량/연령/분류 미기록을 명시한다. [상세 계약](traveler-statistics.md).
+
+
+0030은 bookings의 `booking_service_status(service_date,status)`, `booking_created_status(created_at,status)` 인덱스만 추가한다.31개 마이그레이션/76개 테이블이며 재무 통계용 복제 원장·역사 snapshot을 만들지 않는다. [현재 원장 집계 계약](financial-statistics.md).

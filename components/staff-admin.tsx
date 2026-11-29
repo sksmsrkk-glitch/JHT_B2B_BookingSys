@@ -6,7 +6,7 @@ import {expandedPermissions,permissionLabels,type Permission} from '@/lib/permis
 import {useAdminPermissions} from './admin-permissions';
 import {Modal} from './shared';
 const statusLabels:Record<string,string>={ACTIVE:'사용 중',INACTIVE:'역할 중지',INVITED:'초대 대기',SUSPENDED:'이용 중지'};
-const presetLabels:Record<string,string>={procurement:'공급사 발주·매입',supplierFinance:'공급사 정산·원가 검토',product:'상품·판매 관리',operator:'예약 OP',finance:'재무',readonly:'조회 전용',administrator:'전체 관리자'};
+const presetLabels:Record<string,string>={financialStatistics:'재무 통계 조회',procurement:'공급사 발주·매입',supplierFinance:'공급사 정산·원가 검토',product:'상품·판매 관리',operator:'예약 OP',finance:'재무',readonly:'조회 전용',administrator:'전체 관리자'};
 const blank={id:'',name:'',description:'',status:'ACTIVE',permissions:[] as Permission[],revision:0};
 export default function StaffAdmin(){
  const {user,can}=useAdminPermissions(),[data,setData]=useState<any>(null),[error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false),[editing,setEditing]=useState<any>(null),[action,setAction]=useState<any>(null),[reason,setReason]=useState(''),[inviteUrl,setInviteUrl]=useState(''),[form,setForm]=useState({name:'',email:'',roleId:''});

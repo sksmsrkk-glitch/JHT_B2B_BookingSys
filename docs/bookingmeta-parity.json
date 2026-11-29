@@ -14,15 +14,15 @@
     "modules": 17,
     "statusCounts": {
       "unverified": 5,
-      "partial": 48,
-      "missing": 44,
+      "partial": 51,
+      "missing": 41,
       "implemented": 13
     },
     "percentClaim": null,
     "formula": "Only implemented contracts may contribute numerator after review, regression/UAT and deployed-version linkage; partial/missing/unverified remain zero. Retain unknown and external-dependent records in denominator unless user explicitly approves a scope change.",
     "important": "These are draft code-audit statuses, not released parity acceptance results. Do not present implemented/denominator as a confirmed BookingMeta completion percentage.",
     "requiredFor98": "At least 108 of 110 retained contracts (>=98%) must meet reviewed acceptance with deployed evidence, and every critical gate must pass. Do not round up or silently exclude incomplete external integrations.",
-    "lastEvidenceVersion": "0.33.0"
+    "lastEvidenceVersion": "0.34.0"
   },
   "criticalGates": [
     {
@@ -38,7 +38,7 @@
     {
       "id": "G-MONEY",
       "requirement": "Integer minor units, frozen offers, cancellation adjustments, receipts/refunds/supplier balances and idempotent external reconciliation match ledger totals.",
-      "state": "partial through v0.30/v0.33: local integer charge/cancellation, Agent38-currency source/FX and whole-order allocation, supplier costs/payments/review, shared ledgers and immutable credit/debit notes are implemented under explicit JHT contracts. Original accounting/binding formulas, foreign receivable balance reporting and actual bank/payment/account-balance execution/reconciliation remain unverified/incomplete."
+      "state": "partial through v0.30/v0.33: local integer charge/cancellation, Agent38-currency source/FX and whole-order allocation, supplier costs/payments/review, shared ledgers and immutable credit/debit notes are implemented under explicit JHT contracts. Original accounting/binding formulas, foreign receivable balance reporting and actual bank/payment/account-balance execution/reconciliation remain unverified/incomplete. v0.34 adds cross-ledger reviewed financial aggregation and matching CSV; original fractional converted won and hidden ratio/history/status semantics remain unresolved, not silently rounded or counted accepted."
     },
     {
       "id": "G-MIGRATION",
@@ -48,7 +48,7 @@
     {
       "id": "G-PERFORMANCE",
       "requirement": "Measure payload and cold/warm p50/p95 for catalog/detail/availability/quote/booking/list/PDF using a representative 153-product synthetic profile and larger growth profile; test safe local concurrency and define budgets. Original production only ordinary single-user observation, no load tests.",
-      "state": "partial: v0.15 isolated153-product/13770-calendar-row payload/warm-read p50/p95/concurrency5 baseline; v0.33 adds a153-product zero-filled month response and local pooled405/GET recovery. Real source distribution, dense activity/growth, hosted cold start, concurrent booking/PDF/statistics load and cost/plan budgets remain unverified; docs/performance.md."
+      "state": "partial: v0.15 isolated153-product/13770-calendar-row payload/warm-read p50/p95/concurrency5 baseline; v0.33 adds a153-product zero-filled month response and local pooled405/GET recovery. Real source distribution, dense activity/growth, hosted cold start, concurrent booking/PDF/statistics load and cost/plan budgets remain unverified; docs/performance.md. v0.34 tests153 populated synthetic booking/accepted-PO/receipt/review rows plus pagination/CSV and10001-candidate fail-closed cap. This is local response evidence, not hosted concurrency or original distribution acceptance."
     },
     {
       "id": "G-RECOVERY",
@@ -2125,12 +2125,23 @@
         "F027",
         "F092"
       ],
-      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceEvidence": "v0.34 read-only Current/History amount pages: nonzero existing rows/totals after removing Booking Time chip. No source saves/exports or transaction execution. Sensitive evidence kept private.",
       "sourceTransactionResultVerified": false,
-      "status": "missing",
-      "code": [],
-      "tests": [],
-      "notes": "원본 UI는 미결제/결제 시간 초과 제외 안내가 있으나 전체 산식과 binding 처리는 미확인. 정산 미수 요약과 구분한다.",
+      "status": "partial",
+      "code": [
+        "lib/financial-statistics.ts",
+        "lib/financial-statistics-core.ts",
+        "lib/statistics-http.ts",
+        "components/financial-statistics.tsx",
+        "lib/permissions.ts",
+        "app/api/admin/statistics/financial/route.ts"
+      ],
+      "tests": [
+        "scripts/verify-financial-statistics-core.mjs",
+        "scripts/verify-financial-statistics.mjs",
+        "scripts/verify-financial-statistics-upgrade.mjs"
+      ],
+      "notes": "v0.34 current-ledger exact integer KRW charge/receipt/refund/cost/reviewed gross/contribution aggregates, same-row supplier/receipt filters, frozen tags/intake, roles and complete CSV; KST service/booked/paid/recorded/manual billing dates, RANGE366 or sparse ALL, legacy unknowns. Original fractional converted KRW is a real unresolved difference; one displayed cost ratio, parent/child status, binding/commission/spreader and separate History storage/point-in-time semantics remain unverified. Historical dates query CURRENT JHT ledger, not an archival reconstruction. Retain partial and null release acceptance; docs/financial-statistics.md.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -2146,12 +2157,23 @@
         "F027",
         "F092"
       ],
-      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceEvidence": "v0.34 read-only Current/History amount pages: nonzero existing rows/totals after removing Booking Time chip. No source saves/exports or transaction execution. Sensitive evidence kept private.",
       "sourceTransactionResultVerified": false,
-      "status": "missing",
-      "code": [],
-      "tests": [],
-      "notes": "",
+      "status": "partial",
+      "code": [
+        "lib/financial-statistics.ts",
+        "lib/financial-statistics-core.ts",
+        "lib/statistics-http.ts",
+        "components/financial-statistics.tsx",
+        "lib/permissions.ts",
+        "app/api/admin/statistics/financial/route.ts"
+      ],
+      "tests": [
+        "scripts/verify-financial-statistics-core.mjs",
+        "scripts/verify-financial-statistics.mjs",
+        "scripts/verify-financial-statistics-upgrade.mjs"
+      ],
+      "notes": "v0.34 current-ledger exact integer KRW charge/receipt/refund/cost/reviewed gross/contribution aggregates, same-row supplier/receipt filters, frozen tags/intake, roles and complete CSV; KST service/booked/paid/recorded/manual billing dates, RANGE366 or sparse ALL, legacy unknowns. Original fractional converted KRW is a real unresolved difference; one displayed cost ratio, parent/child status, binding/commission/spreader and separate History storage/point-in-time semantics remain unverified. Historical dates query CURRENT JHT ledger, not an archival reconstruction. Retain partial and null release acceptance; docs/financial-statistics.md.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -2198,12 +2220,23 @@
       "sourceRefs": [
         "F029"
       ],
-      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceEvidence": "v0.34 read-only Current/History amount pages: nonzero existing rows/totals after removing Booking Time chip. No source saves/exports or transaction execution. Sensitive evidence kept private.",
       "sourceTransactionResultVerified": false,
-      "status": "missing",
-      "code": [],
-      "tests": [],
-      "notes": "",
+      "status": "partial",
+      "code": [
+        "lib/financial-statistics.ts",
+        "lib/financial-statistics-core.ts",
+        "lib/statistics-http.ts",
+        "components/financial-statistics.tsx",
+        "lib/permissions.ts",
+        "app/api/admin/statistics/financial/route.ts"
+      ],
+      "tests": [
+        "scripts/verify-financial-statistics-core.mjs",
+        "scripts/verify-financial-statistics.mjs",
+        "scripts/verify-financial-statistics-upgrade.mjs"
+      ],
+      "notes": "v0.34 current-ledger exact integer KRW charge/receipt/refund/cost/reviewed gross/contribution aggregates, same-row supplier/receipt filters, frozen tags/intake, roles and complete CSV; KST service/booked/paid/recorded/manual billing dates, RANGE366 or sparse ALL, legacy unknowns. Original fractional converted KRW is a real unresolved difference; one displayed cost ratio, parent/child status, binding/commission/spreader and separate History storage/point-in-time semantics remain unverified. Historical dates query CURRENT JHT ledger, not an archival reconstruction. Retain partial and null release acceptance; docs/financial-statistics.md.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
