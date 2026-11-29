@@ -1,6 +1,7 @@
 import {extraLocaleRows} from './i18n-extra';
 import {exportLocaleRows} from './export-messages';
 import {ticketLocaleRows} from './ticket-messages';
+import {supplierFileLocaleRows} from './supplier-order-file-messages';
 export const locales=[{id:'ko',name:'한국어'},{id:'en',name:'English'},{id:'zh-CN',name:'中文'},{id:'ja',name:'日本語'},{id:'id',name:'Bahasa Indonesia'},{id:'es',name:'Español'}] as const;
 export type Locale=typeof locales[number]['id'];
 export const isLocale=(v:string):v is Locale=>locales.some(l=>l.id===v);
@@ -652,5 +653,5 @@ Jeju · Tailor-made itinerary|Jeju · Tailor-made itinerary|济州 · 定制行�
 접수 결과 다시 확인|Check submission result again|重新确认提交结果|送信結果を再確認|Periksa kembali hasil pengiriman|Volver a comprobar el resultado del envío
 `;
 export const messages:Record<string,Record<string,string>>={};
-for(const row of (rows+'\n'+extraLocaleRows+'\n'+exportLocaleRows+'\n'+ticketLocaleRows).trim().split('\n').filter(row=>row.trim())){const v=row.split('|');if(v.length!==6)throw Error('Invalid language row: '+v[0]);const m=Object.fromEntries(['ko','en','zh-CN','ja','id','es'].map((l,i)=>[l,v[i]]));messages[v[0]]=m;messages[v[1]]=m;}
+for(const row of (rows+'\n'+extraLocaleRows+'\n'+exportLocaleRows+'\n'+ticketLocaleRows+'\n'+supplierFileLocaleRows).trim().split('\n').filter(row=>row.trim())){const v=row.split('|');if(v.length!==6)throw Error('Invalid language row: '+v[0]);const m=Object.fromEntries(['ko','en','zh-CN','ja','id','es'].map((l,i)=>[l,v[i]]));messages[v[0]]=m;messages[v[1]]=m;}
 export function translateText(source:string|null|undefined,locale:Locale){if(source===null||source===undefined)return '';if(locale==='ko')return messages[source]?.ko??source;const normalized=source.trim().replace(/\s+/g,' ');const direct=messages[source]?.[locale];if(direct!==undefined)return direct;const translated=messages[normalized]?.[locale];return translated===undefined?source:(source.match(/^\s*/)?.[0]??'')+translated+(source.match(/\s*$/)?.[0]??'');}

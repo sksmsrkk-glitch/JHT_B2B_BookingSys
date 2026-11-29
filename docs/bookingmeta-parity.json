@@ -645,7 +645,7 @@
         "scripts/verify-supplier-package-core.mjs",
         "scripts/verify-supplier-package-api.mjs"
       ],
-      "notes": "v0.39: PRELOADED 원본 ID 확보/동일 ID 발급, 수동/자동 확정, 미노출 해제/노출 격리, 불변 발급과 현재 연결 개정 분리, 공유 코드 풀/다중 주문 매칭, 변경 견적/부모 검토 ABA 차단, 기존 배치 출처 근거와 CSV/복제 초안·공개 검증. 원본 실제 발행/입장/취소 결과, PER_ORDER 원본 파일·원가/정산 연결과 최대 운영 부하는 미확인/후속이므로 partial과 releaseAcceptance=null 유지.",
+      "notes": "v0.39: PRELOADED 원본 ID 확보/동일 ID 발급, 수동/자동 확정, 미노출 해제/노출 격리, 불변 발급과 현재 연결 개정 분리, 공유 코드 풀/다중 주문 매칭, 변경 견적/부모 검토 ABA 차단, 기존 배치 출처 근거와 CSV/복제 초안·공개 검증. 원본 실제 발행/입장/취소 결과, PER_ORDER 원본 파일·원가/정산 연결과 최대 운영 부하는 미확인/후속이므로 partial과 releaseAcceptance=null 유지. v0.40: PER_ORDER 원본 업로드/인원 대조/불변 차수, 같은 원본 다운로드, 권한/예약/공급사 개정 재확인, 취소/변경 차단, 검토 ABA/부모 주문 토큰과 이전 초안/공개 매핑을 추가했다. 실제 원본 거래 결과·기타 원본 형식/입장·취소·원가/정산·전체 부하가 남아 partial을 유지한다.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -1972,7 +1972,7 @@
         "scripts/verify-supplier-package-core.mjs",
         "scripts/verify-supplier-package-api.mjs"
       ],
-      "notes": "v0.39: PRELOADED 원본 ID 확보/동일 ID 발급, 수동/자동 확정, 미노출 해제/노출 격리, 불변 발급과 현재 연결 개정 분리, 공유 코드 풀/다중 주문 매칭, 변경 견적/부모 검토 ABA 차단, 기존 배치 출처 근거와 CSV/복제 초안·공개 검증. 원본 실제 발행/입장/취소 결과, PER_ORDER 원본 파일·원가/정산 연결과 최대 운영 부하는 미확인/후속이므로 partial과 releaseAcceptance=null 유지.",
+      "notes": "v0.39: PRELOADED 원본 ID 확보/동일 ID 발급, 수동/자동 확정, 미노출 해제/노출 격리, 불변 발급과 현재 연결 개정 분리, 공유 코드 풀/다중 주문 매칭, 변경 견적/부모 검토 ABA 차단, 기존 배치 출처 근거와 CSV/복제 초안·공개 검증. 원본 실제 발행/입장/취소 결과, PER_ORDER 원본 파일·원가/정산 연결과 최대 운영 부하는 미확인/후속이므로 partial과 releaseAcceptance=null 유지. v0.40: PER_ORDER 원본 업로드/인원 대조/불변 차수, 같은 원본 다운로드, 권한/예약/공급사 개정 재확인, 취소/변경 차단, 검토 ABA/부모 주문 토큰과 이전 초안/공개 매핑을 추가했다. 실제 원본 거래 결과·기타 원본 형식/입장·취소·원가/정산·전체 부하가 남아 partial을 유지한다.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -2011,7 +2011,7 @@
         "scripts/verify-supplier-package-core.mjs",
         "scripts/verify-supplier-package-api.mjs"
       ],
-      "notes": "v0.39: PRELOADED 원본 ID 확보/동일 ID 발급, 수동/자동 확정, 미노출 해제/노출 격리, 불변 발급과 현재 연결 개정 분리, 공유 코드 풀/다중 주문 매칭, 변경 견적/부모 검토 ABA 차단, 기존 배치 출처 근거와 CSV/복제 초안·공개 검증. 원본 실제 발행/입장/취소 결과, PER_ORDER 원본 파일·원가/정산 연결과 최대 운영 부하는 미확인/후속이므로 partial과 releaseAcceptance=null 유지.",
+      "notes": "v0.39: PRELOADED 원본 ID 확보/동일 ID 발급, 수동/자동 확정, 미노출 해제/노출 격리, 불변 발급과 현재 연결 개정 분리, 공유 코드 풀/다중 주문 매칭, 변경 견적/부모 검토 ABA 차단, 기존 배치 출처 근거와 CSV/복제 초안·공개 검증. 원본 실제 발행/입장/취소 결과, PER_ORDER 원본 파일·원가/정산 연결과 최대 운영 부하는 미확인/후속이므로 partial과 releaseAcceptance=null 유지. v0.40: PER_ORDER 원본 업로드/인원 대조/불변 차수, 같은 원본 다운로드, 권한/예약/공급사 개정 재확인, 취소/변경 차단, 검토 ABA/부모 주문 토큰과 이전 초안/공개 매핑을 추가했다. 실제 원본 거래 결과·기타 원본 형식/입장·취소·원가/정산·전체 부하가 남아 partial을 유지한다.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null

@@ -200,3 +200,6 @@ GET/POST /api/admin/supplier-tickets는 템플릿·배치·원본 코드·가용
 `GET /api/bookings/supplier-tickets?bookingId=…`는 현재 `packageSupply`(phase/revision/bookingVersion/counts/paxCounts/quantity/unit/고정 조건)와 scoped allocations를 반환한다. HELD/REVIEW는 파트너에게 원본 코드를 주지 않는다. 기존 수동 배정과 PACKAGE 연결을 구분하고 최종 권한/예약/배정/상태를 다시 검사한다. 공개 POST는405다.
 
 새 수동 예약의 확보, 자동 확정/발급, 반려·취소·변경 및 주문 전체 작업은 기존 예약 API에 연결되며 별도 비원자 예약 엔드포인트를 추가하지 않는다. [상태·오류·마이그레이션·한계](supplier-package-automation.md).
+
+
+v0.40 주문별 공급사 원본 파일: [운영·데이터·권한·API·검증 계약](supplier-order-files.md). PER_ORDER 패키지, 원본 업로드와 인원 검토 후 불변 차수 발행, 동일 어드민/파트너 다운로드, 변경·취소/공급사 개정 시 재검토, 예약 변경/부모 주문의 단조 개정 토큰을 연결했다. 실제 공급사 입장·취소·메일·매입 자동 연결과 원본 거래 동등성은 별도 검증 범위다.
