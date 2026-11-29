@@ -1,4 +1,16 @@
-# 시스템 아키텍처 · v0.48
+# 시스템 아키텍처 · v0.49
+
+v0.49는 예약 상세 응답에 현재 주체와 `capabilities.sections`를 추가한다. 현재 직원 권한과 실제 승인 업체/본인 범위를 서버가 계산하고, 클라이언트는 인증된 최신 GET 전의 캐시·계정 전환·거절·이전 응답을 숨긴다. 권한 투영이 바뀌면 배정/문서/요청 목록을 새 값으로 교체하며 각 영역 API는 별도 권한 검사를 유지한다. 내부 업무·배정·공급사 원가 UI와 오류는6언어로 표시한다. 새 스키마/환경변수는 없다. [상세 계약](booking-detail-operations.md).
+
+```mermaid
+flowchart LR
+  DETAIL[프론트 · 어드민 같은 예약 상세] --> GET[현재 계정 GET · 선택적 주체 fence]
+  GET --> ACCESS[직원 권한 · 승인 Master/Sub 실제 범위]
+  ACCESS --> RESPONSE[viewerSubject · 표시 가능 영역 · 투영 데이터]
+  RESPONSE --> UI[최신 주체/버전/조회만 표시]
+  UI --> DOMAIN[이용권 · 원본 파일 · Welcome Board · 내부 업무/원가]
+  DOMAIN --> CHECK[각 API에서 현재 권한 재검사]
+```
 
 2026-11-30 KST. 이 문서는 저장소의 현재 구현을 설명한다. BookingMeta의 원본 소스나 데이터베이스를 복제한 시스템이 아니라, 관찰한 업무 흐름을 바탕으로 새로 작성한 독립 구현이다.
 

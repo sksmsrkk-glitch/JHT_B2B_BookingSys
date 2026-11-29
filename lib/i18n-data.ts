@@ -1,3 +1,4 @@
+import {operationsLocaleRows} from './operations-messages';
 import {addonLocaleRows} from './addon-messages';
 import {couponLocaleRows} from './coupon-messages';
 import {affiliateLocaleRows} from './affiliate-messages';
@@ -663,4 +664,5 @@ for(const row of agencyPriceLocaleRows.trim().split('\n').filter(row=>row.trim()
 for(const row of addonLocaleRows.trim().split('\n').filter(row=>row.trim())){const v=row.split('|');if(v.length!==6)throw Error('Invalid add-on language row: '+v[0]);const m=Object.fromEntries(['ko','en','zh-CN','ja','id','es'].map((l,i)=>[l,v[i]]));messages[v[0]]??=m;messages[v[1]]??=m;}
 for(const row of couponLocaleRows.trim().split('\n').filter(row=>row.trim())){const v=row.split('|');if(v.length!==6)throw Error('Invalid coupon language row: '+v[0]);const m=Object.fromEntries(['ko','en','zh-CN','ja','id','es'].map((l,i)=>[l,v[i]]));messages[v[0]]??=m;messages[v[1]]??=m;}
 for(const row of affiliateLocaleRows.trim().split('\n').filter(row=>row.trim())){const v=row.split('|');if(v.length!==6)throw Error('Invalid affiliate language row: '+v[0]);const m=Object.fromEntries(['ko','en','zh-CN','ja','id','es'].map((l,i)=>[l,v[i]]));messages[v[0]]??=m;messages[v[1]]??=m;}
+for(const row of operationsLocaleRows.trim().split('\n').filter(row=>row.trim())){const v=row.split('|');if(v.length!==6)throw Error('Invalid operations language row: '+v[0]);const m=Object.fromEntries(['ko','en','zh-CN','ja','id','es'].map((l,i)=>[l,v[i]]));messages[v[0]]??=m;messages[v[1]]??=m;}
 export function translateText(source:string|null|undefined,locale:Locale){if(source===null||source===undefined)return '';if(locale==='ko')return messages[source]?.ko??source;const normalized=source.trim().replace(/\s+/g,' ');const direct=messages[source]?.[locale];if(direct!==undefined)return direct;const translated=messages[normalized]?.[locale];return translated===undefined?source:(source.match(/^\s*/)?.[0]??'')+translated+(source.match(/\s*$/)?.[0]??'');}

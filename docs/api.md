@@ -1,5 +1,7 @@
 # API와 서버 권한
 
+v0.49 `GET /api/bookings/detail`과 전체 예약 상세를 반환하는 처리 응답은 `viewerSubject` 및 `capabilities.sections`를 제공한다. 현재 주체가 보낸 `X-JHT-Subject`가 있으면 일치 여부를 검사하며, 헤더 없는 기존 GET도 인증/업체 범위를 검사한다. 부속 영역의 표시 안내는 각 영역 API의 권한 검사를 대체하지 않는다. [영역별 계약·겸임 계정·화면 갱신](booking-detail-operations.md).
+
 Sites 플랫폼의 사용자 ID를 인증 주체로 사용한다. POST는 같은 origin의 JSON 요청이어야 한다. 클라이언트 role·업체 ID·가격을 권한이나 요금의 근거로 삼지 않는다. 응답에 요청 fingerprint·초대 해시·서버 키·R2 키를 반환하지 않는다.
 
 | 경로 | 메서드 | 범위·내용 |

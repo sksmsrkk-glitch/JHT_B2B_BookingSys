@@ -1,5 +1,7 @@
 # BookingMeta 기능 대응 목표
 
+v0.49는 기존 예약 상세의 권한 오류 패널과 이전 주체/권한 투영 잔존을 보강하고, 내부 업무·배정·공급사 원가의 고정 UI/오류를6언어로 표시한다. 기존 계약의 검증 강화이며110개 상태 수13 implemented /72 partial /20 missing /5 unverified와 완료율 없음은 유지한다. 실제 CSV·외부 계약·성능·복구·전체 UAT를 대체하지 않는다. [정확한 범위](booking-detail-operations.md).
+
 현재 v0.48은 예약 예외 검토의 실제 저장 조건·현재 원가/공유 재고·변경·배정·이용 결과를 같은 예약 상세/업무에 연결하며 SB-04를 missing→partial로 갱신했다. 원본7개 태그의 서버 산식과 실제 외부 동기화는 미확인이다. 현재13 implemented /72 partial /20 missing /5 unverified, 분모110·완료율 없음·최소108개 수용 기준은 유지한다. [판정·권한·한도·검증 경계](booking-exceptions.md). 최종 배포와 CI는 해당 릴리스의 정확한 소스 기록을 따른다.
 
 현재 v0.47 작업은 서비스별 Welcome Board 양식·로고·현재 예약/배정 PDF·인쇄를 연결한다. v0.46의 실제 CMS 배포/CI/읽기 전용 운영 검증을 PAGE-01/SYS-02/SYS-03의 partial 근거로 연결하고 SYS-07도 partial로 갱신했다. 새 상태 수는13 implemented /71 partial /21 missing /5 unverified이며 분모110·완료율 없음·최소108개 수용 기준을 유지한다. 아래 차수별 상태 수는 역사적 기록이다. [정확한 운영·원본 차이·검증 경계](welcome-boards.md).

@@ -28,3 +28,8 @@ jobs:
 
       - name: Validate booking exception evidence and access
         run: node scripts/verify-booking-exceptions.mjs
+
+      - name: Validate booking detail projection and operation languages
+        run: |
+          node scripts/verify-booking-detail-ui.mjs
+          node scripts/verify-operations-locale.mjs
