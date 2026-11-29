@@ -431,4 +431,7 @@ Check {0}.|Check {0}.|请检查{0}。|{0}を確認してください。|Periksa 
 발송 실패|Delivery failed|发送失败|送信失敗|Pengiriman gagal|Error de envío
 발송 결과 확인 필요|Delivery verification required|需核实发送结果|送信結果の確認が必要|Perlu verifikasi pengiriman|Requiere verificación del envío
 발송 중지|Delivery stopped|已停止发送|送信停止|Pengiriman dihentikan|Envío detenido
+화면을 불러오는 중입니다.|Loading this screen.|正在加载页面。|画面を読み込んでいます。|Memuat halaman ini.|Cargando esta pantalla.
+화면을 불러오지 못했습니다. 다시 불러와 주세요.|This screen could not be loaded. Please reload it.|无法加载页面，请重新加载。|画面を読み込めませんでした。再読み込みしてください。|Halaman tidak dapat dimuat. Silakan muat ulang.|No se ha podido cargar la pantalla. Vuelva a cargarla.
+화면 다시 불러오기|Reload screen|重新加载页面|画面を再読み込み|Muat ulang halaman|Volver a cargar la pantalla
 `;

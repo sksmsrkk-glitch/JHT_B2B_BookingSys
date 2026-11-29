@@ -1,3 +1,4 @@
+import {clientAssetIntegrity} from './scripts/vite/client-asset-integrity.mjs';
 import vinext from "vinext";
 import { defineConfig } from "vite";
 import hostingConfig from "./.openai/hosting.json";
@@ -55,6 +56,7 @@ export default defineConfig(async ({ command }) => {
     },
     plugins: [
       vinext(),
+      clientAssetIntegrity(),
       sites({ mockAuth: !managedLinux }),
       connectorPreview(),
       cloudflare({

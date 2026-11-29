@@ -26,8 +26,8 @@ import {occupiesStock,statusDescription,statusLabel,transitions,type Reservation
 import {SelectionDetail} from './reservation-selection';
 import ReservationDocuments from './reservation-documents';
 import {useAdminPermissions} from './admin-permissions';
-export function StatusBadge({status}:{status:string}){const {t:tr,locale:uiLocale}=useI18n();
-const {t,locale}=useI18n();return <span className={'status reservation-status '+status.toLowerCase()}>{t(statusLabel(status))}</span>}
+export {default as StatusBadge} from './reservation-status-badge';
+import StatusBadge from './reservation-status-badge';
 const at=(time:number,locale='en')=>new Date(time).toLocaleString(locale,{timeZone:'Asia/Seoul'});
 export default function BookingDetail({initial,canManage,onChanged}:{initial:any;canManage:boolean;onChanged:(booking:any)=>void}){const {t:tr,locale:uiLocale}=useI18n();
 const {t,locale}=useI18n();

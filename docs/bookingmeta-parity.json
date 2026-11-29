@@ -22,7 +22,7 @@
     "formula": "Only implemented contracts may contribute numerator after review, regression/UAT and deployed-version linkage; partial/missing/unverified remain zero. Retain unknown and external-dependent records in denominator unless user explicitly approves a scope change.",
     "important": "These are draft code-audit statuses, not released parity acceptance results. Do not present implemented/denominator as a confirmed BookingMeta completion percentage.",
     "requiredFor98": "At least 108 of 110 retained contracts (>=98%) must meet reviewed acceptance with deployed evidence, and every critical gate must pass. Do not round up or silently exclude incomplete external integrations.",
-    "lastEvidenceVersion": "0.49.0",
+    "lastEvidenceVersion": "0.50.0",
     "latestContractUpdate": {
       "version": "0.48.0",
       "contracts": [
@@ -31,8 +31,8 @@
       "scope": "Same-batch current-record exception review, domain permission redaction, shared competitor inventory, stored intake and reviewed cost vector, current changes/assignment/outcome, and explicit unconnected-sync UNKNOWN. Actual source formulas/transactions/CSV/scale and full acceptance remain incomplete."
     },
     "workInProgress": {
-      "targetVersion": "0.49.0",
-      "state": "Booking-detail actor/domain display projection, mixed staff/partner scope and operation UI language verification; final deployment evidence tracked separately. Contract counts and full acceptance are unchanged."
+      "targetVersion": "0.50.0",
+      "state": "Final browser asset validation and deferred screens: 15 related suites / 945 unique assertions, controlled local chunk failure/reload, synthetic browser booking/confirm/shared PDFs/cancel stock restoration. Exact deployment evidence tracked separately; counts and full acceptance unchanged."
     },
     "statusAsOf": "v0.47 deployed exact8317d93/native45 plus v0.48 verified implementation portions; source-equivalence and global acceptance remain incomplete."
   },
@@ -60,12 +60,12 @@
     {
       "id": "G-PERFORMANCE",
       "requirement": "Measure payload and cold/warm p50/p95 for catalog/detail/availability/quote/booking/list/PDF using a representative 153-product synthetic profile and larger growth profile; test safe local concurrency and define budgets. Original production only ordinary single-user observation, no load tests.",
-      "state": "partial: v0.15 isolated153-product/13770-calendar-row payload/warm-read p50/p95/concurrency5 baseline; v0.33 adds a153-product zero-filled month response and local pooled405/GET recovery. Real source distribution, dense activity/growth, hosted cold start, concurrent booking/PDF/statistics load and cost/plan budgets remain unverified; docs/performance.md. v0.34 tests153 populated synthetic booking/accepted-PO/receipt/review rows plus pagination/CSV and10001-candidate fail-closed cap. This is local response evidence, not hosted concurrency or original distribution acceptance."
+      "state": "partial: v0.15 isolated153-product/13770-calendar-row payload/warm-read p50/p95/concurrency5 baseline; v0.33 adds a153-product zero-filled month response and local pooled405/GET recovery. Real source distribution, dense activity/growth, hosted cold start, concurrent booking/PDF/statistics load and cost/plan budgets remain unverified; docs/performance.md. v0.34 tests153 populated synthetic booking/accepted-PO/receipt/review rows plus pagination/CSV and10001-candidate fail-closed cap. This is local response evidence, not hosted concurrency or original distribution acceptance. v0.50 measures actual initial HTML JS (deployed v0.49 vs final local candidate) 1723186→1171858 raw bytes; URL count15→26. Final build validates440 executable edges/103 hints. This is payload/asset evidence, not hosted latency/load/SLA."
     },
     {
       "id": "G-RECOVERY",
       "requirement": "Backup/restore, failed job retry/unknown result reconciliation, operator ownership and migration rollback are exercised with synthetic data.",
-      "state": "partial through v0.33: local migration rollback/file reset, cart and several financial/workflow/document idempotent unknown-response recovery and fault cases are exercised. The v0.33 rejected-body connection stall is separately reproduced/fixed. Production backup/restore, comprehensive provider reconciliation and a full operator recovery drill remain absent."
+      "state": "partial through v0.33: local migration rollback/file reset, cart and several financial/workflow/document idempotent unknown-response recovery and fault cases are exercised. The v0.33 rejected-body connection stall is separately reproduced/fixed. Production backup/restore, comprehensive provider reconciliation and a full operator recovery drill remain absent. v0.50 local browser injects one delayed503 for a deferred screen, verifies six-language failure guidance and successful reload without replaying business writes. Database/provider/production restore and full drill remain incomplete."
     },
     {
       "id": "G-UX",

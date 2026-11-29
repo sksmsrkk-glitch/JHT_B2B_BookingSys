@@ -1,41 +1,55 @@
 'use client';
 import {SiteHome,SiteNavigation,SiteNotices,SiteFooter} from '@/components/site-content-public';
 import {siteContentText} from '@/lib/site-content-messages';
-import AddonAdmin from '@/components/addon-admin';
-import CouponAdmin from '@/components/coupon-admin';
-import AffiliateAdmin from '@/components/affiliate-admin';
-import FxAdmin from '@/components/fx-admin';
+
 import ReferralBridge from '@/components/referral-bridge';
 import {supplierTicketText} from '@/lib/supplier-ticket-messages';
-import SupplierTicketAdmin from '@/components/supplier-ticket-admin';
-import TicketAdmin from '@/components/ticket-admin';
-import BookingExports from '@/components/booking-exports';
+
 import {FulfillmentBadge} from '@/components/booking-fulfillment';
 import {fulfillmentLabels} from '@/lib/fulfillment-types';
-import FinancialStatistics from '@/components/financial-statistics';
-import TravelerStatistics from '@/components/traveler-statistics';
-import WorkflowBoard from '@/components/workflow-board';
-import BookingExceptions from '@/components/booking-exceptions';
+
 import {exceptionText} from '@/lib/booking-exception-messages';
-import CatalogOrganization from '@/components/catalog-organization';
-import ProcurementBoard,{SupplierFinanceBoard} from '@/components/procurement-admin';
 
 import {LanguageSwitcher,useI18n} from '@/components/i18n';
-import AgencyPricingAdmin from '@/components/agency-pricing';
-import PartnerAccounts,{AgencyAdmin} from '@/components/partner-accounts';
-import SettlementDashboard from '@/components/settlement-dashboard';
+
 import ProductDetails from '@/components/product-details';
-import MigrationAdmin from '@/components/migration-admin';
-import DispatchBoard from '@/components/dispatch-board';
-import SupplierAdmin from '@/components/supplier-admin';
-import StaffAdmin from '@/components/staff-admin';
-import ChangeRequestQueue from '@/components/change-request-queue';
-import CancellationQueue from '@/components/cancellation-queue';
+
 import {AdminPermissionsProvider} from '@/components/admin-permissions';
 import {sectionPermissions,type Permission} from '@/lib/permissions';
 import {lazy,Suspense,useEffect,useRef,useState} from 'react';
 import {welcomeTextLabel} from '@/lib/welcome-board-messages';
 import {siteEditorText} from '@/lib/site-content-editor-messages';
+import DeferredScreen,{ScreenLoading,ScreenUnavailable} from '@/components/deferred-screen';
+import StatusBadge from '@/components/reservation-status-badge';
+const AddonAdmin=lazy(()=>import('@/components/addon-admin'));
+const CouponAdmin=lazy(()=>import('@/components/coupon-admin'));
+const AffiliateAdmin=lazy(()=>import('@/components/affiliate-admin'));
+const FxAdmin=lazy(()=>import('@/components/fx-admin'));
+const SupplierTicketAdmin=lazy(()=>import('@/components/supplier-ticket-admin'));
+const TicketAdmin=lazy(()=>import('@/components/ticket-admin'));
+const BookingExports=lazy(()=>import('@/components/booking-exports'));
+const FinancialStatistics=lazy(()=>import('@/components/financial-statistics'));
+const TravelerStatistics=lazy(()=>import('@/components/traveler-statistics'));
+const WorkflowBoard=lazy(()=>import('@/components/workflow-board'));
+const BookingExceptions=lazy(()=>import('@/components/booking-exceptions'));
+const CatalogOrganization=lazy(()=>import('@/components/catalog-organization'));
+const AgencyPricingAdmin=lazy(()=>import('@/components/agency-pricing'));
+const MigrationAdmin=lazy(()=>import('@/components/migration-admin'));
+const DispatchBoard=lazy(()=>import('@/components/dispatch-board'));
+const SupplierAdmin=lazy(()=>import('@/components/supplier-admin'));
+const StaffAdmin=lazy(()=>import('@/components/staff-admin'));
+const ChangeRequestQueue=lazy(()=>import('@/components/change-request-queue'));
+const CancellationQueue=lazy(()=>import('@/components/cancellation-queue'));
+const CommerceAdmin=lazy(()=>import('@/components/commerce-admin'));
+const SellingAdmin=lazy(()=>import('@/components/selling-admin'));
+const ProcurementBoard=lazy(()=>import('@/components/procurement-admin'));
+const SupplierFinanceBoard=lazy(()=>import('@/components/procurement-admin').then(m=>({default:m.SupplierFinanceBoard})));
+const PartnerAccounts=lazy(()=>import('@/components/partner-accounts'));
+const AgencyAdmin=lazy(()=>import('@/components/partner-accounts').then(m=>({default:m.AgencyAdmin})));
+const SettlementDashboard=lazy(()=>import('@/components/settlement-dashboard'));
+const OrderList=lazy(()=>import('@/components/orders'));
+const OrderDetail=lazy(()=>import('@/components/orders').then(m=>({default:m.OrderDetail})));
+const BookingDetail=lazy(()=>import('@/components/booking-status'));
 const WelcomeBoardAdmin=lazy(()=>import('@/components/welcome-board-admin'));
 const SiteContentAdmin=lazy(()=>import('@/components/site-content-admin'));
 import {ArrowRight,CalendarDays,Layers3,Check,CheckCircle2,ChevronRight,ClipboardList,Inbox,LayoutDashboard,Loader2,MapPin,MessageCircle,Package,Search,Settings,ShieldCheck,Users} from 'lucide-react';
@@ -45,13 +59,12 @@ import {money,request} from '@/lib/client';
 import {Brand,Connection,Empty,Landscape,Modal} from '@/components/shared';
 import OrderCart,{type CartLine} from '@/components/order-cart';
 import useOrderCart from '@/components/use-order-cart';
-import OrderList,{OrderDetail} from '@/components/orders';
+
 import Checkout from '@/components/checkout';
 import Support from '@/components/support';
-import CommerceAdmin from '@/components/commerce-admin';
-import SellingAdmin from '@/components/selling-admin';
+
 import {SelectionLabel} from '@/components/reservation-selection';
-import BookingDetail,{StatusBadge} from '@/components/booking-status';
+
 import DocumentSettings from '@/components/document-settings';
 import {reservationStatuses,statusLabel,statusDescription} from '@/lib/reservation-status';
 export default function PartnerDesk({view,catalogOnly=false}:{view:'catalog'|'bookings'|'admin'|'partner'|'settlements';catalogOnly?:boolean}){
@@ -102,7 +115,7 @@ export default function PartnerDesk({view,catalogOnly=false}:{view:'catalog'|'bo
    <aside className="sidebar"><div className="sidebar-title">OPERATIONS</div>{[['exceptions',ShieldCheck,'Booking exception review'],['welcome-boards',ClipboardList,'Welcome boards'],['site-content',Layers3,'Site and page management'],['addons',Layers3,'Add-on management'],['agency-pricing',Layers3,'Agency pricing'],['supplier-tickets',ShieldCheck,'Supplier tickets'],['tickets',ShieldCheck,'JHT 이용권·검표'],['exports',ClipboardList,'예약 내보내기'],['financial-statistics',LayoutDashboard,'재무 통계·이익'],['statistics',LayoutDashboard,'상품별 이용 통계'],['operations',ClipboardList,'예약 운영 업무함'],['bookings',ClipboardList,'예약 목록'],['orders',ClipboardList,'여러 항목 주문'],['cancellations',ClipboardList,'취소 요청'],['changes',ClipboardList,'변경 요청'],['suppliers',Users,'공급사·상품 연결'],['procurement',ClipboardList,'공급사 발주·원가'],['payables',LayoutDashboard,'공급사 정산·마진'],['dispatch',Users,'예약 배정·현황'],['organization',Layers3,'상품 분류·순서'],['products',Package,'상품 관리'],['migrations',Layers3,'CSV 상품 이전'],['variants',Layers3,'패키지·옵션'],['pricing',CalendarDays,'요금 관리'],['inventory',Package,'재고·Black-out'],['promotions',CheckCircle2,'프로모션'],['coupons',CheckCircle2,'Coupon management'],['affiliates',Users,'제휴자·수수료 관리'],['fx',Settings,'환율 관리'],['audit',ClipboardList,'변경 이력'],['partners',Users,'파트너 가입·승인'],['staff',Users,'직원·역할 권한'],['settlements',LayoutDashboard,'정산·인보이스'],['inquiries',Inbox,'파트너 문의'],['settings',Settings,'연결 상태']].filter(([id]:any)=>sectionPermissions[id]?.every(can)).map(([id,Icon,label]:any)=><button key={id} className={adminTab===id?'chosen':''} onClick={()=>{setAdminTab(id);window.history.replaceState(null,'','/admin?section='+id)}}><Icon size={18}/>{id==='exceptions'?exceptionText(locale,'title'):id==='welcome-boards'?welcomeTextLabel(locale,'title'):id==='site-content'?siteEditorText(locale,'siteTitle'):id==='supplier-tickets'?supplierTicketText(locale,'title'):t(label)}{id==='inquiries'&&inquiries.length>0&&<b>{inquiries.length}</b>}</button>)}
     <div className="sidebar-note"><ShieldCheck size={20}/><p>{t("운영 검토 환경")}<small>{t("예약 접수와 운영 조회를")}<br/>{t("같은 데이터로 연결합니다.")}</small></p></div>
    </aside>
-   <main className="admin-main">{adminTab==='denied'?<section className="access-denied"><h1>사용 가능한 운영 메뉴가 없습니다</h1><p>담당자에게 업무 역할을 확인해 주세요.</p><a className="button" href="/">상품 화면으로 돌아가기</a></section>:adminTab==='exceptions'?<BookingExceptions key={boot?.user?.id} onOpen={setDetail}/>:adminTab==='welcome-boards'?<Suspense fallback={<p role="status">{welcomeTextLabel(locale,'busy')}</p>}><WelcomeBoardAdmin key={boot?.user?.id}/></Suspense>:adminTab==='site-content'?<Suspense fallback={<p role="status">{siteEditorText(locale,'busy')}</p>}><SiteContentAdmin key={boot?.user?.id}/></Suspense>:adminTab==='fx'?<FxAdmin key={boot?.user?.id} onCatalogChange={()=>request('/api/bootstrap?catalogView=cards&locale='+locale).then(setBoot)}/>:adminTab==='affiliates'?<AffiliateAdmin key={boot?.user?.id} onOpenBooking={setDetail}/>:adminTab==='coupons'?<CouponAdmin key={boot?.user?.id} onOpenBooking={setDetail} onOpenOrder={setOrderId}/>:adminTab==='addons'?<AddonAdmin/>:adminTab==='agency-pricing'?<AgencyPricingAdmin onCatalogChange={()=>request('/api/bootstrap?catalogView=cards&locale='+locale).then(setBoot)}/>:adminTab==='supplier-tickets'?<SupplierTicketAdmin key={boot?.user?.id} onOpen={setDetail}/>:adminTab==='tickets'?<TicketAdmin onOpen={setDetail}/>:adminTab==='exports'?<BookingExports/>:adminTab==='financial-statistics'?<FinancialStatistics onOpen={setDetail}/>:adminTab==='statistics'?<TravelerStatistics/>:adminTab==='operations'?<WorkflowBoard onOpen={setDetail}/>:adminTab==='orders'?<OrderList admin/>:adminTab==='changes'?<ChangeRequestQueue onOpen={setDetail}/>:adminTab==='cancellations'?<CancellationQueue onOpen={setDetail}/>:adminTab==='dispatch'?<DispatchBoard onOpen={setDetail}/>:adminTab==='procurement'?<ProcurementBoard/>:adminTab==='payables'?<SupplierFinanceBoard/>:adminTab==='suppliers'?<SupplierAdmin/>:adminTab==='staff'?<StaffAdmin/>:adminTab==='migrations'?<MigrationAdmin onCatalogChange={()=>request('/api/bootstrap?locale='+locale).then(setBoot)}/>:adminTab==='partners'?<AgencyAdmin/>:adminTab==='settlements'?<SettlementDashboard/>:adminTab==='organization'?<CatalogOrganization onCatalogChange={()=>request('/api/bootstrap?catalogView=cards&locale='+locale).then(setBoot)}/>:adminTab==='variants'?<SellingAdmin onCatalogChange={()=>request('/api/bootstrap?locale='+locale).then(setBoot)}/>:['products','pricing','inventory','promotions','audit'].includes(adminTab)?<CommerceAdmin section={adminTab} onCatalogChange={()=>request('/api/bootstrap?locale='+locale).then(setBoot)}/>:<><div className="breadcrumb">{t("운영 관리")} <ChevronRight size={14}/> {adminTab==='bookings'?t("예약 목록"):adminTab==='products'?t("상품 카탈로그"):adminTab==='inquiries'?t("파트너 문의"):t("연결 상태")}</div>
+   <main className="admin-main"><DeferredScreen key={boot?.user?.id??'anonymous'} resetKey={adminTab}>{adminTab==='denied'?<section className="access-denied"><h1>사용 가능한 운영 메뉴가 없습니다</h1><p>담당자에게 업무 역할을 확인해 주세요.</p><a className="button" href="/">상품 화면으로 돌아가기</a></section>:adminTab==='exceptions'?<BookingExceptions key={boot?.user?.id} onOpen={setDetail}/>:adminTab==='welcome-boards'?<Suspense fallback={<p role="status">{welcomeTextLabel(locale,'busy')}</p>}><WelcomeBoardAdmin key={boot?.user?.id}/></Suspense>:adminTab==='site-content'?<Suspense fallback={<p role="status">{siteEditorText(locale,'busy')}</p>}><SiteContentAdmin key={boot?.user?.id}/></Suspense>:adminTab==='fx'?<FxAdmin key={boot?.user?.id} onCatalogChange={()=>request('/api/bootstrap?catalogView=cards&locale='+locale).then(setBoot)}/>:adminTab==='affiliates'?<AffiliateAdmin key={boot?.user?.id} onOpenBooking={setDetail}/>:adminTab==='coupons'?<CouponAdmin key={boot?.user?.id} onOpenBooking={setDetail} onOpenOrder={setOrderId}/>:adminTab==='addons'?<AddonAdmin/>:adminTab==='agency-pricing'?<AgencyPricingAdmin onCatalogChange={()=>request('/api/bootstrap?catalogView=cards&locale='+locale).then(setBoot)}/>:adminTab==='supplier-tickets'?<SupplierTicketAdmin key={boot?.user?.id} onOpen={setDetail}/>:adminTab==='tickets'?<TicketAdmin onOpen={setDetail}/>:adminTab==='exports'?<BookingExports/>:adminTab==='financial-statistics'?<FinancialStatistics onOpen={setDetail}/>:adminTab==='statistics'?<TravelerStatistics/>:adminTab==='operations'?<WorkflowBoard onOpen={setDetail}/>:adminTab==='orders'?<OrderList admin/>:adminTab==='changes'?<ChangeRequestQueue onOpen={setDetail}/>:adminTab==='cancellations'?<CancellationQueue onOpen={setDetail}/>:adminTab==='dispatch'?<DispatchBoard onOpen={setDetail}/>:adminTab==='procurement'?<ProcurementBoard/>:adminTab==='payables'?<SupplierFinanceBoard/>:adminTab==='suppliers'?<SupplierAdmin/>:adminTab==='staff'?<StaffAdmin/>:adminTab==='migrations'?<MigrationAdmin onCatalogChange={()=>request('/api/bootstrap?locale='+locale).then(setBoot)}/>:adminTab==='partners'?<AgencyAdmin/>:adminTab==='settlements'?<SettlementDashboard/>:adminTab==='organization'?<CatalogOrganization onCatalogChange={()=>request('/api/bootstrap?catalogView=cards&locale='+locale).then(setBoot)}/>:adminTab==='variants'?<SellingAdmin onCatalogChange={()=>request('/api/bootstrap?locale='+locale).then(setBoot)}/>:['products','pricing','inventory','promotions','audit'].includes(adminTab)?<CommerceAdmin section={adminTab} onCatalogChange={()=>request('/api/bootstrap?locale='+locale).then(setBoot)}/>:<><div className="breadcrumb">{t("운영 관리")} <ChevronRight size={14}/> {adminTab==='bookings'?t("예약 목록"):adminTab==='products'?t("상품 카탈로그"):adminTab==='inquiries'?t("파트너 문의"):t("연결 상태")}</div>
     <div className="page-heading"><div><span className="eyebrow">PARTNER OPERATIONS</span><h1>{adminTab==='bookings'?t("예약을 한눈에, 다음 업무를 명확하게."):adminTab==='products'?t("판매 상품 카탈로그"):adminTab==='inquiries'?t("파트너 문의"): t("서비스 연결 상태")}</h1><p>{adminTab==='bookings'?t("프론트에서 접수된 예약을 같은 예약번호와 금액으로 확인하세요."):t("접수 정보와 운영 준비 상태를 확인합니다.")}</p></div><button className="button secondary small" onClick={()=>refresh()} disabled={loading}>{loading?<Loader2 className="spin" size={16}/>:<LayoutDashboard size={16}/>}{t("새로고침")}</button></div>
     {error&&<div className="alert error" role="alert">{t(error)}</div>}
     <div className="stats"><div><span>{t("접수 대기")}</span><strong>{items.filter(b=>b.status==='REQUESTED').length}<small>{t("건")}</small></strong><p>{t("조회된 예약 기준")}</p></div><div><span>{t("확정 예약 금액")}</span><strong>{money(items.filter(b=>b.status==='CONFIRMED').reduce((s,b)=>s+b.total,0))}</strong><p>{t("결제·정산과 별도")}</p></div><div><span>{t("파트너 문의")}</span><strong>{inquiries.length}<small>{t("건")}</small></strong><p>{t("상담 인계 접수")}</p></div></div>
@@ -114,8 +127,8 @@ export default function PartnerDesk({view,catalogOnly=false}:{view:'catalog'|'bo
     {adminTab==='products'&&<div className="admin-product-list">{products.map(p=><div key={p.id}><span className={'product-dot '+p.tone}/><div><strong>{t(p.title)}</strong><small>{p.id} · {p.unit==='VEHICLE'?t("차량당"):p.unit==='GROUP'?t("그룹당"):t("인당")}</small></div><span>{p.price===null?t("견적 문의"):money(p.price,p.currency)}</span><span className="muted">{t("검토용 상품")}</span></div>)}</div>}
     {adminTab==='inquiries'&&<section className="inquiries">{inquiries.map(i=><article key={i.id}><div><span className="status">{t("접수됨")}</span><small>{new Date(i.created_at).toLocaleString(locale)}</small></div><h3>{i.contact_email}</h3><p>{i.message}</p><small>{t("문의번호")} {i.id}</small></article>)}{!inquiries.length&&<Empty title={t("접수된 문의가 없습니다")} text={t("파트너 상담에서 담당자 문의를 남기면 이 목록으로 연결됩니다.")}/>}</section>}
     {adminTab==='settings'&&<section className="connection-list"><Connection title={t("공통 예약 데이터베이스")} ready={!!settings?.database} text={t("예약 견적·접수 내역·파트너 문의를 서버에 보관합니다.")}/><Connection title={t("OpenAI 상담")} ready={!!settings?.aiConnected} text={settings?.aiConnected?'AI 응답 연결 설정이 있습니다. 운영 정책 검토 후 사용합니다.':'서버 API 키와 모델 설정이 필요합니다. 현재 기본 안내와 OP 문의 접수 기능을 제공합니다.'}/><Connection title={t("확정서·인보이스 PDF")} ready={true} text={t("예약 확정 시 발급하고 어드민과 파트너 예약 상세에서 같은 파일을 제공합니다.")}/><Connection title={t("공급사·결제")} ready={false} text={t("외부 공급사 동기화·결제·환불은 별도 운영 업무입니다.")}/>{can('documents.settings')&&<DocumentSettings/>}<p className="muted">{t("키 값은 화면에 표시하지 않습니다. 상품·가입 안내는 공개되며 예약·정산은 로그인과 업체 승인이 필요합니다.")}</p></section>}
-   </>}</main>
-  </div>:<main>
+   </>}</DeferredScreen></main>
+  </div>:<main><DeferredScreen key={boot?.user?.id??'anonymous'} resetKey={view}>
    {view==='partner'?<PartnerAccounts user={boot?.user}/>:view==='settlements'?<SettlementDashboard/>:view==='catalog'?<SiteHome onProduct={book} catalogOnly={catalogOnly}>
     <section className="hero"><div className="hero-copy"><span className="eyebrow">YOUR KOREA TRAVEL PARTNER</span><h1>{t("여행의 시작부터,")}<br/><em>{t("믿을 수 있는 파트너.")}</em></h1><p>{t("상품 선택부터 예약 요청까지 한곳에서.")}<br/>{t("정호여행사와 함께 다음 여정을 준비하세요.")}</p><a className="hero-link" href="#catalog">{t("여행 상품 살펴보기")} </a><div className="hero-points"><span><Check size={14}/>{t("한 번의 예약 접수")}</span><span><Check size={14}/>{t("담당 OP 확인")}</span><span><Check size={14}/>{t("파트너 상담")}</span></div></div><div className="hero-art"><Landscape big tone="navy"/><div className="art-note"><span className="mini-dot"/>Seoul, Busan & Jeju<small>Thoughtfully planned. Personally supported.</small></div></div></section>
     <div className="review-strip"><ShieldCheck size={16}/><span>{t("예약 요청 후 OP 확인이 필요합니다. 운영일·요금·재고가 등록된 날짜에 접수할 수 있으며 실제 공급사 예약·결제는 별도입니다.")}</span></div>
@@ -131,14 +144,14 @@ export default function PartnerDesk({view,catalogOnly=false}:{view:'catalog'|'bo
     {!boot?.user&&boot?<div className="login-prompt"><ShieldCheck size={28}/><h2>{t("파트너 로그인이 필요합니다")}</h2><p>{t("본인 계정으로 접수한 예약을 확인할 수 있습니다.")}</p><a className="button" href={signIn} target="_top">{t("로그인")}</a></div>:<>{error&&<div className="alert error" role="alert">{t(error)}</div>}<label className="fulfillment-filter">{t("서비스 이용 결과")}<select aria-label={t("이용 결과 필터")} value={fulfillmentFilter} onChange={e=>{setFulfillmentFilter(e.target.value);setBookingPage(1)}}><option value="">{t("전체 이용 결과")}</option>{Object.entries(fulfillmentLabels).map(([key,label])=><option key={key} value={key}>{t(label)}</option>)}</select></label><div className="reservation-list">{items.map(b=><article key={b.id}><div className="reservation-top"><strong>{b.reference}</strong><span><StatusBadge status={b.status}/><FulfillmentBadge booking={b}/></span></div><h2>{t(b.product_title)}</h2><SelectionLabel snapshot={b.snapshot}/><div className="reservation-info"><span><CalendarDays size={16}/>{b.service_date}</span><span><Users size={16}/>{b.travelers}{t("명")}</span><strong>{money(b.total)}</strong></div><div className="reservation-bottom"><div><p>{t(statusDescription(b.status))}</p>{b.statusReason&&<p className="reservation-reason">{t("처리 사유:")} {t(b.statusReason)}</p>}</div><button className="text-link" onClick={()=>setDetail(b)}>{t("예약 상세")} <ChevronRight size={15}/></button></div></article>)}</div>{pager}{boot?.user&&!loading&&!items.length&&<Empty title={t("아직 예약 내역이 없습니다")} text={t("여행 상품을 선택하고 첫 예약 요청을 남겨 주세요.")}/>}</>}
    </section>}
    <SiteFooter/>
-  </main>}
+  </DeferredScreen></main>}
   {previewLoading&&<Modal onClose={()=>{detailTicket.current++;setPreviewLoading(false)}} label={t("상품 상세")}><div className="loading" role="status"><Loader2 className="spin"/>{t("상품을 불러오는 중입니다.")}</div></Modal>}
   {previewProduct&&<Modal onClose={()=>setPreviewProduct(null)} label={t("상품 상세")}><div className="checkout"><h2>{t(previewProduct.title)}</h2><p>{t(previewProduct.subtitle)}</p><ProductDetails product={previewProduct} expanded/><div className="reservation-action-buttons"><button className="button" onClick={()=>{setPreviewProduct(null);startBooking(previewProduct)}}>{boot?.partner?.canBook?t("조건 확인·금액 계산"):boot?.user?t("가입 신청"):t("파트너 로그인")}</button></div></div></Modal>}
   {selected&&<Checkout key={editingLine?.key??selected.id} product={selected} email={boot?.user?.email??''} initial={editingLine??undefined} cartOnly={!!editingLine} onClose={()=>{setSelected(null);setEditingLine(null);if(editingLine)setCartOpen(true)}} onSuccess={b=>{setSelected(null);setEditingLine(null);setReceipt(b)}} onAdd={async line=>{await cartController.add(line,editingLine?.key,editingLine?.reviewRevision);setSelected(null);setEditingLine(null);setCartOpen(true)}}/>}
   {cartOpen&&<OrderCart controller={cartController} email={boot?.user?.email??''} onClose={async()=>{await cartController.save();setCartOpen(false)}} onEdit={editCartLine} onSuccess={id=>{setCartOpen(false);setOrderId(id)}} onOpenOrder={id=>{setCartOpen(false);setOrderId(id)}}/>}
-  {orderId&&<OrderDetail orderId={orderId} admin={!!boot?.user?.isAdmin} onClose={()=>{setOrderId('');refresh()}}/>}
+  {orderId&&<DeferredScreen key={boot?.user?.id??'anonymous'} resetKey={orderId} loadingFallback={<Modal label={t('주문 상세')} onClose={()=>{setOrderId('');refresh()}}><ScreenLoading/></Modal>} errorFallback={<Modal label={t('주문 상세')} onClose={()=>{setOrderId('');refresh()}}><ScreenUnavailable/></Modal>}><OrderDetail orderId={orderId} admin={!!boot?.user?.isAdmin} onClose={()=>{setOrderId('');refresh()}}/></DeferredScreen>}
   {receipt&&<Modal onClose={()=>setReceipt(null)} label={t("예약 접수 결과")}><div className="receipt"><div className="success-icon"><CheckCircle2 size={32}/></div><span className="eyebrow">REQUEST RECEIVED</span><h2>{receipt.status==='REQUESTED'?t("예약 요청이 접수되었습니다"):receipt.status==='CONFIRMED'?t("예약 확정"):t("예약 상태를 확인해 주세요")}</h2><StatusBadge status={receipt.status}/><p>{t(statusDescription(receipt.status))}</p><div className="receipt-ref">{receipt.reference}</div><SelectionLabel snapshot={receipt.snapshot}/><dl><dt>{t("상품")}</dt><dd>{t(receipt.product_title)}</dd><dt>{t("서비스 날짜")}</dt><dd>{receipt.service_date}</dd><dt>{t("인원 / 요청 금액")}</dt><dd>{receipt.travelers}{t("명 ·")} {money(receipt.total)}</dd></dl><div className="alert">{t("이 화면은 플랫폼의 예약 상태를 표시합니다. 결제·환불 및 외부 공급사 동기화는 별도 운영 업무입니다.")}</div><a href="/my-bookings" className="button">{t("예약 내역 보기")} </a>{boot?.user?.isAdmin&&<a href="/admin" className="text-link">{t("어드민에서 같은 예약 확인")}</a>}</div></Modal>}
-  {detail&&<Modal onClose={()=>setDetail(null)} label={t("예약 상세")}><BookingDetail key={detail.id+':'+(boot?.user?.id??'')} initial={detail} canManage={view==='admin'&&!!boot?.user?.isAdmin} onChanged={changed}/></Modal>}
+  {detail&&<Modal onClose={()=>setDetail(null)} label={t("예약 상세")}><DeferredScreen key={boot?.user?.id??'anonymous'} resetKey={detail.id}><BookingDetail key={detail.id+':'+(boot?.user?.id??'')} initial={detail} canManage={view==='admin'&&!!boot?.user?.isAdmin} onChanged={changed}/></DeferredScreen></Modal>}
   {notice&&<div className="toast" role="status"><CheckCircle2 size={18}/>{notice}</div>}
   {support&&<Support user={boot?.user} aiConnected={!!boot?.aiConnected} onClose={()=>setSupport(false)} onNotice={setNotice}/>}
   {!support&&<button className="support-launcher" onClick={()=>setSupport(true)} aria-label={t("파트너 상담 열기")}><MessageCircle size={21}/><span>{t("파트너 상담")}</span></button>}
