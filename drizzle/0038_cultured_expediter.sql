@@ -1,0 +1,1 @@
+ALTER TABLE `amendment_quotes` ADD `supplier_ticket_revision` integer DEFAULT 0 NOT NULL;

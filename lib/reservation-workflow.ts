@@ -58,7 +58,7 @@ export async function changeReservationStatus(input:any,actor:string,authorizati
  if(target==='CONFIRMED')statements.push(enqueueDocuments(row,expected+1,ticketIssuer!,now,eventId));
  else statements.push(voidDocuments(id,eventId),voidQueuedEmails(id,eventId),...voidDispatch(id,actor,reason,now,eventId));
  statements.push(...await prepareTicketTransitions([{booking:row,version:expected+1,targetStatus:target,eventId,issuer:ticketIssuer,actor,reason}]));
- await authorizedBatch(db(),statements,authorization);
+ try{await authorizedBatch(db(),statements,authorization)}catch(e){if(String(e).includes('mutation_guard_valid'))throw new AppError('예약·티켓 또는 권한 상태가 변경되어 처리하지 않았습니다. 최신 내용을 다시 검토해 주세요.',409);throw e}
  const accepted=await db().prepare('SELECT * FROM booking_status_events WHERE booking_id=? AND request_key=?').bind(id,key).first<any>();
  if(!accepted)throw new AppError('다른 관리자가 예약 상태를 변경했습니다. 새로고침 후 다시 확인해 주세요.',409);
  if(!matches(accepted))throw new AppError('이미 처리된 요청과 내용이 다릅니다.',409);

@@ -48,7 +48,7 @@ export const rolePresets={
  supplierTicketSupervisor:expandedPermissions(['supplier-tickets.correct','supplier-tickets.codes.read']),
  ticketClerk:expandedPermissions(['tickets.verify']),
  ticketSupervisor:expandedPermissions(['tickets.correct','tickets.issue','documents.generate']),
- packageOperations:expandedPermissions(['packages.operations']),
+ packageOperations:expandedPermissions(['packages.operations','suppliers.read']),
  bookingExporter:expandedPermissions(['bookings.export']),
  exportManager:expandedPermissions(['exports.manage']),
  fulfillment:expandedPermissions(['bookings.fulfill']),
@@ -71,7 +71,8 @@ export function calendarFields<T extends Record<string,any>>(rows:T[],pricing:bo
 }
 
 export function actionPermissions(action:string,method:string,input:any):Permission[]{
- if(action==='supplier-tickets')return method==='GET'?['supplier-tickets.read']:input?.op==='issue'?['supplier-tickets.issue']:['retire','recover','void'].includes(input?.op)?['supplier-tickets.correct']:['supplier-tickets.write'];
+ if(action==='supplier-package-choices')return ['packages.operations','suppliers.read'];
+ if(action==='supplier-tickets')return method==='GET'?['supplier-tickets.read']:input?.op==='issue'?['supplier-tickets.issue']:['retire','recover','void','review-batch-source'].includes(input?.op)?['supplier-tickets.correct']:['supplier-tickets.write'];
  if(action==='ticket-admin')return method==='GET'||input?.op==='lookup'?['tickets.read']:input?.op==='redeem'?['tickets.verify']:input?.op==='reverse'?['tickets.correct']:input?.op==='reissue'?['tickets.issue']:['tickets.read'];
  if(action==='fulfillment-edit')return [input?.op==='reset'||input?.op==='correct'?'bookings.fulfillment.correct':'bookings.fulfill'];
  const fixed:Record<string,Permission[]>={'agent-voucher-generate':['documents.generate'],'order-document-generate':['documents.generate'],'orders-admin':['bookings.read'],admin:['bookings.read'],'inquiries-admin':['inquiries.read'],settings:['settings.read'],'document-settings':['documents.settings'],'document-generate':['documents.generate'],'mail-send':['documents.send'],'mail-check':['documents.send'],'mail-connect':['documents.settings'],'partners-admin':['partners.manage'],'settlement-post':['finance.write'],'settlement-void':['finance.write'],'translation-admin':method==='GET'?['catalog.read']:input?.op==='publish'?['catalog.write','catalog.publish']:['catalog.write']};

@@ -627,16 +627,25 @@
         "lib/service.ts",
         "components/booking-tickets.tsx",
         "components/ticket-admin.tsx",
-        "docs/package-tickets.md"
+        "docs/package-tickets.md",
+        "lib/supplier-package-lifecycle.ts",
+        "lib/supplier-package-source.ts",
+        "lib/supplier-package-read.ts",
+        "lib/supplier-package-manual.ts",
+        "lib/supplier-ticket-sql.ts",
+        "components/supplier-package-editor.tsx",
+        "docs/supplier-package-automation.md"
       ],
       "tests": [
         "scripts/verify-ticket-core.mjs",
         "scripts/verify-ticket-redemption.mjs",
         "scripts/verify-ticket-locale.mjs",
         "scripts/verify-ticket-api.mjs",
-        "scripts/verify-ticket-order-api.mjs"
+        "scripts/verify-ticket-order-api.mjs",
+        "scripts/verify-supplier-package-core.mjs",
+        "scripts/verify-supplier-package-api.mjs"
       ],
-      "notes": "v0.37: SYSTEM 정책의 자동/수동 확정·예약/여행자별 코드·현지 유효기간·픽업 안내를 견적/예약/상업 문서/이용권에 고정한다. 기존 정책 없는 예약은 유지한다. 원본 거래 결과·공급사 사전 매입/주문별 바우처·픽업 실제 배정/요금 결합은 미검증/후속이다.",
+      "notes": "v0.39: PRELOADED 원본 ID 확보/동일 ID 발급, 수동/자동 확정, 미노출 해제/노출 격리, 불변 발급과 현재 연결 개정 분리, 공유 코드 풀/다중 주문 매칭, 변경 견적/부모 검토 ABA 차단, 기존 배치 출처 근거와 CSV/복제 초안·공개 검증. 원본 실제 발행/입장/취소 결과, PER_ORDER 원본 파일·원가/정산 연결과 최대 운영 부하는 미확인/후속이므로 partial과 releaseAcceptance=null 유지.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -1947,14 +1956,23 @@
         "lib/supplier-ticket-core.ts",
         "components/supplier-ticket-admin.tsx",
         "components/booking-supplier-tickets.tsx",
-        "drizzle/0036_kind_inhumans.sql"
+        "drizzle/0036_kind_inhumans.sql",
+        "lib/supplier-package-lifecycle.ts",
+        "lib/supplier-package-source.ts",
+        "lib/supplier-package-read.ts",
+        "lib/supplier-package-manual.ts",
+        "lib/supplier-ticket-sql.ts",
+        "components/supplier-package-editor.tsx",
+        "docs/supplier-package-automation.md"
       ],
       "tests": [
         "scripts/verify-supplier-ticket-core.mjs",
         "scripts/verify-supplier-ticket-locale.mjs",
-        "scripts/verify-supplier-ticket-api.mjs"
+        "scripts/verify-supplier-ticket-api.mjs",
+        "scripts/verify-supplier-package-core.mjs",
+        "scripts/verify-supplier-package-api.mjs"
       ],
-      "notes": "v0.38: 실제 공급사 코드의 독립 배치/유효기간/가용량/수동 확정 예약 배정/회수·승인 근거 후 재사용과 동일 scoped frontend view. 원본 업로드/발행·공급사 입장/취소는 미검증. 패키지 PRELOADED 자동 점유/배정·PER_ORDER 원본 파일·정산 연결·운영 부하는 미완료. releaseAcceptance=null; 98% 목표 유지.",
+      "notes": "v0.39: PRELOADED 원본 ID 확보/동일 ID 발급, 수동/자동 확정, 미노출 해제/노출 격리, 불변 발급과 현재 연결 개정 분리, 공유 코드 풀/다중 주문 매칭, 변경 견적/부모 검토 ABA 차단, 기존 배치 출처 근거와 CSV/복제 초안·공개 검증. 원본 실제 발행/입장/취소 결과, PER_ORDER 원본 파일·원가/정산 연결과 최대 운영 부하는 미확인/후속이므로 partial과 releaseAcceptance=null 유지.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -1977,14 +1995,23 @@
         "lib/supplier-ticket-core.ts",
         "components/supplier-ticket-admin.tsx",
         "components/booking-supplier-tickets.tsx",
-        "drizzle/0036_kind_inhumans.sql"
+        "drizzle/0036_kind_inhumans.sql",
+        "lib/supplier-package-lifecycle.ts",
+        "lib/supplier-package-source.ts",
+        "lib/supplier-package-read.ts",
+        "lib/supplier-package-manual.ts",
+        "lib/supplier-ticket-sql.ts",
+        "components/supplier-package-editor.tsx",
+        "docs/supplier-package-automation.md"
       ],
       "tests": [
         "scripts/verify-supplier-ticket-core.mjs",
         "scripts/verify-supplier-ticket-locale.mjs",
-        "scripts/verify-supplier-ticket-api.mjs"
+        "scripts/verify-supplier-ticket-api.mjs",
+        "scripts/verify-supplier-package-core.mjs",
+        "scripts/verify-supplier-package-api.mjs"
       ],
-      "notes": "v0.38: 실제 공급사 코드의 독립 배치/유효기간/가용량/수동 확정 예약 배정/회수·승인 근거 후 재사용과 동일 scoped frontend view. 원본 업로드/발행·공급사 입장/취소는 미검증. 패키지 PRELOADED 자동 점유/배정·PER_ORDER 원본 파일·정산 연결·운영 부하는 미완료. releaseAcceptance=null; 98% 목표 유지.",
+      "notes": "v0.39: PRELOADED 원본 ID 확보/동일 ID 발급, 수동/자동 확정, 미노출 해제/노출 격리, 불변 발급과 현재 연결 개정 분리, 공유 코드 풀/다중 주문 매칭, 변경 견적/부모 검토 ABA 차단, 기존 배치 출처 근거와 CSV/복제 초안·공개 검증. 원본 실제 발행/입장/취소 결과, PER_ORDER 원본 파일·원가/정산 연결과 최대 운영 부하는 미확인/후속이므로 partial과 releaseAcceptance=null 유지.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null

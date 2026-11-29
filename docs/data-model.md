@@ -1,6 +1,21 @@
 # 데이터 모델
 
-현재 개발 저장소는 93개 테이블·37개 마이그레이션(0000–0036)을 선언한다. 운영 DB의 실제 적용은 배포 기록과 구분해 확인한다. `db/schema.ts`와 `drizzle` SQL이 기준이며 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
+현재 개발 저장소는 95개 테이블·39개 마이그레이션(0000–0038)을 선언한다. 운영 DB의 실제 적용은 배포 기록과 구분해 확인한다. `db/schema.ts`와 `drizzle` SQL이 기준이며 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.
+
+## v0.39 공급사 패키지 연결과 확보
+
+0037의 `booking_supplier_ticket_states`는 예약별 현재 개정·연결 예약 버전·템플릿·HELD/ISSUED/REVIEW/NONE·고정 binding/itemIds·현재 allocation ID를 보존한다. `supplier_ticket_holds.item_id`는 유일하며 일반 FREE 원본의 중복 배정을 막는다. 원본 코드나 과거 allocation 문서를 수정하지 않는다. 0038은 `amendment_quotes.supplier_ticket_revision`의 초기값0을 추가해 회수·재확보 ABA를 차단한다. 기존 예약·견적 값은 보존하고 확보를 만들어 넣지 않는다.
+
+```mermaid
+erDiagram
+  BOOKINGS ||--o| BOOKING_SUPPLIER_TICKET_STATES : current_binding_revision
+  BOOKINGS ||--o{ SUPPLIER_TICKET_HOLDS : unexposed_claim
+  SUPPLIER_TICKET_ITEMS ||--o| SUPPLIER_TICKET_HOLDS : unique_item_claim
+  SUPPLIER_TICKET_TEMPLATES ||--o{ BOOKING_SUPPLIER_TICKET_STATES : policy_source
+  SUPPLIER_TICKET_ALLOCATIONS ||--o| BOOKING_SUPPLIER_TICKET_STATES : current_immutable_issuance
+```
+
+입고 배치 문서의 source는 매입 당시 공급사 상품·공급사·SKU·상품 코드다. 기존 source 누락은 감독자 근거로 한 번만 확인한다. [상태·거래·현재 연결](supplier-package-automation.md).
 
 ## v0.37 선언 모델
 

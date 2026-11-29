@@ -41,7 +41,7 @@ export default function BookingDetail({initial,canManage,onChanged}:{initial:any
   {order&&<p className="booking-order-link">{t('주문번호')} <a href={(canManage?'/admin?section=orders&':'/my-bookings?')+'orderId='+encodeURIComponent(order.id)}>{order.reference}</a> · {order.position}/{order.itemCount}</p>}<SelectionDetail snapshot={b.snapshot}/><ClassificationTags tags={b.snapshot.classification}/>{canManage&&classification&&<section><h4>{t("예약 당시 운영 분류")}</h4>{classification.coverage==='UNRECORDED_LEGACY'?<p>{t("분류 기록 도입 이전 예약입니다. 당시 분류를 추정하지 않습니다.")}</p>:<ClassificationTags internal tags={classification.tags}/>}</section>}<BookingIntakeDetail snapshot={b.snapshot}/><BookingRulesSummary rules={b.snapshot.bookingRules} timezone={b.snapshot.timezone}/><section><h4>{t("예약 당시 조건")}</h4><p>{t(b.snapshot.product.policy)}</p></section>
   {error&&<div className="alert error" role="alert">{t(error)}</div>}{notice&&<div className="cm-notice" role="status">{t(notice)}</div>}
   <BookingSupplierTickets bookingId={b.id} refreshKey={b.status+':'+b.statusVersion}/>
-  <BookingTickets bookingId={b.id} refreshKey={b.status+':'+b.statusVersion} onChanged={()=>{load().catch(e=>setError(e.message))}}/>
+  {b.snapshot.operations?.policy.voucherSource!=='PRELOADED'&&<BookingTickets bookingId={b.id} refreshKey={b.status+':'+b.statusVersion} onChanged={()=>{load().catch(e=>setError(e.message))}}/>}
   {capabilities?.ticketUsageBlocked&&<p className="alert">{t('검표된 이용 내역이 있어 변경·취소를 처리할 수 없습니다. 담당자에게 이용 내역 검토를 요청하세요.')}</p>}
   <BookingFulfillment booking={b} onChanged={()=>{load().catch(e=>setError(e.message))}}/>
   {canManage&&can('operations.read')&&<BookingWorkflow bookingId={b.id} bookingVersion={b.statusVersion} onChanged={()=>{load().catch(e=>setError(e.message))}}/>}

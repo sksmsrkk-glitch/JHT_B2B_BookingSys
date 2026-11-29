@@ -7,7 +7,7 @@ import {embedDocumentFont} from './pdf-font-selection';
 import type {Issuer} from './document-types';
 const navy=rgb(.09,.22,.29),teal=rgb(.09,.43,.40),gray=rgb(.38,.44,.47),line=rgb(.82,.87,.88),pale=rgb(.94,.97,.97);
 const W=595.28,H=841.89,M=46,CW=W-2*M;
-const cash=(n:number,currency='KRW')=>new Intl.NumberFormat('en-US',{style:'currency',currency,maximumFractionDigits:['KRW','JPY'].includes(currency)?0:2}).format(n);
+const cash=(n:number,currency='KRW')=>{if(!Number.isFinite(n))throw new Error('PDF 생성에 필요한 요금 값이 누락되었거나 올바르지 않습니다.');return new Intl.NumberFormat('en-US',{style:'currency',currency,maximumFractionDigits:['KRW','JPY'].includes(currency)?0:2}).format(n)};
 const date=(n:number)=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(n);
 export async function renderReservationPdf(kind:'confirmation'|'invoice',booking:any,issuer:Issuer,issuedAt:number,number:string){
  const pdf=await PDFDocument.create();pdf.registerFontkit(fontkit);pdf.setTitle((kind==='invoice'?'Invoice ':'Reservation Confirmation ')+number);pdf.setAuthor(issuer.englishName||issuer.name);pdf.setCreator('Jung Ho Travel Partner Desk');pdf.setCreationDate(new Date(issuedAt));pdf.setModificationDate(new Date(issuedAt));
@@ -29,7 +29,7 @@ export async function renderReservationPdf(kind:'confirmation'|'invoice',booking
  field('문서 번호 / Document',number);field('발행일 / Issued',date(issuedAt)+' (KST)');field('예약 번호 / Reservation',booking.reference);field('파트너 담당자 / Bill to',booking.contact_name);field('이메일 / Email',booking.contact_email);if(booking.partner_reference)field('파트너 예약번호',booking.partner_reference);if(s.partner){field('업체 / Agency',s.partner.agencyName);field('계정 / Agent ID',s.partner.accountCode)}
  section('확정 예약 / Confirmed reservation');field('상품 / Product',booking.product_title);field('서비스 날짜 / Date',booking.service_date+' ('+(s.timezone??'Asia/Seoul')+')');
  if(sel){field('패키지 / Package',sel.packageName);field('판매 옵션 / Option',sel.optionName);field('시간 / Service time',sel.slotName+' '+sel.start+' - '+sel.end+' '+(s.timezone??'Asia/Seoul'));field('인원 / Guests',`성인 ${sel.adults} / 아동 ${sel.children} / 유아 ${sel.infants} (총 ${booking.travelers}명)`);if(sel.pricingMode==='UNIT')field('예약 수량 / Units',sel.quantity);if(sel.language)field('서비스 언어 / Language',sel.language);if(sel.pickup)field('픽업 / Meeting',sel.pickup)}else{field('인원 / Guests',booking.travelers+'명');field('예약 수량 / Units',s.quantity);if(s.luggage)field('수하물 / Luggage',s.luggage);if(s.product.meetingPoint)field('픽업 / Meeting',s.product.meetingPoint)}
- if(s.operations){section('Package operations / JHT service voucher');for(const [label,value]of packageOperationDocument(s.operations))field(label,value)}
+ if(s.operations){section(s.operations.policy.voucherSource==='PRELOADED'?'Package operations / Supplier tickets':'Package operations / JHT service voucher');for(const [label,value]of packageOperationDocument(s.operations))field(label,value)}
  if(kind==='invoice'){
   section('요금 내역 / Price breakdown');const currency=pricing?.sourceCurrency??booking.currency;
   if(pricing?.lines?.length){for(const item of pricing.lines)field(item.label+' '+item.count+' x '+cash(item.unitPrice,currency),cash(item.total,currency))}else field('기본 요금 '+s.quantity+' x '+cash(pricing?.unitPrice??s.product.price,currency),cash(pricing?.gross??booking.total,currency));

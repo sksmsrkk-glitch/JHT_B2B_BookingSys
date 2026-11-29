@@ -63,7 +63,7 @@ export async function buildMigrationPlan(files:MigrationFile[],existing:CatalogT
   const v=r.v,p=product(v),m=model(p),currency=p.currency!;
   if(entity==='pools'){m.pools.push({id:await childRef('pool',v),name:text(v.name,100,'재고 그룹명',true),scope:v.scope,unit:v.unit,unitLabel:text(v.unitLabel,20,'재고 단위'),countInfants:bool(v.countInfants),slots:[]});}
   if(entity==='slots'){const pool=m.pools.find((x:any)=>x.id===child('pool',v.productExternalId,v.poolExternalId));if(!pool)throw Error('재고 그룹을 먼저 확인해 주세요.');pool.slots.push({id:await childRef('slot',v),name:text(v.name,100,'시간대명',true),start:v.start,end:v.end,enabled:bool(v.enabled)});}
-  if(entity==='packages')m.packages.push({id:await childRef('package',v),name:text(v.name,100,'패키지명',true),description:text(v.description,1000,'패키지 설명'),enabled:bool(v.enabled),...(v.operationsJson?{operations:normalizePackageOperations(JSON.parse(v.operationsJson))}:{}),options:[]});
+  if(entity==='packages'){const operations=v.operationsJson?normalizePackageOperations(JSON.parse(v.operationsJson)):undefined;if(operations?.voucherSource==='PRELOADED')issue(r,'공급사 사전 매입 설정은 초안에 보존합니다. supplierTemplateId는 JHT 내부 템플릿 ID이며 원본 ID를 자동 변환하지 않습니다. 공개 전에 현재 공급사 상품·옵션 연결과 티켓 단위를 확인해 주세요.',true);m.packages.push({id:await childRef('package',v),name:text(v.name,100,'패키지명',true),description:text(v.description,1000,'패키지 설명'),enabled:bool(v.enabled),...(operations?{operations}:{}),options:[]});}
   if(entity==='options'){
    const pkg=m.packages.find((x:any)=>x.id===child('package',v.productExternalId,v.packageExternalId));if(!pkg)throw Error('패키지를 먼저 확인해 주세요.');
    if(!['PAX','UNIT'].includes(v.pricingMode))throw Error('PAX 또는 UNIT 요금 기준을 확인해 주세요.');

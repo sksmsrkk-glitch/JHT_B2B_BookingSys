@@ -1,3 +1,4 @@
+import {preloadedModelGuard} from './supplier-package-source';
 import {enrichOrganization} from './catalog-organization-source';
 import {catalogSort,productOrder,selectedClassification} from './catalog-organization-types';
 import {authorizedBatch,authorizedRun,type AuthorizationGuard} from './authorization-transaction';
@@ -50,7 +51,7 @@ export async function overview(productId?:string,from?:string,to?:string){const 
 // All edit statements and the revision compare-and-swap run in one D1 transaction.
 export async function commit(expected:number,actor:string,op:string,summary:string,statements:D1PreparedStatement[],guard='',guardArgs:any[]=[],authorization?:AuthorizationGuard){
  await db().prepare("INSERT INTO commerce_state(id,revision) VALUES ('global',0) ON CONFLICT DO NOTHING").run();
- const result=await authorizedBatch(db(),[...statements,db().prepare(`INSERT INTO commerce_audit(id,actor,operation,summary,created_at) SELECT ?,?,?,?,? WHERE (SELECT revision FROM commerce_state WHERE id='global')=? ${guard}`).bind(crypto.randomUUID(),actor,op,summary,Date.now(),expected,...guardArgs),db().prepare(`UPDATE commerce_state SET revision=revision+1 WHERE id='global' AND revision=? ${guard}`).bind(expected,...guardArgs)],authorization);
+ let result;try{result=await authorizedBatch(db(),[...statements,db().prepare(`INSERT INTO commerce_audit(id,actor,operation,summary,created_at) SELECT ?,?,?,?,? WHERE (SELECT revision FROM commerce_state WHERE id='global')=? ${guard}`).bind(crypto.randomUUID(),actor,op,summary,Date.now(),expected,...guardArgs),db().prepare(`UPDATE commerce_state SET revision=revision+1 WHERE id='global' AND revision=? ${guard}`).bind(expected,...guardArgs)],authorization)}catch(e){if(!(e instanceof AppError)&&String(e).includes('mutation_guard_valid'))throw new AppError('공급사 티켓 템플릿의 사용 상태·발행 단위·상품 옵션 연결을 확인해 주세요.',409);throw e}
  if(result.at(-1)?.meta.changes!==1)throw new AppError('다른 변경이나 예약이 먼저 반영되었습니다. 새로고침 후 다시 검토해 주세요.',409);
  return {revision:expected+1};
 }
@@ -58,6 +59,7 @@ const cas="(SELECT COALESCE(MAX(revision),0) FROM commerce_state WHERE id='globa
 function strings(v:any,max=30){return Array.isArray(v)?v.filter(x=>typeof x==='string').slice(0,max).map(x=>clean(x,500)):[];}
 function videoLink(v:unknown){const value=clean(v,500);if(!value)return '';let u:URL;try{u=new URL(value)}catch{throw new AppError('동영상 URL을 확인해 주세요.');}if(u.protocol!=='https:'||!['www.youtube.com','youtube.com','youtu.be','vimeo.com','www.vimeo.com'].includes(u.hostname))throw new AppError('YouTube 또는 Vimeo의 HTTPS 주소를 사용해 주세요.');return u.href;}
 async function assertMigrationReady(id:string){if(await db().prepare("SELECT id FROM migration_assets WHERE product_id=? AND (status<>'READY' OR linked_revision=0) LIMIT 1").bind(id).first())throw new AppError('이전 파일의 복사·본문 연결 검증을 완료한 뒤 상품을 공개해 주세요.',409);}
+function supplierPublicationStatements(productId:string,model:Product['sellingModel'],statements:D1PreparedStatement[]){if(!model)return statements;const supply=preloadedModelGuard(productId,model);if(supply.sql==='1=1')return statements;const marker=crypto.randomUUID();return [db().prepare('INSERT INTO mutation_guards(id,valid) SELECT ?,CASE WHEN '+supply.sql+' THEN 1 ELSE 0 END').bind(marker,...supply.args),...statements,db().prepare('DELETE FROM mutation_guards WHERE id=?').bind(marker)]}
 export async function edit(input:any,actor:string,authorization?:AuthorizationGuard){
  const expected=integer(input.revision,0,Number.MAX_SAFE_INTEGER,'변경 버전');if(expected!==await revision())throw new AppError('편집 중 다른 변경이 반영되었습니다. 새로고침해 주세요.',409);
  if(input.op==='product-status'){
@@ -65,7 +67,7 @@ export async function edit(input:any,actor:string,authorization?:AuthorizationGu
   if(status==='PUBLISHED')await assertMigrationReady(p.id);
   const {media,sellingModel,hasDailyPrice,classification,...document}=p;document.status=status;document.revision=p.revision+1;
   const s=db().prepare(`INSERT INTO products(id,document,revision,updated_at) SELECT ?,?,?,? WHERE ${cas} ON CONFLICT(id) DO UPDATE SET document=excluded.document,revision=excluded.revision,updated_at=excluded.updated_at`).bind(p.id,JSON.stringify(document),document.revision,Date.now(),expected);
-  return {...await commit(expected,actor,input.op,`${p.title} · ${status}`,[s],'',[],authorization),product:document};
+  return {...await commit(expected,actor,input.op,`${p.title} · ${status}`,status==='PUBLISHED'?supplierPublicationStatements(p.id,sellingModel,[s]):[s],'',[],authorization),product:document};
  }
  if(input.op==='save-product'){
   const v=input.product??{},id=clean(v.id,80)||'p-'+crypto.randomUUID(),old=(await listProducts(true)).find(p=>p.id===id);
@@ -83,12 +85,13 @@ export async function edit(input:any,actor:string,authorization?:AuthorizationGu
   if(old?.source)product.source=old.source;
   if(status==='PUBLISHED')await assertMigrationReady(id);
   const s=db().prepare(`INSERT INTO products(id,document,revision,updated_at) SELECT ?,?,?,? WHERE ${cas} ON CONFLICT(id) DO UPDATE SET document=excluded.document,revision=excluded.revision,updated_at=excluded.updated_at`).bind(id,JSON.stringify(product),product.revision,Date.now(),expected);
-  const statements=[s];
+  const statements=[s];let supplierModel=old?.sellingModel;
   if(!old&&v.sellingModel?.pools?.length&&v.sellingModel?.packages?.length){
    const model=normalizeModel(v.sellingModel,currency);
+   supplierModel=model;
    statements.push(db().prepare(`INSERT INTO selling_models(product_id,document,revision,updated_at) SELECT ?,?,1,? WHERE ${cas}`).bind(id,JSON.stringify(model),Date.now(),expected));
   }
-  return {...await commit(expected,actor,input.op,`${title} · ${status}`,statements,'',[],authorization),product};
+  return {...await commit(expected,actor,input.op,`${title} · ${status}`,status==='PUBLISHED'?supplierPublicationStatements(id,supplierModel,statements):statements,'',[],authorization),product};
  }
  if(input.op==='calendar-preview'||input.op==='calendar-apply'){
   const p=await findProduct(clean(input.productId,80),true),selected=dates(input.from,input.to,input.weekdays),patch=input.patch??{};

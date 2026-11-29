@@ -188,3 +188,15 @@ GET `/api/admin/tickets`는 전역 tickets.read로 필터/50행 페이지, mode=
 ## v0.38 공급사 원본 티켓
 
 GET/POST /api/admin/supplier-tickets는 템플릿·배치·원본 코드·가용/만료·예약 배정/회수/재사용 원장을 제공한다. supplier-tickets.read/write/codes.read/issue/correct를 분리하고 POST의 현재 X-JHT-Subject를 필수 검사한다. GET /api/bookings/supplier-tickets?bookingId=…는 현재 승인 Master/Sub 또는 별도 내부 권한의 동일 배정을 반환하며, 예약 버전/상태와 배정 변경 시 코드를 숨긴다. 데이터·권한·전체 원본 코드가 다른 업체/공개 응답으로 넘어가지 않는다. [상세 필터·거래](supplier-tickets.md).
+
+## v0.39 패키지 PRELOADED와 공급사 출처
+
+`GET /api/admin/supplier-tickets/templates?productId=…`는 `packages.operations`와 `suppliers.read`를 재검증해 해당 상품/옵션에 매핑된 활성 템플릿을 최대1,000개 반환한다. `GET /api/admin/selling`도 같은 권한에서만 `supplierTemplates`를 제공한다. 역할 없이 템플릿 메타데이터를 공개하지 않는다.
+
+`POST /api/admin/selling`의 `save-model`은 PRELOADED의 `supplierTemplateId`·단위·모든 활성 옵션 연결을 검증한다. 설정 주체를 고정하며 새 공급사 참조에는 공급사 조회 권한이 필요하다. 상품 공개와 공개 상태 저장도 현재 공급사 매핑을 D1 거래 안에서 검증한다. CSV/복제 초안의 미확인 참조로 공개할 수 없다.
+
+`POST /api/admin/supplier-tickets`의 `review-batch-source`는 templateId/batchId/revision/requestKey/reviewed/reason/evidence와 감독자 정정 권한을 요구한다. source가 없고 확보/발급 중인 코드가 없는 배치만 근거로 연결한다. 기존 코드·유효기간·매입 참조를 수정하지 않는다.
+
+`GET /api/bookings/supplier-tickets?bookingId=…`는 현재 `packageSupply`(phase/revision/bookingVersion/counts/paxCounts/quantity/unit/고정 조건)와 scoped allocations를 반환한다. HELD/REVIEW는 파트너에게 원본 코드를 주지 않는다. 기존 수동 배정과 PACKAGE 연결을 구분하고 최종 권한/예약/배정/상태를 다시 검사한다. 공개 POST는405다.
+
+새 수동 예약의 확보, 자동 확정/발급, 반려·취소·변경 및 주문 전체 작업은 기존 예약 API에 연결되며 별도 비원자 예약 엔드포인트를 추가하지 않는다. [상태·오류·마이그레이션·한계](supplier-package-automation.md).

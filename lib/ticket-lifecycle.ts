@@ -1,3 +1,4 @@
+import {prepareSupplierPackageTransitions} from './supplier-package-lifecycle';
 import {env} from 'cloudflare:workers';
 import {AppError,digest} from './booking-logic';
 import {emptyTicketCounts,freezeOperations,totalTickets,type TicketCategory,type TicketCounts} from './package-operations';
@@ -11,14 +12,14 @@ export function ticketSeats(v:unknown,count:number){if(v===undefined)return [] a
 
 // Returned statements join the caller's booking transition transaction. One
 // set-based insert per table also covers a multi-item order without N*PAX writes.
-export async function prepareTicketTransitions(transitions:TicketTransition[]):Promise<D1PreparedStatement[]>{
+async function prepareSystemTicketTransitions(transitions:TicketTransition[]):Promise<D1PreparedStatement[]>{
  if(!transitions.length)return [];
  const ids=transitions.map(t=>t.booking.id);if(new Set(ids).size!==ids.length||ids.length>20)throw new AppError('티켓 발행 예약 구성을 확인해 주세요.');
  const old=(await ticketDb().prepare("SELECT j.value AS booking_id,s.revision,s.current_set_id,s.total_count,s.used_count,(SELECT COALESCE(MAX(edition),0) FROM ticket_sets t WHERE t.booking_id=j.value) AS last_edition FROM json_each(?) j LEFT JOIN booking_ticket_states s ON s.booking_id=j.value").bind(JSON.stringify(ids)).all<any>()).results;
  const plans:any[]=[],now=Date.now();
  for(const t of transitions){
   const b=t.booking,snapshot=typeof b.snapshot==='string'?JSON.parse(b.snapshot):b.snapshot,state=old.find(s=>s.booking_id===b.id),policy=snapshot.operations?.policy;
-  const operations=t.targetStatus==='CONFIRMED'&&policy?freezeOperations(policy,{...snapshot,serviceDate:b.service_date,travelers:b.travelers}):undefined;
+  const operations=t.targetStatus==='CONFIRMED'&&policy?.voucherSource==='SYSTEM'?freezeOperations(policy,{...snapshot,serviceDate:b.service_date,travelers:b.travelers}):undefined;
   if(operations&&JSON.stringify(operations)!==JSON.stringify(snapshot.operations))throw new AppError('예약에 보존된 패키지 운영 조건을 확인해 주세요.',409);
   if(!operations&&!state?.current_set_id)continue;
   if(state?.used_count)throw new AppError('검표된 이용 내역을 먼저 정정해야 티켓 변경·취소를 처리할 수 있습니다.',409);
@@ -51,3 +52,5 @@ export async function prepareTicketTransitions(transitions:TicketTransition[]):P
   ticketDb().prepare('DELETE FROM mutation_guards WHERE id=?').bind(marker)
  ];
 }
+
+export async function prepareTicketTransitions(transitions:TicketTransition[]):Promise<D1PreparedStatement[]>{return [...await prepareSystemTicketTransitions(transitions),...await prepareSupplierPackageTransitions(transitions)]}

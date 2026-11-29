@@ -1,5 +1,9 @@
 # BookingMeta 상품 이전 · v0.31
 
+## v0.39: 공급사 출처 정책의 초안 보존
+
+PRELOADED `operationsJson`과 JHT 내부 `supplierTemplateId`를 초안에 보존하고 출처/옵션 연결 확인 경고를 표시한다. BookingMeta 템플릿 ID를 JHT ID로 자동 변환하지 않는다. 새 상품/옵션의 공급사 매핑과 발행 단위를 확인해야 공개할 수 있고 일반 상품 저장으로도 우회할 수 없다. 기존 SYSTEM 및 빈 정책은 유지하며 PER_ORDER는 지원 출처로 추정하지 않는다. [이전·복제·공개 계약](supplier-package-automation.md).
+
 ## v0.37: 패키지 운영 조건
 
 `packages.csv`에 선택 열 `operationsJson`을 추가했다. 누락/빈 값은 기존 수동 접수 흐름을 유지하고 새로운 코드를 발행하지 않는다. 명시한 SYSTEM 정책만 확정 방식·검표 단위·현지 유효기간·픽업 안내로 엄격하게 정규화한다. 공급사 사전 매입/주문별 출처는 자동 치환하지 않고 미지원 오류로 남긴다. 픽업 안내는 상품 번역 필드에도 포함한다. 원본 출처/유효기간과 실제 공급사 입장권을 대사하기 전 자동 확정을 켜지 않는다. [정책 JSON·지원/미지원 범위](package-tickets.md).

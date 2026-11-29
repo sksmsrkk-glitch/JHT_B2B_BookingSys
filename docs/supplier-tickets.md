@@ -1,5 +1,7 @@
 # 공급사 티켓 입고·배정·가용량
 
+v0.39 패키지 PRELOADED 자동 확보·확정 시 동일 코드 발급과 기존 배치 출처 확인은 [별도 운영 계약](supplier-package-automation.md)을 따른다. 아래 v0.38 수동 배정 기준은 기존 수동 배정에 적용한다. 자동 확보 예약은 확정으로 처리하며 수동 배정으로 우회할 수 없다.
+
 v0.38은 공급사에서 실제로 받은 원본 코드의 내부 수불 원장이다. JHT 내부 SYSTEM 검표 코드, 고객 판매 재고, 공급사 발주·원가/채무와 별도로 관리한다. 관광지가 이 코드를 실제로 받아 주는지 또는 공급사에서 취소했는지는 시스템이 추정하지 않는다.
 
 ## 운영 순서
@@ -55,7 +57,7 @@ ORDER 템플릿은 category=ORDER만 허용한다. 코드의 대소문자·Unico
 | POST /api/admin/supplier-tickets | save-template, import-batch, batch-status, issue, retire, recover, void |
 | GET /api/bookings/supplier-tickets?bookingId=… | 현재 권한/예약 범위의 동일 배정과 원본 코드; 상태 변경 시 비노출 |
 
-## 검증과 남은 범위
+## v0.38 검증과 당시 후속 범위
 
 실제 모듈을 마이그레이션된 SQLite 거래에서 실행하는 72개 검사, 여섯 언어의 실제 공유 표시 컴포넌트/어드민 초기 렌더링 30개 검사, 실제 로컬 D1/R2 Worker·상품 선택/예약/취소 HTTP 23개 검사를 추가했다. 숫자는 같은 검사 재실행을 중복 합산하지 않는다. 최종 전체 회귀·배포 결과는 릴리스 기록을 확인한다.
 

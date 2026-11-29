@@ -1,6 +1,6 @@
 # JHT B2B Booking System
 
-정호여행사 파트너 포털 · **v0.38.0 · 2026-11-29 KST**
+정호여행사 파트너 포털 · **v0.39.0 · 2026-11-29 KST**
 
 [프론트](https://jungho-partner-desk.sksmsrkk.chatgpt.site) · [가입·계정](https://jungho-partner-desk.sksmsrkk.chatgpt.site/partner) · [정산·인보이스](https://jungho-partner-desk.sksmsrkk.chatgpt.site/settlements) · [어드민](https://jungho-partner-desk.sksmsrkk.chatgpt.site/admin) · [GitHub](https://github.com/sksmsrkk-glitch/JHT_B2B_BookingSys)
 
@@ -15,6 +15,16 @@
 - [BookingMeta 관찰과 구현 대응](docs/benchmark.md)
 - [CSV 이전 계약·13종 템플릿·현재 한계](docs/migration.md)
 - [98% 목표의 검증 기준과 구현 순서](docs/parity-plan.md) · [110개 기능 계약 원장](docs/bookingmeta-parity.json)
+
+## v0.39 패키지별 공급사 티켓 자동 확보·발급
+
+PRELOADED 패키지의 수동 접수는 원본 티켓을 확보하고 확정 후 동일 코드를 안내한다. 자동 확정은 예약·공유 자원 점유·확정·문서 대기와 원본 배정을 같은 D1 거래로 처리한다. 접수 대기 취소는 확보를 해제하고, 이미 노출된 코드는 취소/교체 시 회수 검토로 보낸다. 동일 조건의 변경은 발급 이력을 늘리지 않고 현재 연결만 갱신한다. 여러 패키지·주문의 공통 코드 풀과 변경 견적/주문 검토 개정을 함께 검증한다.
+
+기존 배치에는 출처 증거를 자동 부여하지 않는다. 감독자의 공급사 확인 근거가 있어야 자동 배정에 사용하며, 확보/발급 중인 배치를 새 출처로 재해석할 수 없다. CSV 이전·복제는 정책을 초안에 보존하고 JHT 공급사 템플릿·옵션 연결 검토 전에는 공개를 차단한다. 프론트와 어드민의 원본 코드와 확정서·인보이스가 같은 예약 데이터에 연결된다. [설정·상태·권한·이전·남은 범위](docs/supplier-package-automation.md).
+
+현재 선언은 **95개 테이블·39개 마이그레이션(0000–0038)**이다. 최종 회귀·빌드·배포 성공은 릴리스 기록을 따른다. 110개 계약은 **13 implemented / 60 partial / 32 missing / 5 unverified**를 유지한다. 실제 원본 거래·153개 상품 이전·PER_ORDER 파일·외부 입장/취소·운영 부하와 전체98% 수용은 미완료다. 원본 상단 금색 JHT 로고와6개 언어·국가별 휴일 달력도 유지한다.
+
+격리 로컬 D1/R2에서 **2,725개 검사·61개 검사군**을 확인했다. 먼저32개를 완료한 뒤 누적 자료의 첫50행만 가정하던 재무 검사에 예약번호 검색을 적용하고 나머지29개를 재개했다. 중복 PASS는 합산하지 않는다. 신규 공급사 패키지 SQL/권한50개·HTTP40개·실제 상업 PDF6개 검사를 포함한다. 브라우저에서 CSV20장 입고→설정 저장→4명 접수→코드 비노출→운영자 확정→양쪽 동일 원본4개/동일 PDF2개를 확인했다. 메일 설정 Worker 실행은 이전 자동 승인 검토에서 거부되어 메일 통합16개는 제외했다(구체 사유 미제공). 원본 거래·메일 수신·전체98% 수용이나 전체 화면 픽셀 검수가 완료됐다는 뜻은 아니다.
 
 ## v0.38 공급사 티켓 수불·가용량
 
