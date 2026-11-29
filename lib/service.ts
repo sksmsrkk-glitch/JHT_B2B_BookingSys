@@ -1,3 +1,5 @@
+import {travelerChoices,travelerReport} from './traveler-statistics';
+import {bookingTagChoices} from './booking-tag-filter';
 import {workflowForBooking,workflowChoices,workflowDetail,workflowBoard,editWorkflow} from './booking-workflow';
 import {organizationOverview,editOrganization} from './catalog-organization';
 import {bookingClassification} from './catalog-organization-source';
@@ -107,7 +109,8 @@ export async function api(request:Request,action:string){
   if(action==='partner-change'&&request.method==='GET')return Response.json(url.searchParams.get('mode')==='choices'?await changeChoices(clean(url.searchParams.get('bookingId'),80),user):{changeRequests:await changeRequestList(clean(url.searchParams.get('bookingId'),80),user,can('bookings.read'))},{headers:noStore});
   if(action==='amendments'&&request.method==='GET')return Response.json(await amendmentOverview(clean(url.searchParams.get('bookingId'),80)),{headers:noStore});
   if(action==='workflows'&&request.method==='GET')return Response.json(url.searchParams.get('mode')==='choices'?await workflowChoices(user):url.searchParams.get('mode')==='detail'?await workflowDetail(url.searchParams):await workflowBoard(url.searchParams,user),{headers:noStore});
-  if(action==='dispatch'&&request.method==='GET')return Response.json(url.searchParams.get('mode')==='choices'?await dispatchChoices(url.searchParams):await dispatchBoard(url.searchParams),{headers:noStore});
+  if(action==='traveler-statistics'&&request.method==='GET')return Response.json(url.searchParams.get('mode')==='choices'?await travelerChoices(can('catalog.read')):await travelerReport(url.searchParams,can('catalog.read')),{headers:noStore});
+  if(action==='dispatch'&&request.method==='GET')return Response.json(url.searchParams.get('mode')==='tag-choices'?await bookingTagChoices(can('catalog.read')):url.searchParams.get('mode')==='choices'?await dispatchChoices(url.searchParams):await dispatchBoard(url.searchParams),{headers:noStore});
   if((action==='agent-billing'||action==='supplier-billing')&&request.method==='GET')return Response.json(await billingOverview(action==='agent-billing'?'AGENT':'SUPPLIER',clean(url.searchParams.get('targetId'),80)),{headers:noStore});
   if(action==='agent-vouchers'&&request.method==='GET')return Response.json(await agentVouchers(clean(url.searchParams.get('bookingId'),80),user),{headers:noStore});
   if(action==='agent-voucher-download'&&request.method==='GET')return await downloadAgentVoucher(url.searchParams,user);

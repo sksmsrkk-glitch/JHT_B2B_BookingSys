@@ -1,6 +1,6 @@
 # JHT B2B Booking System
 
-정호여행사 파트너 포털 · **v0.32.0 · 2026-11-29 KST**
+정호여행사 파트너 포털 · **v0.33.0 · 2026-11-29 KST**
 
 [프론트](https://jungho-partner-desk.sksmsrkk.chatgpt.site) · [가입·계정](https://jungho-partner-desk.sksmsrkk.chatgpt.site/partner) · [정산·인보이스](https://jungho-partner-desk.sksmsrkk.chatgpt.site/settlements) · [어드민](https://jungho-partner-desk.sksmsrkk.chatgpt.site/admin) · [GitHub](https://github.com/sksmsrkk-glitch/JHT_B2B_BookingSys)
 
@@ -15,6 +15,14 @@
 - [BookingMeta 관찰과 구현 대응](docs/benchmark.md)
 - [CSV 이전 계약·13종 템플릿·현재 한계](docs/migration.md)
 - [98% 목표의 검증 기준과 구현 순서](docs/parity-plan.md) · [110개 기능 계약 원장](docs/bookingmeta-parity.json)
+
+## v0.33 상품별 이용 통계·배정 주간 필터
+
+상품 다중 선택·주간/월간·기간 이동과 예약 건수/고유 주문 수/수량/기록 인원을 분리했다. 기본은 접수 대기·확정이며 취소·반려를 명시적으로 포함할 수 있다. 당시 태그 그룹/1~6단계·분류 기록 필터를 통계와 배정에 함께 연결하고, 빈 날짜·과거 분류 미기록·연령 미분류를 구분한다. 배정은 이번 주/이전·다음 주 이동 때 기존 필터를 유지한다. [사용법·정확한 합산 규칙·권한·한계](docs/traveler-statistics.md).
+
+새 격리 로컬 D1/R2 **1,795개 검사 / 41개 스위트**. 신규 통계 검증은 119개이며 기존 배정 회귀67개도 통과했다. 실제 브라우저의 다중 상품·주/월 이동·지표/상품 전환·6단계 과거 경로·변경 조건 안내·직원 권한과 모바일 DOM 폭을 확인했다. 예약이 없는 주로 이동할 때 선택 상품명이 유지되도록 보완하고, 잘못된 POST 거절 후 로컬 연결이 멈추는 문제의 재현·복구를 회귀에 포함했다. 원본의 일부 셀 값과 Passenger가 달라 숨은 합산 정책은 미확인으로 남긴다. 실제153개 상품 CSV 대사/가져오기와 운영 부하·전체98% 검수는 미완료다.
+
+메일 통합16개는 이전 자동 승인 검토의 메일 설정 테스트 Worker 재시작 거부로 제외한다. 구체적인 거부 사유는 제공되지 않았다. 전체110개 기능 계약·필수 게이트와 완료율 미산정 상태를 유지한다.
 
 ## v0.32 예약 운영 업무함
 

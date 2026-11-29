@@ -160,3 +160,10 @@ GET /api/admin/orders/finance?orderId=… 는 finance.read 전용 항목별 현�
 ## 예약 운영 업무 · v0.32
 
 `GET /api/admin/workflows`는 operations.read와 bookings.read가 필요하다. 기본 mode는 업무함이며 q/marker/state/pendingParty/assigneeMode/operatorId/due/needsReview/bookingStatus/from/to/dateBasis/page를 받는다. state=PENDING은 파생 미처리·보류, ALL은 전체다. mode=choices는 활성 담당 후보, mode=detail&bookingId=…는 현재 예약/업무와 이력50개를 반환한다. beforeRevision 커서로 이전 이력을 조회한다. POST op=save는 operations.write·같은 Origin JSON·현재 X-JHT-Subject·bookingId/bookingVersion/revision/operatorId/document/reviewed/reason/requestKey가 필요하다. document는 pendingParty(NONE/AGENT/SUPPLIER/OP)/state/note/markers/nextAction/holdReason/dueAt(절대 ms 또는 null)이다. 담당자 이름·검토 버전·처리자·시각은 서버가 결정한다. 별도 권한이 있는 직원에게만 기존 `/api/bookings/detail`의 internalWorkflow를 제공한다. [제한·상태·충돌·복구](booking-workflow.md).
+
+
+## 상품별 이용 통계 · v0.33
+
+`GET /api/admin/statistics/travelers`: `statistics.read`(`bookings.read` 의존). `mode=choices`는 최소 상품/태그 선택지, 그 외 `anchor`, `view=WEEK|MONTH`, JSON `productIds`1~200개와 상태/분류 필터의 합계를 반환한다. GET만 조회, POST405. 현재 JT 버전의 보존 분류와 명시적 JO 관계로 집계하며 개인/재무 원문은 반환하지 않는다.
+
+`GET /api/admin/dispatch?mode=tag-choices`: 기존 `dispatch.read`. 통계와 공통인 `tagGroupId`, JSON `tagPath`0~6개, `tagCoverage=ANY|RECORDED|UNTAGGED|UNRECORDED`를 현황 조회에 사용할 수 있다. 현재 카탈로그 조회 권한이 없으면 선택지에 이미 예약에 보존된 내부 분류만 포함한다. 자세한 산식·한도·예외는 [통계 계약](traveler-statistics.md).

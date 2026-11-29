@@ -14,31 +14,31 @@
     "modules": 17,
     "statusCounts": {
       "unverified": 5,
-      "partial": 47,
-      "missing": 45,
+      "partial": 48,
+      "missing": 44,
       "implemented": 13
     },
     "percentClaim": null,
     "formula": "Only implemented contracts may contribute numerator after review, regression/UAT and deployed-version linkage; partial/missing/unverified remain zero. Retain unknown and external-dependent records in denominator unless user explicitly approves a scope change.",
     "important": "These are draft code-audit statuses, not released parity acceptance results. Do not present implemented/denominator as a confirmed BookingMeta completion percentage.",
     "requiredFor98": "At least 108 of 110 retained contracts (>=98%) must meet reviewed acceptance with deployed evidence, and every critical gate must pass. Do not round up or silently exclude incomplete external integrations.",
-    "lastEvidenceVersion": "0.32.0"
+    "lastEvidenceVersion": "0.33.0"
   },
   "criticalGates": [
     {
       "id": "G-SECURITY",
       "requirement": "Platform subject authentication, tenant/role/sub scopes, draft media/PDF/download/export authorization, CSRF and forged-header checks pass on current deployment.",
-      "state": "v0.17 isolated local subject/tenant/role/media/PDF checks pass; hosted anonymous and one synthetic forged-header session probe stay unauthenticated. Full hosted staff/tenant/mail UAT remains incomplete."
+      "state": "partial v0.33: isolated local subject/tenant/role/media/PDF/export boundaries plus statistics/dispatch choices and draft-name redaction/revocation pass in target tests. Prior hosted anonymous/forged-header and owner read checks are documented per release. Full representative hosted staff/partner UAT and external delivery authorization remain incomplete."
     },
     {
       "id": "G-INVENTORY",
       "requirement": "Parallel bookings, shared pools/slots, cancellation/rejection/changes and resource assignment cannot oversell or double-release.",
-      "state": "v0.20 local amendments recheck legacy/shared option slot stock, credit only edited reservation, atomically move allocations and reject parallel oversell. Physical resource capacity/time locking and full original equivalence remain incomplete."
+      "state": "partial through v0.33: local legacy/shared option/time-pool order/cart, cancellation/rejection/amendment and atomic replay/concurrency contracts are tested; assignment remains separate operational metadata. Physical resource capacity/time locking, original transaction equivalence and hosted maximum concurrent inventory remain incomplete."
     },
     {
       "id": "G-MONEY",
       "requirement": "Integer minor units, frozen offers, cancellation adjustments, receipts/refunds/supplier balances and idempotent external reconciliation match ledger totals.",
-      "state": "v0.20 amendment before/after/delta, agreed-total adjustment, original receipts/refunds and recalculated due/refundDue tested locally; separate credit/debit notes, supplier balances and actual payment integration remain incomplete."
+      "state": "partial through v0.30/v0.33: local integer charge/cancellation, Agent38-currency source/FX and whole-order allocation, supplier costs/payments/review, shared ledgers and immutable credit/debit notes are implemented under explicit JHT contracts. Original accounting/binding formulas, foreign receivable balance reporting and actual bank/payment/account-balance execution/reconciliation remain unverified/incomplete."
     },
     {
       "id": "G-MIGRATION",
@@ -48,17 +48,17 @@
     {
       "id": "G-PERFORMANCE",
       "requirement": "Measure payload and cold/warm p50/p95 for catalog/detail/availability/quote/booking/list/PDF using a representative 153-product synthetic profile and larger growth profile; test safe local concurrency and define budgets. Original production only ordinary single-user observation, no load tests.",
-      "state": "partial v0.15: isolated local 153 synthetic products / 13770 calendar rows; payload, warm read p50/p95 and concurrency 5 measured. Real source distribution, cold start, growth, quote/booking/PDF load remain unverified; see docs/performance.md."
+      "state": "partial: v0.15 isolated153-product/13770-calendar-row payload/warm-read p50/p95/concurrency5 baseline; v0.33 adds a153-product zero-filled month response and local pooled405/GET recovery. Real source distribution, dense activity/growth, hosted cold start, concurrent booking/PDF/statistics load and cost/plan budgets remain unverified; docs/performance.md."
     },
     {
       "id": "G-RECOVERY",
       "requirement": "Backup/restore, failed job retry/unknown result reconciliation, operator ownership and migration rollback are exercised with synthetic data.",
-      "state": "v0.17 copy/manual-link reset and bounded file verification/retry paths tested locally, including one public-logo copy recovery. Backup/restore, broader unknown-result fault injection and full recovery drill remain absent."
+      "state": "partial through v0.33: local migration rollback/file reset, cart and several financial/workflow/document idempotent unknown-response recovery and fault cases are exercised. The v0.33 rejected-body connection stall is separately reproduced/fixed. Production backup/restore, comprehensive provider reconciliation and a full operator recovery drill remain absent."
     },
     {
       "id": "G-UX",
       "requirement": "Six required languages, core desktop/mobile and keyboard/error recovery flow succeed with migrated representative content, without clipping or missing semantic fields.",
-      "state": "language/static/core desktop subset tested; full migrated/mobile/UAT not complete"
+      "state": "partial through v0.33: six-language public core and multilingual/Thai PDF subsets plus scoped local admin/partner DOM flows, errors/retry/readonly restrictions and390px requested viewport are checked. Actual migrated content/full mobile/native-language UAT and web pixel QA remain incomplete; repeated Aside CDP screenshot timeouts are documented."
     }
   ],
   "contracts": [
@@ -1590,12 +1590,16 @@
         "components/dispatch-board.tsx",
         "components/dispatch-editor.tsx",
         "components/booking-dispatch.tsx",
-        "lib/reservation-workflow.ts"
+        "lib/reservation-workflow.ts",
+        "lib/booking-tag-filter.ts",
+        "components/booking-tag-filter.tsx",
+        "lib/statistics-period.ts"
       ],
       "tests": [
-        "scripts/verify-dispatch.mjs"
+        "scripts/verify-dispatch.mjs",
+        "scripts/verify-traveler-statistics.mjs"
       ],
-      "notes": "v0.19: bounded 31-day query, product/date/status/supplier/guide/search filters, full filtered daily PAX versus quantity totals and previous/next day navigation. Multi-level tags and source weekly navigation equivalence remain missing/unverified.",
+      "notes": "v0.33 extends v0.19 date/product/status/supplier/guide filters with current-booking-version group/1–6-level prefix and recorded/untagged/legacy-unknown classification, duplicate-safe EXISTS, zero-filled daily counts and current/previous/next week navigation preserving filters. Current catalog edits do not relabel old bookings. Local synthetic verification does not prove original hidden metric or physical resource capacity; retained partial. docs/traveler-statistics.md.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -2166,10 +2170,20 @@
       ],
       "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
       "sourceTransactionResultVerified": false,
-      "status": "missing",
-      "code": [],
-      "tests": [],
-      "notes": "원본 뷰 전환은 관찰, 실제 집계 결과/정책은 미검증.",
+      "status": "partial",
+      "code": [
+        "lib/traveler-statistics.ts",
+        "lib/statistics-period.ts",
+        "lib/booking-tag-filter.ts",
+        "components/traveler-statistics.tsx",
+        "components/booking-tag-filter.tsx",
+        "lib/permissions.ts",
+        "app/api/admin/statistics/travelers/route.ts"
+      ],
+      "tests": [
+        "scripts/verify-traveler-statistics.mjs"
+      ],
+      "notes": "v0.33 adds service-date multi-product week/month reports, period navigation, explicit JT/unique JO/quantity/recorded traveler metrics, active or selected closed statuses, age/quantity/classification unknowns, frozen tag paths and permission-redacted choices. Local synthetic API and DOM acceptance are separate from original Tourist metric, cancellation/binding/group formula and hosted performance; these remain unverified. docs/traveler-statistics.md.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null

@@ -27,3 +27,6 @@ v0.27은 Smart Agent14언어를 실제 선택해 기존 Transfer 문서16영문 
 v0.31 직접 Aside 재관찰(2026-11-29): Tag List는 비어 있었고 그룹명/취소/확인 폼과6단계/팀·역할/상품·패키지/주문 자동 분류/여행일·태그 통계 안내를 확인했다. 저장하지 않아 실행 결과·그룹별 권한은 미검증이다. 기존 Active Products는153개·20개/페이지·8페이지, 수동 순서의 minus/input/plus를 표시했다. 보이는 값이 모두0이고 바꾸지 않아 방향/저장 결과는 미검증이다. 원본 사업 데이터 변경은 없다. JHT는 독립 검증한 오름차순/ID 동률과 불변 분류·CSV를 구현하며 원본 통계/팀별 접근은 남아 있다.
 
 v0.32 재조사: Smart Bookings 목록의 Sell/OP와 Operation and Mark의 Recipient/Noted by/Operator/Sales·직원·태그·Pending 필터를 읽었다. 원본 저장/거래는0회이며 후속 조회에서 Pending의 Agent/Supplier/OP/None 선택명을 확인했으며 실제 저장 결과와 기한 정책은 미확인이다. JHT 예약 운영 업무는 별도 문서의 독립 운영 규칙으로 검증한다. 공개153개와 어드민 Active153개의 전체 고유 상품ID는16/8페이지에서 일치했다. 이 ID 대사는 상세·요금·달력·미디어 실물 CSV 이전을 의미하지 않는다.
+
+
+v0.33 재조사: 원본 Order Statistic 필터·지표/미납 관련 안내와 Tourist statistics의 제품 다중 선택/Submit·Week/Month·이전/다음 기간·날짜 셀을 읽었다. 원본 거래/저장은0회다. 일부 Tourist 셀 표시값과 같은 표시 상품의 Smart Passenger가 달라 수량/예약/실제 사람 합계인지 확정하지 않는다. JHT는 예약·주문·수량·기록 인원을 별도 명시하고 당시 분류·상태를 함께 조회한다. 원본 전체 통계 산식·바인딩·취소/그룹·실물 원장 대사와 운영 부하는 미확인이다. [독립 집계 계약](traveler-statistics.md).

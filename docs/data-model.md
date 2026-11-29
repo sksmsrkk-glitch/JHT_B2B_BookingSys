@@ -167,3 +167,8 @@ order_quotes는 소유자·업체/계정·개정·만료와 항목별 원본 견
 ## 예약 운영 업무 · v0.32
 
 `booking_workflows`는 예약PK·현재 차수·OP subject·업무 상태·기한·검토한 예약 버전·JSON·수정자/시각이다. `booking_workflow_events`는 처리자/요청 키 고유·예약/차수 고유이며 원본/수정 문서·사유·당시 예약 버전을 보존한다. 기존 예약에는 임의의 업무/이력을 생성하지 않는다. 예약 버전 변화의 재검토·미처리 표시는 원본 업무를 덮어쓰지 않는 파생 상태다. [권한·보관·충돌](booking-workflow.md).
+
+
+## 통계 읽기 모델 · v0.33
+
+새 테이블·마이그레이션은 추가하지 않는다(76개/0000~0029). `bookings` 현재 서비스 날짜/상태/인원/스냅샷, `order_items`의 유일한 booking_id→JO 관계, `booking_classifications`의 현재 예약 버전만 읽는다. 그룹/태그 JSON은 EXISTS 조건으로 사용해 연결 수에 의한 행 증식을 피한다. 일자/상품/전체를 같은 D1 batch에서 집계하며 주문 수의 비가산성과 수량/연령/분류 미기록을 명시한다. [상세 계약](traveler-statistics.md).
