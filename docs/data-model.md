@@ -1,5 +1,7 @@
 # 데이터 모델 · v0.63
 
+v0.64도 새 DDL 없이154개 테이블/60개 SQL을 유지한다. `products.document.sourceLocale`과 `product_translations.locale`은13개 콘텐츠 언어를 받는다. 기존 한국어 지문과6개 화면 언어는 보존한다. v8은 추가 언어를 포함한 새 CSV 계획만 격리하며 v1–v7 읽기를 유지한다. 복제 서비스는12개 현재 번역을 모두 독립 초안으로 생성한다. [운영·호환성](product-languages.md).
+
 v0.63은 새 테이블을 추가하지 않는다. `products.document.sourceLocale`은 선택적인6개 언어 코드이고 누락 시 기존 한국어로 해석한다. 한국어의 기존 번역 지문 입력을 유지하고 다른 언어는 `{sourceLocale, source}`를 지문화한다. `product_translations`의 기존 상품/언어 유일 키·revision·source_hash·status를 사용한다. 번역 최종 SQL에 commerce_state 전역 개정 검사를 더해 마지막 원문 재조회 뒤의 경쟁을 막는다. CSV v7는 원문 언어를 보존하고 기존 디코더에서 거절한다. 총154개 테이블/60개 SQL이다. [상태·호환성·정확한 검증 범위](product-languages.md).
 
 

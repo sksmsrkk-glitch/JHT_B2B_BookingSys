@@ -4,7 +4,7 @@ import {translateText,type Locale} from './i18n-data';
 import {env} from 'cloudflare:workers';
 import {AppError,clean,digest,outputText} from './booking-logic';
 import {listProducts,findProduct,revision as commerceRevision} from './commerce';
-import {sourceLocaleOf,translationTargets} from './product-language';
+import {sourceLocaleOf,translationTargets,legacyProductLocales} from './product-language';
 import {publicProduct} from './catalog-public';
 import {publicModel} from './selling';
 import {productCatalogKeys} from './product-discovery';
@@ -19,7 +19,7 @@ export async function translatedCatalog(locale:string,productId?:string,productI
  if(productId&&!source.length)throw new AppError('상품을 찾을 수 없습니다.',404);
  if(source.every(p=>sourceLocaleOf(p)===locale))return {catalog:source.map(p=>toPublic(p))};
  const rows=(await db().prepare(`SELECT * FROM product_translations WHERE locale=? AND status='REVIEWED'${productId?' AND product_id=?':''}`).bind(locale,...(productId?[productId]:[])).all<any>()).results,byId=new Map(rows.map(r=>[r.product_id,r]));
- const localized=await Promise.all(source.map(async p=>{if(sourceLocaleOf(p)===locale)return toPublic(p);const hash=await digest(productTranslationSource(p)),r=byId.get(p.id),demo=demoCatalog.find(d=>d.id===p.id),builtin=sourceLocaleOf(p)==='ko'&&!!demo&&await digest(productTranslationSource(demo))===hash;
+ const localized=await Promise.all(source.map(async p=>{if(sourceLocaleOf(p)===locale)return toPublic(p);const hash=await digest(productTranslationSource(p)),r=byId.get(p.id),demo=demoCatalog.find(d=>d.id===p.id),builtin=(legacyProductLocales as readonly string[]).includes(locale)&&sourceLocaleOf(p)==='ko'&&!!demo&&await digest(productTranslationSource(demo))===hash;
   const product=builtin&&!r?{...overlayProductText(p,Object.fromEntries(Object.entries(productTextFields(p)).map(([k,v])=>[k,translateText(v,locale as Locale)]))),translation:{locale,status:'REVIEWED',method:'BUILTIN',sourceHash:hash}}:r&&r.source_hash===hash?{...overlayProductText(p,JSON.parse(r.fields)),translation:{locale,status:'REVIEWED',sourceHash:hash}}:{...p,translation:{locale,status:r?'STALE':'MISSING',sourceHash:hash}};return toPublic(product,p);
  }));return {catalog:localized};
 }

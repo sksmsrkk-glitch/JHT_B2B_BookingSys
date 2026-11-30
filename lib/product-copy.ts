@@ -1,6 +1,6 @@
 import {env} from 'cloudflare:workers';
 import {AppError,digest} from './booking-logic';
-import {sourceLocaleOf} from './product-language';
+import {sourceLocaleOf,productSourceLocales} from './product-language';
 import {commit,findProduct,revision} from './commerce';
 import {richImages} from './rich-text';
 import {productTranslationSource} from './translation-fields';
@@ -26,8 +26,8 @@ async function readSource(id:string,guard:AuthorizationGuard){
  // Cross-product private file references cannot be laundered into a new public
  // product. Operators must explicitly adopt those images into the source first.
  if(needed.some(id=>!own.results.some(m=>m.id===id&&m.kind==='image')))throw new AppError('COPY_MEDIA_REFERENCE',409);
- const [translations,links]=await Promise.all([db().prepare('SELECT locale,source_hash,fields,status,revision FROM product_translations WHERE product_id=? ORDER BY locale LIMIT 7').bind(id).all<any>(),db().prepare('SELECT package_id,tag_id FROM catalog_tag_links WHERE product_id=? ORDER BY package_id,tag_id LIMIT 1001').bind(id).all<any>()]);
- if(translations.results.length>6||links.results.length>1000)throw new AppError('COPY_LIMIT',409);
+ const [translations,links]=await Promise.all([db().prepare('SELECT locale,source_hash,fields,status,revision FROM product_translations WHERE product_id=? ORDER BY locale LIMIT 14').bind(id).all<any>(),db().prepare('SELECT package_id,tag_id FROM catalog_tag_links WHERE product_id=? ORDER BY package_id,tag_id LIMIT 1001').bind(id).all<any>()]);
+ if(translations.results.length>productSourceLocales.length||translations.results.some(t=>!(productSourceLocales as readonly string[]).includes(t.locale))||links.results.length>1000)throw new AppError('COPY_LIMIT',409);
  const taxonomy=await taxonomySource(),sourceHash=await digest({product,media:own.results,translations:translations.results,links:links.results,taxonomy});
  await assertOperatorAccess(guard);if(rev!==await revision())throw new AppError('COPY_CHANGED',409);
  return {product,media:own.results,translations:translations.results,links:links.results,taxonomy:taxonomy.document,sourceHash,revision:rev};

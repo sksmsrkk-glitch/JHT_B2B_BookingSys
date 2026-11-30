@@ -22,15 +22,16 @@
     "formula": "Only implemented contracts may contribute numerator after review, regression/UAT and deployed-version linkage; partial/missing/unverified remain zero. Retain unknown and external-dependent records in denominator unless user explicitly approves a scope change.",
     "important": "These are draft code-audit statuses, not released parity acceptance results. Do not present implemented/denominator as a confirmed BookingMeta completion percentage.",
     "requiredFor98": "At least 108 of 110 retained contracts (>=98%) must meet reviewed acceptance with deployed evidence, and every critical gate must pass. Do not round up or silently exclude incomplete external integrations.",
-    "lastEvidenceVersion": "0.63.0",
+    "lastEvidenceVersion": "0.64.0",
     "latestContractUpdate": {
-      "version": "0.63.0",
+      "version": "0.64.0",
       "contracts": [
-        "PROD-12"
+        "PROD-12",
+        "SP-11"
       ],
-      "note": "Required blank-product category and six source-language setup, per-product targets/reviewed public text and CSV v7 language preservation. R4 continuous154/155 with1504 unchanged program inputs; core15/client46/HTTP22. Global system templates, all13 source languages and original creation transaction remain incomplete/unverified. No status promotion."
+      "note": "Thirteen original/content languages, twelve manual review targets, independent copies of all12 translations and CSV v8/old-cache profile2. Global system template search/use and original creation transaction remain incomplete; no contract status or98% promotion."
     },
-    "statusAsOf": "v0.63 final R4 local154-suite uninterrupted regression. Actual writer browser setup/manual reviewed publication and390px DOM with final CSS; read-only parent covered by actual React handlers. Exact native release linkage separate. Full parity remains unaccepted."
+    "statusAsOf": "v0.64 final R1: fresh60-SQL/154-table DB, uninterrupted154/155 suites on same api-off Worker,1505 program/build/test inputs unchanged; core20/React72/HTTP51 plus actual local French draft/12 targets/Thai selection and inspected390px final PNG. Exact CI/native release linkage separate; full parity remains unaccepted."
   },
   "criticalGates": [
     {
@@ -51,7 +52,7 @@
     {
       "id": "G-MIGRATION",
       "requirement": "Actual source CSV export profile is mapped; row/ID/relationship/price/calendar/media/translation/raw-field counts reconcile; rollback and safe cutover are demonstrated.",
-      "state": "partial v0.17: file download/manual matching, SHA256/R2 verification, HTML relinking, publication gate and pre-link recovery tested. One public JHT logo copied only to localhost. Actual 153-product CSV/media reconciliation and cutover remain unverified; docs/migration-media.md. v0.32 read-only inventory: all153 public IDs across16 pages match all153 Active IDs across8 admin pages, no duplicates or missing IDs. Identity-only manifest stays private; no actual source CSV/details/pricing/calendar/media or cutover acceptance. v0.63 adds explicit six-source-language CSV and a version7 envelope rejected by the previous decoder. A productLanguageProfile:1 fingerprint prevents cached pre-language plans from hiding declared languages; exact current-profile replay and old-record preservation are covered in actual SQLite. Actual153 source exports, reconciliation and cutover remain unverified."
+      "state": "partial v0.17: file download/manual matching, SHA256/R2 verification, HTML relinking, publication gate and pre-link recovery tested. One public JHT logo copied only to localhost. Actual 153-product CSV/media reconciliation and cutover remain unverified; docs/migration-media.md. v0.32 read-only inventory: all153 public IDs across16 pages match all153 Active IDs across8 admin pages, no duplicates or missing IDs. Identity-only manifest stays private; no actual source CSV/details/pricing/calendar/media or cutover acceptance. v0.63 adds explicit six-source-language CSV and a version7 envelope rejected by the previous decoder. A productLanguageProfile:1 fingerprint prevents cached pre-language plans from hiding declared languages; exact current-profile replay and old-record preservation are covered in actual SQLite. Actual153 source exports, reconciliation and cutover remain unverified. v0.64 extends content to13 languages and v8 plans with profile2, preserving v1-v7 and the calendar-append fingerprint. Actual source153 exports/reconciliation/cutover remain unverified."
     },
     {
       "id": "G-PERFORMANCE",
@@ -486,7 +487,7 @@
         "scripts/verify-poi-library-client.mjs",
         "scripts/verify-poi-library-api.mjs"
       ],
-      "notes": "업로드 형식/크기·순서/숨김은 구현됨. v0.10 readMedia만 ADMIN_EMAILS로 운영자 판정하므로 초안 파일 권한 계약이 미완료다. Root가 stable subject로 수정 중이며 현재 배포 검증 후 승격해야 한다. 원본 POI gallery import는 PROD-04의 확장 공백이다. v0.61 source: shared POI current/immutable versions, aliases, reviewed six-language snapshots, explicit selected media adoption with independent product IDs/shared stored bytes; archive/retained old pins, detach, final actor/revision/file guards, frozen booking and file-retention evidence. Final R5 core38/client38/HTTP30 and uninterrupted148/149 full regression with1477 unchanged inputs passed. R3 actual save/import event/readback and R4 six-language/mobile DOM plus inspected mobile PNGs are retained; desktop capture failed. Exact CI/native deployment linkage is recorded separately. Representative UAT, source-global IDs/gallery transactions and real153 reconciliation remain unaccepted; no status promotion.",
+      "notes": "업로드 형식/크기·순서/숨김은 구현됨. 현재 소스 재검토: readMedia는 getChatGPTUser의 stable subject와 staffAccess/catalog.read로 비공개 상품 접근을 판정한다. 업로드는 media.write·Origin·최종 권한/상거래 CAS를 검사한다. v0.10의 ADMIN_EMAILS 전용 판정이나 수정 중이라는 이전 메모는 현재 코드와 달라 폐기한다. 이 교정은 새 미디어 기능 출시나 전체 보안/UAT 수용 주장이 아니다. 원본 POI gallery import는 PROD-04의 확장 공백이다. v0.61 source: shared POI current/immutable versions, aliases, reviewed six-language snapshots, explicit selected media adoption with independent product IDs/shared stored bytes; archive/retained old pins, detach, final actor/revision/file guards, frozen booking and file-retention evidence. Final R5 core38/client38/HTTP30 and uninterrupted148/149 full regression with1477 unchanged inputs passed. R3 actual save/import event/readback and R4 six-language/mobile DOM plus inspected mobile PNGs are retained; desktop capture failed. Exact CI/native deployment linkage is recorded separately. Representative UAT, source-global IDs/gallery transactions and real153 reconciliation remain unaccepted; no status promotion.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -508,9 +509,12 @@
         "F6202",
         "F6203",
         "F6204",
-        "F6205"
+        "F6205",
+        "F6401",
+        "F6402",
+        "F6403"
       ],
-      "sourceEvidence": "F6201–F6205 read-only search and blank-form observation; source creation transaction unverified",
+      "sourceEvidence": "F6201–F6205 read-only search and blank-form observation; source creation transaction unverified; F6401–F6403 city lookup, separate recommendations and inconclusive title preview observed read-only",
       "sourceTransactionResultVerified": false,
       "status": "partial",
       "code": [
@@ -534,7 +538,7 @@
         "scripts/verify-product-language-client.mjs",
         "scripts/verify-product-language-api.mjs"
       ],
-      "notes": "원본 Seoul 시스템 템플릿13개와 빈 상품의8개 상위 분류/13개 언어를 읽기 전용으로 확인했다. JHT는 기존 상품 원자 복제 및 빈 상품의8개 상품군/세부 종류·6개 원문 언어 설정을 구현한다. 상품별 원문과 번역 대상·검토 공개·CSV v7 언어 보존을 연결한다. 원본13개 언어 전체·글로벌 시스템 템플릿 검색/사용과 원본 생성 거래는 미구현·미검증이라 partial을 유지한다. 새 코드의 수용 결과는 v0.63 릴리스 검증 기록을 따른다.",
+      "notes": "원본 Seoul 시스템 템플릿13개와 빈 상품의8개 분류/13개 언어를 읽기 전용으로 확인했다. JHT는 기존 상품 원자 복제 및 빈 상품의8개 상품군/세부 종류·13개 원문 언어를 구현한다. 상품별 원문 외12개 번역 검토 공개·전체 번역 독립 복제·CSV v8/기존 v1–v7 호환·프로필2 캐시 구분을 연결한다. 글로벌 시스템 템플릿 검색/사용과 원본 생성 거래는 미구현·미검증이라 partial을 유지한다. v0.64 릴리스 검증과 정확한 배포 영수증을 따른다. 추가 원본 관찰은 주 검색 결과와 More recommendations를 구분하며 도시 코드·추천 알고리즘·제목 미리보기는 미검증이다.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -896,9 +900,12 @@
         "scripts/verify-tenancy-settlements.mjs",
         "scripts/verify-product-rules.mjs",
         "scripts/verify-rich-content.mjs",
-        "scripts/verify-product-operations.mjs"
+        "scripts/verify-product-operations.mjs",
+        "scripts/verify-product-language.mjs",
+        "scripts/verify-product-language-client.mjs",
+        "scripts/verify-product-language-api.mjs"
       ],
-      "notes": "요청한 5개 외국어의 수동 검토 공개와 AI adapter 있음. 실제 AI는 미연결. 원본 전체 언어별 내용/정책의 완전성은 미검증. v0.13: 본문/이미지/번역과 현지 마감·DST/자정·정률 안내의 검증을 추가. 유효기간형 상품·모든 전역 설정 등 전체 수용 조건은 아직 미충족이므로 partial 유지.",
+      "notes": "v0.64: 원문/콘텐츠13개 언어와 원문 외12개 번역을 관리한다. 상품/패키지/옵션/시간대/미디어 대체 문구 등 텍스트만 수동 편집·검토 공개하고, 현재 원문 지문과 일치하는 번역만 프론트에 적용한다. 기존 한국어 지문·상품/SKU·가격·재고·예약 계약은 보존한다. 최종 원문/번역 개정·권한 경쟁, 늦은 계정/언어 응답, 유실 응답 읽기 복구,12개 번역 독립 복제와 CSV v8/기존 v1-v7을 실제 SQLite/React/api-off HTTP로 검증한다. AI adapter는 있으나 키/유료 제공자 수용은 미연결·미검증이며, 원본153개 전체 콘텐츠/정책 대사·원어민/전 플랫폼 UAT와 원본 거래는 미완료다. 상태 partial을 유지하고 정확한 회귀/CI/배포 영수증을 별도로 따른다.",
       "externalDependencies": [
         "OpenAI key/model approval for live AI"
       ],
@@ -2017,7 +2024,7 @@
       "tests": [
         "scripts/verify-booking.mjs"
       ],
-      "notes": "정원/수하물과 날짜 요금만 있음. 실제 지오코딩·권역·요금 규칙·주소 경고 차단 의미는 원본도 미확인.",
+      "notes": "현재 소스 재검토: withServiceArea는 명시적 상품/UNIT 연결·확인된 본인 위치·도시/영역/공항/경로·경계/제외 구역·중복/방향을 검증하고 정액/정률 지역 추가요금을 원가 통화/고정 환율과 같은 견적/예약/주문/변경 계약에 기록한다. 정원/수하물·운송 시간/야간 규칙은 별도 기존 단계와 함께 적용한다. 정원/수하물과 날짜 요금만 있다는 이전 메모는 현재 v0.58 이후 코드와 달라 폐기한다. 새 주소/임의 핀의 실제 서버 지오코딩 제공자는 미연결이며 원본 판정/거래 산식·실제153개/운영 성능/전 플랫폼 수용은 미완료다. 이 항목은 기존 구현의 감사 교정이며 v0.64 새 운송 기능이나 수용 승격이 아니다. docs/service-areas.md; lib/service-area-quote.ts.",
       "externalDependencies": [
         "geocoding or approved region dataset if required"
       ],
