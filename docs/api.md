@@ -1,3 +1,5 @@
+v0.53: 기존 `/api/admin/migrations`의 표준 유형에 `transfer_rules`·`transfer_bindings`를 추가한다. 운송 CSV의 stage/apply/rollback에는 `migrations.manage`와 `transfer.write` 및 의존 권한이 필요하다. 검토 응답의 `summary.transferReview`는 신규/재사용 규칙의 정규화 조건과 원본→JHT 연결을 제공한다. [전체 열·원자 등록/되돌림·한계](transfer-migration.md). 신규 외부 자격증명은 없다.
+
 v0.52: 운송 규칙 관리 `/api/admin/transfer-rules`의 조회/선택지와 RULE/BINDINGS PREVIEW→APPLY, 공개·원래 예약 업체 범위의 `/api/transfer-rules`를 추가했다. 실제 견적·주문함·예약/변경·문서는 같은 고정 운송 선택·요금/환율을 사용한다. [요청·권한·시간·요금 순서](transfer-rules.md).
 
 # API와 서버 권한

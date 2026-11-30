@@ -1,6 +1,6 @@
-v0.52: 원본 운송 Rule ID와 상품/SKU 연결은 현재 15종 CSV의 자동 실행 범위가 아니다. 원본/미매핑 필드 보존을 유지하고, 원본 규칙→JHT 규칙과 원본 옵션→JHT 옵션을 대사해 명시적으로 연결해야 한다. 규칙/연결 CSV의 원자 이전과 153개 실물 대사는 미완료다. [실행 정책·차이](transfer-rules.md).
+v0.53: 표준 CSV 17종에 운송 규칙과 상품/SKU 연결을 추가했다. 원본 ID 대사·기존 공통 규칙 재사용·값 불일치 차단·권한·단일 거래 등록과 되돌림을 지원한다. [정확한 열·검토·권한·원자성](transfer-migration.md). 실제 원본 CSV와 153개 상품/12개 연결의 실물 대사는 미완료다. v0.52의 수동 연결 제한을 보강한 기능이며 BookingMeta 공식 내보내기 형식으로 표시하지 않는다.
 
-# BookingMeta 상품 이전 · v0.43
+# BookingMeta 상품 이전 · v0.53
 
 ## v0.43: 추가 옵션·운영일의 초안 이전
 
@@ -33,6 +33,8 @@ PRELOADED `operationsJson`과 JHT 내부 `supplierTemplateId`를 초안에 보�
 
 | CSV | 입력 내용 |
 | --- | --- |
+| [transfer_rules.csv](migration-templates/transfer_rules.csv) | 공통 운송 규칙·시간·마감 분·언어·유료/무료 추가 서비스·취소 조건 |
+| [transfer_bindings.csv](migration-templates/transfer_bindings.csv) | 같은 배치 상품/단위 요금 옵션과 신규/기존 원본 운송 규칙 연결 |
 | [tag_groups.csv](migration-templates/tag_groups.csv) | 전역 원본 그룹ID·이름·순서·공개/내부·활성/보관 |
 | [tags.csv](migration-templates/tags.csv) | 전역 원본 태그ID·그룹/부모 원본ID·이름·순서·상태 |
 | [tag_links.csv](migration-templates/tag_links.csv) | 배치 상품·선택 패키지·전역 태그 원본ID 연결 |

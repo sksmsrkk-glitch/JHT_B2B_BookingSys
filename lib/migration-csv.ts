@@ -1,5 +1,7 @@
 // Shared by the browser mapping preview and the server. No network or database access.
 export const migrationFields = {
+ transfer_rules:['externalId','name','status','serviceMode','serviceStart','serviceEnd','businessMode','businessStart','businessEnd','advanceMinutes','nightMode','nightStart','nightEnd','nightCurrency','nightValue','cancellationMode','cancellationMinutes','driverLanguages','schedulingLanguages','childSeatMode','childSeatMax','childSeatCurrency','childSeatPrice','placardMode','placardMax','placardCurrency','placardPrice'],
+ transfer_bindings:['productExternalId','optionExternalId','ruleExternalId'],
  tag_groups:['externalId','name','sort','public','status'],
  tags:['externalId','groupExternalId','parentExternalId','name','sort','status'],
  tag_links:['productExternalId','packageExternalId','tagExternalId'],
@@ -19,6 +21,7 @@ export const migrationFields = {
 export type MigrationEntity=keyof typeof migrationFields;
 export type MigrationFile={entity:MigrationEntity;name:string;text:string;delimiter?:string;mapping?:Record<string,string>};
 export const requiredMigrationFields:Record<MigrationEntity,readonly string[]>={
+ transfer_rules:['externalId','name','status','serviceMode','businessMode','advanceMinutes','nightMode','cancellationMode','driverLanguages','childSeatMode','placardMode'],transfer_bindings:['productExternalId','ruleExternalId'],
  addons:['productExternalId','externalId','name','unitPrice','inventory'],addon_calendar:['productExternalId','addonExternalId','date'],
  tag_groups:['externalId','name'],tags:['externalId','groupExternalId','name'],tag_links:['productExternalId','tagExternalId'],
  products:['externalId','title','region','unit','currency','description','policy'],pools:['productExternalId','externalId','name','scope','unit'],slots:['productExternalId','poolExternalId','externalId','name','start','end'],packages:['productExternalId','externalId','name'],options:['productExternalId','packageExternalId','externalId','name','poolExternalId','slotExternalIds','pricingMode'],product_calendar:['productExternalId','date','capacity'],pool_calendar:['productExternalId','poolExternalId','date','capacity'],option_calendar:['productExternalId','optionExternalId','slotExternalId','date'],media:['productExternalId','externalId','kind','url'],translations:['productExternalId','locale','fieldsJson']

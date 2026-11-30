@@ -344,6 +344,13 @@
       "when": 1795995885663,
       "tag": "0048_faulty_kree",
       "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "6",
+      "when": 1795999552686,
+      "tag": "0049_yellow_secret_warriors",
+      "breakpoints": true
     }
   ]
 }

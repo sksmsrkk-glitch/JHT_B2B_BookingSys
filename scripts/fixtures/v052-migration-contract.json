@@ -1,0 +1,6 @@
+{
+  "commit": "d5cabfced1ad133e31f1ee82c07a9fc15d306bc7",
+  "path": "lib/migration.ts",
+  "sha256": "0c0083a20aef29cd2ec508b3bb1232a046a2887118f06b2cf0b38b0b99f35bd8",
+  "purpose": "Actual previous released migration handler, for read-only backward-plan rejection regression. No credentials or runtime data."
+}

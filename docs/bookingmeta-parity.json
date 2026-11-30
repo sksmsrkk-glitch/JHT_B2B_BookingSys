@@ -13,28 +13,29 @@
     "denominator": 110,
     "modules": 17,
     "statusCounts": {
-      "unverified": 4,
+      "unverified": 5,
       "partial": 75,
-      "missing": 18,
+      "missing": 17,
       "implemented": 13
     },
     "percentClaim": null,
     "formula": "Only implemented contracts may contribute numerator after review, regression/UAT and deployed-version linkage; partial/missing/unverified remain zero. Retain unknown and external-dependent records in denominator unless user explicitly approves a scope change.",
     "important": "These are draft code-audit statuses, not released parity acceptance results. Do not present implemented/denominator as a confirmed BookingMeta completion percentage.",
     "requiredFor98": "At least 108 of 110 retained contracts (>=98%) must meet reviewed acceptance with deployed evidence, and every critical gate must pass. Do not round up or silently exclude incomplete external integrations.",
-    "lastEvidenceVersion": "0.52.0",
+    "lastEvidenceVersion": "0.53.0",
     "latestContractUpdate": {
-      "version": "0.52.0",
+      "version": "0.53.0",
       "contracts": [
-        "TRANS-02"
+        "TRANS-02",
+        "SYS-11"
       ],
-      "note": "Independent JHT execution and read-only re-observation; no original transaction parity acceptance. Retained denominator110, percentClaimnull."
+      "note": "Transport CSV execution plus corrected direct source observation. Denominator110 retained; no numerator or percentage inflation."
     },
     "workInProgress": {
-      "targetVersion": "0.52.0",
-      "state": "Independent JHT transfer implementation validated: baseline full108 before final locale fix; final related14/1049 plus actual six-language local booking. Final saved source/deployment/CI in v0.52 release evidence; original transaction and overall acceptance remain incomplete."
+      "targetVersion": "0.53.0",
+      "state": "Atomic transport CSV import and original Notice Subscription re-observation. Exact regression/browser/source/native deployment/CI tracked in release evidence; no overall parity acceptance."
     },
-    "statusAsOf": "v0.52 implementation and scoped final local acceptance; exact source/native version/deployment/GitHub CI/hosted asset hashes follow the v0.52 release evidence. Not accepted overall parity."
+    "statusAsOf": "v0.53 source/local evidence; exact final source/native version/deployment/CI/hosted checks in release evidence. Earlier v0.52 deployed native50/d5cabfc. Overall parity is not accepted."
   },
   "criticalGates": [
     {
@@ -84,12 +85,12 @@
       "sourceRefs": [
         "F063"
       ],
-      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceEvidence": "2026-11-30 read-only Dashboard navigation opens legacy admin root. Full current accessibility snapshot and viewport screenshot show a branded welcome image/header/navigation; no numeric KPI/date/filter/chart/metric definition observed in that scope.",
       "sourceTransactionResultVerified": false,
       "status": "unverified",
       "code": [],
       "tests": [],
-      "notes": "원본 근거는 진입 화면과 레이블뿐이다. 구체 KPI·산식·위젯은 관찰 범위 밖이며 목표 계약 보완이 필요하다. JHT에는 독립 운영 대시보드가 없다.",
+      "notes": "원본 근거는 진입 화면과 레이블뿐이다. 구체 KPI·산식·위젯은 관찰 범위 밖이며 목표 계약 보완이 필요하다. JHT에는 독립 운영 대시보드가 없다. v0.53 direct re-observation shows a branded welcome landing rather than an exposed operational KPI specification. No whole-platform absence inference or invented aggregation contract. Status and acceptance remain unverified/unchanged.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -1891,14 +1892,19 @@
         "lib/transfer-rule-admin.ts",
         "lib/transfer-rule-bindings.ts",
         "components/transfer-rule-admin.tsx",
-        "components/transfer-rules.tsx"
+        "components/transfer-rules.tsx",
+        "lib/migration-transfers.ts",
+        "lib/migration-transfer-transaction.ts",
+        "components/transfer-import-review.tsx"
       ],
       "tests": [
         "scripts/verify-transfer-rules-core.mjs",
         "scripts/verify-transfer-rules-locale.mjs",
-        "scripts/verify-transfer-rules-api.mjs"
+        "scripts/verify-transfer-rules-api.mjs",
+        "scripts/verify-transfer-migration-core.mjs",
+        "scripts/verify-transfer-migration-api.mjs"
       ],
-      "notes": "v0.52: 원본 현재 규칙1개·연결수12와 시간·야간 요금·마감·취소·언어·카시트/피켓 설정을 읽기 전용 재확인. JHT 독립 시간/요금 순서·명시적 SKU 연결·원자 검토/권한/재시도·고정 견적/주문함/주문/예약 변경/문서를 추가한다. 원본 거래 산식·연결12개 전체ID·급행/OTA/CRS/외부 실행과 실제 CSV·규모 수용은 남아 partial. 정확한 빌드/검증/배포는 릴리스 증거를 따른다.",
+      "notes": "v0.52: 원본 현재 규칙1개·연결수12와 시간·야간 요금·마감·취소·언어·카시트/피켓 설정을 읽기 전용 재확인. JHT 독립 시간/요금 순서·명시적 SKU 연결·원자 검토/권한/재시도·고정 견적/주문함/주문/예약 변경/문서를 추가한다. 원본 거래 산식·연결12개 전체ID·급행/OTA/CRS/외부 실행과 실제 CSV·규모 수용은 남아 partial. 정확한 빌드/검증/배포는 릴리스 증거를 따른다. v0.53 adds17-profile CSV stage/review/atomic apply/rollback, explicit same-batch product/unit-option source IDs, identical existing global rule reuse without overwrites and transfer history. Real original CSV/12-link reconciliation and source transaction acceptance remain incomplete.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -3673,12 +3679,12 @@
       "sourceRefs": [
         "F059"
       ],
-      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceEvidence": "2026-11-30 read-only existing signed-in System Message page: actual title Notice Subscription, Module name / Module description / Operation,0 rows. No subscription mutation or delivery/read-state result.",
       "sourceTransactionResultVerified": false,
-      "status": "missing",
+      "status": "unverified",
       "code": [],
       "tests": [],
-      "notes": "메뉴/화면 관찰만 있어 실제 이벤트·열람 의미는 추가 확인 필요.",
+      "notes": "메뉴/화면 관찰만 있어 실제 이벤트·열람 의미는 추가 확인 필요. v0.53 re-observation corrects the former menu-only inference: the current page is an empty Notice Subscription settings list. Recipient/read/retention semantics remain unobserved. Acceptance is retained unchanged and status becomes unverified, not completed.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null

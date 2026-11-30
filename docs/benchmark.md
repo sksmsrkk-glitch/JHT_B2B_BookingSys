@@ -1,3 +1,5 @@
+v0.53 재관찰: System Setting의 System Message는 실제 제목 Notice Subscription, 열 Module name/Module description/Operation, 현재0행이다. 수신 대상·열람 상태·보관 정책은 관찰되지 않았다. SYS-11의 기존 수용 조건은 유지하되 원본 의미를 확정할 수 없어 missing→unverified로 바로잡는다. 원본 이전/저장/구독/견적 거래를 실행하지 않았다. 운송 규칙 목록은 현재1개/연결수12이며 연결 SKU 전체 대사는 남아 있다.
+
 v0.52 재조사: 현재 원본 Transfer rules에 규칙 1개·연결 수 12가 표시됐으며 기존 편집 양식의 시간·야간 요금·접수/취소 기한·언어·카시트/피켓을 확인했다. 과거 빈 목록 관찰과 구분한다. 연결 SKU의 전체 ID·원본 견적/전송·실제 저장 결과는 확인하지 않았다. JHT의 독립 요금 순서·같은 예약/문서는 [운송 규칙](transfer-rules.md)을 따른다.
 
 # BookingMeta 관찰과 구현 대응
