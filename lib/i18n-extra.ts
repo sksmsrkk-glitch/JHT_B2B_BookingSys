@@ -127,4 +127,10 @@ PDF 발급 재시도 · 원장 금액 변경 없음|Retry PDF issue · ledger am
 아직 접수된 예약이 없습니다|No bookings have been received yet|尚未收到预订|まだ予約がありません|Belum ada reservasi yang diterima|Aún no se han recibido reservas
 파트너 화면에서 상품을 선택해 예약을 접수하면 여기에 표시됩니다.|Bookings submitted from the partner portal will appear here.|从合作伙伴门户提交的预订将显示在此处。|パートナーポータルから申し込んだ予約がここに表示されます。|Reservasi yang dikirim dari portal mitra akan muncul di sini.|Las reservas enviadas desde el portal de socios aparecerán aquí.
 접수 정보와 운영 준비 상태를 확인합니다.|Review booking details and operational readiness.|查看预订信息和运营准备状态。|受付情報と運営準備状況を確認できます。|Tinjau detail reservasi dan kesiapan operasional.|Revise los datos de la reserva y el estado de preparación operativa.
+상품 종류를 확인해 주세요.|Check the product type.|请检查产品类型。|商品タイプを確認してください。|Periksa jenis produk.|Revise el tipo de producto.
+대한민국|South Korea|韩国|韓国|Korea Selatan|Corea del Sur
+태국|Thailand|泰国|タイ|Thailand|Tailandia
+말레이시아|Malaysia|马来西亚|マレーシア|Malaysia|Malasia
+방콕|Bangkok|曼谷|バンコク|Bangkok|Bangkok
+쿠알라룸푸르|Kuala Lumpur|吉隆坡|クアラルンプール|Kuala Lumpur|Kuala Lumpur
 `;

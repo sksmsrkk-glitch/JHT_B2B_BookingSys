@@ -16,6 +16,10 @@ jobs:
       - run: npm run build
       - name: Validate sanitized local Worker lifecycle without a DevTools inspector
         run: node scripts/verify-local-worker-runtime.mjs
+      - name: Validate catalog discovery, six languages and URL history
+        run: |
+          node scripts/verify-catalog-search.mjs
+          node scripts/verify-catalog-search-client.mjs
       - name: Validate service area geometry, transactional state and editor recovery
         run: |
           node scripts/verify-service-area-geometry.mjs

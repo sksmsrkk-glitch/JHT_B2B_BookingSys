@@ -1,4 +1,22 @@
-# 시스템 아키텍처 · v0.58
+# 시스템 아키텍처 · v0.59
+
+v0.59는 상품 문서의 명시적인 종류와 기존 국가·도시·공개 분류를 공통 검색 카드에 투영한다. 번역 전 원문으로 만든 공개 검색 키와 검토된 표시 문구를 분리해 언어 변경·URL·뒤로 가기에서 같은 조건을 유지한다. 프론트 검색·페이지는 현재 공개 카드 집합을 사용하고, 선택 후 상세·견적·예약은 기존 서버 경로로 검증한다. 새 테이블·AI/지도 제공자를 추가하지 않는다. [설정·의미·한계](catalog-discovery.md).
+
+```mermaid
+flowchart LR
+ Operator[직접 상품 종류·상세 설정] --> Product[D1 상품 문서·전체 판매 개정]
+ CSV[products CSV 선택 열 productType] --> Review[원본 보존·행 검증·초안 거래]
+ Review --> Product
+ Product --> Keys[번역 전 공개 국가·도시·분류 키]
+ Product --> Text[원문 지문과 검토된 언어 필드]
+ Keys --> Cards[같은 공개 카드·검토 문구 우선]
+ Text --> Cards
+ Cards --> Search[복수 필터·키워드·조건 칩·10개 페이지]
+ URL[URL·언어·뒤로 가기] <--> Search
+ Search --> Detail[기존 상세·현재 권한·견적 검증]
+ Detail --> Booking[같은 예약·재고·당시 상품 스냅샷]
+ Booking --> Views[파트너·어드민의 같은 당시 값과 금액]
+```
 
 v0.58.1은 격리 검사의 실행 경로만 보완한다. 비밀 설정 제거 부모 → 검사한 LOCAL 자식 → Wrangler 개발 프록시/사용자 Worker → 별도 합성 D1/R2로 이어지며, 기본 실행은 DevTools 추적과 파일 감시를 끈다. 공식 빌드와 실제 기동/권한/자산/종료 검사를 CI에 연결했다. 운영 Worker의 사업 흐름·스키마는 아래 v0.58과 같다. [실행 구조·측정 범위](local-runtime-verification.md).
 

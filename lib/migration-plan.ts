@@ -8,6 +8,7 @@ import {emptyTaxonomy,type CatalogTaxonomy} from './catalog-organization-types';
 import {normalizeBookingRequirements} from './booking-requirements';
 import {productTimezone,normalizeBookingRules} from './product-rules';
 import {normalizeProductContent} from './product-content';
+import {normalizeProductType} from './product-discovery';
 import {AppError,digest} from './booking-logic';
 import type {Product} from './catalog';
 import {currencies,dateValue,minor} from './commerce';
@@ -44,6 +45,7 @@ export async function buildMigrationPlan(files:MigrationFile[],existing:CatalogT
   const rawDescription=text(v.description,100000,'설명',true),descriptionHtml=/<[a-z][^>]*>/i.test(rawDescription);
   const p:ImportProduct={id,sortOrder:num(v.sortOrder??'',0,-1000000,1000000,'상품 표시 순서'),title:text(v.title,200,'상품명',true),subtitle:text(v.subtitle,200,'부제'),region:text(v.region,80,'지역',true),category:text(v.category,80,'분류'),unit:v.unit as Product['unit'],currency,price:amount(v.price,currency),maxPeople:num(v.maxPeople,100,1,100,'최대 인원'),maxLuggage:num(v.maxLuggage,0,0,100,'수하물'),duration:text(v.duration,80,'소요시간'),description:descriptionHtml?(richPlainText(sanitizeProductHtml(rawDescription)).slice(0,10000)||text(v.title,200,'상품명',true)):text(rawDescription,10000,'설명',true),policy:text(v.policy,3000,'취소/예약 정책',true),includes,excludes,meetingPoint:text(v.meetingPoint,500,'픽업'),videoUrl:text(v.videoUrl,500,'동영상 URL'),revision:1,status:'DRAFT',tone:'navy',tag:'',demo:false,source:{system:'BOOKINGMETA',externalId:external,country:v.country,city:v.city,poi:v.poi,itinerary:v.itinerary,instructions:v.instructions,bookingInfo:v.bookingInfo,timezone:v.timezone}};
   p.timezone=productTimezone(v.timezone);p.bookingRules=normalizeBookingRules(v.bookingRulesJson?JSON.parse(v.bookingRulesJson):undefined);
+  p.productType=normalizeProductType(v.productType);p.source.productType=v.productType??'';
   const extras=v.contentJson?JSON.parse(v.contentJson):{};for(const k of ['country','city','instructions','bookingInfo']){if(v[k]&&extras[k]&&extras[k]!==v[k])throw Error('상세 JSON과 개별 열의 값이 다릅니다: '+k);if(v[k])extras[k]=v[k]}
   if(v.poi){if(extras.pois)throw Error('poi와 contentJson.pois 중 하나만 입력해 주세요.');extras.pois=v.poi.trim().startsWith('[')?JSON.parse(v.poi):list(v.poi).map(name=>({name}))}
   if(v.itinerary&&/<[a-z][^>]*>/i.test(v.itinerary)){if(extras.richHtml)throw Error('itinerary HTML과 contentJson.richHtml 중 하나만 입력해 주세요.');extras.richHtml=v.itinerary}else if(v.itinerary){if(extras.itinerary)throw Error('itinerary와 contentJson.itinerary 중 하나만 입력해 주세요.');extras.itinerary=v.itinerary.trim().startsWith('[')?JSON.parse(v.itinerary):[{title:'일정 안내',description:v.itinerary}]}

@@ -2,6 +2,7 @@ import DateInput from './date-input';
 'use client';
 import TranslationEditor from './translation-editor';
 import ProductRuleEditor from './product-rule-editor';
+import ProductTypeEditor from './product-type-editor';
 import BookingRequirementsEditor from './booking-requirements-editor';
 import {lazy,Suspense} from 'react';
 const ProductContentEditor=lazy(()=>import('./product-content-editor'));
@@ -66,6 +67,7 @@ function ProductEditor({product,busy,revision,currencies,onClose,onSave,act,relo
  return <Modal label="상품 등록·편집" onClose={onClose}><div className="cm-editor"><div className="cm-editor-title"><span className="eyebrow">PRODUCT EDITOR</span><h2>{p.id?'상품 편집':'새 상품 등록'}</h2><p>{p.id||'기본 정보를 먼저 저장하면 파일을 등록할 수 있습니다.'}</p></div><div className="cm-tabs">{[['basic','기본·판매 조건'],['content','설명·안내'],['details','방문지·일정'],['rules','예약 마감·정책'],['intake','예약 입력 항목'],['media','이미지·동영상'],['languages','언어·AI 번역']].map(([k,t])=><button className={tab===k?'active':''} key={k} onClick={()=>setTab(k)}>{t}</button>)}</div>
  <form onSubmit={save}><fieldset disabled={busy||(tab==='media'?!can('media.write'):!can('catalog.write'))}>
  {tab==='basic'&&<div className="cm-form-grid">
+ <ProductTypeEditor value={p.productType} onChange={value=>set('productType',value)}/>
  <Field label="상품명 *"><input value={p.title} maxLength={200} onChange={e=>set('title',e.target.value)}/></Field><Field label="상태"><select disabled={!can('catalog.publish')} value={p.status} onChange={e=>set('status',e.target.value)}>{Object.entries(states).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></Field>
  <Field label="지역 *"><input value={p.region} maxLength={80} onChange={e=>set('region',e.target.value)}/></Field><Field label="상품 분류"><input list="product-categories" value={p.category} maxLength={80} onChange={e=>set('category',e.target.value)}/><datalist id="product-categories">{['데이 투어','입장권','공항 이동','공연·행사','액티비티','숙박','레스토랑','맞춤 여행'].map(c=><option key={c} value={c}/>)}</datalist></Field>
  <Field label="요금·재고 기준"><select disabled={!can('pricing.write')} value={p.unit} onChange={e=>set('unit',e.target.value)}><option value="PERSON">인원당</option><option value="GROUP">그룹당</option><option value="VEHICLE">차량당</option></select></Field><Field label="상품 통화"><select disabled={!can('pricing.write')} value={p.currency} onChange={e=>set('currency',e.target.value)}>{currencies.map((c:string)=><option key={c}>{c}</option>)}</select></Field>

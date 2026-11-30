@@ -23,7 +23,7 @@ export const migrationFields = {
  tag_groups:['externalId','name','sort','public','status'],
  tags:['externalId','groupExternalId','parentExternalId','name','sort','status'],
  tag_links:['productExternalId','packageExternalId','tagExternalId'],
- products:['sortOrder','externalId','title','subtitle','region','category','unit','currency','price','maxPeople','maxLuggage','duration','description','includes','excludes','policy','meetingPoint','videoUrl','country','city','poi','itinerary','instructions','bookingInfo','timezone','contentJson','bookingRulesJson','bookingRequirementsJson'],
+ products:['sortOrder','externalId','title','subtitle','region','category','unit','currency','price','maxPeople','maxLuggage','duration','description','includes','excludes','policy','meetingPoint','videoUrl','country','city','poi','itinerary','instructions','bookingInfo','timezone','contentJson','bookingRulesJson','bookingRequirementsJson','productType'],
  pools:['productExternalId','externalId','name','scope','unit','unitLabel','countInfants'],
  slots:['productExternalId','poolExternalId','externalId','name','start','end','enabled'],
  packages:['productExternalId','externalId','name','description','enabled','operationsJson'],

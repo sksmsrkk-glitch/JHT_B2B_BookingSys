@@ -20,6 +20,7 @@ import {publicModel,quoteSelling,normalizeModel} from './selling';
 import {productTimezone,normalizeBookingRules,assertBookingWindow,bookingWindow} from './product-rules';
 import {richImages} from './rich-text';
 import {normalizeProductContent} from './product-content';
+import {normalizeProductType} from './product-discovery';
 import {normalizeBookingRequirements,effectiveBookingRequirements} from './booking-requirements';
 
 export const currencies:Record<string,number>={KRW:0,USD:2,EUR:2,JPY:0,CNY:2,THB:2,SGD:2,TWD:2,HKD:2};
@@ -91,6 +92,7 @@ export async function edit(input:any,actor:string,authorization?:AuthorizationGu
   }
   const product:Product={id,title,subtitle:clean(v.subtitle,200),region,category:clean(v.category,80),unit:v.unit,price,currency,status,description,policy,maxPeople:integer(v.maxPeople,1,100,'최대 승객'),maxLuggage:integer(v.maxLuggage,0,100,'최대 수하물'),duration:clean(v.duration,80),includes:strings(v.includes),excludes:strings(v.excludes),meetingPoint:clean(v.meetingPoint,500),videoUrl:videoLink(v.videoUrl),tag:clean(v.tag,40),tone:['navy','green','blue','sand'].includes(v.tone)?v.tone:'navy',revision:(old?.revision??0)+1,demo:!!v.demo};
   try{product.sortOrder=catalogSort(v.sortOrder??old?.sortOrder??0)}catch(e){throw new AppError((e as Error).message)}
+  try{product.productType=normalizeProductType(Object.hasOwn(v,'productType')?v.productType:old?.productType)}catch{throw new AppError('상품 종류를 확인해 주세요.')}
   await assertTransferProductBindings(product.id,product.unit,old?.sellingModel);
   await assertServiceAreaProductBindings(product.id,product.unit,old?.sellingModel);
   product.timezone=productTimezone(v.timezone??old?.timezone);product.bookingRules=normalizeBookingRules(v.bookingRules??old?.bookingRules);product.content=normalizeProductContent(v.content??old?.content);

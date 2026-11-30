@@ -22,15 +22,18 @@
     "formula": "Only implemented contracts may contribute numerator after review, regression/UAT and deployed-version linkage; partial/missing/unverified remain zero. Retain unknown and external-dependent records in denominator unless user explicitly approves a scope change.",
     "important": "These are draft code-audit statuses, not released parity acceptance results. Do not present implemented/denominator as a confirmed BookingMeta completion percentage.",
     "requiredFor98": "At least 108 of 110 retained contracts (>=98%) must meet reviewed acceptance with deployed evidence, and every critical gate must pass. Do not round up or silently exclude incomplete external integrations.",
-    "lastEvidenceVersion": "0.58.0",
+    "lastEvidenceVersion": "0.59.0",
     "latestContractUpdate": {
-      "version": "0.58.0",
+      "version": "0.59.0",
       "contracts": [
-        "SYS-10"
+        "PROD-01",
+        "PROD-03",
+        "PROD-04",
+        "PROD-10"
       ],
-      "note": "Independent regional admin/pricing/CSV/owned selection local proof only; missing to partial, no source transaction equivalence or percentage acceptance. Exact final source/CI/native receipts recorded separately."
+      "note": "Source audit and additional read-only frontend/Smart Product query observation; statuses unchanged. Final local139-suite uninterrupted regression, six-locale discovery and own synthetic browser booking are recorded in the release. Exact CI/native/deployed evidence and full UAT remain separate."
     },
-    "statusAsOf": "v0.58 source/local verification; final GitHub/native linkage recorded separately. Overall parity remains unaccepted."
+    "statusAsOf": "v0.59 source and local139-suite uninterrupted regression; exact native release linkage is recorded separately. Overall parity remains unaccepted."
   },
   "criticalGates": [
     {
@@ -102,17 +105,27 @@
         "FE2601",
         "FE2602",
         "FE2603",
-        "FE2604"
+        "FE2604",
+        "FE5901",
+        "FE5902",
+        "FE5903"
       ],
-      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceEvidence": "v0.59 live read-only frontend filter/page/clear observations: five groups/nine children, country/city,51 full-day and34 Seoul+full-day UI counts, second-page rows and153 after clear. Some Loading text coexisted; full source data/formulas unverified. docs/source-research-v059.md.",
       "sourceTransactionResultVerified": false,
       "status": "partial",
       "code": [
-        "app/partner-desk.tsx",
-        "lib/commerce.ts"
+        "components/catalog-browser.tsx",
+        "lib/catalog-search.ts",
+        "lib/product-discovery.ts",
+        "lib/catalog-public.ts",
+        "lib/translations.ts"
       ],
-      "tests": [],
-      "notes": "현재는 키워드·지역의 브라우저 필터. 원본 표시 153개/16페이지는 당시 UI 값이다.",
+      "tests": [
+        "scripts/verify-catalog-search.mjs",
+        "scripts/verify-catalog-search-client.mjs",
+        "scripts/verify-catalog-search-api.mjs"
+      ],
+      "notes": "v0.59 candidate: explicit nine-type metadata/editor/optional product CSV, canonical pre-translation country/city/region/category keys, reviewed shared-label priority, grouped destination/type/public-tag choices, Unicode keywords, chips/reset,10-card complete pagination and URL/Back locale restoration. Pure30/client28/actual sanitized HTTP25 before final focused UI/regression. Source and full UAT/real153 migration/hosted scale remain unaccepted; status partial, no percentage.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -170,7 +183,7 @@
       "tests": [
         "scripts/verify-commerce.mjs"
       ],
-      "notes": "텍스트 필드는 있으나 복수일 구조화 일정·지침 구획·일정별 장소/미디어가 없다.",
+      "notes": "Current source already supports rich body/images, named country/city/POIs, instructions/booking info and up to50 simple timed itinerary stops. Multi-day structured itinerary, stop-level places/media and actual original content reconciliation remain incomplete; do not treat all itinerary functionality as absent.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -197,7 +210,7 @@
         "components/commerce-admin.tsx"
       ],
       "tests": [],
-      "notes": "현재 region/category는 문자열이며 국가/도시/POI 관계 모델이 없다.",
+      "notes": "Authoritative current-source correction: v0.13 already added structured per-product country/city text, up to14 POIs/coordinates and50 simple itinerary stops. v0.59 adds source-stable public facet identities before reviewed text overlay and explicit type; these do not form an authoritative global country/city/POI registry or infer service areas. Global relations, aliases, original IDs/CSV and source transactions remain incomplete/unverified. Partial retained.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -384,7 +397,9 @@
       "sourceRefs": [
         "F060",
         "F004",
-        "F133"
+        "F133",
+        "F5901",
+        "F5902"
       ],
       "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
       "sourceTransactionResultVerified": false,
@@ -394,7 +409,7 @@
         "components/commerce-admin.tsx"
       ],
       "tests": [],
-      "notes": "현재 관리자 검색은 상품명/지역/분류/ID 및 상품 상태만 지원한다.",
+      "notes": "Current admin remains keyword/status search with a separate manual classification screen. v0.59 adds explicit type editing and frontend discovery, not the full supplier/operator/sales/POI/price/currency/stock/next-month admin query. F5902 read-only source UI verified one ID row, compatible ID+Activity/SPA, no rows for incompatible ID+Day tour/Full-day Tour, clearing stale child on parent change, and reset to153 at15/page. Admin offered8 root types,44 Activity choices and3 Day tour choices, broader than currently exposed frontend5/9; not all admin taxonomy has been cloned or CSV codes reconciled. Supplier/operator/stock formulas and source writes remain unverified.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
