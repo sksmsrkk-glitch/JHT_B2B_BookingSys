@@ -1,4 +1,7 @@
-# 데이터 모델 · v0.62
+# 데이터 모델 · v0.63
+
+v0.63은 새 테이블을 추가하지 않는다. `products.document.sourceLocale`은 선택적인6개 언어 코드이고 누락 시 기존 한국어로 해석한다. 한국어의 기존 번역 지문 입력을 유지하고 다른 언어는 `{sourceLocale, source}`를 지문화한다. `product_translations`의 기존 상품/언어 유일 키·revision·source_hash·status를 사용한다. 번역 최종 SQL에 commerce_state 전역 개정 검사를 더해 마지막 원문 재조회 뒤의 경쟁을 막는다. CSV v7는 원문 언어를 보존하고 기존 디코더에서 거절한다. 총154개 테이블/60개 SQL이다. [상태·호환성·정확한 검증 범위](product-languages.md).
+
 
 **154개 테이블/60개 SQL(0000–0059)**. 0059의 `product_copy_operations`는 사용자/요청 키 기본 키·새 상품 ID 유일 키·지문/원본/요청/시각과 변경/삭제 방지 트리거를 추가한다. 실제 상품·미디어·모델·분류·번역·등록자와 같은 원자 거래로 기록한다. 과거 POI/예약 스냅샷은 유지한다. [복제 계약](product-copy.md). 아래153개/59개 설명은 이전 v0.61 변경이다.
 

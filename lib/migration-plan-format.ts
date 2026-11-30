@@ -1,13 +1,22 @@
 import {AppError} from './booking-logic';
+import {normalizeSourceLocale,sourceLocaleOf,productSourceLocales} from './product-language';
 import type {MigrationPlan} from './migration-plan';
-const transferFormat='JHT_TRANSFER_PLAN_V3';
-const calendarFormat='JHT_CALENDAR_PLAN_V4';
-const serviceAreaFormat='JHT_SERVICE_AREA_PLAN_V5';
-const registrationFormat='JHT_PRODUCT_REGISTRATION_PLAN_V6';
-export function encodeMigrationPlan(plan:MigrationPlan){return JSON.stringify(plan.registrations?{format:registrationFormat,plan:{...plan,version:6}}:plan.serviceAreas?{format:serviceAreaFormat,plan:{...plan,version:5}}:plan.calendarAppend?{format:calendarFormat,plan:{...plan,version:4}}:plan.transfer?{format:transferFormat,plan:{...plan,version:3}}:plan);}
+const transferFormat='JHT_TRANSFER_PLAN_V3',calendarFormat='JHT_CALENDAR_PLAN_V4',serviceAreaFormat='JHT_SERVICE_AREA_PLAN_V5',registrationFormat='JHT_PRODUCT_REGISTRATION_PLAN_V6',languageFormat='JHT_PRODUCT_LANGUAGE_PLAN_V7';
+const languageAware=(plan:MigrationPlan)=>plan.products.some(p=>p&&Object.hasOwn(p,'sourceLocale'))||Array.isArray(plan.translations)&&plan.translations.some(t=>t?.locale==='ko');
+export function encodeMigrationPlan(plan:MigrationPlan){return JSON.stringify(languageAware(plan)?{format:languageFormat,plan:{...plan,version:7}}:plan.registrations?{format:registrationFormat,plan:{...plan,version:6}}:plan.serviceAreas?{format:serviceAreaFormat,plan:{...plan,version:5}}:plan.calendarAppend?{format:calendarFormat,plan:{...plan,version:4}}:plan.transfer?{format:transferFormat,plan:{...plan,version:3}}:plan)}
 export function decodeMigrationPlan(text:string):MigrationPlan{
- let value:any;try{value=JSON.parse(text);}catch{throw new AppError('보존된 CSV 계획 형식을 확인해 주세요.',409);}
- const calendar=value?.format===calendarFormat,regional=value?.format===serviceAreaFormat,registration=value?.format===registrationFormat,wrapped=value?.format===transferFormat||calendar||regional||registration,plan=wrapped?value.plan:value;
- if(!plan||typeof plan!=='object'||!Array.isArray(plan.products)||!Array.isArray(plan.errors)||registration&&(plan.version!==6||plan.calendarAppend||!Array.isArray(plan.registrations)||plan.registrations.length!==plan.products.length||new Set(plan.registrations.map((r:any)=>r?.productId)).size!==plan.products.length||plan.registrations.some((r:any)=>!r||typeof r.productId!=='string'||!plan.products.some((p:any)=>p.id===r.productId)||typeof r.sourceOperator!=='string'||r.sourceOperator.length>160))||!registration&&plan.registrations!==undefined||regional&&(plan.version!==5||!plan.serviceAreas||plan.calendarAppend)||calendar&&(plan.version!==4||!plan.calendarAppend||plan.transfer||plan.serviceAreas||plan.products.length||plan.models?.length||plan.assets?.length||plan.translations?.length||plan.references?.length)||wrapped&&!calendar&&!regional&&!registration&&(plan.version!==3||!plan.transfer||plan.calendarAppend||plan.serviceAreas)||!wrapped&&(![1,2].includes(plan.version)||plan.transfer||plan.calendarAppend||plan.serviceAreas)||value?.format&&!wrapped)throw new AppError('지원하지 않는 CSV 계획입니다. 현재 버전에서 다시 검증해 주세요.',409);
+ let value:any;try{value=JSON.parse(text)}catch{throw new AppError('보존된 CSV 계획 형식을 확인해 주세요.',409)}
+ const language=value?.format===languageFormat,calendar=value?.format===calendarFormat,regional=value?.format===serviceAreaFormat,registration=value?.format===registrationFormat||language,wrapped=value?.format===transferFormat||calendar||regional||registration,plan=wrapped?value.plan:value;
+ const invalid=()=>{throw new AppError('지원하지 않는 CSV 계획입니다. 현재 버전에서 다시 검증해 주세요.',409)};
+ if(!plan||typeof plan!=='object'||!Array.isArray(plan.products)||!Array.isArray(plan.errors))invalid();
+ if(registration&&(plan.version!==(language?7:6)||plan.calendarAppend||!Array.isArray(plan.registrations)||plan.registrations.length!==plan.products.length||new Set(plan.registrations.map((r:any)=>r?.productId)).size!==plan.products.length||plan.registrations.some((r:any)=>!r||typeof r.productId!=='string'||!plan.products.some((p:any)=>p?.id===r.productId)||typeof r.sourceOperator!=='string'||r.sourceOperator.length>160)))invalid();
+ if(!registration&&plan.registrations!==undefined||regional&&(plan.version!==5||!plan.serviceAreas||plan.calendarAppend)||calendar&&(plan.version!==4||!plan.calendarAppend||plan.transfer||plan.serviceAreas||plan.products.length||plan.models?.length||plan.assets?.length||plan.translations?.length||plan.references?.length)||wrapped&&!calendar&&!regional&&!registration&&(plan.version!==3||!plan.transfer||plan.calendarAppend||plan.serviceAreas)||!wrapped&&(![1,2].includes(plan.version)||plan.transfer||plan.calendarAppend||plan.serviceAreas)||value?.format&&!wrapped)invalid();
+ // Older releases reject this envelope instead of silently assuming Korean.
+ if(!language&&languageAware(plan))invalid();
+ if(language){
+  if(!languageAware(plan)||!Array.isArray(plan.translations))invalid();
+  try{for(const p of plan.products){if(!p||typeof p.id!=='string')invalid();if(Object.hasOwn(p,'sourceLocale'))normalizeSourceLocale(p.sourceLocale)}}catch{invalid()}
+  for(const row of plan.translations){const product=plan.products.find((p:any)=>p.id===row?.productId);if(!product||!(productSourceLocales as readonly string[]).includes(row.locale)||row.locale===sourceLocaleOf(product))invalid()}
+ }
  return plan;
 }

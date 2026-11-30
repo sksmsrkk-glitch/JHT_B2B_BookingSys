@@ -1,4 +1,6 @@
 import {migrationAddons} from './migration-addons';
+import {normalizeSourceLocale,sourceLocaleOf} from './product-language';
+import {productLanguageText} from './product-language-messages';
 import type {CalendarAppend} from './migration-calendar';
 import {migrationTransfers,type TransferImportPlan,type TransferImportSource} from './migration-transfers';
 import {migrationServiceAreas,type ServiceAreaImportPlan,type ServiceAreaImportSource} from './migration-service-areas';
@@ -19,7 +21,7 @@ import {productTextFields,productTranslationSource,validateTranslation,translati
 
 export type MigrationIssue={file:string;record:number;message:string};
 export type ImportProduct=Product&{source:Record<string,string>};
-export type MigrationPlan={registrations?:{productId:string;sourceOperator:string}[];products:ImportProduct[];models:{productId:string;document:any}[];addonModels?:{productId:string;document:any}[];addonDays?:any[];addonPoolDays?:any[];productDays:any[];poolDays:any[];optionDays:any[];assets:any[];translations:any[];references:any[];errors:MigrationIssue[];warnings:MigrationIssue[];counts:Record<string,number>;sourceRows:number;organization?:{baseHash:string;newGroups:any[];newTags:any[]};tagLinks?:any[];transfer?:TransferImportPlan;calendarAppend?:CalendarAppend;serviceAreas?:ServiceAreaImportPlan;version:1|2|3|4|5|6};
+export type MigrationPlan={registrations?:{productId:string;sourceOperator:string}[];products:ImportProduct[];models:{productId:string;document:any}[];addonModels?:{productId:string;document:any}[];addonDays?:any[];addonPoolDays?:any[];productDays:any[];poolDays:any[];optionDays:any[];assets:any[];translations:any[];references:any[];errors:MigrationIssue[];warnings:MigrationIssue[];counts:Record<string,number>;sourceRows:number;organization?:{baseHash:string;newGroups:any[];newTags:any[]};tagLinks?:any[];transfer?:TransferImportPlan;calendarAppend?:CalendarAppend;serviceAreas?:ServiceAreaImportPlan;version:1|2|3|4|5|6|7};
 const text=(v:string,max:number,label:string,required=false)=>{v=v?.trim()??'';if((required&&!v)||v.length>max)throw Error(`${label}: ${required?'필수 값 및 ':''}최대 ${max}자를 확인해 주세요.`);return v;};
 const num=(v:string,fallback:number,min:number,max:number,label:string)=>{const n=v===''?fallback:Number(v);if(!Number.isSafeInteger(n)||n<min||n>max)throw Error(label+': 정수 범위를 확인해 주세요.');return n;};
 const bool=(v:string,fallback=true)=>{if(v==='')return fallback;if(['true','1','yes','Y'].includes(v))return true;if(['false','0','no','N'].includes(v))return false;throw Error('불리언 값은 true/false 또는 1/0이어야 합니다.');};
@@ -44,12 +46,13 @@ export async function buildMigrationPlan(files:MigrationFile[],existing:CatalogT
   const includes=list(v.includes),excludes=list(v.excludes);if([...includes,...excludes].some(x=>x.length>500)||includes.length>30||excludes.length>30)throw Error('포함/불포함 목록은 각각 최대 30개, 항목당 500자입니다.');
   const rawDescription=text(v.description,100000,'설명',true),descriptionHtml=/<[a-z][^>]*>/i.test(rawDescription);
   const p:ImportProduct={id,sortOrder:num(v.sortOrder??'',0,-1000000,1000000,'상품 표시 순서'),title:text(v.title,200,'상품명',true),subtitle:text(v.subtitle,200,'부제'),region:text(v.region,80,'지역',true),category:text(v.category,80,'분류'),unit:v.unit as Product['unit'],currency,price:amount(v.price,currency),maxPeople:num(v.maxPeople,100,1,100,'최대 인원'),maxLuggage:num(v.maxLuggage,0,0,100,'수하물'),duration:text(v.duration,80,'소요시간'),description:descriptionHtml?(richPlainText(sanitizeProductHtml(rawDescription)).slice(0,10000)||text(v.title,200,'상품명',true)):text(rawDescription,10000,'설명',true),policy:text(v.policy,3000,'취소/예약 정책',true),includes,excludes,meetingPoint:text(v.meetingPoint,500,'픽업'),videoUrl:text(v.videoUrl,500,'동영상 URL'),revision:1,status:'DRAFT',tone:'navy',tag:'',demo:false,source:{system:'BOOKINGMETA',externalId:external,country:v.country,city:v.city,poi:v.poi,itinerary:v.itinerary,instructions:v.instructions,bookingInfo:v.bookingInfo,timezone:v.timezone}};
+  if(v.sourceLocale?.trim()){p.sourceLocale=normalizeSourceLocale(v.sourceLocale.trim());p.source.sourceLocale=p.sourceLocale;}
   p.timezone=productTimezone(v.timezone);p.bookingRules=normalizeBookingRules(v.bookingRulesJson?JSON.parse(v.bookingRulesJson):undefined);
   p.productType=normalizeProductType(v.productType);p.source.productType=v.productType??'';
   const sourceOperator=text(v.sourceOperator,160,'원본 Operator');
   const extras=v.contentJson?JSON.parse(v.contentJson):{};for(const k of ['country','city','instructions','bookingInfo']){if(v[k]&&extras[k]&&extras[k]!==v[k])throw Error('상세 JSON과 개별 열의 값이 다릅니다: '+k);if(v[k])extras[k]=v[k]}
   if(v.poi){if(extras.pois)throw Error('poi와 contentJson.pois 중 하나만 입력해 주세요.');extras.pois=v.poi.trim().startsWith('[')?JSON.parse(v.poi):list(v.poi).map(name=>({name}))}
-  if(v.itinerary&&/<[a-z][^>]*>/i.test(v.itinerary)){if(extras.richHtml)throw Error('itinerary HTML과 contentJson.richHtml 중 하나만 입력해 주세요.');extras.richHtml=v.itinerary}else if(v.itinerary){if(extras.itinerary)throw Error('itinerary와 contentJson.itinerary 중 하나만 입력해 주세요.');extras.itinerary=v.itinerary.trim().startsWith('[')?JSON.parse(v.itinerary):[{title:'일정 안내',description:v.itinerary}]}
+  if(v.itinerary&&/<[a-z][^>]*>/i.test(v.itinerary)){if(extras.richHtml)throw Error('itinerary HTML과 contentJson.richHtml 중 하나만 입력해 주세요.');extras.richHtml=v.itinerary}else if(v.itinerary){if(extras.itinerary)throw Error('itinerary와 contentJson.itinerary 중 하나만 입력해 주세요.');extras.itinerary=v.itinerary.trim().startsWith('[')?JSON.parse(v.itinerary):[{title:productLanguageText(sourceLocaleOf(p),'itineraryTitle'),description:v.itinerary}]}
   if(descriptionHtml){if(extras.richHtml!==rawDescription)extras.richHtml=rawDescription+(extras.richHtml??'');issue(r,'설명 HTML은 본문으로 보존하고 요약 설명은 텍스트 앞부분으로 구성합니다. 공개 전 전체 본문과 대조해 주세요.',true)}
   if(v.bookingRequirementsJson)p.bookingRequirements=normalizeBookingRequirements(JSON.parse(v.bookingRequirementsJson));
   p.content=normalizeProductContent(extras);
@@ -63,6 +66,7 @@ export async function buildMigrationPlan(files:MigrationFile[],existing:CatalogT
   plan.products.push(p);
   (plan.registrations??=[]).push({productId:id,sourceOperator});
  }catch(e:any){issue(r,e.message);}
+ const undeclared=plan.products.filter(p=>p.sourceLocale===undefined).length;if(undeclared)issue({file:'products',record:0},'원문 언어 미지정 '+undeclared+'개: 기존 ko 규칙을 적용합니다. 실제 영어 등 원문은 sourceLocale 열로 명시한 뒤 이전해 주세요.',true);plan.counts.undeclaredSourceLocales=undeclared;
  const byExternal=new Map(plan.products.map(p=>[p.source.externalId,p]));
  const product=(v:Record<string,string>)=>{const p=byExternal.get(v.productExternalId);if(!p)throw Error('같은 배치의 products CSV에 없는 원본 상품입니다: '+v.productExternalId);return p;};
  const models=new Map<string,any>(),model=(p:Product)=>{if(!models.has(p.id))models.set(p.id,{enabled:true,pools:[],packages:[]});return models.get(p.id);};
@@ -103,7 +107,7 @@ export async function buildMigrationPlan(files:MigrationFile[],existing:CatalogT
    issue(r,'미디어 URL을 이전 대기 목록에 보존합니다. 파일 저장/검증 완료 전 공개 미디어로 연결되지 않습니다.',true);
   }
   if(r.entity==='translations'){
-   if(!(translationLocales as readonly string[]).includes(v.locale))throw Error('지원 언어 코드를 확인해 주세요.');unique('translation',p.id+'/'+v.locale);const source=productTextFields(p),fields=validateTranslation(JSON.parse(v.fieldsJson),source);plan.translations.push({productId:p.id,locale:v.locale,sourceHash:await digest(productTranslationSource(p)),fields});
+   if(!(translationLocales as readonly string[]).includes(v.locale)||v.locale===sourceLocaleOf(p))throw Error('지원하는 번역 대상 언어를 선택해 주세요. 원문 언어와 같을 수 없습니다.');unique('translation',p.id+'/'+v.locale);const source=productTextFields(p),fields=validateTranslation(JSON.parse(v.fieldsJson),source);plan.translations.push({productId:p.id,locale:v.locale,sourceHash:await digest(productTranslationSource(p)),fields});
   }
  }catch(e:any){issue(r,e.message);}
  const poolDayKeys=new Set(plan.poolDays.map(d=>d.poolId+'/'+d.date));for(const d of plan.optionDays){const p=plan.products.find(p=>p.id===d.productId)!,o=p.sellingModel?.packages.flatMap(x=>x.options).find(o=>o.id===d.optionId);if(!o||!poolDayKeys.has(o.poolId+'/'+d.date))issue({file:p.source.externalId,record:0},'옵션 운영일에 대응하는 공유 재고일이 없습니다: '+d.date);}
@@ -112,5 +116,6 @@ export async function buildMigrationPlan(files:MigrationFile[],existing:CatalogT
  for(const key of ['addonModels','addonDays','addonPoolDays'] as const)plan.counts[key]=plan[key]?.length??0;plan.counts.addons=plan.addonModels?.reduce((n,m)=>n+m.document.addons.length,0)??0;
  if(!plan.products.length)issue({file:'products',record:0},'products CSV에 유효한 상품이 없습니다.');
  if(new TextEncoder().encode(JSON.stringify(plan)).byteLength>1800000)throw new AppError('검증 계획이 1.8MB를 초과합니다. 상품 단위로 배치를 나눠 주세요.',413);
+ if(plan.products.some(p=>p.sourceLocale!==undefined))plan.version=7;
  return plan;
 }

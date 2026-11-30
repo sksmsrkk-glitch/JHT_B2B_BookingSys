@@ -3,13 +3,13 @@ import type {Media,Product} from './catalog';
 import {productCatalogFacets,legacyProductTypes,type CatalogFacets} from './product-discovery';
 
 // List cards intentionally exclude body HTML, full galleries, operational schemas and source mappings.
-export type ProductCard=Pick<Product,'id'|'productType'|'title'|'subtitle'|'region'|'category'|'unit'|'price'|'duration'|'tone'|'tag'|'currency'|'demo'|'hasDailyPrice'|'sortOrder'|'classification'> & {
+export type ProductCard=Pick<Product,'sourceLocale'|'id'|'productType'|'title'|'subtitle'|'region'|'category'|'unit'|'price'|'duration'|'tone'|'tag'|'currency'|'demo'|'hasDailyPrice'|'sortOrder'|'classification'> & {
  startingPrice:number|null;sellingEnabled:boolean;cover?:Media;searchText:string;facets:CatalogFacets;translationState?:string;
 };
 export function productCard(p:Product):ProductCard{
  const enabled=!!p.sellingModel?.enabled,prices=enabled?p.sellingModel!.packages.filter(x=>x.enabled).flatMap(x=>x.options.filter(o=>o.enabled).map(o=>o.pricingMode==='PAX'?o.adultPrice:o.unitPrice)):[];
  const facets=productCatalogFacets(p);
- return {facets,translationState:(p as any).translation?.status??'SOURCE',productType:p.productType??null,sortOrder:p.sortOrder??0,classification:publicClassification(p),id:p.id,title:p.title,subtitle:p.subtitle,region:p.region,category:p.category,unit:p.unit,price:p.price,duration:p.duration,tone:p.tone,tag:p.tag,currency:p.currency,demo:p.demo,hasDailyPrice:p.hasDailyPrice,startingPrice:enabled?(prices.length?Math.min(...prices):null):p.price,sellingEnabled:enabled,cover:p.media?.find(m=>m.kind==='image'),searchText:[...publicClassification(p).flatMap(c=>[c.groupName,...c.path.map(n=>n.name)]),p.content?.country,p.content?.city,...(p.content?.pois.map(x=>x.name)??[])].filter(Boolean).join(' ')};
+ return {...(p.sourceLocale?{sourceLocale:p.sourceLocale}:{}),facets,translationState:(p as any).translation?.status??'SOURCE',productType:p.productType??null,sortOrder:p.sortOrder??0,classification:publicClassification(p),id:p.id,title:p.title,subtitle:p.subtitle,region:p.region,category:p.category,unit:p.unit,price:p.price,duration:p.duration,tone:p.tone,tag:p.tag,currency:p.currency,demo:p.demo,hasDailyPrice:p.hasDailyPrice,startingPrice:enabled?(prices.length?Math.min(...prices):null):p.price,sellingEnabled:enabled,cover:p.media?.find(m=>m.kind==='image'),searchText:[...publicClassification(p).flatMap(c=>[c.groupName,...c.path.map(n=>n.name)]),p.content?.country,p.content?.city,...(p.content?.pois.map(x=>x.name)??[])].filter(Boolean).join(' ')};
 }
 // Unversioned v0.59 clients decode only these nine enum values. Preserve their
 // usable cards while newer clients explicitly request the expanded taxonomy.

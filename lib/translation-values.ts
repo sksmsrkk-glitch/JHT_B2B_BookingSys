@@ -1,0 +1,11 @@
+// The same normalization is used for server writes and readback reconciliation.
+export function validateTranslationValues(fields:any,source:Record<string,string>){
+ if(!fields||typeof fields!=='object'||Array.isArray(fields)||Object.keys(fields).length!==Object.keys(source).length)throw Error('TRANSLATION_FIELDS');
+ const result:Record<string,string>={};
+ for(const key of Object.keys(source)){
+  if(typeof fields[key]!=='string'||fields[key].length>Math.max(1000,source[key].length*5+200)||source[key]&&!fields[key].trim())throw Error('TRANSLATION_FIELDS');
+  const value=fields[key].trim();result[key]=key.startsWith('content.rich.text.')?(source[key].match(/^\s*/)?.[0]??'')+value+(source[key].match(/\s*$/)?.[0]??''):value;
+ }
+ if(JSON.stringify(result).length>120000)throw Error('TRANSLATION_LIMIT');return result;
+}
+export function sameTranslationValues(a:Record<string,string>,b:Record<string,string>){const keys=Object.keys(a);return keys.length===Object.keys(b).length&&keys.every(key=>Object.hasOwn(b,key)&&a[key]===b[key])}

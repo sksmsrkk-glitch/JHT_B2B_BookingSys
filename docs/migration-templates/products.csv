@@ -1,1 +1,2 @@
-﻿"sortOrder","externalId","title","subtitle","region","category","unit","currency","price","maxPeople","maxLuggage","duration","description","includes","excludes","policy","meetingPoint","videoUrl","country","city","poi","itinerary","instructions","bookingInfo","timezone","contentJson","bookingRulesJson","bookingRequirementsJson","productType"
+﻿"sortOrder","externalId","title","subtitle","region","category","unit","currency","price","maxPeople","maxLuggage","duration","description","includes","excludes","policy","meetingPoint","videoUrl","country","city","poi","itinerary","instructions","bookingInfo","timezone","contentJson","bookingRulesJson","bookingRequirementsJson","productType","sourceOperator","sourceLocale"
+

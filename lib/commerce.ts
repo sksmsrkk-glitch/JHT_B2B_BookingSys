@@ -1,5 +1,6 @@
 import {currencyDigits as fxCurrencies} from './procurement-types';
 import {registrationStatement} from './product-registration';
+import {normalizeSourceLocale,sourceLocaleOf} from './product-language';
 import type {PortalUser} from './partners';
 import {preloadedModelGuard} from './supplier-package-source';
 import {applyAgencyUnitPricing,type AgencyPriceContext} from './agency-pricing-core';
@@ -95,6 +96,7 @@ export async function edit(input:any,actor:string,authorization?:AuthorizationGu
    const count:any=await db().prepare("SELECT (SELECT COUNT(*) FROM product_calendar WHERE product_id=?)+(SELECT COUNT(*) FROM option_calendar WHERE product_id=?)+(SELECT COUNT(*) FROM product_addon_models WHERE product_id=? AND json_array_length(document,'$.addons')>0) n").bind(id,id,id).first();if(count.n)throw new AppError('운영일이 등록된 상품의 통화·요금 기준은 변경할 수 없습니다. 새 상품을 생성해 주세요.',409);
   }
   const product:Product={id,title,subtitle:clean(v.subtitle,200),region,category:clean(v.category,80),unit:v.unit,price,currency,status,description,policy,maxPeople:integer(v.maxPeople,1,100,'최대 승객'),maxLuggage:integer(v.maxLuggage,0,100,'최대 수하물'),duration:clean(v.duration,80),includes:strings(v.includes),excludes:strings(v.excludes),meetingPoint:clean(v.meetingPoint,500),videoUrl:videoLink(v.videoUrl),tag:clean(v.tag,40),tone:['navy','green','blue','sand'].includes(v.tone)?v.tone:'navy',revision:(old?.revision??0)+1,demo:!!v.demo};
+  if(Object.hasOwn(v,'sourceLocale')||old?.sourceLocale!==undefined){try{product.sourceLocale=normalizeSourceLocale(Object.hasOwn(v,'sourceLocale')?v.sourceLocale:old?.sourceLocale)}catch{throw new AppError('PRODUCT_SOURCE_LOCALE')}if(old&&sourceLocaleOf(old)!==product.sourceLocale&&v.sourceLocaleReviewed!==true)throw new AppError('PRODUCT_SOURCE_REVIEW',409);}
   try{product.sortOrder=catalogSort(v.sortOrder??old?.sortOrder??0)}catch(e){throw new AppError((e as Error).message)}
   try{product.productType=normalizeProductType(Object.hasOwn(v,'productType')?v.productType:old?.productType)}catch{throw new AppError('상품 종류를 확인해 주세요.')}
   await assertTransferProductBindings(product.id,product.unit,old?.sellingModel);
