@@ -4,6 +4,8 @@ import TranslationEditor from './translation-editor';
 import ProductRuleEditor from './product-rule-editor';
 import ProductTypeEditor from './product-type-editor';
 import ProductOperatorEditor from './product-operator-editor';
+import {poiLibraryText} from '@/lib/poi-library-messages';
+import {useI18n} from './i18n';
 import AdminCatalogSearch from './admin-catalog-search';
 import BookingRequirementsEditor from './booking-requirements-editor';
 import {lazy,Suspense} from 'react';
@@ -65,10 +67,10 @@ function CommerceOperations({section,onCatalogChange}:{section:string;onCatalogC
 }
 
 export function ProductEditor({product,busy,revision,currencies,onClose,onSave,act,reload}:any){
- const {can}=useAdminPermissions();
+ const {can}=useAdminPermissions(),{locale}=useI18n();
  const [p,setP]=useState<Product>({...product}),[tab,setTab]=useState('basic'),[error,setError]=useState(''),[uploading,setUploading]=useState(false);
  const set=(k:string,v:any)=>setP(old=>({...old,[k]:v}));
- const save=async(e:React.FormEvent)=>{e.preventDefault();setError('');try{const r=await onSave(p);setP({...r.product,media:p.media})}catch(e:any){setError(e.message)}};
+ const save=async(e:React.FormEvent)=>{e.preventDefault();setError('');try{const r=await onSave(p);setP({...r.product,media:r.product.media??p.media})}catch(e:any){setError(String(e.message).startsWith('POI_')?poiLibraryText(locale,e.message==='POI_MEDIA_LIMIT'?'limit':'changed'):e.message)}};
  const upload=async(files:FileList|null)=>{if(!files?.length)return;setUploading(true);setError('');let rev=revision;try{for(const f of Array.from(files)){const max=(f.type.startsWith('image/')?10:24)*1024*1024;if(f.size>max)throw Error(f.name+': 파일 크기 한도를 초과했습니다.');const r=await fetch('/api/admin/media?productId='+encodeURIComponent(p.id)+'&revision='+rev+'&name='+encodeURIComponent(f.name),{method:'POST',headers:{'Content-Type':f.type},body:f});const d:any=await r.json();if(!r.ok)throw Error(d.error);rev=d.revision;}const d=await reload();setP(old=>({...old,media:d.products.find((x:Product)=>x.id===p.id)?.media??old.media}));}catch(e:any){setError(e.message);await reload();}finally{setUploading(false)}};
  return <Modal label="상품 등록·편집" onClose={onClose}><div className="cm-editor"><div className="cm-editor-title"><span className="eyebrow">PRODUCT EDITOR</span><h2>{p.id?'상품 편집':'새 상품 등록'}</h2><p>{p.id||'기본 정보를 먼저 저장하면 파일을 등록할 수 있습니다.'}</p></div><div className="cm-tabs">{[['basic','기본·판매 조건'],['content','설명·안내'],['details','방문지·일정'],['rules','예약 마감·정책'],['intake','예약 입력 항목'],['media','이미지·동영상'],['languages','언어·AI 번역']].map(([k,t])=><button className={tab===k?'active':''} key={k} onClick={()=>setTab(k)}>{t}</button>)}</div>
  {tab==='basic'&&p.id&&<ProductOperatorEditor productId={p.id}/>}
@@ -84,7 +86,7 @@ export function ProductEditor({product,busy,revision,currencies,onClose,onSave,a
  <div className="cm-hint">운영일이 등록된 뒤에는 통화·요금 기준을 변경할 수 없습니다. 일자별 재고가 없는 날은 판매되지 않습니다.</div>
  </div>}
  {tab==='content'&&<div className="cm-content-fields"><Field label="상품 설명·일정 *"><textarea rows={8} maxLength={10000} value={p.description} onChange={e=>set('description',e.target.value)}/></Field><div className="cm-form-grid"><Field label="포함 사항 (줄바꿈으로 구분)"><textarea rows={5} value={p.includes.join('\n')} onChange={e=>set('includes',e.target.value.split('\n'))}/></Field><Field label="불포함 사항 (줄바꿈으로 구분)"><textarea rows={5} value={(p.excludes??[]).join('\n')} onChange={e=>set('excludes',e.target.value.split('\n'))}/></Field></div><Field label="미팅·픽업 안내"><textarea rows={3} maxLength={500} value={p.meetingPoint??''} onChange={e=>set('meetingPoint',e.target.value)}/></Field><Field label="예약·변경·취소 정책 *"><textarea rows={5} maxLength={3000} value={p.policy} onChange={e=>set('policy',e.target.value)}/></Field></div>}
- {tab==='details'&&<Suspense fallback={<p>상세 편집기를 불러오고 있습니다.</p>}><ProductContentEditor value={p.content} onChange={content=>set('content',content)} media={p.media}/></Suspense>}
+ {tab==='details'&&<Suspense fallback={<p>상세 편집기를 불러오고 있습니다.</p>}><ProductContentEditor value={p.content} onChange={content=>set('content',content)} media={p.media} libraryMedia={(p as any).libraryMedia??[]} onLibraryMediaChange={items=>set('libraryMedia',items)}/></Suspense>}
  {tab==='rules'&&<ProductRuleEditor value={p.bookingRules} onChange={rules=>set('bookingRules',rules)} timezone={p.timezone} onTimezoneChange={timezone=>set('timezone',timezone)}/>}
  {tab==='intake'&&<BookingRequirementsEditor value={p.bookingRequirements} onChange={requirements=>set('bookingRequirements',requirements)}/>}
  {tab==='languages'&&<TranslationEditor productId={p.id}/>}

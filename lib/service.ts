@@ -70,6 +70,7 @@ import {publicTransferRule} from './transfer-rule-source';
 import {publicServiceAreas} from './service-area-public';
 import {supplierOverview,editSupplier} from './suppliers';
 import {productOperatorOverview,saveProductOperator} from './product-operators';
+import {readPoiLibrary,savePoiLibrary} from './poi-library';
 import {adminCatalogSearch,adminCatalogChoices,adminCatalogDetail} from './admin-catalog-search';
 import {cancellationList,cancellationQueue,partnerCancellation,reviewCancellation} from './cancellation-requests';
 import {translateText,isLocale} from './i18n-data';
@@ -227,6 +228,10 @@ export async function api(request:Request,action:string){
    const mode=url.searchParams.get('mode');
    if(mode){if(mode==='choices'&&url.searchParams.size===1)return Response.json(await adminCatalogChoices(user,access),{headers:noStore});if(mode==='detail'&&url.searchParams.size===2&&url.searchParams.getAll('productId').length===1)return Response.json(await adminCatalogDetail(clean(url.searchParams.get('productId'),80),user,authorization),{headers:noStore});throw new AppError('Check the catalog search view.');}
    return Response.json(await adminCatalogSearch(url.searchParams,user,access),{headers:noStore});
+  }
+  if(action==='poi-library'){
+   if(request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('POI_SIGN_IN',401);
+   return Response.json(request.method==='GET'?await readPoiLibrary(url.searchParams,user,authorization):await savePoiLibrary(authorizationInput,user,authorization),{headers:noStore});
   }
   if(action==='commerce'&&request.method==='GET'){const data=await overview(url.searchParams.get('productId')??undefined,url.searchParams.get('from')??undefined,url.searchParams.get('to')??undefined);return Response.json({...data,promotions:can('promotions.read')?data.promotions:[],rates:can('fx.read')?data.rates:[],audit:can('audit.read')?data.audit:[],calendar:calendarFields(data.calendar,can('pricing.read'),can('inventory.read'))},{headers:noStore});}
   if((action==='bookings-get'||action==='admin')&&request.method==='GET'){

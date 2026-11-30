@@ -22,18 +22,17 @@
     "formula": "Only implemented contracts may contribute numerator after review, regression/UAT and deployed-version linkage; partial/missing/unverified remain zero. Retain unknown and external-dependent records in denominator unless user explicitly approves a scope change.",
     "important": "These are draft code-audit statuses, not released parity acceptance results. Do not present implemented/denominator as a confirmed BookingMeta completion percentage.",
     "requiredFor98": "At least 108 of 110 retained contracts (>=98%) must meet reviewed acceptance with deployed evidence, and every critical gate must pass. Do not round up or silently exclude incomplete external integrations.",
-    "lastEvidenceVersion": "0.59.0",
+    "lastEvidenceVersion": "0.61.0",
     "latestContractUpdate": {
-      "version": "0.59.0",
+      "version": "0.61.0",
       "contracts": [
-        "PROD-01",
         "PROD-03",
         "PROD-04",
-        "PROD-10"
+        "PROD-11"
       ],
-      "note": "Source audit and additional read-only frontend/Smart Product query observation; statuses unchanged. Final local139-suite uninterrupted regression, six-locale discovery and own synthetic browser booking are recorded in the release. Exact CI/native/deployed evidence and full UAT remain separate."
+      "note": "Shared versioned POI/gallery vertical slice; final continuous148/149 with unchanged inputs. Original global geography/gallery transactions, real153 reconciliation and representative UAT remain unverified; no status promotion."
     },
-    "statusAsOf": "v0.59 source and local139-suite uninterrupted regression; exact native release linkage is recorded separately. Overall parity remains unaccepted."
+    "statusAsOf": "v0.61 source, final local148-suite uninterrupted regression and bounded browser evidence. Exact native release linkage is separate. Overall parity remains unaccepted."
   },
   "criticalGates": [
     {
@@ -170,7 +169,10 @@
       "sourceRefs": [
         "F104",
         "FE2605",
-        "FE2606"
+        "FE2606",
+        "F6101",
+        "F6102",
+        "F6103"
       ],
       "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
       "sourceTransactionResultVerified": false,
@@ -178,12 +180,20 @@
       "code": [
         "lib/commerce.ts",
         "components/commerce-admin.tsx",
-        "components/product-details.tsx"
+        "components/product-details.tsx",
+        "lib/poi-library.ts",
+        "lib/poi-library-types.ts",
+        "components/poi-library.tsx",
+        "components/product-content-editor.tsx",
+        "lib/poi-localization.ts"
       ],
       "tests": [
-        "scripts/verify-commerce.mjs"
+        "scripts/verify-commerce.mjs",
+        "scripts/verify-poi-library.mjs",
+        "scripts/verify-poi-library-client.mjs",
+        "scripts/verify-poi-library-api.mjs"
       ],
-      "notes": "Current source already supports rich body/images, named country/city/POIs, instructions/booking info and up to50 simple timed itinerary stops. Multi-day structured itinerary, stop-level places/media and actual original content reconciliation remain incomplete; do not treat all itinerary functionality as absent.",
+      "notes": "Current source already supports rich body/images, named country/city/POIs, instructions/booking info and up to50 simple timed itinerary stops. Multi-day structured itinerary, stop-level places/media and actual original content reconciliation remain incomplete; do not treat all itinerary functionality as absent. v0.61 source: shared POI current/immutable versions, aliases, reviewed six-language snapshots, explicit selected media adoption with independent product IDs/shared stored bytes; archive/retained old pins, detach, final actor/revision/file guards, frozen booking and file-retention evidence. Final R5 core38/client38/HTTP30 and uninterrupted148/149 full regression with1477 unchanged inputs passed. R3 actual save/import event/readback and R4 six-language/mobile DOM plus inspected mobile PNGs are retained; desktop capture failed. Exact CI/native deployment linkage is recorded separately. Representative UAT, source-global IDs/gallery transactions and real153 reconciliation remain unaccepted; no status promotion.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -199,7 +209,10 @@
       "sourceRefs": [
         "F060",
         "F104",
-        "FE2602"
+        "FE2602",
+        "F6101",
+        "F6102",
+        "F6103"
       ],
       "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
       "sourceTransactionResultVerified": false,
@@ -207,10 +220,19 @@
       "code": [
         "lib/catalog.ts",
         "lib/commerce.ts",
-        "components/commerce-admin.tsx"
+        "components/commerce-admin.tsx",
+        "lib/poi-library.ts",
+        "lib/poi-library-types.ts",
+        "components/poi-library.tsx",
+        "components/product-content-editor.tsx",
+        "lib/poi-localization.ts"
       ],
-      "tests": [],
-      "notes": "Authoritative current-source correction: v0.13 already added structured per-product country/city text, up to14 POIs/coordinates and50 simple itinerary stops. v0.59 adds source-stable public facet identities before reviewed text overlay and explicit type; these do not form an authoritative global country/city/POI registry or infer service areas. Global relations, aliases, original IDs/CSV and source transactions remain incomplete/unverified. Partial retained.",
+      "tests": [
+        "scripts/verify-poi-library.mjs",
+        "scripts/verify-poi-library-client.mjs",
+        "scripts/verify-poi-library-api.mjs"
+      ],
+      "notes": "Authoritative current-source correction: v0.13 already added structured per-product country/city text, up to14 POIs/coordinates and50 simple itinerary stops. v0.59 adds source-stable public facet identities before reviewed text overlay and explicit type; these do not form an authoritative global country/city/POI registry or infer service areas. Global relations, aliases, original IDs/CSV and source transactions remain incomplete/unverified. Partial retained. v0.61 source: shared POI current/immutable versions, aliases, reviewed six-language snapshots, explicit selected media adoption with independent product IDs/shared stored bytes; archive/retained old pins, detach, final actor/revision/file guards, frozen booking and file-retention evidence. Final R5 core38/client38/HTTP30 and uninterrupted148/149 full regression with1477 unchanged inputs passed. R3 actual save/import event/readback and R4 six-language/mobile DOM plus inspected mobile PNGs are retained; desktop capture failed. Exact CI/native deployment linkage is recorded separately. Representative UAT, source-global IDs/gallery transactions and real153 reconciliation remain unaccepted; no status promotion.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -441,7 +463,10 @@
       "acceptance": "이미지·동영상을 등록하고 순서·설명·숨김·형식/크기 제한을 관리하며 미공개 파일은 운영자에게만 제공한다.",
       "sourceRefs": [
         "F104",
-        "FE2605"
+        "FE2605",
+        "F6101",
+        "F6102",
+        "F6103"
       ],
       "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
       "sourceTransactionResultVerified": false,
@@ -450,12 +475,20 @@
         "lib/media.ts",
         "lib/commerce.ts",
         "components/commerce-admin.tsx",
-        "components/product-details.tsx"
+        "components/product-details.tsx",
+        "lib/poi-library.ts",
+        "lib/poi-library-types.ts",
+        "components/poi-library.tsx",
+        "components/product-content-editor.tsx",
+        "lib/poi-localization.ts"
       ],
       "tests": [
-        "scripts/verify-commerce.mjs"
+        "scripts/verify-commerce.mjs",
+        "scripts/verify-poi-library.mjs",
+        "scripts/verify-poi-library-client.mjs",
+        "scripts/verify-poi-library-api.mjs"
       ],
-      "notes": "업로드 형식/크기·순서/숨김은 구현됨. v0.10 readMedia만 ADMIN_EMAILS로 운영자 판정하므로 초안 파일 권한 계약이 미완료다. Root가 stable subject로 수정 중이며 현재 배포 검증 후 승격해야 한다. 원본 POI gallery import는 PROD-04의 확장 공백이다.",
+      "notes": "업로드 형식/크기·순서/숨김은 구현됨. v0.10 readMedia만 ADMIN_EMAILS로 운영자 판정하므로 초안 파일 권한 계약이 미완료다. Root가 stable subject로 수정 중이며 현재 배포 검증 후 승격해야 한다. 원본 POI gallery import는 PROD-04의 확장 공백이다. v0.61 source: shared POI current/immutable versions, aliases, reviewed six-language snapshots, explicit selected media adoption with independent product IDs/shared stored bytes; archive/retained old pins, detach, final actor/revision/file guards, frozen booking and file-retention evidence. Final R5 core38/client38/HTTP30 and uninterrupted148/149 full regression with1477 unchanged inputs passed. R3 actual save/import event/readback and R4 six-language/mobile DOM plus inspected mobile PNGs are retained; desktop capture failed. Exact CI/native deployment linkage is recorded separately. Representative UAT, source-global IDs/gallery transactions and real153 reconciliation remain unaccepted; no status promotion.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null

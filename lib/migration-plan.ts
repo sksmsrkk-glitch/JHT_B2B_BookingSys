@@ -53,6 +53,7 @@ export async function buildMigrationPlan(files:MigrationFile[],existing:CatalogT
   if(descriptionHtml){if(extras.richHtml!==rawDescription)extras.richHtml=rawDescription+(extras.richHtml??'');issue(r,'설명 HTML은 본문으로 보존하고 요약 설명은 텍스트 앞부분으로 구성합니다. 공개 전 전체 본문과 대조해 주세요.',true)}
   if(v.bookingRequirementsJson)p.bookingRequirements=normalizeBookingRequirements(JSON.parse(v.bookingRequirementsJson));
   p.content=normalizeProductContent(extras);
+  if(p.content.pois.some(p=>p.library))throw new AppError('CSV POIs must use portable place fields; link reviewed local library IDs after import.');
   const retainedImages=new Set(richImages(p.content.richHtml));if(richImages(extras.richHtml??'').some(url=>!retainedImages.has(url)))throw Error('본문 이미지 주소가 제거되었습니다. 원본 이미지를 확인하고 지원하는 HTTPS 절대 주소로 보정해 주세요. 이미지 누락 상태로 이전하지 않습니다.');
   for(const url of richImages(p.content.richHtml)){if(url.startsWith('/'))throw Error('이전 본문 이미지는 원본 HTTPS 주소가 필요합니다.');const assetId=await migrationId('body-image',external+'/'+url);plan.assets.push({id:assetId,productId:p.id,sourceUrl:url,kind:'image',name:'본문 이미지',alt:'',sort:0,placement:'RICH_TEXT'});plan.references.push({entity:'body-asset',externalKey:external+'/'+url,targetId:assetId})}
   if(p.content.richHtml)issue(r,'본문 HTML을 허용 요소로 정리하여 보존합니다. 본문 이미지 URL은 이전 대기 목록에 남으며 이미지 파일의 로컬 저장·연결은 별도 검증이 필요합니다.',true);

@@ -22,6 +22,7 @@ import {publicModel,quoteSelling,normalizeModel} from './selling';
 import {productTimezone,normalizeBookingRules,assertBookingWindow,bookingWindow} from './product-rules';
 import {richImages} from './rich-text';
 import {normalizeProductContent} from './product-content';
+import {productPoiBindings} from './poi-library';
 import {normalizeProductType} from './product-discovery';
 import {normalizeBookingRequirements,effectiveBookingRequirements} from './booking-requirements';
 
@@ -102,15 +103,18 @@ export async function edit(input:any,actor:string,authorization?:AuthorizationGu
   if(v.bookingRequirements!==undefined||old?.bookingRequirements!==undefined)product.bookingRequirements=normalizeBookingRequirements(v.bookingRequirements??old?.bookingRequirements);
   if(old?.source)product.source=old.source;
   if(status==='PUBLISHED')await assertMigrationReady(id);
+  const poiStatements=await productPoiBindings(product.content,old?.content,id,v.libraryMedia,expected);
+  if(JSON.stringify(product.content).length>130000)throw new AppError('상품 상세 콘텐츠는 총 130,000자 이내로 입력해 주세요.');
   const s=db().prepare(`INSERT INTO products(id,document,revision,updated_at) SELECT ?,?,?,? WHERE ${cas} ON CONFLICT(id) DO UPDATE SET document=excluded.document,revision=excluded.revision,updated_at=excluded.updated_at`).bind(id,JSON.stringify(product),product.revision,Date.now(),expected);
-  const statements=[s];let supplierModel=old?.sellingModel;
+  const statements=[...poiStatements,s];let supplierModel=old?.sellingModel;
   if(!old&&creator)statements.push(registrationStatement(id,creator,Date.now(),cas,[expected]));
   if(!old&&v.sellingModel?.pools?.length&&v.sellingModel?.packages?.length){
    const model=normalizeModel(v.sellingModel,currency);
    supplierModel=model;
    statements.push(db().prepare(`INSERT INTO selling_models(product_id,document,revision,updated_at) SELECT ?,?,1,? WHERE ${cas}`).bind(id,JSON.stringify(model),Date.now(),expected));
   }
-  return {...await commit(expected,actor,input.op,`${title} · ${status}`,status==='PUBLISHED'?supplierPublicationStatements(id,supplierModel,statements):statements,'',[],authorization),product};
+  const result=await commit(expected,actor,input.op,`${title} · ${status}`,status==='PUBLISHED'?supplierPublicationStatements(id,supplierModel,statements):statements,'',[],authorization);
+  return {...result,product:Array.isArray(v.libraryMedia)&&v.libraryMedia.length?await findProduct(id,true):product};
  }
  if(input.op==='calendar-preview'||input.op==='calendar-apply'){
   const p=await findProduct(clean(input.productId,80),true),selected=dates(input.from,input.to,input.weekdays),patch=input.patch??{};

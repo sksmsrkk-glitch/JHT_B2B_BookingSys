@@ -25,6 +25,8 @@ jobs:
           node scripts/verify-product-operator-client.mjs
           node scripts/verify-admin-catalog-core.mjs
           node scripts/verify-admin-catalog-client.mjs
+          node scripts/verify-poi-library.mjs
+          node scripts/verify-poi-library-client.mjs
       - name: Validate service area geometry, transactional state and editor recovery
         run: |
           node scripts/verify-service-area-geometry.mjs

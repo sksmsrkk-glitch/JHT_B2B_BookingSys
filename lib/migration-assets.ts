@@ -1,4 +1,5 @@
 import {env} from 'cloudflare:workers';
+import {productMediaObjectInUse} from './poi-library';
 import {getChatGPTUser} from '@/app/chatgpt-auth';
 import {AppError,clean} from './booking-logic';
 import {staffAccess,permits,staffPermissionGuard} from './staff-access';
@@ -86,7 +87,7 @@ async function resetAsset(input:any,actor:string,authorization:AuthorizationGuar
  if(owned)statements.push(db().prepare('UPDATE product_media SET deleted=1 WHERE id=?').bind(m.id));
  statements.push(db().prepare("UPDATE migration_assets SET status='PENDING',revision=revision+1,media_id='',lease_token='',lease_until=0,error='',sha256='',bytes=0,mime='',method='',verified_at=0 WHERE id=?").bind(a.id),db().prepare("INSERT INTO commerce_audit(id,actor,operation,summary,created_at) VALUES(?,?,'migration-file-reset',?,?)").bind(crypto.randomUUID(),actor,`${j.id} · ${a.id} · ${reason}`,now),db().prepare("UPDATE commerce_state SET revision=revision+1 WHERE id='global' AND revision=?").bind(expected),db().prepare('DELETE FROM mutation_guards WHERE id=?').bind(marker));
  await authorizedBatch(db(),statements,authorization);
- if(owned){try{if(!await db().prepare('SELECT id FROM product_media WHERE object_key=? AND deleted=0').bind(m.object_key).first())await bucket().delete(m.object_key)}catch{}}
+ if(owned){try{if(!await productMediaObjectInUse(m.object_key))await bucket().delete(m.object_key)}catch{}}
  return {jobId:j.id,assetId:a.id,status:'PENDING'};
 }
 export async function migrationAssetsApi(request:Request){
