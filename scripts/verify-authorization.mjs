@@ -16,7 +16,7 @@ const database={prepare:sql=>statement(sql),async batch(statements){sqlite.exec(
 class AppError extends Error{constructor(message,status=400){super(message);this.status=status}}
 const permissionKeys=['pricing.write','inventory.write'],context=vm.createContext({AppError,crypto,env:{DB:database},isPlatformAdmin:u=>u.userId==='owner',permissionKeys,sectionPermissions:{},console});
 async function load(name){let source=await fs.readFile(new URL('../lib/'+name+'.ts',import.meta.url),'utf8');source=source.replace(/^import .*;\r?\n/gm,'').replaceAll('export ','');vm.runInContext(ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.None}}).outputText,context);}
-await load('staff-access');await load('authorization-transaction');
+await load('permissions');await load('procurement-types');await load('external-access-core');await load('external-access-sql');await load('staff-access');await load('authorization-transaction');
 const snapshot=await context.staffAccess({userId:'subject'}),guard=context.authorizationFor(snapshot,'subject',['pricing.write','inventory.write']);
 let passed=0;const check=(name,fn)=>Promise.resolve().then(fn).then(()=>{passed++;console.log('PASS '+name)});
 const count=()=>Number(sqlite.prepare('SELECT COUNT(*) AS n FROM business').get().n),markers=()=>Number(sqlite.prepare('SELECT COUNT(*) AS n FROM mutation_guards').get().n);

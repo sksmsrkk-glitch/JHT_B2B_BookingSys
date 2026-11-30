@@ -8,6 +8,8 @@ v0.52: 운송 규칙 관리 `/api/admin/transfer-rules`의 조회/선택지와 R
 
 # API와 서버 권한
 
+v0.56은 `/api/admin/supplier-access`, `/api/admin/support-access`, `/api/supplier`, `/api/external-invite`를 추가한다. 내부 공급사 API는 GET 역할/공급사/계정 및 `view=orders|share-preview`, POST `save-role|invite|edit-account|renew-invite|publish|revoke-share`를 제공한다. 기술지원 API는 GET 기간/상태/상세와 POST `request|approve|reject|renew-invite|revoke`다. 공급사 본인 API는 계정·공개 발주·허용 상품·지급 잔액 조회와 검토한 발주 응답을 제공한다. 모든 새 POST는 같은 origin의 JSON·최대64KB 본문과 인증 주체에 일치하는 `X-JHT-Subject`를 요구한다. 초대는 fragment의 토큰을 화면 메모리에서 전달하는 `preview`와 검토 해시/동의/요청 키를 포함한 `accept`로 구분한다. 서버는 이메일·현재 신분·개정·권한·SQL 실행 시각을 재검사한다. 원문 토큰은 최초 발급 때만 반환하고 감사/재전송 결과에 남기지 않는다. [정확한 동작·운영 제한](external-access.md).
+
 v0.51은 직원 전용 자원 마스터/예약 점유 API를 추가한다. `resources.read/write`, 기존 `dispatch.read/write`를 구분하고 변경 트랜잭션에서 현재 권한을 재검사한다. [경로·본문·개정·재전송 계약](physical-resources.md).
 
 v0.50은 화면 코드를 분리하며 데이터/API 계약과 서버 권한은 변경하지 않는다. 로딩/실패 안내와 빌드 자산 검사만 추가한다. [브라우저 자산](browser-assets.md).

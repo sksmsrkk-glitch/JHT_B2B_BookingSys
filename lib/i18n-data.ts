@@ -1,3 +1,4 @@
+import {externalPermissionRows} from './external-permission-messages';
 import {transferErrorRows} from './transfer-error-messages';
 import {operationsLocaleRows} from './operations-messages';
 import {resourceLocaleRows} from './resource-messages';
@@ -660,7 +661,7 @@ Jeju · Tailor-made itinerary|Jeju · Tailor-made itinerary|济州 · 定制行�
 접수 결과 다시 확인|Check submission result again|重新确认提交结果|送信結果を再確認|Periksa kembali hasil pengiriman|Volver a comprobar el resultado del envío
 `;
 export const messages:Record<string,Record<string,string>>={};
-for(const row of (rows+'\n'+extraLocaleRows+'\n'+exportLocaleRows+'\n'+ticketLocaleRows+'\n'+supplierFileLocaleRows).trim().split('\n').filter(row=>row.trim())){const v=row.split('|');if(v.length!==6)throw Error('Invalid language row: '+v[0]);const m=Object.fromEntries(['ko','en','zh-CN','ja','id','es'].map((l,i)=>[l,v[i]]));messages[v[0]]=m;messages[v[1]]=m;}
+for(const row of (rows+'\n'+externalPermissionRows+'\n'+extraLocaleRows+'\n'+exportLocaleRows+'\n'+ticketLocaleRows+'\n'+supplierFileLocaleRows).trim().split('\n').filter(row=>row.trim())){const v=row.split('|');if(v.length!==6)throw Error('Invalid language row: '+v[0]);const m=Object.fromEntries(['ko','en','zh-CN','ja','id','es'].map((l,i)=>[l,v[i]]));messages[v[0]]=m;messages[v[1]]=m;}
 // New pricing aliases must not change established navigation or shared wording.
 for(const row of agencyPriceLocaleRows.trim().split('\n').filter(row=>row.trim())){const v=row.split('|');if(v.length!==6)throw Error('Invalid agency language row: '+v[0]);const m=Object.fromEntries(['ko','en','zh-CN','ja','id','es'].map((l,i)=>[l,v[i]]));messages[v[0]]??=m;messages[v[1]]??=m;}
 for(const row of addonLocaleRows.trim().split('\n').filter(row=>row.trim())){const v=row.split('|');if(v.length!==6)throw Error('Invalid add-on language row: '+v[0]);const m=Object.fromEntries(['ko','en','zh-CN','ja','id','es'].map((l,i)=>[l,v[i]]));messages[v[0]]??=m;messages[v[1]]??=m;}

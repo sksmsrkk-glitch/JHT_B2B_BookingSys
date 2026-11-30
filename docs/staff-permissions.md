@@ -8,6 +8,8 @@ v0.52: `transfer.read`는 상품·요금 조회, `transfer.write`는 추가로 �
 
 # 내부 직원·업무 역할
 
+v0.56의 `supplier-access.read`는 `suppliers.read`, `supplier-access.manage`는 공급사 접근 조회, `supplier-access.publish`는 공급사 접근 조회와 `procurement.write`를 요구한다. `support.manage`는 `settings.read`를 요구하며 요청자는 본인 조회 권한의 범위 안에서만 기술지원을 요청한다. 승인·반려·초대 재발급은 플랫폼 소유자 전용이다. 새 권한을 기존 일반 역할에 자동 추가하지 않는다. 공급사 역할은 직원 권한과 독립적이며 공급사·상품 범위별 조회/응답을 허용한다. 기술지원은 별도 인증 신분의 고정 기간 조회 권한이며 기존 직원·파트너·공급사 권한과 합치지 않는다. [신규 권한·초대·개인정보 범위와 회수](external-access.md).
+
 v0.51의 자원 마스터 조회/편집에는 `resources.read/write`가 필요하다. 예약별 일정 조회는 `dispatch.read`, 저장·해제는 `dispatch.write`와 `resources.read`다. 기존 역할을 자동 확대하지 않으며 Master/Sub 파트너에게 내부 자원 권한을 부여하지 않는다. [운영 사용법](physical-resources.md).
 
 v0.49에서는 예약 조회와 이용권/공급사 원본/Welcome Board 표시 권한을 구분한다. 직원 겸 승인 Master/Sub는 자기 업체/본인 예약 범위를 유지하며, 전사 예약 조회만으로 타 업체 이용권·출력 권한이 생기지 않는다. 새 권한을 기존 역할에 자동 추가하지 않는다. [표시와 API 권한 계약](booking-detail-operations.md).

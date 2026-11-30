@@ -14,34 +14,33 @@
     "modules": 17,
     "statusCounts": {
       "unverified": 5,
-      "partial": 76,
-      "missing": 16,
+      "partial": 77,
+      "missing": 15,
       "implemented": 13
     },
     "percentClaim": null,
     "formula": "Only implemented contracts may contribute numerator after review, regression/UAT and deployed-version linkage; partial/missing/unverified remain zero. Retain unknown and external-dependent records in denominator unless user explicitly approves a scope change.",
     "important": "These are draft code-audit statuses, not released parity acceptance results. Do not present implemented/denominator as a confirmed BookingMeta completion percentage.",
     "requiredFor98": "At least 108 of 110 retained contracts (>=98%) must meet reviewed acceptance with deployed evidence, and every critical gate must pass. Do not round up or silently exclude incomplete external integrations.",
-    "lastEvidenceVersion": "0.55.0",
+    "lastEvidenceVersion": "0.56.0",
     "latestContractUpdate": {
-      "version": "0.55.0",
+      "version": "0.56.0",
       "contracts": [
-        "TRANS-04",
-        "SP-13"
+        "ACC-03"
       ],
-      "note": "JHT quote history partial implementation and paid AI input observation; denominator110, no percentage claim."
+      "note": "Supplier/support JHT implementation with real local browser and server evidence; partial only, denominator110, no percentage claim."
     },
     "workInProgress": {
-      "targetVersion": "0.55.0",
-      "state": "v0.55 complete sanitized115-suite run before final UI/read-projection changes; final223 related checks and browser/native release evidence tracked separately. Overall parity remains unaccepted."
+      "targetVersion": "0.56.0",
+      "state": "119 authorized regression suites covered through verified success checkpoints; final related checks and actual local supplier/support six-language flow. Exact source CI/native deployment tracked separately. Full parity remains unaccepted."
     },
-    "statusAsOf": "v0.55 source/local verification; exact final source/native deployment/CI recorded separately. Overall parity not accepted."
+    "statusAsOf": "v0.56 source/local verification; exact final source/native deployment/CI recorded separately. Overall parity not accepted."
   },
   "criticalGates": [
     {
       "id": "G-SECURITY",
       "requirement": "Platform subject authentication, tenant/role/sub scopes, draft media/PDF/download/export authorization, CSRF and forged-header checks pass on current deployment.",
-      "state": "partial v0.33: isolated local subject/tenant/role/media/PDF/export boundaries plus statistics/dispatch choices and draft-name redaction/revocation pass in target tests. Prior hosted anonymous/forged-header and owner read checks are documented per release. Full representative hosted staff/partner UAT and external delivery authorization remain incomplete."
+      "state": "partial v0.33: isolated local subject/tenant/role/media/PDF/export boundaries plus statistics/dispatch choices and draft-name redaction/revocation pass in target tests. Prior hosted anonymous/forged-header and owner read checks are documented per release. Full representative hosted staff/partner UAT and external delivery authorization remain incomplete. v0.56 adds actual local supplier role/resource/identity boundaries and fixed-window SQL-clock support with owner review, identity exclusion, read-only scope, audited access and revocation. Hosted representative new-role UAT remains separate."
     },
     {
       "id": "G-INVENTORY",
@@ -71,7 +70,7 @@
     {
       "id": "G-UX",
       "requirement": "Six required languages, core desktop/mobile and keyboard/error recovery flow succeed with migrated representative content, without clipping or missing semantic fields.",
-      "state": "partial through v0.33: six-language public core and multilingual/Thai PDF subsets plus scoped local admin/partner DOM flows, errors/retry/readonly restrictions and390px requested viewport are checked. Actual migrated content/full mobile/native-language UAT and web pixel QA remain incomplete; repeated Aside CDP screenshot timeouts are documented. v0.51 resource master/window editor and calendar are checked in six locales/default holiday countries, with mobile Spanish screenshot. Resource clocks use explicit24h HH:mm text instead of OS-language AM/PM. Full platform/migrated content UAT remains incomplete. v0.52 transfer forms/picker/fees and fixed API errors have scoped six-language React rendering checks. Actual browser and full platform native-language UAT are separate. v0.52 actual local browser verifies six-language checkout draft retention, invalidated quote after edits,125000 KRW transfer booking and matching partner/admin details plus390px Spanish. Existing admin booking-list fixed Korean copy remains; not full platform language acceptance."
+      "state": "partial through v0.33: six-language public core and multilingual/Thai PDF subsets plus scoped local admin/partner DOM flows, errors/retry/readonly restrictions and390px requested viewport are checked. Actual migrated content/full mobile/native-language UAT and web pixel QA remain incomplete; repeated Aside CDP screenshot timeouts are documented. v0.51 resource master/window editor and calendar are checked in six locales/default holiday countries, with mobile Spanish screenshot. Resource clocks use explicit24h HH:mm text instead of OS-language AM/PM. Full platform/migrated content UAT remains incomplete. v0.52 transfer forms/picker/fees and fixed API errors have scoped six-language React rendering checks. Actual browser and full platform native-language UAT are separate. v0.52 actual local browser verifies six-language checkout draft retention, invalidated quote after edits,125000 KRW transfer booking and matching partner/admin details plus390px Spanish. Existing admin booking-list fixed Korean copy remains; not full platform language acceptance. v0.56 verifies actual six-language supplier/support new screens and shared holiday calendar, mobile supplier selector overflow correction and translated admin boot/denied guidance. Raster screenshots still failed CDP; no full-platform UAT claim."
     }
   ],
   "contracts": [
@@ -3226,10 +3225,28 @@
       ],
       "sourceEvidence": "2026-11-30 read-only User Account tech-support toggle and separate internal/supplier Role tabs, empty supplier roles, custom/preset selection and required role-name/description form. No Confirm/copy/toggle/account write performed.",
       "sourceTransactionResultVerified": false,
-      "status": "missing",
-      "code": [],
-      "tests": [],
-      "notes": "Supplier roles and technical support remain missing in JHT. Source UI does not prove access scope, expiry or audit semantics. Initial tech-support label changes after data loading; no toggle clicked. docs/source-research-v055.md",
+      "status": "partial",
+      "code": [
+        "lib/vendor-access.ts",
+        "lib/vendor-orders.ts",
+        "lib/support-access.ts",
+        "lib/external-access-store.ts",
+        "lib/staff-access.ts",
+        "components/supplier-access-admin.tsx",
+        "components/supplier-portal.tsx",
+        "components/support-access-admin.tsx",
+        "components/external-access-invite.tsx",
+        "components/support-session-guard.tsx",
+        "drizzle/0051_new_fantastic_four.sql"
+      ],
+      "tests": [
+        "scripts/verify-external-access-core.mjs",
+        "scripts/verify-external-access-api.mjs",
+        "scripts/verify-external-access-client.mjs",
+        "scripts/verify-external-workspace-locale.mjs",
+        "scripts/verify-authorization.mjs"
+      ],
+      "notes": "v0.56 JHT supplier roles/accounts, selected resource scopes, one-time reviewed invitation, explicit public PO whitelist, same existing purchase/payment ledger response and finance, fixed-window owner-approved separate support identity and revocation implemented. Actual sanitized local SQLite/HTTP and browser request/approve/conflict/claim/scheduled-start/read-only/revoke flow verified. Six-language new screens/calendar/mobile DOM checked; pixel capture failed CDP timeout. Source permission/expiry/audit semantics and full hosted staff/vendor UAT remain unverified; retain partial and releaseAcceptance:null. docs/external-access.md; docs/releases/v0.56.0.md.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null

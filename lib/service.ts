@@ -1,3 +1,4 @@
+import {hasSupplierMembership} from './vendor-access';
 import {supplierPackageChoices} from './supplier-package-source';
 import {beginQuoteTrace,settleQuoteTrace} from './quote-log-source';
 import type {QuoteTrace} from './quote-log-core';
@@ -129,7 +130,8 @@ export async function api(request:Request,action:string){
   const url=new URL(request.url);
   if(action==='bootstrap'||action==='session'){
    const user=await getChatGPTUser(),access=await staffAccess(user),context=await partnerContext(user,permits(access,'bookings.create'));
-   const session={user:user?{id:user.userId,name:user.displayName,email:user.email,isAdmin:canUseAdmin(access),isStaff:access.internal,isRoot:access.root,permissions:access.permissions,staffRole:access.roleName}:null,partner:access.internal&&context.kind==='NONE'?{kind:'STAFF',canBook:false}:context};
+   const supplierMember=user&&env.DB?await hasSupplierMembership(user):false;
+   const session={user:user?{isSupplier:supplierMember,id:user.userId,name:user.displayName,email:user.email,isAdmin:canUseAdmin(access),isStaff:access.internal,isRoot:access.root,permissions:access.permissions,staffRole:access.roleName,...(access.supportGrantId?{supportGrant:{id:access.supportGrantId,expiresAt:access.expiresAt}}:{})}:null,partner:access.internal&&context.kind==='NONE'?{kind:'STAFF',canBook:false}:context};
    if(action==='session')return Response.json(session,{headers:noStore});
    const translated=await translatedCatalog(clean(url.searchParams.get('locale'),10)||'ko'),audience=await agencyPriceSource(context.kind==='MEMBER'&&context.canBook?context.agency.id:null,context.kind!=='MEMBER'||!context.canBook),catalog=await publicPriceCatalog(translated.catalog,audience);return Response.json({catalog:url.searchParams.get('catalogView')==='cards'?catalog.map(productCard):catalog,...session,aiConnected:!!(env.OPENAI_API_KEY&&env.OPENAI_MODEL),modelConnected:!!env.OPENAI_MODEL,demo:true},{headers:noStore});
   }

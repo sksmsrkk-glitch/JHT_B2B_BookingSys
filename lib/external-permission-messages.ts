@@ -1,0 +1,8 @@
+export const externalPermissionRows=String.raw`
+공급사 계정·공개 발주 조회|Supplier accounts and shared order access|供应商账户与共享订单查看|仕入先アカウント・共有発注の閲覧|Akses akun pemasok dan pesanan bersama|Acceso a cuentas de proveedor y órdenes compartidas
+공급사 역할·초대·접근 범위 관리|Manage supplier roles, invitations and access scope|管理供应商角色、邀请与访问范围|仕入先の役割・招待・アクセス範囲管理|Kelola peran, undangan dan cakupan pemasok|Gestionar roles, invitaciones y alcance de proveedores
+공급사 발주 공개·철회|Share or withdraw supplier purchase orders|共享或撤回供应商采购订单|仕入先発注の共有・取り消し|Bagikan atau tarik pesanan pemasok|Compartir o retirar órdenes de proveedores
+기술지원 접근 요청·회수|Request or revoke technical support access|申请或撤销技术支持访问|技術支援アクセスの申請・解除|Ajukan atau cabut akses dukungan teknis|Solicitar o revocar acceso de soporte técnico
+공급사 계정·공개 관리|Supplier account and sharing manager|供应商账户与共享管理|仕入先アカウント・共有管理|Pengelola akun dan pembagian pemasok|Gestor de cuentas y acceso compartido de proveedores
+기술지원 접근 요청|Technical support access requester|技术支持访问申请人|技術支援アクセス申請者|Pemohon akses dukungan teknis|Solicitante de acceso de soporte técnico
+`;

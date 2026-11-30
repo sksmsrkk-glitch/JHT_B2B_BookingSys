@@ -116,4 +116,15 @@ PDF 발급 재시도 · 원장 금액 변경 없음|Retry PDF issue · ledger am
 기록 결과 다시 확인|Check recorded result again|再次核实记录结果|記録結果を再確認|Periksa ulang hasil pencatatan|Comprobar de nuevo el resultado
 검토 내용 기록|Save reviewed record|保存审核记录|確認内容を記録|Simpan catatan yang ditinjau|Guardar registro revisado
 이 역할에는 문서 조회 권한이 없습니다.|Your role cannot access documents.|当前角色无权查看文档。|この役割には書類の閲覧権限がありません。|Peran Anda tidak dapat mengakses dokumen.|Su rol no permite acceder a documentos.
+
+운영 관리|Operations|运营管理|運営管理|Operasional|Operaciones
+예약을 한눈에, 다음 업무를 명확하게.|See bookings and plan the next step.|一览预订，明确下一步工作。|予約を一覧し、次の業務を明確に。|Lihat reservasi dan rencanakan langkah berikutnya.|Consulte las reservas y planifique el siguiente paso.
+프론트에서 접수된 예약을 같은 예약번호와 금액으로 확인하세요.|Review submitted bookings with the same reference and amount.|使用相同的预订编号和金额查看已提交的预订。|同じ予約番号と金額で、受け付けた予約を確認できます。|Tinjau reservasi yang diterima dengan referensi dan jumlah yang sama.|Revise las reservas recibidas con la misma referencia y el mismo importe.
+조회된 예약 기준|Based on displayed bookings|以显示的预订为准|表示中の予約に基づく|Berdasarkan reservasi yang ditampilkan|Según las reservas mostradas
+확정 예약 금액|Confirmed booking amount|已确认预订金额|確定予約金額|Jumlah reservasi terkonfirmasi|Importe de reservas confirmadas
+결제·정산과 별도|Separate from payments and settlements|与付款及结算分开|支払・精算とは別集計|Terpisah dari pembayaran dan penyelesaian|Separado de pagos y liquidaciones
+상담 인계 접수|Support handoffs|客服转接记录|問い合わせ引き継ぎ|Pengalihan dukungan|Derivaciones de soporte
+아직 접수된 예약이 없습니다|No bookings have been received yet|尚未收到预订|まだ予約がありません|Belum ada reservasi yang diterima|Aún no se han recibido reservas
+파트너 화면에서 상품을 선택해 예약을 접수하면 여기에 표시됩니다.|Bookings submitted from the partner portal will appear here.|从合作伙伴门户提交的预订将显示在此处。|パートナーポータルから申し込んだ予約がここに表示されます。|Reservasi yang dikirim dari portal mitra akan muncul di sini.|Las reservas enviadas desde el portal de socios aparecerán aquí.
+접수 정보와 운영 준비 상태를 확인합니다.|Review booking details and operational readiness.|查看预订信息和运营准备状态。|受付情報と運営準備状況を確認できます。|Tinjau detail reservasi dan kesiapan operasional.|Revise los datos de la reserva y el estado de preparación operativa.
 `;

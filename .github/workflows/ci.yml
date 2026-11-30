@@ -26,6 +26,12 @@ jobs:
         run: node scripts/verify-transfer-migration-core.mjs
       - name: Validate quote history privacy, SQL guards and languages
         run: node scripts/verify-quote-log-core.mjs
+      - name: Validate supplier scopes, timed support and translated workspaces
+        run: |
+          node scripts/verify-authorization.mjs
+          node scripts/verify-external-access-core.mjs
+          node scripts/verify-external-access-client.mjs
+          node scripts/verify-external-workspace-locale.mjs
       - name: Validate calendar append, SQLite guards and review languages
         run: node scripts/verify-calendar-migration-core.mjs
       - name: Validate transfer rules and six-language forms
