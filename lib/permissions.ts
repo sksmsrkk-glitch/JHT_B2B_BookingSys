@@ -129,6 +129,8 @@ export function actionPermissions(action:string,method:string,input:any):Permiss
  if(action==='financial-statistics')return ['statistics.financial.read'];
  if(action==='traveler-statistics')return ['statistics.read'];
  if(action==='workflows')return method==='GET'?['operations.read']:['operations.write'];
+ if(action==='product-operators')return method==='GET'?['catalog.read']:['catalog.write'];
+ if(action==='catalog-search')return ['catalog.read'];
  if(action==='change-queue')return ['bookings.read'];
  if(action==='change-review')return input?.op==='decline'||input?.op==='preview'&&input?.agreedTotal==null?['bookings.amend']:['bookings.amend','finance.write'];
  if(action==='amendments')return method==='GET'||input?.op==='preview'&&input?.agreedTotal==null?['bookings.amend']:['bookings.amend','finance.write'];

@@ -69,6 +69,8 @@ import {AreaGeometryError} from './service-area-geometry';
 import {publicTransferRule} from './transfer-rule-source';
 import {publicServiceAreas} from './service-area-public';
 import {supplierOverview,editSupplier} from './suppliers';
+import {productOperatorOverview,saveProductOperator} from './product-operators';
+import {adminCatalogSearch,adminCatalogChoices,adminCatalogDetail} from './admin-catalog-search';
 import {cancellationList,cancellationQueue,partnerCancellation,reviewCancellation} from './cancellation-requests';
 import {translateText,isLocale} from './i18n-data';
 import {staffAccess,permits,canUseAdmin,authorizationFor,type StaffAccess} from './staff-access';
@@ -83,7 +85,7 @@ import {acceptPartnerInvite,activePartnerGuard,applyAgency,bookingScope,listAgen
 import {bookingSettlement,recordSettlement,settlementCsv,settlementOverview,voidSettlement} from './settlements';
 import {editTranslation,translatedCatalog,translationEditor} from './translations';
 import {faq} from './catalog';
-import {productCard,publicCalendar,publicProduct} from './catalog-public';
+import {productCard,legacyProductCard,publicCalendar,publicProduct} from './catalog-public';
 import {findProduct,listProducts,overview,edit,availability,pricedSelection,revision} from './commerce';
 import {AppError,clean,contact,digest,selection,outputText} from './booking-logic';
 import {allocationStatement,editSelling,sellingBookingGuard,sellingCalendar,sellingOverview} from './selling';
@@ -141,7 +143,8 @@ export async function api(request:Request,action:string){
    const supplierMember=user&&env.DB?await hasSupplierMembership(user):false;
    const session={user:user?{isSupplier:supplierMember,id:user.userId,name:user.displayName,email:user.email,isAdmin:canUseAdmin(access),isStaff:access.internal,isRoot:access.root,permissions:access.permissions,staffRole:access.roleName,...(access.supportGrantId?{supportGrant:{id:access.supportGrantId,expiresAt:access.expiresAt}}:{})}:null,partner:access.internal&&context.kind==='NONE'?{kind:'STAFF',canBook:false}:context};
    if(action==='session')return Response.json(session,{headers:noStore});
-   const translated=await translatedCatalog(clean(url.searchParams.get('locale'),10)||'ko'),audience=await agencyPriceSource(context.kind==='MEMBER'&&context.canBook?context.agency.id:null,context.kind!=='MEMBER'||!context.canBook),catalog=await publicPriceCatalog(translated.catalog,audience);return Response.json({catalog:url.searchParams.get('catalogView')==='cards'?catalog.map(productCard):catalog,...session,aiConnected:!!(env.OPENAI_API_KEY&&env.OPENAI_MODEL),modelConnected:!!env.OPENAI_MODEL,demo:true},{headers:noStore});
+   const schema=url.searchParams.get('catalogSchema')??'1';if(!['1','2'].includes(schema))throw new AppError('상품 목록 형식 버전을 확인해 주세요.');
+   const translated=await translatedCatalog(clean(url.searchParams.get('locale'),10)||'ko'),audience=await agencyPriceSource(context.kind==='MEMBER'&&context.canBook?context.agency.id:null,context.kind!=='MEMBER'||!context.canBook),catalog=await publicPriceCatalog(translated.catalog,audience);return Response.json({catalog:url.searchParams.get('catalogView')==='cards'?catalog.map(p=>schema==='2'?productCard(p):legacyProductCard(p)):catalog,catalogSchema:Number(schema),...session,aiConnected:!!(env.OPENAI_API_KEY&&env.OPENAI_MODEL),modelConnected:!!env.OPENAI_MODEL,demo:true},{headers:noStore});
   }
   if(action==='public-product'){const productId=clean(url.searchParams.get('productId'),80);if(!productId)throw new AppError('상품을 선택해 주세요.');const audience=await catalogAudience();assertProductSale(audience,productId);const {catalog}=await translatedCatalog(clean(url.searchParams.get('locale'),10)||'ko',productId);return Response.json({product:(await publicPriceCatalog(catalog,audience))[0]},{headers:noStore});}
   if(action==='transfer-public'){const productId=clean(url.searchParams.get('productId'),80),optionId=clean(url.searchParams.get('optionId'),80),bookingId=clean(url.searchParams.get('bookingId'),80);let audience=await catalogAudience();if(bookingId){const user=await identity(),access=await staffAccess(user),scope=await bookingScope(user,permits(access,'bookings.amend')),booking=await db().prepare('SELECT agency_id FROM bookings b WHERE b.id=? AND '+scope.sql).bind(bookingId,...scope.args).first<any>();if(!booking)throw new AppError('예약을 찾을 수 없습니다.',404);audience=await agencyPriceSource(booking.agency_id??null,!booking.agency_id)}assertProductSale(audience,productId);const product=await findProduct(productId);if(optionId&&!product.sellingModel?.packages.some(p=>p.enabled&&p.options.some(o=>o.enabled&&o.id===optionId)))throw new AppError('Product option not found.',404);return Response.json(await publicTransferRule(productId,optionId),{headers:noStore});}
@@ -215,6 +218,16 @@ export async function api(request:Request,action:string){
   if(action==='fulfillment'&&request.method==='GET')return Response.json(await fulfillmentDetail(url.searchParams.get('bookingId'),user,can('bookings.read'),can('operations.read'),url.searchParams.get('beforeRevision')),{headers:noStore});
   if(action==='booking-detail'&&request.method==='GET')return Response.json(await reservationResponse(clean(url.searchParams.get('bookingId'),80),user,access,can('bookings.read')),{headers:noStore});
   if(action==='selling'&&request.method==='GET'){const data=await sellingOverview(clean(url.searchParams.get('productId'),80),clean(url.searchParams.get('from'),10),clean(url.searchParams.get('to'),10),clean(url.searchParams.get('optionId'),80)||undefined,clean(url.searchParams.get('slotId'),80)||undefined,clean(url.searchParams.get('poolId'),80)||undefined);const choices=can('packages.operations')&&can('suppliers.read')?await supplierPackageChoices(clean(url.searchParams.get('productId'),80),authorizationFor(access,user.userId,['packages.operations','suppliers.read'])):null;return Response.json({...calendarResponse(data,access),...(choices?{supplierResources:choices.resources,supplierResourceTruncated:choices.resourceTruncated,supplierTemplates:choices.templates,supplierTemplateTruncated:choices.truncated}:{})},{headers:noStore});}
+  if(action==='product-operators'){
+   if(request.headers.has('X-JHT-Subject')&&request.headers.get('X-JHT-Subject')!==user.userId||request.method==='POST'&&!request.headers.has('X-JHT-Subject'))throw new AppError('로그인 계정이 변경되었습니다. 화면을 다시 열어 주세요.',401);
+   return Response.json(request.method==='GET'?await productOperatorOverview(url.searchParams,user,authorization):await saveProductOperator(authorizationInput,user,authorization),{headers:noStore});
+  }
+  if(action==='catalog-search'&&request.method==='GET'){
+   if(request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('로그인 계정이 변경되었습니다. 화면을 다시 열어 주세요.',401);
+   const mode=url.searchParams.get('mode');
+   if(mode){if(mode==='choices'&&url.searchParams.size===1)return Response.json(await adminCatalogChoices(user,access),{headers:noStore});if(mode==='detail'&&url.searchParams.size===2&&url.searchParams.getAll('productId').length===1)return Response.json(await adminCatalogDetail(clean(url.searchParams.get('productId'),80),user,authorization),{headers:noStore});throw new AppError('Check the catalog search view.');}
+   return Response.json(await adminCatalogSearch(url.searchParams,user,access),{headers:noStore});
+  }
   if(action==='commerce'&&request.method==='GET'){const data=await overview(url.searchParams.get('productId')??undefined,url.searchParams.get('from')??undefined,url.searchParams.get('to')??undefined);return Response.json({...data,promotions:can('promotions.read')?data.promotions:[],rates:can('fx.read')?data.rates:[],audit:can('audit.read')?data.audit:[],calendar:calendarFields(data.calendar,can('pricing.read'),can('inventory.read'))},{headers:noStore});}
   if((action==='bookings-get'||action==='admin')&&request.method==='GET'){
    return Response.json(await bookingPage(user,action==='admin',url.searchParams),{headers:noStore});
@@ -274,7 +287,7 @@ export async function api(request:Request,action:string){
   if(action==='affiliate-referral'){affiliateFields(input,['op','requestKey']);if(input.op!=='claim')throw new AppError('Check the referral operation.');return Response.json(await claimAffiliate(user,affiliateCookieToken(request.headers.get('cookie')),input.requestKey),{headers:{...noStore,'Set-Cookie':affiliateCookie(null,request.url)}});}
   if(action==='addons-admin')return Response.json(await editAddons(input,user.userId,authorization),{headers:noStore});
   if(action==='agency-pricing')return Response.json({...await editAgencyPrices(input,user.userId,authorization),canManage:true},{headers:noStore});
-  if(action==='commerce')return Response.json(calendarResponse(await edit(input,user.email,authorization),access),{headers:noStore});
+  if(action==='commerce')return Response.json(calendarResponse(await edit(input,user.email,authorization,user),access),{headers:noStore});
   if(action==='selling')return Response.json(calendarResponse(await editSelling(input,user.email,authorization),access),{headers:noStore});
   if(action==='document-settings')return Response.json(input.op==='prepare-cjk-font'?{cjkFont:await prepareCjkFont()}:await saveIssuer(input,authorization),{headers:noStore});
   if(action==='agent-voucher-generate')return Response.json(await generateAgentVoucher(input,user,authorization),{headers:noStore});

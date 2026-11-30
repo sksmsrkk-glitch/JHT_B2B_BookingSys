@@ -1,7 +1,9 @@
 // Explicit public product taxonomy. Do not infer these codes from a product name,
 // legacy category, pricing unit, duration, supplier code or unverified CSV value.
-export const productGroups=['TRANSFER','TOUR','TICKET','ACTIVITY','EVENT'] as const;
-export const productTypes={AIRPORT_PICKUP:'TRANSFER',PRIVATE_TRANSFER:'TRANSFER',MULTI_DAY:'TOUR',FULL_DAY:'TOUR',HALF_DAY:'TOUR',ATTRACTION:'TICKET',CLASS:'ACTIVITY',SPA:'ACTIVITY',SHOW:'EVENT'} as const;
+import {additionalProductTypes} from './product-type-library';
+export const legacyProductTypes=['AIRPORT_PICKUP','PRIVATE_TRANSFER','MULTI_DAY','FULL_DAY','HALF_DAY','ATTRACTION','CLASS','SPA','SHOW'] as const;
+export const productGroups=['TRANSFER','TOUR','TICKET','ACTIVITY','EVENT','FOOD','TRANSPORT','STAY'] as const;
+export const productTypes={AIRPORT_PICKUP:'TRANSFER',PRIVATE_TRANSFER:'TRANSFER',MULTI_DAY:'TOUR',FULL_DAY:'TOUR',HALF_DAY:'TOUR',ATTRACTION:'TICKET',CLASS:'ACTIVITY',SPA:'ACTIVITY',SHOW:'EVENT',...additionalProductTypes} as const;
 export type ProductGroup=typeof productGroups[number];
 export type ProductType=keyof typeof productTypes;
 export function isProductType(value:unknown):value is ProductType{return typeof value==='string'&&Object.hasOwn(productTypes,value);}

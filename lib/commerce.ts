@@ -1,4 +1,6 @@
 import {currencyDigits as fxCurrencies} from './procurement-types';
+import {registrationStatement} from './product-registration';
+import type {PortalUser} from './partners';
 import {preloadedModelGuard} from './supplier-package-source';
 import {applyAgencyUnitPricing,type AgencyPriceContext} from './agency-pricing-core';
 import {assertProductSale} from './agency-sales-core';
@@ -72,7 +74,7 @@ function strings(v:any,max=30){return Array.isArray(v)?v.filter(x=>typeof x==='s
 function videoLink(v:unknown){const value=clean(v,500);if(!value)return '';let u:URL;try{u=new URL(value)}catch{throw new AppError('동영상 URL을 확인해 주세요.');}if(u.protocol!=='https:'||!['www.youtube.com','youtube.com','youtu.be','vimeo.com','www.vimeo.com'].includes(u.hostname))throw new AppError('YouTube 또는 Vimeo의 HTTPS 주소를 사용해 주세요.');return u.href;}
 async function assertMigrationReady(id:string){if(await db().prepare("SELECT id FROM migration_assets WHERE product_id=? AND (status<>'READY' OR linked_revision=0) LIMIT 1").bind(id).first())throw new AppError('이전 파일의 복사·본문 연결 검증을 완료한 뒤 상품을 공개해 주세요.',409);}
 function supplierPublicationStatements(productId:string,model:Product['sellingModel'],statements:D1PreparedStatement[]){if(!model)return statements;const supply=preloadedModelGuard(productId,model);if(supply.sql==='1=1')return statements;const marker=crypto.randomUUID();return [db().prepare('INSERT INTO mutation_guards(id,valid) SELECT ?,CASE WHEN '+supply.sql+' THEN 1 ELSE 0 END').bind(marker,...supply.args),...statements,db().prepare('DELETE FROM mutation_guards WHERE id=?').bind(marker)]}
-export async function edit(input:any,actor:string,authorization?:AuthorizationGuard){
+export async function edit(input:any,actor:string,authorization?:AuthorizationGuard,creator?:PortalUser){
  const expected=integer(input.revision,0,Number.MAX_SAFE_INTEGER,'변경 버전');if(expected!==await revision())throw new AppError('편집 중 다른 변경이 반영되었습니다. 새로고침해 주세요.',409);
  if(input.op==='product-status'){
   const p=await findProduct(clean(input.productId,80),true),status=input.status;if(!['DRAFT','PUBLISHED','ARCHIVED'].includes(status))throw new AppError('상품 상태를 확인해 주세요.');
@@ -82,7 +84,8 @@ export async function edit(input:any,actor:string,authorization?:AuthorizationGu
   return {...await commit(expected,actor,input.op,`${p.title} · ${status}`,status==='PUBLISHED'?supplierPublicationStatements(p.id,sellingModel,[s]):[s],'',[],authorization),product:document};
  }
  if(input.op==='save-product'){
-  const v=input.product??{},id=clean(v.id,80)||'p-'+crypto.randomUUID(),old=(await listProducts(true)).find(p=>p.id===id);
+  const v=input.product??{},id=clean(v.id,80)||'p-'+crypto.randomUUID();let old:Product|undefined;
+  try{old=await findProduct(id,true)}catch(e){if(!(e instanceof AppError)||e.status!==404)throw e;}
   if(!/^[a-zA-Z0-9_-]{1,80}$/.test(id))throw new AppError('상품 ID는 영문·숫자·대시만 사용할 수 있습니다.');
   const currency=clean(v.currency,3),status=v.status;if(!(currency in currencies)||!['DRAFT','PUBLISHED','ARCHIVED'].includes(status)||!['PERSON','GROUP','VEHICLE'].includes(v.unit))throw new AppError('상품 상태·요금 기준·통화를 확인해 주세요.');
   const price=v.price===null?null:major(minor(v.price,currency),currency),title=clean(v.title,200),description=clean(v.description,10000),region=clean(v.region,80),policy=clean(v.policy,3000);
@@ -101,6 +104,7 @@ export async function edit(input:any,actor:string,authorization?:AuthorizationGu
   if(status==='PUBLISHED')await assertMigrationReady(id);
   const s=db().prepare(`INSERT INTO products(id,document,revision,updated_at) SELECT ?,?,?,? WHERE ${cas} ON CONFLICT(id) DO UPDATE SET document=excluded.document,revision=excluded.revision,updated_at=excluded.updated_at`).bind(id,JSON.stringify(product),product.revision,Date.now(),expected);
   const statements=[s];let supplierModel=old?.sellingModel;
+  if(!old&&creator)statements.push(registrationStatement(id,creator,Date.now(),cas,[expected]));
   if(!old&&v.sellingModel?.pools?.length&&v.sellingModel?.packages?.length){
    const model=normalizeModel(v.sellingModel,currency);
    supplierModel=model;

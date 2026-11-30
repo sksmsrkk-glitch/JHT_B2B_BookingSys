@@ -1,5 +1,7 @@
 import type {Locale} from './i18n-data';
+import {additionalProductTypeMessages,additionalProductGroupMessages} from './product-type-library';
 const rows={
+ ...additionalProductTypeMessages,...additionalProductGroupMessages,
  filters:['검색 조건','Filters','筛选条件','検索条件','Filter','Filtros'],
  unavailable:['현재 제공되지 않는 조건','Filter currently unavailable','此筛选条件当前不可用','現在利用できない条件','Filter saat ini tidak tersedia','Filtro no disponible actualmente'],
  title:['상품 검색','Find a product','查找产品','商品を探す','Cari produk','Buscar productos'],

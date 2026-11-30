@@ -1,0 +1,434 @@
+{
+  "version": 1,
+  "observedWindowKST": [
+    "2026-11-30",
+    "2026-12-01"
+  ],
+  "sourceUrl": "https://home.bookingmeta.com/product/onsale",
+  "scope": "Visible read-only administrator category menu labels. JHT codes are explicit local choices; provider code/CSV mapping remains unverified except the two observed UI query values. Category metadata does not implement hotel-night, transport-ticket fulfillment or every type-specific workflow.",
+  "groups": [
+    {
+      "sourceLabel": "Day tour",
+      "jhtGroup": "TOUR",
+      "evidenceRef": "F6001",
+      "evidenceSha256": "c7ae3766d78eaf14286f3c3dd0e8482e257ecdf2a832fa760341df565f7d1ef6",
+      "types": [
+        {
+          "sourceLabel": "Full-day Tour",
+          "jhtCode": "FULL_DAY",
+          "sourceSubtypeId": 101
+        },
+        {
+          "sourceLabel": "Half-day Tour",
+          "jhtCode": "HALF_DAY",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Multi day tour",
+          "jhtCode": "MULTI_DAY",
+          "sourceSubtypeId": null
+        }
+      ]
+    },
+    {
+      "sourceLabel": "Activity",
+      "jhtGroup": "ACTIVITY",
+      "evidenceRef": "F6002",
+      "evidenceSha256": "6bf136fe1d07dcb649ea0334f924e8b94f0d36df7166a06f39c82468c228c448",
+      "types": [
+        {
+          "sourceLabel": "Air Tour",
+          "jhtCode": "AIR_TOUR",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Animal Riding",
+          "jhtCode": "ANIMAL_RIDING",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Aquatic Sports",
+          "jhtCode": "WATER_SPORTS",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Balloon",
+          "jhtCode": "BALLOON",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Classes/Courses",
+          "jhtCode": "CLASS",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Concert",
+          "jhtCode": "ACTIVITY_CONCERT",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Costume Experience",
+          "jhtCode": "COSTUME_EXPERIENCE",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Cross-country",
+          "jhtCode": "CROSS_COUNTRY",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Desert Safari",
+          "jhtCode": "DESERT_SAFARI",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Diving",
+          "jhtCode": "DIVING",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Dolphins Watching",
+          "jhtCode": "DOLPHIN_WATCHING",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Exhibition",
+          "jhtCode": "EXHIBITION",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Gliding",
+          "jhtCode": "GLIDING",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Golf",
+          "jhtCode": "GOLF",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Helicopter",
+          "jhtCode": "HELICOPTER",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Hiking",
+          "jhtCode": "HIKING",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Hot Spring",
+          "jhtCode": "HOT_SPRING",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Jungle Ziplining",
+          "jhtCode": "JUNGLE_ZIPLINE",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Massage",
+          "jhtCode": "MASSAGE",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Music Festival",
+          "jhtCode": "MUSIC_FESTIVAL",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Parachuting",
+          "jhtCode": "PARACHUTING",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Parasailing",
+          "jhtCode": "PARASAILING",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Parent-child Activity",
+          "jhtCode": "FAMILY_ACTIVITY",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Photography and Portrait",
+          "jhtCode": "PHOTOGRAPHY",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Picking",
+          "jhtCode": "PICKING",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "River Tracing",
+          "jhtCode": "RIVER_TRACING",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Rock Climbing",
+          "jhtCode": "ROCK_CLIMBING",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Sea Fishing",
+          "jhtCode": "SEA_FISHING",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Sharks Watching",
+          "jhtCode": "SHARK_WATCHING",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Shooting",
+          "jhtCode": "SHOOTING",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Sightseeing Cruise",
+          "jhtCode": "SIGHTSEEING_CRUISE",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Skiing",
+          "jhtCode": "SKIING",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Small Plane",
+          "jhtCode": "SMALL_PLANE",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "SPA",
+          "jhtCode": "SPA",
+          "sourceSubtypeId": 201
+        },
+        {
+          "sourceLabel": "Sport Events",
+          "jhtCode": "SPORT_ACTIVITY",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Submarine",
+          "jhtCode": "SUBMARINE",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Surfing",
+          "jhtCode": "SURFING",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "The tea ceremony",
+          "jhtCode": "TEA_CEREMONY",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Theatre",
+          "jhtCode": "THEATRE",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Vehicles Riding",
+          "jhtCode": "VEHICLE_RIDING",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "VIP PASS",
+          "jhtCode": "VIP_PASS",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Winter sports",
+          "jhtCode": "WINTER_SPORTS",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Yacht",
+          "jhtCode": "YACHT",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Other",
+          "jhtCode": "OTHER_ACTIVITY",
+          "sourceSubtypeId": null
+        }
+      ]
+    },
+    {
+      "sourceLabel": "Attractions",
+      "jhtGroup": "TICKET",
+      "evidenceRef": "F6003",
+      "evidenceSha256": "601fc3b83d9ce0fa5b9d58e427e9489d3f7097fb4b646fc9ad4d6fad42cee05f",
+      "types": [
+        {
+          "sourceLabel": "Attraction Ticket",
+          "jhtCode": "ATTRACTION",
+          "sourceSubtypeId": null
+        }
+      ]
+    },
+    {
+      "sourceLabel": "Show and Sport Events",
+      "jhtGroup": "EVENT",
+      "evidenceRef": "F6004",
+      "evidenceSha256": "487b457d600555fe281271f49e9ca21958394ea48df8b7ef750f2d3efc658602",
+      "types": [
+        {
+          "sourceLabel": "Show",
+          "jhtCode": "SHOW",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Sport Events",
+          "jhtCode": "SPORT_EVENT",
+          "sourceSubtypeId": null
+        }
+      ]
+    },
+    {
+      "sourceLabel": "Food",
+      "jhtGroup": "FOOD",
+      "evidenceRef": "F6005",
+      "evidenceSha256": "fdd4b3a76e4ca321865022b5304d0c92f701a7e10354bb4ce25f6acdfdf245c2",
+      "types": [
+        {
+          "sourceLabel": "Restaurant Reservation",
+          "jhtCode": "RESTAURANT_RESERVATION",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Package Voucher",
+          "jhtCode": "FOOD_VOUCHER",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Foods Discount",
+          "jhtCode": "FOOD_DISCOUNT",
+          "sourceSubtypeId": null
+        }
+      ]
+    },
+    {
+      "sourceLabel": "Private Transfer",
+      "jhtGroup": "TRANSFER",
+      "evidenceRef": "F6006",
+      "evidenceSha256": "567ddb509344331a66e11b3ae3a01dd5105ee8ef929f10afccccf8bace543c8a",
+      "types": [
+        {
+          "sourceLabel": "Local chartered",
+          "jhtCode": "LOCAL_CHARTER",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Airport transfer",
+          "jhtCode": "AIRPORT_TRANSFER",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "One Way Transfer",
+          "jhtCode": "ONE_WAY_TRANSFER",
+          "sourceSubtypeId": null
+        }
+      ]
+    },
+    {
+      "sourceLabel": "Transportation Ticket",
+      "jhtGroup": "TRANSPORT",
+      "evidenceRef": "F6007",
+      "evidenceSha256": "b0f2824e8f427ca18a79930890bc59e4cfc7519ed7c9348586128ae7512a561a",
+      "types": [
+        {
+          "sourceLabel": "Transfer & Transport Ticket",
+          "jhtCode": "TRANSPORT_TICKET",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Point to Point Ferry Ticket",
+          "jhtCode": "FERRY_TICKET",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Point to Point Bus Ticket",
+          "jhtCode": "BUS_TICKET",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Point to Point Train Ticket",
+          "jhtCode": "TRAIN_TICKET",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Other Point to Point Transfer Ticket",
+          "jhtCode": "OTHER_TRANSFER_TICKET",
+          "sourceSubtypeId": null
+        }
+      ]
+    },
+    {
+      "sourceLabel": "Hotel",
+      "jhtGroup": "STAY",
+      "evidenceRef": "F6008",
+      "evidenceSha256": "a743c13fb89d1034732180780964ba34a9b9d4b3c92d9b1c5402789a06c96df6",
+      "types": [
+        {
+          "sourceLabel": "Hotel",
+          "jhtCode": "HOTEL",
+          "sourceSubtypeId": null
+        },
+        {
+          "sourceLabel": "Homestay",
+          "jhtCode": "HOMESTAY",
+          "sourceSubtypeId": null
+        }
+      ]
+    }
+  ],
+  "legacyChoicesRetained": [
+    {
+      "jhtCode": "AIRPORT_PICKUP",
+      "jhtGroup": "TRANSFER"
+    },
+    {
+      "jhtCode": "PRIVATE_TRANSFER",
+      "jhtGroup": "TRANSFER"
+    }
+  ],
+  "legacyRelationship": "Do not infer numeric source-code relationships between legacy public discovery labels and the newly observed administrator labels.",
+  "sourceOperator": {
+    "parameter": "createPin",
+    "meaning": "UNVERIFIED; registration and responsible operator must remain distinguishable."
+  },
+  "queryObservations": {
+    "evidenceRef": "F6009",
+    "initialCount": 153,
+    "supplier": {
+      "name": "KKDay",
+      "queryParameter": "supplierId",
+      "observedValue": "31166",
+      "count": 126
+    },
+    "operator": {
+      "queryParameter": "createPin",
+      "result": "No data yet",
+      "meaning": "UNVERIFIED"
+    },
+    "inventory": {
+      "queryParameter": "emptyInv",
+      "observedValue": "1",
+      "result": "No data yet",
+      "thresholdAndWindow": "UNVERIFIED"
+    },
+    "nextMonth": {
+      "queryParameter": "emptyNextInv",
+      "observedValue": "1",
+      "result": "No data yet",
+      "providerTimezoneAndTargetMonth": "UNVERIFIED"
+    },
+    "restoredOriginalSixTabs": true,
+    "sourceWrites": false
+  }
+}

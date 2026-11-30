@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.2",
-  "dateKST": "2026-11-30",
+  "dateKST": "2026-12-01",
   "baseline": {
     "repository": "booking-platform",
     "commit": "483a8b2054ed752145fd171d3c4922ac97a1409d",
@@ -399,17 +399,34 @@
         "F004",
         "F133",
         "F5901",
-        "F5902"
+        "F5902",
+        "F6001",
+        "F6002",
+        "F6003",
+        "F6004",
+        "F6005"
       ],
-      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceEvidence": "Read-only live admin taxonomy63/8, supplier126/153, createPin empty, emptyInv/emptyNextInv empty, reset153, edit/public detail navigation. Exact formulas/Operator meaning remain unverified. docs/source-research-v060.md and private source hashes.",
       "sourceTransactionResultVerified": false,
       "status": "partial",
       "code": [
-        "lib/commerce.ts",
-        "components/commerce-admin.tsx"
+        "lib/admin-catalog-query.ts",
+        "lib/admin-catalog-search.ts",
+        "components/admin-catalog-search.tsx",
+        "lib/product-registration.ts",
+        "lib/product-operators.ts",
+        "components/product-operator-editor.tsx",
+        "lib/migration-plan-format.ts",
+        "lib/migration.ts"
       ],
-      "tests": [],
-      "notes": "Current admin remains keyword/status search with a separate manual classification screen. v0.59 adds explicit type editing and frontend discovery, not the full supplier/operator/sales/POI/price/currency/stock/next-month admin query. F5902 read-only source UI verified one ID row, compatible ID+Activity/SPA, no rows for incompatible ID+Day tour/Full-day Tour, clearing stale child on parent change, and reset to153 at15/page. Admin offered8 root types,44 Activity choices and3 Day tour choices, broader than currently exposed frontend5/9; not all admin taxonomy has been cloned or CSV codes reconciled. Supplier/operator/stock formulas and source writes remain unverified.",
+      "tests": [
+        "scripts/verify-admin-catalog-core.mjs",
+        "scripts/verify-admin-catalog-client.mjs",
+        "scripts/verify-admin-catalog-api.mjs",
+        "scripts/verify-product-operators.mjs",
+        "scripts/verify-product-operator-client.mjs"
+      ],
+      "notes": "v0.60 source: compact server keyset beyond1000 and65 metadata kinds; destination/POI/private tags/suppliers/immutable creator/responsible OP/opaque source pin/native-currency base or actual period price/service-date booking counts and shared stock/next product-month. R5 fresh same api-off Worker full145/146 passed continuously with1454 unchanged inputs. Later R6 missing selected option UI fix: client26/core42/HTTP37/assets28 plus related clients/type/build passed; not another fullR6 continuous run. Actual six locales/default countries/red selected holidays/mobileDOM verified, final pixel captures failed CDP. Source formulas/Operator meaning, actual153 CSV and hosted scale remain unaccepted; partial retained, no98 percentage.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null

@@ -3,6 +3,8 @@ import DateInput from './date-input';
 import TranslationEditor from './translation-editor';
 import ProductRuleEditor from './product-rule-editor';
 import ProductTypeEditor from './product-type-editor';
+import ProductOperatorEditor from './product-operator-editor';
+import AdminCatalogSearch from './admin-catalog-search';
 import BookingRequirementsEditor from './booking-requirements-editor';
 import {lazy,Suspense} from 'react';
 const ProductContentEditor=lazy(()=>import('./product-content-editor'));
@@ -16,11 +18,15 @@ import {Landscape,Modal} from './shared';
 const weekdays=['일','월','화','수','목','금','토'];
 const dayNow=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(Date.now());
 const blank:Product={sortOrder:0,id:'',title:'',subtitle:'',region:'서울',category:'데이 투어',unit:'PERSON',price:0,currency:'KRW',status:'DRAFT',maxPeople:20,maxLuggage:0,duration:'',description:'',includes:[],excludes:[],policy:'접수 후 담당 OP가 운영 조건을 확인하여 확정합니다.',revision:0,tone:'navy',tag:'',demo:false,media:[]};
+export const newProductTemplate=blank;
 const labels:Record<string,string>={products:'상품 관리',pricing:'일자별 요금',inventory:'일자별 재고',promotions:'프로모션',fx:'환율 관리',audit:'변경 이력'};
 const states:Record<string,string>={DRAFT:'초안',PUBLISHED:'판매 공개',ARCHIVED:'보관'};
 function monthDates(month:string){const [y,m]=month.split('-').map(Number);return {from:month+'-01',to:new Date(Date.UTC(y,m,0)).toISOString().slice(0,10)};}
 function Field({label,children}:{label:string;children:React.ReactNode}){return <label className="cm-field"><span>{label}</span>{children}</label>}
 export default function CommerceAdmin({section,onCatalogChange}:{section:string;onCatalogChange:()=>void}){
+ return section==='products'?<AdminCatalogSearch onCatalogChange={onCatalogChange}/>:<CommerceOperations section={section} onCatalogChange={onCatalogChange}/>;
+}
+function CommerceOperations({section,onCatalogChange}:{section:string;onCatalogChange:()=>void}){
  const {can,canAction}=useAdminPermissions();
  const [data,setData]=useState<any>(null),[productId,setProductId]=useState(''),[month,setMonth]=useState(dayNow().slice(0,7)),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[query,setQuery]=useState(''),[status,setStatus]=useState('ALL'),[editing,setEditing]=useState<Product|null>(null),[bulk,setBulk]=useState<any>(null),[promotion,setPromotion]=useState<any>(null);
  const range=monthDates(month);
@@ -58,13 +64,14 @@ export default function CommerceAdmin({section,onCatalogChange}:{section:string;
  </div>;
 }
 
-function ProductEditor({product,busy,revision,currencies,onClose,onSave,act,reload}:any){
+export function ProductEditor({product,busy,revision,currencies,onClose,onSave,act,reload}:any){
  const {can}=useAdminPermissions();
  const [p,setP]=useState<Product>({...product}),[tab,setTab]=useState('basic'),[error,setError]=useState(''),[uploading,setUploading]=useState(false);
  const set=(k:string,v:any)=>setP(old=>({...old,[k]:v}));
  const save=async(e:React.FormEvent)=>{e.preventDefault();setError('');try{const r=await onSave(p);setP({...r.product,media:p.media})}catch(e:any){setError(e.message)}};
  const upload=async(files:FileList|null)=>{if(!files?.length)return;setUploading(true);setError('');let rev=revision;try{for(const f of Array.from(files)){const max=(f.type.startsWith('image/')?10:24)*1024*1024;if(f.size>max)throw Error(f.name+': 파일 크기 한도를 초과했습니다.');const r=await fetch('/api/admin/media?productId='+encodeURIComponent(p.id)+'&revision='+rev+'&name='+encodeURIComponent(f.name),{method:'POST',headers:{'Content-Type':f.type},body:f});const d:any=await r.json();if(!r.ok)throw Error(d.error);rev=d.revision;}const d=await reload();setP(old=>({...old,media:d.products.find((x:Product)=>x.id===p.id)?.media??old.media}));}catch(e:any){setError(e.message);await reload();}finally{setUploading(false)}};
  return <Modal label="상품 등록·편집" onClose={onClose}><div className="cm-editor"><div className="cm-editor-title"><span className="eyebrow">PRODUCT EDITOR</span><h2>{p.id?'상품 편집':'새 상품 등록'}</h2><p>{p.id||'기본 정보를 먼저 저장하면 파일을 등록할 수 있습니다.'}</p></div><div className="cm-tabs">{[['basic','기본·판매 조건'],['content','설명·안내'],['details','방문지·일정'],['rules','예약 마감·정책'],['intake','예약 입력 항목'],['media','이미지·동영상'],['languages','언어·AI 번역']].map(([k,t])=><button className={tab===k?'active':''} key={k} onClick={()=>setTab(k)}>{t}</button>)}</div>
+ {tab==='basic'&&p.id&&<ProductOperatorEditor productId={p.id}/>}
  <form onSubmit={save}><fieldset disabled={busy||(tab==='media'?!can('media.write'):!can('catalog.write'))}>
  {tab==='basic'&&<div className="cm-form-grid">
  <ProductTypeEditor value={p.productType} onChange={value=>set('productType',value)}/>

@@ -1,0 +1,6 @@
+{
+  "commit": "2c9db049eb6a3ffa3c3dd72df41ee46fca690594",
+  "path": "lib/migration-plan-format.ts",
+  "sha256": "9ab47b117b46b9fdcb01e635ad7f04afc587b90a3f9f453bd96c412b8d64af64",
+  "scope": "Exact released v0.59 decoder for forward-format rejection; read-only git show."
+}

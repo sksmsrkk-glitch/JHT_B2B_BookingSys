@@ -20,6 +20,11 @@ jobs:
         run: |
           node scripts/verify-catalog-search.mjs
           node scripts/verify-catalog-search-client.mjs
+          node scripts/verify-catalog-bootstrap.mjs
+          node scripts/verify-product-operators.mjs
+          node scripts/verify-product-operator-client.mjs
+          node scripts/verify-admin-catalog-core.mjs
+          node scripts/verify-admin-catalog-client.mjs
       - name: Validate service area geometry, transactional state and editor recovery
         run: |
           node scripts/verify-service-area-geometry.mjs

@@ -154,6 +154,15 @@ export const chatLimits=sqliteTable('chat_limits',{
 export const products=sqliteTable('products',{
  id:text('id').primaryKey(),document:text('document').notNull(),revision:integer('revision').notNull(),updatedAt:integer('updated_at').notNull()
 });
+export const productOperators=sqliteTable('product_operators',{
+ productId:text('product_id').primaryKey(),userId:text('user_id').notNull(),name:text('name').notNull(),revision:integer('revision').notNull(),updatedBy:text('updated_by').notNull(),updatedAt:integer('updated_at').notNull()
+},t=>[index('product_operator_user').on(t.userId,t.productId),check('product_operator_valid',sql`${t.revision}>0 AND ((${t.userId}='' AND ${t.name}='') OR (${t.userId}<>'' AND ${t.name}<>''))`)]);
+export const productRegistrations=sqliteTable('product_registrations',{
+ productId:text('product_id').primaryKey(),creatorUserId:text('creator_user_id').notNull(),creatorName:text('creator_name').notNull(),createdAt:integer('created_at').notNull(),sourceOperator:text('source_operator').notNull(),originJobId:text('origin_job_id').notNull()
+},t=>[index('product_registration_creator').on(t.creatorUserId,t.productId),index('product_registration_source_operator').on(t.sourceOperator,t.productId)]);
+export const productOperatorEvents=sqliteTable('product_operator_events',{
+ id:text('id').primaryKey(),productId:text('product_id').notNull(),revision:integer('revision').notNull(),actor:text('actor').notNull(),requestKey:text('request_key').notNull(),fingerprint:text('fingerprint').notNull(),reason:text('reason').notNull(),beforeJson:text('before_json').notNull(),afterJson:text('after_json').notNull(),createdAt:integer('created_at').notNull()
+},t=>[uniqueIndex('product_operator_request').on(t.actor,t.requestKey),uniqueIndex('product_operator_revision').on(t.productId,t.revision),check('product_operator_event_valid',sql`${t.revision}>0 AND json_valid(${t.beforeJson}) AND json_valid(${t.afterJson})`)]);
 export const productCalendar=sqliteTable('product_calendar',{
  productId:text('product_id').notNull(),date:text('date').notNull(),price:integer('price'),capacity:integer('capacity').notNull(),blackout:integer('blackout').notNull(),note:text('note').notNull(),revision:integer('revision').notNull()
 },t=>[uniqueIndex('calendar_product_date').on(t.productId,t.date)]);
