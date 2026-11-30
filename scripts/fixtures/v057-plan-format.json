@@ -1,0 +1,6 @@
+{
+  "commit": "defe3c36e551ca62de712b7811fe4cb07931cadd",
+  "file": "lib/migration-plan-format.ts",
+  "sha256": "46cb2b3476f118055c55ee945e882aa3bafa7641cb1af061d249ffeb9d87d24e",
+  "scope": "Exact released v0.57.0 decoder; offline compatibility fence only."
+}

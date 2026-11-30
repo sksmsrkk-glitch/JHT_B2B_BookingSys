@@ -1,4 +1,6 @@
-v0.56은 공급사 역할·계정·상품 범위·공개 발주/응답/동일 지급 원장과 소유자 승인·고정 기간 기술지원 접근을 구현했다. 실제 격리 SQLite/HTTP와 브라우저 흐름을 근거로 ACC-03을 missing→partial로 기록한다. 원본 내부 권한/기간 동등성·전체 운영 UAT를 수용한 결과는 아니다.110개 분모·13 implemented /77 partial /15 missing /5 unverified·완료율 없음과 최소108개/필수 게이트의98% 수용 조건을 유지한다. [구현·운영](external-access.md) · [정확한 검증과 한계](releases/v0.56.0.md).
+v0.58 소스 감사는 지역·공항·경로 관리, WGS84 판정·요금, 기존 확인 위치 선택, 같은 예약/문서·CSV의 실제 격리 검사를 근거로 SYS-10을 missing→partial로 기록한다. 새 주소 제공자/핀 검증·원본 지역/좌표계/거래 의미·실제 CSV·부하/전체 UAT는 남아 있다.110개 분모·13 implemented /78 partial /14 missing /5 unverified·완료율 없음과 최소108개/필수 게이트의98% 수용 조건은 유지한다. [독립 규칙·한계](service-areas.md) · [소스·검증·배포 구분](releases/v0.58.0.md).
+
+v0.56은 공급사 역할·계정·상품 범위·공개 발주/응답/동일 지급 원장과 소유자 승인·고정 기간 기술지원 접근을 구현했다. 실제 격리 SQLite/HTTP와 브라우저 흐름을 근거로 ACC-03을 missing→partial로 기록한다. 원본 내부 권한/기간 동등성·전체 운영 UAT를 수용한 결과는 아니다. 당시110개 분모·13 implemented /77 partial /15 missing /5 unverified·완료율 없음과 최소108개/필수 게이트의98% 수용 조건을 유지했다. [구현·운영](external-access.md) · [정확한 검증과 한계](releases/v0.56.0.md).
 
 v0.55는 실제 JHT 운송 견적 이력·권한·개인정보 허용 목록·공항/서비스 분류·저장 견적 결과 대조를 연결한다. TRANS-04는 missing→partial이며 SP-13은 유료 AI 입력 용도 관찰만 추가하고 unverified를 유지한다. 분모110·13 implemented /76 partial /16 missing /5 unverified·완료율 없음과 전체98% 수용 조건은 유지한다. [정확한 구현](quote-history.md) · [추가 원본/연결 문서 조사](source-research-v055.md).
 

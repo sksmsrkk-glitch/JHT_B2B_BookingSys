@@ -1,10 +1,12 @@
 v0.53: 표준 CSV 17종에 운송 규칙과 상품/SKU 연결을 추가했다. 원본 ID 대사·기존 공통 규칙 재사용·값 불일치 차단·권한·단일 거래 등록과 되돌림을 지원한다. [정확한 열·검토·권한·원자성](transfer-migration.md). 실제 원본 CSV와 153개 상품/12개 연결의 실물 대사는 미완료다. v0.52의 수동 연결 제한을 보강한 기능이며 BookingMeta 공식 내보내기 형식으로 표시하지 않는다.
 
-# BookingMeta 상품 이전 · v0.53
+# BookingMeta 상품 이전 · v0.58
+
+현재 표준 입력은22종이다. v0.58의 도시·영역·공항·지역 경로·상품/UNIT 연결5종은 [지역 CSV 계약](service-area-migration.md)을 따른다. v0.54의 기존 상품 운영일 추가는 [월별 달력 이전](calendar-migration.md)을 따른다. 아래 과거 버전 설명과 현재 한도를 구분한다. 실제 원본 CSV의 확보·열 매핑·153개 상품 대사는 여전히 별도 작업이다.
 
 ## v0.43: 추가 옵션·운영일의 초안 이전
 
-정규 템플릿은15종이다. `addons`와 `addon_calendar`로 이름/설명·수량·대상 패키지·단가·재고 방식/공유 그룹·기존 JHT 공급사/원가·번역·일자별 가격/수량/판매 중지를 검증·보존한다. 원본 패키지/공유 그룹 ID는 같은 배치 안에서 변환하며 원본 공급사 ID를 내부 ID로 임의 해석하지 않는다. 추가 옵션 이전에는 기존 CSV 역할과 `addons.write`가 모두 필요하다. [정확한 열·관계·권한·원자 등록/되돌림](addons.md#csv-이전).
+당시 정규 템플릿은15종이었다. `addons`와 `addon_calendar`로 이름/설명·수량·대상 패키지·단가·재고 방식/공유 그룹·기존 JHT 공급사/원가·번역·일자별 가격/수량/판매 중지를 검증·보존한다. 원본 패키지/공유 그룹 ID는 같은 배치 안에서 변환하며 원본 공급사 ID를 내부 ID로 임의 해석하지 않는다. 추가 옵션 이전에는 기존 CSV 역할과 `addons.write`가 모두 필요하다. [정확한 열·관계·권한·원자 등록/되돌림](addons.md#csv-이전).
 
 ## v0.39: 공급사 출처 정책의 초안 보존
 
@@ -33,6 +35,11 @@ PRELOADED `operationsJson`과 JHT 내부 `supplierTemplateId`를 초안에 보�
 
 | CSV | 입력 내용 |
 | --- | --- |
+| [service_cities.csv](migration-templates/service_cities.csv) | 도시 원본 ID·6언어 이름·국가·시간대·명시한 경도/위도 좌표계 |
+| [service_areas.csv](migration-templates/service_areas.csv) | 도시 원본 ID·Polygon/MultiPolygon·제외 링·6언어 이름 |
+| [service_airports.csv](migration-templates/service_airports.csv) | 도시·판정 영역 원본 ID·공항 코드·6언어 이름·좌표 선언과 지점 |
+| [service_routes.csv](migration-templates/service_routes.csv) | 출도착 영역/공항·방향·우선순위·정액 최소 단위/정률 basisPoints |
+| [service_area_bindings.csv](migration-templates/service_area_bindings.csv) | 같은 배치의 기본 VEHICLE/UNIT 옵션과 지역 경로 연결 |
 | [transfer_rules.csv](migration-templates/transfer_rules.csv) | 공통 운송 규칙·시간·마감 분·언어·유료/무료 추가 서비스·취소 조건 |
 | [transfer_bindings.csv](migration-templates/transfer_bindings.csv) | 같은 배치 상품/단위 요금 옵션과 신규/기존 원본 운송 규칙 연결 |
 | [tag_groups.csv](migration-templates/tag_groups.csv) | 전역 원본 그룹ID·이름·순서·공개/내부·활성/보관 |
@@ -59,7 +66,7 @@ products와 options의 선택적인 `bookingRequirementsJson`은 여행자/주�
 
 ## 현재 범위와 제한
 
-- 한 배치: 파일 최대 20개, 상품 최대 200개, 전체 데이터 레코드 최대 10,000개, 보존 요청 최대 5MB, 정규화 계획 최대 1.8MB. 긴 달력은 상품 단위로 분할할 수 있는지 먼저 확인한다. 이미 이전된 상품에 CSV로 달력만 추가하는 기능은 후속 작업이다.
+- 신규 상품 한 배치: 파일 최대25개, 상품 최대200개, 전체 데이터 레코드 최대10,000개, 보존 원문 최대5MB, 정규화 계획 최대1.8MB. 기존 상품의 달력 추가는 최대20개 파일·허용 달력4종과 원본 소속·활성 점유량·정확한 키별 복구 규칙을 적용한다. [운영일 추가](calendar-migration.md).
 - 신규 상품을 초안으로 등록하는 흐름이다. 기존 상품 갱신·부분 덮어쓰기·공급사 연결·지원 범위 밖의 자동 운영 규칙 이전은 지원하지 않는다. 명시적 bookingRulesJson의 시간 마감·정률 안내는 검증 후 적용한다.
 - 미매핑 열은 원본 CSV 텍스트에 남는다. 국가/도시/POI·일정·이용 지침·예약 안내는 content에도 매핑하고 시간대는 운영 규칙에 적용한다. source 확장 필드에는 원문 값을 함께 보존한다. 자연어 bookingInfo는 자동 규칙으로 해석하지 않는다.
 - 입력한 HTML은 코드로 실행하지 않는다. 허용된 제목/목록/표/본문 이미지를 보존한다. style/script/svg/math/iframe·이벤트 속성 등은 제거한다. 원본 이미지 URL이 제거되거나 해결할 수 없는 상대 경로이면 오류로 등록을 막는다. 갤러리와 본문 파일은 placement로 구분하고 원본 이미지 수·위치를 대조해야 한다.

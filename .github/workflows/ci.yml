@@ -14,6 +14,18 @@ jobs:
       - run: npm run install:ci
       - run: npm run check
       - run: npm run build
+      - name: Validate service area geometry, transactional state and editor recovery
+        run: |
+          node scripts/verify-service-area-geometry.mjs
+          node scripts/verify-service-area-core.mjs
+          node scripts/verify-service-area-state.mjs
+          node scripts/verify-service-area-admin-client.mjs
+          node scripts/verify-service-area-quote.mjs
+          node scripts/verify-service-area-summary.mjs
+          node scripts/verify-service-area-picker.mjs
+          node scripts/verify-service-area-migration-core.mjs
+          node scripts/verify-service-area-migration.mjs
+          node scripts/verify-service-area-import-review.mjs
       - name: Validate browser assets and deferred screen recovery
         run: |
           node scripts/verify-client-asset-integrity.mjs

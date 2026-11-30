@@ -1,6 +1,7 @@
 import {perOrderReady,perOrderSelectionGuard,preloadedModelGuard,supplierAvailability,supplierMinimumAvailable,assertSupplierSelection} from './supplier-package-source';
 import {assertAddonModelBindings} from './addon-admin';
 import {assertTransferProductBindings} from './transfer-rule-bindings';
+import {assertServiceAreaProductBindings} from './service-area-bindings';
 import type {AgencyPriceContext} from './agency-pricing-core';
 import {normalizePackageOperations,freezeOperations,operationDateAvailable} from './package-operations';
 import {assertLinkedPackages} from './catalog-organization-source';
@@ -93,6 +94,7 @@ export async function editSelling(input:any,actor:string,authorization?:Authoriz
  if(input.op==='save-model'){
   await assertAddonModelBindings(productId,normalizeModel(input.model,currency));
   await assertTransferProductBindings(productId,p.unit,normalizeModel(input.model,currency));
+  await assertServiceAreaProductBindings(productId,p.unit,normalizeModel(input.model,currency));
   const model=normalizeModel(input.model,currency);await assertLinkedPackages(productId,model.packages.map(k=>k.id));const future=await allocations(productId,today(),'9999-12-31');
   if(old.enabled&&!model.enabled){const c:any=await db().prepare('SELECT COUNT(*) n FROM option_calendar WHERE product_id=?').bind(productId).first();if(c.n||future.length)throw new AppError('운영일 또는 예약이 있는 상품은 패키지 판매 방식을 유지해 주세요.',409);}
   for(const pool of old.pools){const next=model.pools.find(x=>x.id===pool.id);if(future.some(a=>a.pool_id===pool.id)&&(!next||pool.scope!==next.scope||pool.unit!==next.unit||pool.countInfants!==next.countInfants))throw new AppError('예약이 있는 재고 그룹의 공유 방식·단위를 바꿀 수 없습니다.',409);

@@ -14,23 +14,23 @@
     "modules": 17,
     "statusCounts": {
       "unverified": 5,
-      "partial": 77,
-      "missing": 15,
+      "partial": 78,
+      "missing": 14,
       "implemented": 13
     },
     "percentClaim": null,
     "formula": "Only implemented contracts may contribute numerator after review, regression/UAT and deployed-version linkage; partial/missing/unverified remain zero. Retain unknown and external-dependent records in denominator unless user explicitly approves a scope change.",
     "important": "These are draft code-audit statuses, not released parity acceptance results. Do not present implemented/denominator as a confirmed BookingMeta completion percentage.",
     "requiredFor98": "At least 108 of 110 retained contracts (>=98%) must meet reviewed acceptance with deployed evidence, and every critical gate must pass. Do not round up or silently exclude incomplete external integrations.",
-    "lastEvidenceVersion": "0.57.0",
+    "lastEvidenceVersion": "0.58.0",
     "latestContractUpdate": {
-      "version": "0.57.0",
+      "version": "0.58.0",
       "contracts": [
-        "SYS-09"
+        "SYS-10"
       ],
-      "note": "Six-language agreement admin/intake/history with123 authorized regression suites and actual local UI/D1 proof; partial only. Exact source/CI/native deployment receipts separate; denominator110 and no percentage claim."
+      "note": "Independent regional admin/pricing/CSV/owned selection local proof only; missing to partial, no source transaction equivalence or percentage acceptance. Exact final source/CI/native receipts recorded separately."
     },
-    "statusAsOf": "v0.57 source/local verification; final GitHub/native linkage recorded separately. Overall parity remains unaccepted."
+    "statusAsOf": "v0.58 source/local verification; final GitHub/native linkage recorded separately. Overall parity remains unaccepted."
   },
   "criticalGates": [
     {
@@ -3685,10 +3685,38 @@
       ],
       "sourceEvidence": "2026-11-30 read-only Transfer Region Management: Busan/Gimpo/Incheon, each Total region1; Busan Edit shows AMap canvas with a green polygon; controls not operated and no drawing/save.",
       "sourceTransactionResultVerified": false,
-      "status": "missing",
-      "code": [],
-      "tests": [],
-      "notes": "원본 지도·주소 판정·경고/차단 의미는 미확인. v0.57 direct list/map re-observation adds private hashed viewport evidence. Exact geometry, point/address/airport membership and fare/warning/block behavior remain unverified. docs/source-research-v057.md.",
+      "status": "partial",
+      "code": [
+        "lib/service-area-geometry.ts",
+        "lib/service-area-core.ts",
+        "lib/service-area-state.ts",
+        "lib/service-area-admin.ts",
+        "lib/service-area-quote.ts",
+        "lib/service-area-places.ts",
+        "components/service-area-admin.tsx",
+        "components/service-area-map.tsx",
+        "components/service-area-picker.tsx",
+        "components/service-area-summary.tsx",
+        "lib/migration-service-areas.ts",
+        "lib/migration-service-area-transaction.ts",
+        "components/service-area-import-review.tsx"
+      ],
+      "tests": [
+        "scripts/verify-service-area-geometry.mjs",
+        "scripts/verify-service-area-core.mjs",
+        "scripts/verify-service-area-state.mjs",
+        "scripts/verify-service-area-admin-client.mjs",
+        "scripts/verify-service-area-admin-api.mjs",
+        "scripts/verify-service-area-quote.mjs",
+        "scripts/verify-service-area-summary.mjs",
+        "scripts/verify-service-area-picker.mjs",
+        "scripts/verify-service-area-quote-api.mjs",
+        "scripts/verify-service-area-migration-core.mjs",
+        "scripts/verify-service-area-migration.mjs",
+        "scripts/verify-service-area-import-review.mjs",
+        "scripts/verify-service-area-migration-api.mjs"
+      ],
+      "notes": "v0.58 source/local draft audit: JHT independent WGS84 geometry/holes/airports/routes, reviewed atomic state and source-ID CSV import/rollback, owned existing locations and airport-only frontend picker, actual basic/UNIT/cart/order/amendment pricing/stock, frozen front/admin/PDF/CSV snapshots. Actual geocoder/new pin validation remains unconnected. Original geometry/CRS, address/airport/fare/warning/block transactions, real source CSV/153 products, load/recovery and full UAT remain unverified; sourceTransactionResultVerified=false and releaseAcceptance=null. Exact source/CI/native receipt linkage is separate. docs/service-areas.md and docs/releases/v0.58.0.md.",
       "externalDependencies": [
         "approved service-region data or geocoding"
       ],

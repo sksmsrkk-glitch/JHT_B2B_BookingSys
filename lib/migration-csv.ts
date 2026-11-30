@@ -1,5 +1,23 @@
 // Shared by the browser mapping preview and the server. No network or database access.
+// Explicit source IDs and coordinate declarations. No projection or axis order is inferred.
+const names=['nameKo','nameEn','nameZhCN','nameJa','nameId','nameEs'] as const;
+export const serviceAreaCsvFields={
+ service_cities:['externalId',...names,'countryCode','timezone','crs','coordinateOrder','longitude','latitude','status'],
+ service_areas:['externalId','cityExternalId',...names,'crs','coordinateOrder','geometryJson','status'],
+ service_airports:['externalId','cityExternalId',...names,'iata','crs','coordinateOrder','longitude','latitude','areaExternalIds','status'],
+ service_routes:['externalId',...names,'fromKind','fromExternalIds','toKind','toExternalIds','direction','priority','feeMode','feeCurrency','feeMinor','basisPoints','status'],
+ service_area_bindings:['productExternalId','optionExternalId','routeExternalIds'],
+} as const;
+export const requiredServiceAreaCsvFields={
+ service_cities:serviceAreaCsvFields.service_cities,
+ service_areas:serviceAreaCsvFields.service_areas,
+ service_airports:serviceAreaCsvFields.service_airports,
+ service_routes:['externalId',...names,'fromKind','fromExternalIds','toKind','toExternalIds','direction','priority','feeMode','status'],
+ service_area_bindings:['productExternalId','routeExternalIds'],
+} as const;
+
 export const migrationFields = {
+ ...serviceAreaCsvFields,
  transfer_rules:['externalId','name','status','serviceMode','serviceStart','serviceEnd','businessMode','businessStart','businessEnd','advanceMinutes','nightMode','nightStart','nightEnd','nightCurrency','nightValue','cancellationMode','cancellationMinutes','driverLanguages','schedulingLanguages','childSeatMode','childSeatMax','childSeatCurrency','childSeatPrice','placardMode','placardMax','placardCurrency','placardPrice'],
  transfer_bindings:['productExternalId','optionExternalId','ruleExternalId'],
  tag_groups:['externalId','name','sort','public','status'],
@@ -21,6 +39,7 @@ export const migrationFields = {
 export type MigrationEntity=keyof typeof migrationFields;
 export type MigrationFile={entity:MigrationEntity;name:string;text:string;delimiter?:string;mapping?:Record<string,string>};
 export const requiredMigrationFields:Record<MigrationEntity,readonly string[]>={
+ ...requiredServiceAreaCsvFields,
  transfer_rules:['externalId','name','status','serviceMode','businessMode','advanceMinutes','nightMode','cancellationMode','driverLanguages','childSeatMode','placardMode'],transfer_bindings:['productExternalId','ruleExternalId'],
  addons:['productExternalId','externalId','name','unitPrice','inventory'],addon_calendar:['productExternalId','addonExternalId','date'],
  tag_groups:['externalId','name'],tags:['externalId','groupExternalId','name'],tag_links:['productExternalId','tagExternalId'],

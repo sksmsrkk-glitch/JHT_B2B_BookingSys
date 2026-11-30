@@ -1,0 +1,11 @@
+'use client';
+import type {ServiceAreaImportPlan} from '@/lib/migration-service-areas';
+import {serviceAreaImportText} from '@/lib/service-area-import-messages';
+import {serviceAreaText} from '@/lib/service-area-messages';
+import {useI18n} from './i18n';
+import ServiceAreaMap from './service-area-map';
+const labels={'service-city':'CITY','service-area':'AREA','service-airport':'AIRPORT','service-route':'ROUTE'} as const;
+export default function ServiceAreaImportReview({review}:{review?:ServiceAreaImportPlan}){
+ const {locale}=useI18n(),T=(key:Parameters<typeof serviceAreaImportText>[1])=>serviceAreaImportText(locale,key),A=(key:Parameters<typeof serviceAreaText>[1])=>serviceAreaText(locale,key);if(!review)return null;
+ return <section className="area-import-review" style={{fontSize:'1rem',minWidth:0,overflowWrap:'anywhere'}}><h3>{T('title')}</h3><p>{T('notice')}</p>{review.entries.map(entry=>{const value:any=entry.value,first=value.geometry?(value.geometry.type==='Polygon'?value.geometry.coordinates[0][0]:value.geometry.coordinates[0][0][0]):null,center=value.center??value.point??(first?{lng:first[0],lat:first[1]}:null);return <article key={entry.entity+':'+entry.externalId}><h4>{A(labels[entry.entity])} · {value.name[locale]}</h4><p>{T(entry.reused?'reused':'new')} · {A(value.status)}</p><dl><dt>{T('source')}</dt><dd>{entry.externalId}</dd><dt>{T('target')}</dt><dd>{value.id}</dd></dl><details><summary>{T('details')}</summary><pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',fontSize:'max(.875rem,14px)'}}>{JSON.stringify(value,null,2)}</pre></details>{center&&<ServiceAreaMap center={center} point={value.point??value.center} geometry={value.geometry} readOnly/>}</article>})}{review.bindings.map(link=><article key={JSON.stringify(link.binding)}><h4>{T('service_area_bindings')}</h4><p>{link.productTitle} / {link.optionName||A('basic')}</p><dl><dt>{T('source')}</dt><dd>{link.productExternalId} / {link.optionExternalId} / {link.routeExternalIds.join(', ')}</dd><dt>{T('target')}</dt><dd>{link.binding.productId} / {link.binding.optionId} / {link.binding.routeIds.join(', ')}</dd></dl></article>)}{!!review.impact?.length&&<div className="alert"><h4>{T('impact')}</h4>{review.impact.map(link=><p key={JSON.stringify(link)}>{link.productId} / {link.optionId||A('basic')}</p>)}</div>}</section>;
+}

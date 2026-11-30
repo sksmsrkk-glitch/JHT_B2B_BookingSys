@@ -1,0 +1,6 @@
+import {areaCommand} from './service-area-changes';
+export type PendingAreaCommand={subject:string;body:any};
+export const areaRecoveryKey=(subject:string)=>'jht.service-area.command.v1.'+subject;
+export function readAreaRecovery(raw:string|null,subject:string):PendingAreaCommand|null{if(raw===null)return null;try{if(new TextEncoder().encode(raw).length>200000)throw Error();const value=JSON.parse(raw);if(!value||value.subject!==subject||Object.keys(value).some(k=>!['subject','body'].includes(k))||value.body?.phase!=='APPLY')throw Error();areaCommand(value.body);return value;}catch{throw Error('AREA_RECOVERY_INVALID');}}
+export function keepAreaRecovery(storage:Pick<Storage,'setItem'|'getItem'>,command:PendingAreaCommand){const key=areaRecoveryKey(command.subject),bytes=JSON.stringify(command);readAreaRecovery(bytes,command.subject);try{storage.setItem(key,bytes);if(storage.getItem(key)!==bytes)throw Error();}catch{throw Error('AREA_STORAGE_UNAVAILABLE');}}
+export function clearAreaRecovery(storage:Pick<Storage,'removeItem'|'getItem'>,subject:string){const key=areaRecoveryKey(subject);try{storage.removeItem(key);if(storage.getItem(key)!==null)throw Error();}catch{throw Error('AREA_STORAGE_UNAVAILABLE');}}
