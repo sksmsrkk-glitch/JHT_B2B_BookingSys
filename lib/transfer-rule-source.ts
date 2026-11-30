@@ -1,0 +1,17 @@
+import {env} from 'cloudflare:workers';
+import {AppError} from './booking-logic';
+import {emptyTransferRules,evaluateTransfer,type TransferRuleSet} from './transfer-rule-core';
+import type {BatchPricingContext} from './commerce';
+const db=()=>{if(!env.DB)throw new AppError('Database unavailable.',503);return env.DB;};
+export async function transferSource(){const r=await db().prepare("SELECT COALESCE((SELECT revision FROM commerce_state WHERE id='global'),0) AS revision,(SELECT document FROM transfer_rule_state WHERE id='global') AS document").first<any>();return {revision:r.revision,document:(r.document?JSON.parse(r.document):emptyTransferRules()) as TransferRuleSet};}
+export async function publicTransferRule(productId:string,optionId=''){
+ const {revision,document}=await transferSource(),link=document.bindings.find(b=>b.productId===productId&&b.optionId===optionId);if(!link)return {revision,rule:null};const rule=document.rules.find(r=>r.id===link.ruleId);if(!rule)throw new AppError('The linked transfer rule is unavailable.',409);return {revision,rule};
+}
+export async function withTransfer(base:any,input:any,context?:BatchPricingContext){
+ const source=context?(await(context.transferData??=(transferSource()))):await transferSource();if(source.revision!==base.commerceRevision)throw new AppError('Transfer or pricing conditions changed. Refresh and review.',409);
+ const link=source.document.bindings.find(b=>b.productId===base.product.id&&b.optionId===(base.selection?.optionId??''));if(!link){if(input.transfer!==undefined&&input.transfer!==null)throw new AppError('This option has no transfer rule. Refresh the product.',409);return base;}
+ const rule=source.document.rules.find(r=>r.id===link.ruleId);if(!rule)throw new AppError('The linked transfer rule is unavailable.',409);const transfer=evaluateTransfer(rule,input.transfer,base),fees=[];let extra=0;
+ const rates=context?.rates??(await db().prepare('SELECT document FROM exchange_rates').all<any>()).results.map(r=>JSON.parse(r.document)),today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(Date.now());
+ const digits:Record<string,number>={KRW:0,USD:2,EUR:2,JPY:0,CNY:2,THB:2,SGD:2,TWD:2,HKD:2};for(const fee of transfer.fees){const fx=fee.currency==='KRW'?{rate:1,from:'0000-01-01',to:'9999-12-31'}:rates.find((r:any)=>r.currency===fee.currency);if(!fx||today<fx.from||today>fx.to||typeof fx.rate!=='number'||!Number.isFinite(fx.rate)||fx.rate<=0)throw new AppError('Configure a valid exchange rate for the transfer fee.',409);const minor=Math.round(fee.amount*10**digits[fee.currency]),micros=Math.round(fx.rate*1000000),den=BigInt(10**digits[fee.currency])*BigInt(1000000);if(!Number.isSafeInteger(minor)||!Number.isSafeInteger(micros))throw new AppError('Check the transfer fee amount.');const totalKrw=Number((BigInt(minor)*BigInt(fee.quantity)*BigInt(micros)+den/BigInt(2))/den);if(!Number.isSafeInteger(totalKrw)||totalKrw>10000000000)throw new AppError('Check the transfer fee total.');extra+=totalKrw;fees.push({...fee,fx:structuredClone(fx),totalKrw});}
+ const total=base.total+extra;if(!Number.isSafeInteger(total)||total>10000000000)throw new AppError('Check the transfer booking total.');return {...base,total,bookingCutoffAt:Math.min(base.bookingCutoffAt??Infinity,transfer.cutoffAt),transfer:{...transfer,fees,feeKrw:extra,baseKrw:base.total,ruleRevision:source.revision}};
+}

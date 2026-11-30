@@ -22,6 +22,11 @@ jobs:
         run: |
           node scripts/verify-physical-resource-core.mjs
           node scripts/verify-physical-resource-locale.mjs
+      - name: Validate transfer rules and six-language forms
+        run: |
+          node scripts/verify-transfer-rules-core.mjs
+          node scripts/verify-transfer-rules-locale.mjs
+          node scripts/verify-product-locale-refresh.mjs
       - name: Validate site content transactions and editors
         run: |
           node scripts/verify-site-content-core.mjs

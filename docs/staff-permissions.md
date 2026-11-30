@@ -1,3 +1,5 @@
+v0.52: `transfer.read`는 상품·요금 조회, `transfer.write`는 추가로 상품·요금·재고 편집을 요구한다. 관리·검토·연결 저장은 현재 직원 권한과 같은 D1 트랜잭션에서 확인한다. 기존 역할에는 자동 추가하지 않는다. [운송 계약](transfer-rules.md).
+
 # 내부 직원·업무 역할
 
 v0.51의 자원 마스터 조회/편집에는 `resources.read/write`가 필요하다. 예약별 일정 조회는 `dispatch.read`, 저장·해제는 `dispatch.write`와 `resources.read`다. 기존 역할을 자동 확대하지 않으며 Master/Sub 파트너에게 내부 자원 권한을 부여하지 않는다. [운영 사용법](physical-resources.md).

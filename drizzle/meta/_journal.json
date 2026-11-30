@@ -337,6 +337,13 @@
       "when": 1795993150090,
       "tag": "0047_handy_longshot",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "6",
+      "when": 1795995885663,
+      "tag": "0048_faulty_kree",
+      "breakpoints": true
     }
   ]
 }

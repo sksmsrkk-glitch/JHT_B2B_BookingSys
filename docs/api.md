@@ -1,3 +1,5 @@
+v0.52: 운송 규칙 관리 `/api/admin/transfer-rules`의 조회/선택지와 RULE/BINDINGS PREVIEW→APPLY, 공개·원래 예약 업체 범위의 `/api/transfer-rules`를 추가했다. 실제 견적·주문함·예약/변경·문서는 같은 고정 운송 선택·요금/환율을 사용한다. [요청·권한·시간·요금 순서](transfer-rules.md).
+
 # API와 서버 권한
 
 v0.51은 직원 전용 자원 마스터/예약 점유 API를 추가한다. `resources.read/write`, 기존 `dispatch.read/write`를 구분하고 변경 트랜잭션에서 현재 권한을 재검사한다. [경로·본문·개정·재전송 계약](physical-resources.md).

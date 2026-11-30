@@ -1,3 +1,5 @@
+v0.52: 운송 규칙·명시적 상품/SKU 연결과 실제 견적/주문함/주문/예약 변경/문서에 고정 운송 조건·추가 요금/환율을 연결한다. TRANS-02는 missing→partial이며13 implemented /75 partial /18 missing /4 unverified, 분모110·최소108개 수용·완료율 없음과 필수 게이트를 유지한다. 원본 현재 규칙1개/연결수12의 읽기 전용 관찰은 원본 거래 결과 수용이 아니다. [정확한 계약과 남은 범위](transfer-rules.md).
+
 # BookingMeta 기능 대응 목표
 
 v0.51은 JHT 독립 조건의 물리 자원 마스터/시간 점유·용량·언어·버퍼·병렬/재전송·예약 변경/종료 해제를 구현하고 DISP-01/04를 partial로 기록한다. 원본 실제 배차/충돌 알고리즘의 동등성 수용은 아니다. 110개 분모·최소108개 수용·완료율 없음은 유지한다. 현재13 implemented /74 partial /19 missing /4 unverified다. [정확한 범위](physical-resources.md).

@@ -14,28 +14,27 @@
     "modules": 17,
     "statusCounts": {
       "unverified": 4,
-      "partial": 74,
-      "missing": 19,
+      "partial": 75,
+      "missing": 18,
       "implemented": 13
     },
     "percentClaim": null,
     "formula": "Only implemented contracts may contribute numerator after review, regression/UAT and deployed-version linkage; partial/missing/unverified remain zero. Retain unknown and external-dependent records in denominator unless user explicitly approves a scope change.",
     "important": "These are draft code-audit statuses, not released parity acceptance results. Do not present implemented/denominator as a confirmed BookingMeta completion percentage.",
     "requiredFor98": "At least 108 of 110 retained contracts (>=98%) must meet reviewed acceptance with deployed evidence, and every critical gate must pass. Do not round up or silently exclude incomplete external integrations.",
-    "lastEvidenceVersion": "0.51.0",
+    "lastEvidenceVersion": "0.52.0",
     "latestContractUpdate": {
-      "version": "0.51.0",
+      "version": "0.52.0",
       "contracts": [
-        "DISP-01",
-        "DISP-04"
+        "TRANS-02"
       ],
-      "scope": "Independent JHT physical-resource master/availability/capacity/language/buffer, exclusive atomic reservations, idempotent concurrency and booking lifecycle trigger. Source physical master/conflict execution was not observed; manual-text assignments are not automatically mapped. Original equivalence and global acceptance remain incomplete."
+      "note": "Independent JHT execution and read-only re-observation; no original transaction parity acceptance. Retained denominator110, percentClaimnull."
     },
     "workInProgress": {
-      "targetVersion": "0.51.0",
-      "state": "Physical resource scoped local tests, browser locale/calendar and reservation flow; exact deployment/CI evidence recorded separately. No full parity acceptance."
+      "targetVersion": "0.52.0",
+      "state": "Independent JHT transfer implementation validated: baseline full108 before final locale fix; final related14/1049 plus actual six-language local booking. Final saved source/deployment/CI in v0.52 release evidence; original transaction and overall acceptance remain incomplete."
     },
-    "statusAsOf": "v0.50 deployed exact b1cae0a/native48 plus v0.51 scoped verified implementation; exact final deployment evidence tracked per release."
+    "statusAsOf": "v0.52 implementation and scoped final local acceptance; exact source/native version/deployment/GitHub CI/hosted asset hashes follow the v0.52 release evidence. Not accepted overall parity."
   },
   "criticalGates": [
     {
@@ -46,12 +45,12 @@
     {
       "id": "G-INVENTORY",
       "requirement": "Parallel bookings, shared pools/slots, cancellation/rejection/changes and resource assignment cannot oversell or double-release.",
-      "state": "partial through v0.33: local legacy/shared option/time-pool order/cart, cancellation/rejection/amendment and atomic replay/concurrency contracts are tested; assignment remains separate operational metadata. Physical resource capacity/time locking, original transaction equivalence and hosted maximum concurrent inventory remain incomplete. v0.51 adds independent managed physical-resource ID/capacity/language/availability/buffer reservations and booking lifecycle release, actual local concurrency/replay/whole-order paths. Unmanaged manual assignments, ridesharing, source algorithms and hosted maximum scale remain incomplete."
+      "state": "partial through v0.33: local legacy/shared option/time-pool order/cart, cancellation/rejection/amendment and atomic replay/concurrency contracts are tested; assignment remains separate operational metadata. Physical resource capacity/time locking, original transaction equivalence and hosted maximum concurrent inventory remain incomplete. v0.51 adds independent managed physical-resource ID/capacity/language/availability/buffer reservations and booking lifecycle release, actual local concurrency/replay/whole-order paths. Unmanaged manual assignments, ridesharing, source algorithms and hosted maximum scale remain incomplete. v0.52 transfer extras do not consume vehicle sale stock; managed resource intervals cover the selected departure and DRIVER language cannot use ANY to bypass the booked language."
     },
     {
       "id": "G-MONEY",
       "requirement": "Integer minor units, frozen offers, cancellation adjustments, receipts/refunds/supplier balances and idempotent external reconciliation match ledger totals.",
-      "state": "partial through v0.30/v0.33: local integer charge/cancellation, Agent38-currency source/FX and whole-order allocation, supplier costs/payments/review, shared ledgers and immutable credit/debit notes are implemented under explicit JHT contracts. Original accounting/binding formulas, foreign receivable balance reporting and actual bank/payment/account-balance execution/reconciliation remain unverified/incomplete. v0.34 adds cross-ledger reviewed financial aggregation and matching CSV; original fractional converted won and hidden ratio/history/status semantics remain unresolved, not silently rounded or counted accepted."
+      "state": "partial through v0.30/v0.33: local integer charge/cancellation, Agent38-currency source/FX and whole-order allocation, supplier costs/payments/review, shared ledgers and immutable credit/debit notes are implemented under explicit JHT contracts. Original accounting/binding formulas, foreign receivable balance reporting and actual bank/payment/account-balance execution/reconciliation remain unverified/incomplete. v0.34 adds cross-ledger reviewed financial aggregation and matching CSV; original fractional converted won and hidden ratio/history/status semantics remain unresolved, not silently rounded or counted accepted. v0.52 adds explicit JHT transfer fee order, source-currency percentage/fixed/FX rounding, frozen input/terms and same booking/order/PDF. Actual source fare/refund formulas and external reconciliation remain unverified."
     },
     {
       "id": "G-MIGRATION",
@@ -71,7 +70,7 @@
     {
       "id": "G-UX",
       "requirement": "Six required languages, core desktop/mobile and keyboard/error recovery flow succeed with migrated representative content, without clipping or missing semantic fields.",
-      "state": "partial through v0.33: six-language public core and multilingual/Thai PDF subsets plus scoped local admin/partner DOM flows, errors/retry/readonly restrictions and390px requested viewport are checked. Actual migrated content/full mobile/native-language UAT and web pixel QA remain incomplete; repeated Aside CDP screenshot timeouts are documented. v0.51 resource master/window editor and calendar are checked in six locales/default holiday countries, with mobile Spanish screenshot. Resource clocks use explicit24h HH:mm text instead of OS-language AM/PM. Full platform/migrated content UAT remains incomplete."
+      "state": "partial through v0.33: six-language public core and multilingual/Thai PDF subsets plus scoped local admin/partner DOM flows, errors/retry/readonly restrictions and390px requested viewport are checked. Actual migrated content/full mobile/native-language UAT and web pixel QA remain incomplete; repeated Aside CDP screenshot timeouts are documented. v0.51 resource master/window editor and calendar are checked in six locales/default holiday countries, with mobile Spanish screenshot. Resource clocks use explicit24h HH:mm text instead of OS-language AM/PM. Full platform/migrated content UAT remains incomplete. v0.52 transfer forms/picker/fees and fixed API errors have scoped six-language React rendering checks. Actual browser and full platform native-language UAT are separate. v0.52 actual local browser verifies six-language checkout draft retention, invalidated quote after edits,125000 KRW transfer booking and matching partner/admin details plus390px Spanish. Existing admin booking-list fixed Korean copy remains; not full platform language acceptance."
     }
   ],
   "contracts": [
@@ -1883,12 +1882,23 @@
         "F014",
         "F123"
       ],
-      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceEvidence": "Original read-only existing rule form and list re-observed 2026-11-30; transaction execution unverified",
       "sourceTransactionResultVerified": false,
-      "status": "missing",
-      "code": [],
-      "tests": [],
-      "notes": "원본 All day/Specify Timeslot, Charge/No charge 등 양식은 확인, 저장/견적 적용 미검증.",
+      "status": "partial",
+      "code": [
+        "lib/transfer-rule-core.ts",
+        "lib/transfer-rule-source.ts",
+        "lib/transfer-rule-admin.ts",
+        "lib/transfer-rule-bindings.ts",
+        "components/transfer-rule-admin.tsx",
+        "components/transfer-rules.tsx"
+      ],
+      "tests": [
+        "scripts/verify-transfer-rules-core.mjs",
+        "scripts/verify-transfer-rules-locale.mjs",
+        "scripts/verify-transfer-rules-api.mjs"
+      ],
+      "notes": "v0.52: 원본 현재 규칙1개·연결수12와 시간·야간 요금·마감·취소·언어·카시트/피켓 설정을 읽기 전용 재확인. JHT 독립 시간/요금 순서·명시적 SKU 연결·원자 검토/권한/재시도·고정 견적/주문함/주문/예약 변경/문서를 추가한다. 원본 거래 산식·연결12개 전체ID·급행/OTA/CRS/외부 실행과 실제 CSV·규모 수용은 남아 partial. 정확한 빌드/검증/배포는 릴리스 증거를 따른다.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
