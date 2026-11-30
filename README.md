@@ -1,5 +1,7 @@
 # JHT B2B Booking System
 
+**v0.58.1 · 격리 검사 실행기 보완**. 로컬 Worker의 개발용 DevTools 추적을 기본으로 끄고, 비밀 설정을 제거하는 기존 실행 경로 안에서 실제 시작·권한·DB·정적 자산·종료11개 검사를 CI에 연결했다. 같은 고정 빌드의 추적 켬/끔 비교와 추가600회 읽기를 확인했다. 새 격리 DB·같은 서버에서 허용된 전체136개 검사군을 재기동 없이 연속 통과했다. 메일 설정 검사군16개 제외·운영 부하/복구 미수용을 구분한다. [실행 방법·측정 조건](docs/local-runtime-verification.md) · [릴리스 근거](docs/releases/v0.58.1.md).
+
 **v0.58.0 · 운송 서비스 지역·공항·경로와 CSV 연결**. 6언어 지역/제외 구역 지도 편집과 전후 검토·같은 요청 복구, 기본 VEHICLE/UNIT 옵션별 지역 요금·환율을 기존 견적/주문함/예약/변경/동일 PDF·CSV에 연결했다. CSV는22종, 신규 상품 파일 한도25개이며 원본 ID·좌표 선언·최소 통화 단위를 대조해 초안/지역/참조/재고를 원자 등록·되돌림한다. 전체147개 테이블/56개 SQL이다. [지역 운영·현재 한계](docs/service-areas.md) · [CSV22종·템플릿·검토](docs/service-area-migration.md) · [정확한 검증·배포 근거](docs/releases/v0.58.0.md).
 
 새 주소 검색 제공자와 임의 지도 핀 검증은 아직 미연결이다. 프론트는 관리된 공항과 서버가 확인한 본인 위치 ID를 선택한다. 실제 원본 CSV·153개 상품 대사·원본 지역/요금 의미·외부 연동·운영 성능/전체 UAT와98% 수용은 미완료다.110개 계약의 초안 상태는13 implemented /78 partial /14 missing /5 unverified이며 완료율을 제시하지 않는다. 첨부 이미지의 상단 JHT 로고는 프론트·어드민·파비콘에 유지한다.
@@ -8,7 +10,7 @@ v0.57.0의 약관 관리·필수 열람·예약/가입 동의를 유지한다. �
 
 v0.56.0의 공급사·기술지원 기능을 유지한다. 공급사 역할·상품별 계정 범위·초대, 검토 후 발주 공개와 공급사 수락·반려·정산 조회를 기존 발주·지급 원장에 연결한다. 소유자 승인과 고정 기간·조회 범위를 가진 기술지원 접근도 추가했다. [공급사·기술지원 운영 방법과 한계](docs/external-access.md). 기존17종 CSV·월별 운영일 추가·운송 견적 이력·같은 예약/문서와 첨부 이미지 상단 JHT 로고를 유지한다. 실제 원본 CSV·153개 상품 대사·외부 연동·운영 성능과 전체98% 수용은 진행 중이다.
 
-정호여행사 파트너 포털 · **v0.57.0 · 2026-11-30 KST**
+정호여행사 파트너 포털 · **v0.58.1 · 2026-11-30 KST**
 
 [프론트](https://jungho-partner-desk.sksmsrkk.chatgpt.site) · [가입·계정](https://jungho-partner-desk.sksmsrkk.chatgpt.site/partner) · [정산·인보이스](https://jungho-partner-desk.sksmsrkk.chatgpt.site/settlements) · [어드민](https://jungho-partner-desk.sksmsrkk.chatgpt.site/admin) · [GitHub](https://github.com/sksmsrkk-glitch/JHT_B2B_BookingSys)
 
@@ -404,7 +406,7 @@ npm run dev
 
 변수 이름은 .env.example을 참고한다. 키는 브라우저·hosting.json·Git에 넣지 않는다. ADMIN_EMAILS는 이전 버전 설정이며 운영자 권한 판정에 사용하지 않는다.
 
-D1 마이그레이션은 0000–0044 순서로 유지한다. 적용된 SQL은 수정하지 않는다. Sites가 Worker 업로드 전에 미적용 스키마를 적용한다. 로컬 DB와 운영 DB는 별개이며 가상 검증 데이터를 운영에 배포하지 않는다.
+D1 마이그레이션은 0000–0055 순서로 유지한다. 적용된 SQL은 수정하지 않는다. Sites가 Worker 업로드 전에 미적용 스키마를 적용한다. 로컬 DB와 운영 DB는 별개이며 가상 검증 데이터를 운영에 배포하지 않는다.
 
 ## 검증
 
@@ -422,7 +424,7 @@ npm run test:worker
 npm run test:integration -- --without-mail
 ```
 
-`test:prepare`는 새 `.sites-runtime/regression-*`를 만들고45개 마이그레이션을 모은다. 이전 로컬 DB/R2는 보존하고8787 서버가 실행 중이면 준비를 거절한다. 테스트를 반복할 때는 Worker를 종료하고 새 환경을 준비해 누적 합성 계정이 실제 직원200명 한도를 소진하지 않게 한다. `test:worker`는 로컬 D1/R2와 `qa-admin`만 사용하고 메일/AI 변수와 원격 스토리지 연결을 제외한다. 운영 인증·직원 한도를 변경하는 방식으로 검사를 통과시키지 않는다.
+`test:prepare`는 새 `.sites-runtime/regression-*`를 만들고56개 마이그레이션을 모은다. 이전 로컬 DB/R2는 보존하고8787 서버가 실행 중이면 준비를 거절한다. 테스트를 반복할 때는 Worker를 종료하고 새 환경을 준비해 누적 합성 계정이 실제 직원200명 한도를 소진하지 않게 한다. `test:worker`는 로컬 D1/R2와 `qa-admin`만 사용하고 메일/AI 변수와 원격 스토리지 연결을 제외한다. 기본 실행은 개발용 DevTools 추적과 파일 감시를 끈다. 공식 빌드 후 서버가 없을 때 `node scripts/verify-local-worker-runtime.mjs`로 새 환경의 실제 시작·권한·DB·자산·종료11개 검사를 수행할 수 있다. [실행기·비교 측정의 범위](docs/local-runtime-verification.md). 운영 인증·직원 한도를 변경하는 방식으로 검사를 통과시키지 않는다.
 
 `--without-mail`은 별도 메일 설정이 필요한 문서/발송 통합16개를 명시적으로 제외한다. 플래그를 빼면 해당 검사도 실행하지만 서명 모의 브리지와 별도로 허용된 격리 메일 설정이 필요하다. 이 작업에서는 이전 자동 승인 검토 거절을 유지해16개를 재실행하지 않았다. 일반 PDF·권한·문서 보존 검사는 다른 검사군에도 포함되며 원본 거래·실제 메일 발송의 수용을 대신하지 않는다.
 

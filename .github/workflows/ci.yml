@@ -14,6 +14,8 @@ jobs:
       - run: npm run install:ci
       - run: npm run check
       - run: npm run build
+      - name: Validate sanitized local Worker lifecycle without a DevTools inspector
+        run: node scripts/verify-local-worker-runtime.mjs
       - name: Validate service area geometry, transactional state and editor recovery
         run: |
           node scripts/verify-service-area-geometry.mjs
