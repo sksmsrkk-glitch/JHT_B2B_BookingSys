@@ -1,3 +1,4 @@
+export const copyPermissions=['catalog.read','catalog.write','pricing.write','inventory.write','media.write','packages.operations'] as const;
 export const permissionLabels={
  'service-areas.read':'도시·서비스 지역·공항·경로 조회','service-areas.write':'서비스 지역·공항·경로·상품 연결 관리',
  'agreements.read':'약관 초안·게시 이력 조회','agreements.write':'약관 초안·언어·이미지 편집','agreements.publish':'약관 게시·활성·회수',
@@ -132,6 +133,7 @@ export function actionPermissions(action:string,method:string,input:any):Permiss
  if(action==='product-operators')return method==='GET'?['catalog.read']:['catalog.write'];
  if(action==='poi-library')return method==='GET'?['catalog.read']:['catalog.write',...(Array.isArray(input?.gallery)&&input.gallery.some((a:any)=>a?.type==='PRODUCT')?['media.write' as Permission]:[])];
  if(action==='catalog-search')return ['catalog.read'];
+ if(action==='product-copy')return method==='GET'?['catalog.read']:[...copyPermissions];
  if(action==='change-queue')return ['bookings.read'];
  if(action==='change-review')return input?.op==='decline'||input?.op==='preview'&&input?.agreedTotal==null?['bookings.amend']:['bookings.amend','finance.write'];
  if(action==='amendments')return method==='GET'||input?.op==='preview'&&input?.agreedTotal==null?['bookings.amend']:['bookings.amend','finance.write'];

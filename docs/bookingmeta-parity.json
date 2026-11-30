@@ -22,17 +22,15 @@
     "formula": "Only implemented contracts may contribute numerator after review, regression/UAT and deployed-version linkage; partial/missing/unverified remain zero. Retain unknown and external-dependent records in denominator unless user explicitly approves a scope change.",
     "important": "These are draft code-audit statuses, not released parity acceptance results. Do not present implemented/denominator as a confirmed BookingMeta completion percentage.",
     "requiredFor98": "At least 108 of 110 retained contracts (>=98%) must meet reviewed acceptance with deployed evidence, and every critical gate must pass. Do not round up or silently exclude incomplete external integrations.",
-    "lastEvidenceVersion": "0.61.0",
+    "lastEvidenceVersion": "0.62.0",
     "latestContractUpdate": {
-      "version": "0.61.0",
+      "version": "0.62.0",
       "contracts": [
-        "PROD-03",
-        "PROD-04",
-        "PROD-11"
+        "PROD-12"
       ],
-      "note": "Shared versioned POI/gallery vertical slice; final continuous148/149 with unchanged inputs. Original global geography/gallery transactions, real153 reconciliation and representative UAT remain unverified; no status promotion."
+      "note": "Existing product copy has independent media/SKU and immutable request recovery. Final R5 continuous151/152 with1489 unchanged inputs; source templates13 and blank8 categories/13 languages read-only observed. System template search/source-language wizard and source creation transaction remain unverified/incomplete; no status promotion."
     },
-    "statusAsOf": "v0.61 source, final local148-suite uninterrupted regression and bounded browser evidence. Exact native release linkage is separate. Overall parity remains unaccepted."
+    "statusAsOf": "v0.62 source and final local151-suite uninterrupted regression; bounded R2 browser normal-flow evidence with later core/permission/limit refinements. Exact native release linkage is separate. Overall parity remains unaccepted."
   },
   "criticalGates": [
     {
@@ -505,19 +503,30 @@
         "F094",
         "F095",
         "F096",
-        "F132"
+        "F132",
+        "F6201",
+        "F6202",
+        "F6203",
+        "F6204",
+        "F6205"
       ],
-      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceEvidence": "F6201–F6205 read-only search and blank-form observation; source creation transaction unverified",
       "sourceTransactionResultVerified": false,
       "status": "partial",
       "code": [
-        "components/commerce-admin.tsx",
+        "components/admin-catalog-search.tsx",
+        "components/product-copy-dialog.tsx",
+        "lib/product-copy-core.ts",
+        "lib/product-copy.ts",
         "lib/commerce.ts"
       ],
       "tests": [
-        "scripts/verify-commerce.mjs"
+        "scripts/verify-product-copy.mjs",
+        "scripts/verify-product-copy-client.mjs",
+        "scripts/verify-product-copy-api.mjs",
+        "scripts/verify-admin-catalog-client.mjs"
       ],
-      "notes": "현재 빈 상품과 기존 상품 복제 초안은 있으나 도시/키워드 시스템 템플릿 검색·언어/상품군별 템플릿과 복제 구조 전체 검증은 없다. 원본 템플릿 검색은 빈 결과였다.",
+      "notes": "2026-12-01 재관찰에서 Seoul 시스템 템플릿13개와 빈 상품의8개 상위 분류/13개 언어를 확인해 과거 빈 초기 결과 해석을 정정했다. JHT 기존 상품은 새 ID·독립 미디어/HTML·패키지/옵션/공유 재고/시간대·분류·번역 초안과 원자 요청 결과를 서버 복제한다. 시스템 템플릿 검색·언어/상품군별 신규 생성 마법사는 남아 있어 partial이며 원본 거래·외부 글로벌 데이터 소유권은 추정하지 않는다.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null

@@ -178,6 +178,9 @@ export const commerceState=sqliteTable('commerce_state',{
 export const productMedia=sqliteTable('product_media',{
  id:text('id').primaryKey(),productId:text('product_id').notNull(),objectKey:text('object_key').notNull(),placement:text('placement').notNull().default('GALLERY'),kind:text('kind').notNull(),mime:text('mime').notNull(),name:text('name').notNull(),alt:text('alt').notNull(),sort:integer('sort').notNull(),deleted:integer('deleted').notNull(),createdAt:integer('created_at').notNull()
 },t=>[index('media_product').on(t.productId)]);
+export const productCopyOperations=sqliteTable('product_copy_operations',{
+ actor:text('actor').notNull(),requestKey:text('request_key').notNull(),fingerprint:text('fingerprint').notNull(),sourceId:text('source_id').notNull(),targetId:text('target_id').notNull().unique(),request:text('request').notNull(),createdAt:integer('created_at').notNull()
+},t=>[primaryKey({columns:[t.actor,t.requestKey]}),index('product_copy_source').on(t.sourceId,t.createdAt)]);
 export const commerceAudit=sqliteTable('commerce_audit',{
  id:text('id').primaryKey(),actor:text('actor').notNull(),operation:text('operation').notNull(),summary:text('summary').notNull(),createdAt:integer('created_at').notNull()
 });
