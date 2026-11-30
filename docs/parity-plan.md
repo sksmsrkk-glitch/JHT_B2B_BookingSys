@@ -1,3 +1,5 @@
+v0.55는 실제 JHT 운송 견적 이력·권한·개인정보 허용 목록·공항/서비스 분류·저장 견적 결과 대조를 연결한다. TRANS-04는 missing→partial이며 SP-13은 유료 AI 입력 용도 관찰만 추가하고 unverified를 유지한다. 분모110·13 implemented /76 partial /16 missing /5 unverified·완료율 없음과 전체98% 수용 조건은 유지한다. [정확한 구현](quote-history.md) · [추가 원본/연결 문서 조사](source-research-v055.md).
+
 v0.54: 기존 상품의 달력만 이어 넣는 CSV 모드, 원본 ID/현재 모델 소속·활성 점유량 재검사, 정확한 배치 키별 원자 복구를 추가했다. 합성153개 상품/13,770개 추가 운영일과 같은 SKU 견적·예약/관리자 흐름을 확인했으나 실제 원본 CSV 대사·판매 전환·운영 부하/UAT는 미완료다. PROD-05는 partial을 유지하며110개 계약·13 implemented /75 partial /17 missing /5 unverified·완료율 없음과98% 수용 조건은 그대로다. [검증 범위](releases/v0.54.0.md).
 
 v0.53: 운송 규칙과 명시적 상품/단위 옵션 연결 CSV를 기존 상품 이전의 검토·원자 적용·되돌림에 연결했다. 기존 규칙 재사용과 차이 차단을 포함한다. SYS-11은 실제 Notice Subscription 빈 설정 목록 재관찰로 기존 의미 추론을 바로잡아 unverified로 기록한다.110개 분모·수용 조건은 그대로이며13 implemented /75 partial /17 missing /5 unverified, 완료율 없음이다. [정확한 이전 계약](transfer-migration.md).

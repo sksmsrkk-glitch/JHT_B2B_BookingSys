@@ -1,3 +1,5 @@
+v0.55 운송 견적 이력: `quote-logs.read`는 전체 예약·요금 조회와 그 의존 권한, `quote-logs.manage`는 이력 조회를 요구한다. 새 `quoteLogReviewer` 양식은 이력 분류와 저장 견적 대조에 사용한다. 기존 일반 직원 역할을 자동 확장하지 않으며 승인 업체 Master/Sub에도 내부 이력 접근을 허용하지 않는다. 읽기는 현재 역할 조건을 SQL에 포함하고 쓰기는 최종 원자 거래에서 권한·개정을 재검사한다. [운영/개인정보 계약](quote-history.md).
+
 v0.54 운영일 추가: `migrations.manage`와 기존 상품·요금·재고 의존 권한을 사용한다. 기존 공개 상품의 달력 추가는 `catalog.publish`를 요구하지 않는다. `addon_calendar`가 있으면 stage/apply/rollback에 `addons.write`를 더하고 final SQL에서 다시 대조한다. [계약](calendar-migration.md).
 
 v0.53 운송 CSV: `migrations.manage`만으로 운송 규칙을 등록·연결·되돌릴 수 없다. `transfer.write`와 의존 권한이 함께 필요하며 최종 배치 claim에서 현재 권한을 검사한다. 기존 역할의 권한은 자동 확장하지 않는다.

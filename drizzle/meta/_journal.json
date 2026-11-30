@@ -351,6 +351,13 @@
       "when": 1795999552686,
       "tag": "0049_yellow_secret_warriors",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "6",
+      "when": 1796005690783,
+      "tag": "0050_clumsy_the_enforcers",
+      "breakpoints": true
     }
   ]
 }

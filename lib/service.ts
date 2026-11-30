@@ -1,4 +1,6 @@
 import {supplierPackageChoices} from './supplier-package-source';
+import {beginQuoteTrace,settleQuoteTrace} from './quote-log-source';
+import type {QuoteTrace} from './quote-log-core';
 import {couponAdminOverview,couponChoices,couponHistory,editCoupon} from './coupon-admin';
 import {quoteCoupon,attachCoupon} from './coupon-source';
 import {affiliateAdminOverview,affiliateAdminChange,affiliateStaffChoices} from './affiliate-admin';
@@ -115,6 +117,7 @@ function calendarResponse(data:any,access:StaffAccess){
  const result={...data};for(const key of ['calendar','days','poolDays','preview'])if(Array.isArray(data[key]))result[key]=calendarFields(data[key],key==='poolDays'?false:permits(access,'pricing.read'),permits(access,'inventory.read'));return result;
 }
 export async function api(request:Request,action:string){
+ let quoteTrace:QuoteTrace|undefined;
  try{
   let raw='';
   if(request.method==='POST'){
@@ -230,7 +233,7 @@ export async function api(request:Request,action:string){
   if(action==='cart')return Response.json(await editCart(input,user,can('bookings.create')),{headers:noStore});
   if(action==='order-status'){const result=await changeOrderStatus(input,user,authorization);return Response.json({...await orderResponse(result.orderId,user,access),...result},{headers:noStore});}
   if(action==='order-document-generate'){const source=await orderSource(clean(input.orderId,80));if(!source.eligibility.confirmation&&!source.eligibility.invoice)throw new AppError('모든 항목의 검토가 완료되고 발급 가능한 서비스 또는 청구가 있어야 합니다.',409);await ensureOrderDocuments(clean(input.orderId,80),authorization);return Response.json(await orderResponse(clean(input.orderId,80),user,access),{headers:noStore});}
-  if(action==='order-quote')return Response.json(await quoteOrder(input,user,can('bookings.create')),{headers:noStore});
+  if(action==='order-quote'){const partner=await requirePartner(user,can('bookings.create'));quoteTrace=await beginQuoteTrace(input,'ORDER',user,partner);const result=await quoteOrder(input,user,can('bookings.create'),quoteTrace);await settleQuoteTrace(quoteTrace);return Response.json(result,{headers:{...noStore,...(quoteTrace?{'X-JHT-Quote-Trace':quoteTrace.id}:{})}});}
   if(action==='orders-post'){const result=await createOrder(input,user,can('bookings.create'),request.headers.get('cookie'));return Response.json({...await orderResponse(result.orderId,user,access),...result},{status:result.replayed?200:201,headers:noStore});}
   if(action==='partner-change'||action==='change-review'){if(action==='change-review'&&input.op==='preview')return Response.json(await requestChangePreview(input,user,authorization),{headers:noStore});const result=action==='partner-change'?await partnerChange(input,user,can('bookings.create')):await reviewChange(input,user,authorization);return Response.json({...await reservationResponse(result.bookingId,user,access,can('bookings.read')),...result},{headers:noStore});}
   if(action==='partner-cancellation'||action==='cancellation-review'){const result=action==='partner-cancellation'?await partnerCancellation(input,user,can('bookings.create')):await reviewCancellation(input,user,authorization);return Response.json({...await reservationResponse(result.bookingId,user,access,can('bookings.read')),...result},{headers:noStore});}
@@ -273,9 +276,10 @@ export async function api(request:Request,action:string){
    return Response.json({...await reservationResponse(clean(input.bookingId,80),user,access,true),...result},{headers:noStore});
   }
   if(action==='quote'){
-   const context=await requirePartner(user,can('bookings.create')),base:any=await pricedSelection(input,'',undefined,await agencyPriceSource(context.agency?.id??null)),coupon=await quoteCoupon([{key:'single',snapshot:base}],input.couponCode,input.locale??'en',base.commerceRevision),snapshot:any=attachCoupon([{key:'single',snapshot:base}],coupon)[0].snapshot;if(coupon)snapshot.couponOffer=coupon;snapshot.partner=context.kind==='MEMBER'?{agencyId:context.agency.id,agencyName:context.agency.name,agencyCode:context.agency.code,accountId:context.account.id,accountCode:context.account.code,accountName:context.account.name}:null;const id=crypto.randomUUID(),now=Date.now(),expiresAt=Math.min(now+600000,snapshot.bookingCutoffAt??Infinity,coupon?.validUntil??Infinity),account=activePartnerGuard(context,user.userId);
+   const context=await requirePartner(user,can('bookings.create'));quoteTrace=await beginQuoteTrace(input,'SINGLE',user,context);const base:any=await pricedSelection(input,'',undefined,await agencyPriceSource(context.agency?.id??null)),coupon=await quoteCoupon([{key:'single',snapshot:base}],input.couponCode,input.locale??'en',base.commerceRevision),snapshot:any=attachCoupon([{key:'single',snapshot:base}],coupon)[0].snapshot;if(coupon)snapshot.couponOffer=coupon;snapshot.partner=context.kind==='MEMBER'?{agencyId:context.agency.id,agencyName:context.agency.name,agencyCode:context.agency.code,accountId:context.account.id,accountCode:context.account.code,accountName:context.account.name}:null;const id=quoteTrace?.quoteId??crypto.randomUUID(),now=Date.now(),expiresAt=Math.min(now+600000,snapshot.bookingCutoffAt??Infinity,coupon?.validUntil??Infinity),account=activePartnerGuard(context,user.userId);
+   if(quoteTrace)quoteTrace.persisting=true;
    const inserted=await db().prepare("INSERT INTO quotes (id,owner_id,product_id,snapshot,expires_at,created_at,agency_id,agent_account_id) SELECT ?,?,?,?,?,?,?,? WHERE COALESCE((SELECT revision FROM commerce_state WHERE id='global'),0)=? AND "+account.sql).bind(id,user.userId,snapshot.product.id,JSON.stringify(snapshot),expiresAt,now,snapshot.partner?.agencyId??null,snapshot.partner?.accountId??null,snapshot.commerceRevision,...account.args).run();if(inserted.meta.changes!==1)throw new AppError('Pricing changed. Refresh and review again.',409);
-   return Response.json({quote:{id,...snapshot,expiresAt}},{headers:noStore});
+   await settleQuoteTrace(quoteTrace);return Response.json({quote:{id,...snapshot,expiresAt}},{headers:{...noStore,...(quoteTrace?{'X-JHT-Quote-Trace':quoteTrace.id}:{})}});
   }
   if(action==='bookings-post'){
    const context=await requirePartner(user,can('bookings.create'));
@@ -339,5 +343,5 @@ export async function api(request:Request,action:string){
    const language=isLocale(String(input.locale))?input.locale:'ko';if(mode==='basic')answer=translateText(answer,language);notice=translateText(notice,language);return Response.json({answer,mode,notice,sources:['상품 카탈로그','예약/변경 안내','본인 계정 예약'],canHandoff:true},{headers:noStore});
   }
   throw new AppError('요청을 찾을 수 없습니다.',404);
- }catch(error){const e=error instanceof AppError?error:new AppError('요청 처리에 실패했습니다. 잠시 후 다시 시도해 주세요.',500);return Response.json({error:e.message,...(e instanceof IntakeValidationError?{issues:e.issues,...('lineKey' in e?{lineKey:(e as any).lineKey}:{})}:{})},{status:e.status,headers:noStore});}
+ }catch(error){await settleQuoteTrace(quoteTrace,error);const e=error instanceof AppError?error:new AppError('요청 처리에 실패했습니다. 잠시 후 다시 시도해 주세요.',500);return Response.json({error:e.message,...(e instanceof IntakeValidationError?{issues:e.issues,...('lineKey' in e?{lineKey:(e as any).lineKey}:{})}:{})},{status:e.status,headers:{...noStore,...(quoteTrace?{'X-JHT-Quote-Trace':quoteTrace.id}:{})}});}
 }

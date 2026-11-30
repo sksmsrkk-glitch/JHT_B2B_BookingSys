@@ -14,28 +14,28 @@
     "modules": 17,
     "statusCounts": {
       "unverified": 5,
-      "partial": 75,
-      "missing": 17,
+      "partial": 76,
+      "missing": 16,
       "implemented": 13
     },
     "percentClaim": null,
     "formula": "Only implemented contracts may contribute numerator after review, regression/UAT and deployed-version linkage; partial/missing/unverified remain zero. Retain unknown and external-dependent records in denominator unless user explicitly approves a scope change.",
     "important": "These are draft code-audit statuses, not released parity acceptance results. Do not present implemented/denominator as a confirmed BookingMeta completion percentage.",
     "requiredFor98": "At least 108 of 110 retained contracts (>=98%) must meet reviewed acceptance with deployed evidence, and every critical gate must pass. Do not round up or silently exclude incomplete external integrations.",
-    "lastEvidenceVersion": "0.54.0",
+    "lastEvidenceVersion": "0.55.0",
     "latestContractUpdate": {
-      "version": "0.53.0",
+      "version": "0.55.0",
       "contracts": [
-        "TRANS-02",
-        "SYS-11"
+        "TRANS-04",
+        "SP-13"
       ],
-      "note": "Transport CSV execution plus corrected direct source observation. Denominator110 retained; no numerator or percentage inflation."
+      "note": "JHT quote history partial implementation and paid AI input observation; denominator110, no percentage claim."
     },
     "workInProgress": {
-      "targetVersion": "0.53.0",
-      "state": "Atomic transport CSV import and original Notice Subscription re-observation. Exact regression/browser/source/native deployment/CI tracked in release evidence; no overall parity acceptance."
+      "targetVersion": "0.55.0",
+      "state": "v0.55 complete sanitized115-suite run before final UI/read-projection changes; final223 related checks and browser/native release evidence tracked separately. Overall parity remains unaccepted."
     },
-    "statusAsOf": "v0.53 source/local evidence; exact final source/native version/deployment/CI/hosted checks in release evidence. Earlier v0.52 deployed native50/d5cabfc. Overall parity is not accepted."
+    "statusAsOf": "v0.55 source/local verification; exact final source/native deployment/CI recorded separately. Overall parity not accepted."
   },
   "criticalGates": [
     {
@@ -870,12 +870,12 @@
         "F093",
         "F094"
       ],
-      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceEvidence": "2026-11-30 direct read-only Smart unsupported-version notice, legacy AI Order paid activation dialog: passport/flight/hotel images for extraction; no activation/upload/model/booking action.",
       "sourceTransactionResultVerified": false,
       "status": "unverified",
       "code": [],
       "tests": [],
-      "notes": "현재 근거는 AI Order 버튼 존재뿐이다. 입력 추출·자동 예약 등 구체 동작을 추측하지 않는다. JHT의 기본 B2B 상담 챗봇을 같은 기능으로 세지 않는다.",
+      "notes": "Input purpose and paid gate now observed. Actual extraction output, confidence/error handling, human review and booking connection remain unverified. Keep SP-13 unverified; JHT support chatbot is not this feature. docs/source-research-v055.md.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -1957,12 +1957,21 @@
       "sourceRefs": [
         "F015"
       ],
-      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceEvidence": "2026-11-30 signed-in read-only Model matching and Transfer Log: two empty channel selectors, airport3, transfer datetime, request range, three service types and request/response/log columns; empty list, no simulated quote or provider transaction.",
       "sourceTransactionResultVerified": false,
-      "status": "missing",
-      "code": [],
-      "tests": [],
-      "notes": "원본 Request body/Response body/Log 열 관찰. 원문을 무조건 저장하는 방식은 복제하지 않는다.",
+      "status": "partial",
+      "code": [
+        "lib/quote-log-core.ts",
+        "lib/quote-log-source.ts",
+        "lib/quote-log-admin.ts",
+        "components/quote-log-admin.tsx",
+        "drizzle/0050_clumsy_the_enforcers.sql"
+      ],
+      "tests": [
+        "scripts/verify-quote-log-core.mjs",
+        "scripts/verify-quote-log-api.mjs"
+      ],
+      "notes": "v0.55 implements actual JHT single/order transfer quotes only: frozen airport/service labels, safe request/result projections, strict private filters/keyset paging, durable unknown-result handling and audited saved-offer reconciliation without request replay or inventory/pricing changes. External OTA channel/protocol/request-response equivalence, production retention/load and full UAT remain incomplete. docs/quote-history.md; exact release evidence is separate.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -3215,12 +3224,12 @@
         "F038",
         "F128"
       ],
-      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceEvidence": "2026-11-30 read-only User Account tech-support toggle and separate internal/supplier Role tabs, empty supplier roles, custom/preset selection and required role-name/description form. No Confirm/copy/toggle/account write performed.",
       "sourceTransactionResultVerified": false,
       "status": "missing",
       "code": [],
       "tests": [],
-      "notes": "기술지원 활성 버튼/공급사 역할 탭만 관찰. 원본 접근 모델/기간/감사 의미는 미확인이다.",
+      "notes": "Supplier roles and technical support remain missing in JHT. Source UI does not prove access scope, expiry or audit semantics. Initial tech-support label changes after data loading; no toggle clicked. docs/source-research-v055.md",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null

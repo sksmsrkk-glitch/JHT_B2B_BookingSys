@@ -1,3 +1,4 @@
+import type {QuoteTrace} from './quote-log-core';
 import {automaticConfirmationStatements,finishConfirmedBookingArtifacts} from './automatic-confirmation';
 import {quoteCoupon,attachCoupon} from './coupon-source';
 import {prepareAffiliateAttribution} from './affiliate-source';
@@ -28,12 +29,13 @@ const lineOf=(v:any)=>{if(typeof v!=='string'||!/^[a-zA-Z0-9_-]{1,80}$/.test(v))
 const reference=(prefix:string,id:string)=>prefix+'-'+new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(Date.now()).replaceAll('-','')+'-'+id.slice(0,prefix==='JT'?6:8).toUpperCase();
 function linesOf(v:any){if(!Array.isArray(v)||v.length<1||v.length>20)throw new AppError('주문에는 1~20개 항목을 담을 수 있습니다.');const seen=new Set();return v.map(x=>{if(!x||typeof x!=='object'||Array.isArray(x))throw new AppError('주문 항목을 확인해 주세요.');const key=lineOf(x.key);if(seen.has(key))throw new AppError('주문 항목 키가 중복되었습니다.');seen.add(key);return {key,selection:x.selection??{}};});}
 function partnerSnapshot(c:any){return c.kind==='MEMBER'?{agencyId:c.agency.id,agencyName:c.agency.name,agencyCode:c.agency.code,accountId:c.account.id,accountCode:c.account.code,accountName:c.account.name}:null;}
-export async function quoteOrder(input:any,user:PortalUser,internal=false){
+export async function quoteOrder(input:any,user:PortalUser,internal=false,trace?:QuoteTrace){
  const context=await requirePartner(user,internal),lines=linesOf(input.lines),agencyPricing=await agencyPriceSource(context.agency?.id??null),contextPricing=await orderPricingContext(lines.map(l=>l.selection)),rev=contextPricing.revision;let items:{key:string;snapshot:any}[]=[];
- for(const l of lines){try{if(l.selection.couponCode)throw new AppError('Enter the coupon once for the whole order.');const snapshot:any=await pricedSelection(l.selection,'',contextPricing,agencyPricing);if(snapshot.commerceRevision!==rev)throw new AppError('견적 중 판매 조건이 바뀌었습니다. 다시 계산해 주세요.',409);snapshot.partner=partnerSnapshot(context);items.push({key:l.key,snapshot});}catch(e){if(e instanceof AppError)throw new AppError('주문 항목 '+(items.length+1)+': '+e.message,e.status);throw e;}}
+ for(const l of lines){try{if(trace)trace.failedPosition=items.length+1;if(l.selection.couponCode)throw new AppError('Enter the coupon once for the whole order.');const snapshot:any=await pricedSelection(l.selection,'',contextPricing,agencyPricing);if(snapshot.commerceRevision!==rev)throw new AppError('견적 중 판매 조건이 바뀌었습니다. 다시 계산해 주세요.',409);snapshot.partner=partnerSnapshot(context);items.push({key:l.key,snapshot});}catch(e){if(e instanceof AppError)throw new AppError('주문 항목 '+(items.length+1)+': '+e.message,e.status);throw e;}}
  const coupon=await quoteCoupon(items,input.couponCode,input.locale??'en',rev);items=attachCoupon(items,coupon);
  const total=items.reduce((n,i)=>n+i.snapshot.total,0);if(!Number.isSafeInteger(total)||total>100000000000)throw new AppError('주문 합계는 1,000억 KRW 이내여야 합니다.');
- const id=crypto.randomUUID(),now=Date.now(),expiresAt=Math.min(now+600000,coupon?.validUntil??Infinity,...items.map(x=>x.snapshot.bookingCutoffAt??Infinity)),guard=activePartnerGuard(context,user.userId),document={items,total,currency:'KRW',...(coupon?{coupon}:{})};
+ const id=trace?.quoteId??crypto.randomUUID(),now=Date.now(),expiresAt=Math.min(now+600000,coupon?.validUntil??Infinity,...items.map(x=>x.snapshot.bookingCutoffAt??Infinity)),guard=activePartnerGuard(context,user.userId),document={items,total,currency:'KRW',...(coupon?{coupon}:{})};
+ if(trace){trace.persisting=true;trace.failedPosition=0;}
  await db().prepare("INSERT INTO order_quotes(id,owner_id,agency_id,agent_account_id,document,commerce_revision,expires_at,created_at) SELECT ?,?,?,?,?,?,?,? WHERE COALESCE((SELECT revision FROM commerce_state WHERE id='global'),0)=? AND "+guard.sql).bind(id,user.userId,context.agency?.id??null,context.account?.id??null,JSON.stringify(document),rev,expiresAt,now,rev,...guard.args).run();if(!await db().prepare('SELECT id FROM order_quotes WHERE id=?').bind(id).first())throw new AppError('계정·판매 조건이 변경되었습니다.',409);
  return {quote:{id,...document,expiresAt},notice:'견적은 재고를 점유하지 않습니다. 모든 항목의 합산 공유 재고는 접수 시 함께 검사합니다.'};
 }
