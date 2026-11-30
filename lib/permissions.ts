@@ -1,5 +1,7 @@
 export const copyPermissions=['catalog.read','catalog.write','pricing.write','inventory.write','media.write','packages.operations'] as const;
+export const templateCapturePermissions=[...copyPermissions,'catalog.templates.manage'] as const;
 export const permissionLabels={
+ 'catalog.templates.manage':'상품 템플릿 등록·버전·상태 관리',
  'service-areas.read':'도시·서비스 지역·공항·경로 조회','service-areas.write':'서비스 지역·공항·경로·상품 연결 관리',
  'agreements.read':'약관 초안·게시 이력 조회','agreements.write':'약관 초안·언어·이미지 편집','agreements.publish':'약관 게시·활성·회수',
  'supplier-access.read':'공급사 계정·공개 발주 조회','supplier-access.manage':'공급사 역할·초대·접근 범위 관리','supplier-access.publish':'공급사 발주 공개·철회',
@@ -36,6 +38,7 @@ export const permissionLabels={
 export type Permission=keyof typeof permissionLabels;
 export const permissionKeys=Object.keys(permissionLabels) as Permission[];
 export const permissionDependencies:Partial<Record<Permission,Permission[]>>={
+ 'catalog.templates.manage':['catalog.read'],
  'service-areas.read':['catalog.read','pricing.read'],'service-areas.write':['service-areas.read','catalog.write','pricing.write','inventory.write'],
  'agreements.write':['agreements.read'],'agreements.publish':['agreements.write'],
  'supplier-access.read':['suppliers.read'],'supplier-access.manage':['supplier-access.read'],'supplier-access.publish':['supplier-access.read','procurement.write'],'support.manage':['settings.read'],
@@ -134,6 +137,8 @@ export function actionPermissions(action:string,method:string,input:any):Permiss
  if(action==='poi-library')return method==='GET'?['catalog.read']:['catalog.write',...(Array.isArray(input?.gallery)&&input.gallery.some((a:any)=>a?.type==='PRODUCT')?['media.write' as Permission]:[])];
  if(action==='catalog-search')return ['catalog.read'];
  if(action==='product-copy')return method==='GET'?['catalog.read']:[...copyPermissions];
+ if(action==='product-templates')return method==='GET'?['catalog.read']:input?.op==='CAPTURE'||input?.op==='REFRESH'?[...templateCapturePermissions]:['catalog.templates.manage'];
+ if(action==='product-template-media')return ['catalog.read'];
  if(action==='change-queue')return ['bookings.read'];
  if(action==='change-review')return input?.op==='decline'||input?.op==='preview'&&input?.agreedTotal==null?['bookings.amend']:['bookings.amend','finance.write'];
  if(action==='amendments')return method==='GET'||input?.op==='preview'&&input?.agreedTotal==null?['bookings.amend']:['bookings.amend','finance.write'];

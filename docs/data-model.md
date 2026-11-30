@@ -1,3 +1,9 @@
+# 데이터 모델 · v0.65
+
+0060_product_templates.sql이4개 테이블을 추가해 전체61SQL/158테이블이다. product_templates는 현재 revision/current_version/status·검색 메타데이터, product_template_versions는 불변 버전별 출처/언어·R2 키/해시/바이트/메타데이터, product_template_media_refs는 버전별 파일 참조, product_template_events는 실행자/요청 키 유일 이력·지문·정규화 요청·전후/결과를 보존한다. 버전/파일 참조/이벤트는 변경·삭제 방지 트리거를 가진다. 현재 템플릿 ID/출처 ID/생성 시각은 고정하며 삭제 대신 보관한다. 이전 원본 상품의 존속에 의존하는 외래 키를 만들지 않는다.
+
+콘텐츠/판매 모델/번역 전체는8MiB 이하 private R2 JSON으로 보존하고 각 읽기에서 크기/해시/출처를 검증한다. 파일의 실제 객체 키는 클라이언트에 노출하지 않는다. 기존 미디어 객체 정리는 모든 템플릿 버전의 파일 참조를 확인한다. [현재 운영 계약](product-templates.md). 기존60SQL/154테이블의 모든 정의와 비어 있지 않은 거래/권한 행을 보존하는 실제 SQLite 업그레이드 검증을 추가한다. 아래 수치들은 이전 릴리스의 역사적 구조다.
+
 # 데이터 모델 · v0.63
 
 v0.64도 새 DDL 없이154개 테이블/60개 SQL을 유지한다. `products.document.sourceLocale`과 `product_translations.locale`은13개 콘텐츠 언어를 받는다. 기존 한국어 지문과6개 화면 언어는 보존한다. v8은 추가 언어를 포함한 새 CSV 계획만 격리하며 v1–v7 읽기를 유지한다. 복제 서비스는12개 현재 번역을 모두 독립 초안으로 생성한다. [운영·호환성](product-languages.md).

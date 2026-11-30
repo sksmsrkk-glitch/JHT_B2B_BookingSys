@@ -22,22 +22,21 @@
     "formula": "Only implemented contracts may contribute numerator after review, regression/UAT and deployed-version linkage; partial/missing/unverified remain zero. Retain unknown and external-dependent records in denominator unless user explicitly approves a scope change.",
     "important": "These are draft code-audit statuses, not released parity acceptance results. Do not present implemented/denominator as a confirmed BookingMeta completion percentage.",
     "requiredFor98": "At least 108 of 110 retained contracts (>=98%) must meet reviewed acceptance with deployed evidence, and every critical gate must pass. Do not round up or silently exclude incomplete external integrations.",
-    "lastEvidenceVersion": "0.64.0",
+    "lastEvidenceVersion": "0.65.0",
     "latestContractUpdate": {
-      "version": "0.64.0",
+      "version": "0.65.0",
       "contracts": [
-        "PROD-12",
-        "SP-11"
+        "PROD-12"
       ],
-      "note": "Thirteen original/content languages, twelve manual review targets, independent copies of all12 translations and CSV v8/old-cache profile2. Global system template search/use and original creation transaction remain incomplete; no contract status or98% promotion."
+      "note": "Independent reviewed JHT template library implemented; global source corpus/recommendations and source creation transaction remain unaccepted. No status, denominator or98% promotion."
     },
-    "statusAsOf": "v0.64 final R1: fresh60-SQL/154-table DB, uninterrupted154/155 suites on same api-off Worker,1505 program/build/test inputs unchanged; core20/React72/HTTP51 plus actual local French draft/12 targets/Thai selection and inspected390px final PNG. Exact CI/native release linkage separate; full parity remains unaccepted."
+    "statusAsOf": "v0.65 final R2: fresh61SQL/158table database and same api-off Worker; uninterrupted157/158 registered suites,1523 program/build/test inputs unchanged. New template core28/React47/HTTP28 plus actual browser capture/search/preview/copy/saved versions, readonly staff and six390px locales with inspected mobile PNG. Exact CI/native deployment follows separate receipt; denominator/status counts/98% remain unaccepted."
   },
   "criticalGates": [
     {
       "id": "G-SECURITY",
       "requirement": "Platform subject authentication, tenant/role/sub scopes, draft media/PDF/download/export authorization, CSRF and forged-header checks pass on current deployment.",
-      "state": "partial v0.33: isolated local subject/tenant/role/media/PDF/export boundaries plus statistics/dispatch choices and draft-name redaction/revocation pass in target tests. Prior hosted anonymous/forged-header and owner read checks are documented per release. Full representative hosted staff/partner UAT and external delivery authorization remain incomplete. v0.56 adds actual local supplier role/resource/identity boundaries and fixed-window SQL-clock support with owner review, identity exclusion, read-only scope, audited access and revocation. Hosted representative new-role UAT remains separate. v0.63 translation readback includes current platform subject; provided mismatched subject headers are rejected, catalog-only staff can read but cannot mutate, and final source/version/staff authority races are tested in isolated SQLite/api-off HTTP. Authenticated representative hosted-role UAT remains separate."
+      "state": "partial v0.33: isolated local subject/tenant/role/media/PDF/export boundaries plus statistics/dispatch choices and draft-name redaction/revocation pass in target tests. Prior hosted anonymous/forged-header and owner read checks are documented per release. Full representative hosted staff/partner UAT and external delivery authorization remain incomplete. v0.56 adds actual local supplier role/resource/identity boundaries and fixed-window SQL-clock support with owner review, identity exclusion, read-only scope, audited access and revocation. Hosted representative new-role UAT remains separate. v0.63 translation readback includes current platform subject; provided mismatched subject headers are rejected, catalog-only staff can read but cannot mutate, and final source/version/staff authority races are tested in isolated SQLite/api-off HTTP. Authenticated representative hosted-role UAT remains separate. v0.65 adds staff-only versioned template content/media, catalog-read versus manage/full-copy boundaries and actor-bound recovery, with actual local HTTP/SQLite and readonly browser evidence. Hosted representative-role UAT remains separate."
     },
     {
       "id": "G-INVENTORY",
@@ -62,12 +61,12 @@
     {
       "id": "G-RECOVERY",
       "requirement": "Backup/restore, failed job retry/unknown result reconciliation, operator ownership and migration rollback are exercised with synthetic data.",
-      "state": "partial through v0.33: local migration rollback/file reset, cart and several financial/workflow/document idempotent unknown-response recovery and fault cases are exercised. The v0.33 rejected-body connection stall is separately reproduced/fixed. Production backup/restore, comprehensive provider reconciliation and a full operator recovery drill remain absent. v0.50 local browser injects one delayed503 for a deferred screen, verifies six-language failure guidance and successful reload without replaying business writes. Database/provider/production restore and full drill remain incomplete. v0.63 manual translation reconciles normalized stored text by version/source/status and fences obsolete writes with the final global CAS. Unknown outcomes are not automatically reposted; latest-server adoption is explicit. This is not a durable provider-call operation journal or production restore drill."
+      "state": "partial through v0.33: local migration rollback/file reset, cart and several financial/workflow/document idempotent unknown-response recovery and fault cases are exercised. The v0.33 rejected-body connection stall is separately reproduced/fixed. Production backup/restore, comprehensive provider reconciliation and a full operator recovery drill remain absent. v0.50 local browser injects one delayed503 for a deferred screen, verifies six-language failure guidance and successful reload without replaying business writes. Database/provider/production restore and full drill remain incomplete. v0.63 manual translation reconciles normalized stored text by version/source/status and fences obsolete writes with the final global CAS. Unknown outcomes are not automatically reposted; latest-server adoption is explicit. This is not a durable provider-call operation journal or production restore drill. v0.65 adds immutable template request/version events, independent R2 content and retained media refs, actual completed-HTTP-response loss and explicit same-key recovery. Unknown R2 orphans can remain; production backup/restore and full provider reconciliation remain incomplete."
     },
     {
       "id": "G-UX",
       "requirement": "Six required languages, core desktop/mobile and keyboard/error recovery flow succeed with migrated representative content, without clipping or missing semantic fields.",
-      "state": "partial through v0.33: six-language public core and multilingual/Thai PDF subsets plus scoped local admin/partner DOM flows, errors/retry/readonly restrictions and390px requested viewport are checked. Actual migrated content/full mobile/native-language UAT and web pixel QA remain incomplete; repeated Aside CDP screenshot timeouts are documented. v0.51 resource master/window editor and calendar are checked in six locales/default holiday countries, with mobile Spanish screenshot. Resource clocks use explicit24h HH:mm text instead of OS-language AM/PM. Full platform/migrated content UAT remains incomplete. v0.52 transfer forms/picker/fees and fixed API errors have scoped six-language React rendering checks. Actual browser and full platform native-language UAT are separate. v0.52 actual local browser verifies six-language checkout draft retention, invalidated quote after edits,125000 KRW transfer booking and matching partner/admin details plus390px Spanish. Existing admin booking-list fixed Korean copy remains; not full platform language acceptance. v0.56 verifies actual six-language supplier/support new screens and shared holiday calendar, mobile supplier selector overflow correction and translated admin boot/denied guidance. Raster screenshots still failed CDP; no full-platform UAT claim. v0.63 actual six-language React setup/translation controls retain target drafts and handle account/locale races; writer browser creates an English draft and publishes Korean translation, with final390px DOM/actions300x49.6px. Actual read-only parent allows target/refresh but blocks writes. Outer editor Korean labels, full source13 languages, global templates and pixel/native-language/full-platform UAT remain incomplete."
+      "state": "partial through v0.33: six-language public core and multilingual/Thai PDF subsets plus scoped local admin/partner DOM flows, errors/retry/readonly restrictions and390px requested viewport are checked. Actual migrated content/full mobile/native-language UAT and web pixel QA remain incomplete; repeated Aside CDP screenshot timeouts are documented. v0.51 resource master/window editor and calendar are checked in six locales/default holiday countries, with mobile Spanish screenshot. Resource clocks use explicit24h HH:mm text instead of OS-language AM/PM. Full platform/migrated content UAT remains incomplete. v0.52 transfer forms/picker/fees and fixed API errors have scoped six-language React rendering checks. Actual browser and full platform native-language UAT are separate. v0.52 actual local browser verifies six-language checkout draft retention, invalidated quote after edits,125000 KRW transfer booking and matching partner/admin details plus390px Spanish. Existing admin booking-list fixed Korean copy remains; not full platform language acceptance. v0.56 verifies actual six-language supplier/support new screens and shared holiday calendar, mobile supplier selector overflow correction and translated admin boot/denied guidance. Raster screenshots still failed CDP; no full-platform UAT claim. v0.63 actual six-language React setup/translation controls retain target drafts and handle account/locale races; writer browser creates an English draft and publishes Korean translation, with final390px DOM/actions300x49.6px. Actual read-only parent allows target/refresh but blocks writes. Outer editor Korean labels, full source13 languages, global templates and pixel/native-language/full-platform UAT remain incomplete. v0.65 actual local browser verifies template capture/search/preview/copy/same persisted draft, saved-version review and readonly restrictions. Six390px library locales show no overflow/Korean UI fallback outsideko, loaded images and buttons>=44px; final mobile PNG inspected. Existing outer editor Korean labels/full migrated-content/native-language UAT remain incomplete."
     }
   ],
   "contracts": [
@@ -527,7 +526,14 @@
         "components/product-language-field.tsx",
         "components/translation-editor.tsx",
         "lib/product-language.ts",
-        "lib/translations.ts"
+        "lib/translations.ts",
+        "components/product-template-hub.tsx",
+        "components/product-template-editor.tsx",
+        "lib/product-templates-read.ts",
+        "lib/product-templates-write.ts",
+        "lib/product-template-store.ts",
+        "lib/product-template-types.ts",
+        "drizzle/0060_product_templates.sql"
       ],
       "tests": [
         "scripts/verify-product-copy.mjs",
@@ -536,9 +542,12 @@
         "scripts/verify-admin-catalog-client.mjs",
         "scripts/verify-product-language.mjs",
         "scripts/verify-product-language-client.mjs",
-        "scripts/verify-product-language-api.mjs"
+        "scripts/verify-product-language-api.mjs",
+        "scripts/verify-product-templates.mjs",
+        "scripts/verify-product-templates-client.mjs",
+        "scripts/verify-product-templates-api.mjs"
       ],
-      "notes": "원본 Seoul 시스템 템플릿13개와 빈 상품의8개 분류/13개 언어를 읽기 전용으로 확인했다. JHT는 기존 상품 원자 복제 및 빈 상품의8개 상품군/세부 종류·13개 원문 언어를 구현한다. 상품별 원문 외12개 번역 검토 공개·전체 번역 독립 복제·CSV v8/기존 v1–v7 호환·프로필2 캐시 구분을 연결한다. 글로벌 시스템 템플릿 검색/사용과 원본 생성 거래는 미구현·미검증이라 partial을 유지한다. v0.64 릴리스 검증과 정확한 배포 영수증을 따른다. 추가 원본 관찰은 주 검색 결과와 More recommendations를 구분하며 도시 코드·추천 알고리즘·제목 미리보기는 미검증이다.",
+      "notes": "원본 Seoul 시스템 템플릿13개와 빈 상품의8개 분류/13개 언어를 읽기 전용으로 확인했다. JHT는 기존 상품 원자 복제 및 빈 상품의8개 상품군/세부 종류·13개 원문 언어를 구현한다. 상품별 원문 외12개 번역 검토 공개·전체 번역 독립 복제·CSV v8/기존 v1–v7 호환·프로필2 캐시 구분을 연결한다. 글로벌 시스템 템플릿 검색/사용과 원본 생성 거래는 미구현·미검증이라 partial을 유지한다. v0.64 릴리스 검증과 정확한 배포 영수증을 따른다. 추가 원본 관찰은 주 검색 결과와 More recommendations를 구분하며 도시 코드·추천 알고리즘·제목 미리보기는 미검증이다. v0.65 자사 검토 템플릿의 독립 불변 R2 버전·검색/미리보기·직원 권한·버전/보관·동일 Copy 생성과 응답 유실 복구를 구현했다. 원본 글로벌 코퍼스/추천·실제 원본 생성 거래와 전체 운영 수용은 남아 partial을 유지한다. 검증/배포는 정확한 릴리스 영수증을 따른다.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null

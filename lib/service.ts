@@ -86,6 +86,9 @@ import {acceptPartnerInvite,activePartnerGuard,applyAgency,bookingScope,listAgen
 import {bookingSettlement,recordSettlement,settlementCsv,settlementOverview,voidSettlement} from './settlements';
 import {editTranslation,translatedCatalog,translationEditor} from './translations';
 import {readProductCopy,createProductCopy} from './product-copy';
+import {readProductTemplates} from './product-templates-read';
+import {saveProductTemplate} from './product-templates-write';
+import {templateFile} from './product-template-store';
 import {faq} from './catalog';
 import {productCard,legacyProductCard,publicCalendar,publicProduct} from './catalog-public';
 import {findProduct,listProducts,overview,edit,availability,pricedSelection,revision} from './commerce';
@@ -233,6 +236,12 @@ export async function api(request:Request,action:string){
   if(action==='poi-library'){
    if(request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('POI_SIGN_IN',401);
    return Response.json(request.method==='GET'?await readPoiLibrary(url.searchParams,user,authorization):await savePoiLibrary(authorizationInput,user,authorization),{headers:noStore});
+  }
+  if(action==='product-template-media')return templateFile(request,user,access);
+  if(action==='product-templates'){
+   if(request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('TEMPLATE_SESSION',401);
+   if(!['GET','POST'].includes(request.method))throw new AppError('TEMPLATE_INPUT',405);
+   return Response.json(request.method==='GET'?await readProductTemplates(url.searchParams,user,access):await saveProductTemplate(authorizationInput,user,access),{headers:noStore});
   }
   if(action==='product-copy'){
    if(request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('COPY_SESSION',401);

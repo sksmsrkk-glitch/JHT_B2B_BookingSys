@@ -6,7 +6,7 @@ import {normalizePoiDocument,poiText,poiId,poiRevision,poiView,poiReference,type
 import type {ProductContent} from './product-content';
 const db=()=>{if(!env.DB)throw new AppError('POI_UNAVAILABLE',503);return env.DB};
 export async function assertPoiAccess(g:AuthorizationGuard){if(!await db().prepare('SELECT 1 allowed WHERE '+g.sql).bind(...g.args).first())throw new AppError('POI_ACCESS_CHANGED',403);}
-export async function productMediaObjectInUse(objectKey:string){return !!await db().prepare("SELECT id FROM product_media WHERE object_key=? AND deleted=0 UNION ALL SELECT poi_id AS id FROM poi_library_versions v,json_each(json_extract(v.document,'$.gallery')) a WHERE json_extract(a.value,'$.objectKey')=? LIMIT 1").bind(objectKey,objectKey).first();}
+export async function productMediaObjectInUse(objectKey:string){return !!await db().prepare("SELECT id FROM product_media WHERE object_key=? AND deleted=0 UNION ALL SELECT poi_id AS id FROM poi_library_versions v,json_each(json_extract(v.document,'$.gallery')) a WHERE json_extract(a.value,'$.objectKey')=? UNION ALL SELECT template_id AS id FROM product_template_media_refs WHERE object_key=? LIMIT 1").bind(objectKey,objectKey,objectKey).first();}
 async function version(id:string,revision:number){const row=await db().prepare('SELECT document FROM poi_library_versions WHERE poi_id=? AND revision=?').bind(id,revision).first<{document:string}>();if(!row)throw new AppError('POI_NOT_FOUND',404);return JSON.parse(row.document) as PoiDocument;}
 const like=(s:string)=>'%'+s.replace(/[\\%_]/g,c=>'\\'+c)+'%';
 export async function readPoiLibrary(params:URLSearchParams,user:PortalUser,g:AuthorizationGuard){

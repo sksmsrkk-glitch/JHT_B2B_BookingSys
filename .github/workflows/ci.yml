@@ -31,6 +31,8 @@ jobs:
           node scripts/verify-product-copy-client.mjs
           node scripts/verify-product-language.mjs
           node scripts/verify-product-language-client.mjs
+          node scripts/verify-product-templates.mjs
+          node scripts/verify-product-templates-client.mjs
       - name: Validate service area geometry, transactional state and editor recovery
         run: |
           node scripts/verify-service-area-geometry.mjs

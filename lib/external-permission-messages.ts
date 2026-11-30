@@ -1,4 +1,5 @@
 export const externalPermissionRows=String.raw`
+상품 템플릿 등록·버전·상태 관리|Manage product templates, versions and status|管理商品模板、版本与状态|商品テンプレート・版・状態の管理|Kelola templat produk, versi, dan status|Gestionar plantillas de productos, versiones y estado
 약관 초안·게시 이력 조회|View agreement drafts and publication history|查看协议草稿与发布记录|約款の下書き・公開履歴の閲覧|Lihat draf perjanjian dan riwayat publikasi|Ver borradores de acuerdos e historial de publicación
 약관 초안·언어·이미지 편집|Edit agreement drafts, languages and images|编辑协议草稿、语言与图片|約款の下書き・言語・画像の編集|Edit draf, bahasa dan gambar perjanjian|Editar borradores, idiomas e imágenes de acuerdos
 약관 게시·활성·회수|Publish, activate or withdraw agreements|发布、启用或撤回协议|約款の公開・有効化・取り下げ|Publikasikan, aktifkan atau tarik perjanjian|Publicar, activar o retirar acuerdos

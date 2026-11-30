@@ -3,13 +3,14 @@ import type {SellingModel} from './selling-types';
 import {AppError} from './booking-logic';
 import {replaceRichImages} from './rich-text';
 import {productTextFields} from './translation-fields';
+import {templateCopyBinding,type TemplateCopyBinding} from './product-template-types';
 
 export type CopyMedia={id:string;object_key:string;placement:string;kind:'image'|'video';mime:string;name:string;alt:string;sort:number;created_at:number};
-export type CopyRequest={sourceId:string;sourceHash:string;sourceRevision:number;revision:number;title:string;requestKey:string};
+export type CopyRequest={sourceId:string;sourceHash:string;sourceRevision:number;revision:number;title:string;requestKey:string;template?:TemplateCopyBinding};
 export function copyRequest(value:any):CopyRequest{
- if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(k=>!['sourceId','sourceHash','sourceRevision','revision','title','requestKey'].includes(k)))throw new AppError('COPY_INPUT');
+ if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(k=>!['sourceId','sourceHash','sourceRevision','revision','title','requestKey','template'].includes(k)))throw new AppError('COPY_INPUT');
  if(typeof value.sourceId!=='string'||!/^[A-Za-z0-9_-]{1,80}$/.test(value.sourceId)||typeof value.requestKey!=='string'||!/^[A-Za-z0-9_-]{16,100}$/.test(value.requestKey)||typeof value.sourceHash!=='string'||!/^[a-f0-9]{64}$/.test(value.sourceHash)||!Number.isSafeInteger(value.sourceRevision)||value.sourceRevision<0||!Number.isSafeInteger(value.revision)||value.revision<0||typeof value.title!=='string'||!value.title.trim()||value.title.length>200||/[\u0000-\u001f\u007f]/.test(value.title))throw new AppError('COPY_INPUT');
- return {sourceId:value.sourceId,sourceHash:value.sourceHash,sourceRevision:value.sourceRevision,revision:value.revision,title:value.title.trim().normalize('NFC'),requestKey:value.requestKey};
+ return {sourceId:value.sourceId,sourceHash:value.sourceHash,sourceRevision:value.sourceRevision,revision:value.revision,title:value.title.trim().normalize('NFC'),requestKey:value.requestKey,...(Object.hasOwn(value,'template')?{template:templateCopyBinding(value.template)}:{})};
 }
 // Map every relation, including time slots inside their own shared stock pool.
 // Only immutable file bytes are shared; all editable rows belong to the new ID.
