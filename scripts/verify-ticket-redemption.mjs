@@ -4,8 +4,9 @@ import path from 'node:path';
 import vm from 'node:vm';
 import ts from 'typescript';
 import {DatabaseSync} from 'node:sqlite';
+import {createRequire} from 'node:module';
 
-const sql=new DatabaseSync(':memory:');
+const native=createRequire(import.meta.url),sql=new DatabaseSync(':memory:');
 for(const name of fs.readdirSync('drizzle').filter(n=>/^\d{4}.*\.sql$/.test(n)).sort())sql.exec(fs.readFileSync('drizzle/'+name,'utf8'));
 let passed=0,hook=null,afterCommit=false;
 const check=(value,label)=>{assert.ok(value,label);passed++;console.log('PASS '+label)};
@@ -14,7 +15,7 @@ const database={prepare:q=>statement(q),async batch(ss){if(hook&&ss.some(s=>/^IN
 const env={DB:database,ADMIN_USER_IDS:'qa-admin'},issuer={name:'Synthetic JHT',englishName:'Synthetic JHT',address:'Synthetic',email:'synthetic@example.test',phone:'',businessNumber:'',paymentInstructions:''};
 let storedProduct={sellingModel:{packages:[]}};
 const overrides={'cloudflare:workers':{env},'lib/reservation-documents.ts':{issuerSettings:async()=>({issuer})},'lib/commerce.ts':{findProduct:async()=>storedProduct,revision:async()=>1}},cache=new Map();
-function load(file){file=file.replaceAll('\\','/');if(overrides[file])return overrides[file];if(cache.has(file))return cache.get(file).exports;const module={exports:{}};cache.set(file,module);const code=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;vm.runInNewContext(code,{module,exports:module.exports,require:n=>overrides[n]??load(path.posix.normalize(path.posix.join(path.posix.dirname(file),n))+'.ts'),crypto,Date,Intl,TextEncoder,TextDecoder,URL,URLSearchParams,Uint8Array,structuredClone,console},{filename:file});return module.exports}
+function load(file){file=file.replaceAll('\\','/');if(overrides[file])return overrides[file];if(cache.has(file))return cache.get(file).exports;const module={exports:{}};cache.set(file,module);const code=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText;vm.runInNewContext(code,{module,exports:module.exports,require:n=>overrides[n]??(n.startsWith('@/')?load(n.slice(2)+'.ts'):n.startsWith('.')?load(path.posix.normalize(path.posix.join(path.posix.dirname(file),n))+'.ts'):native(n)),crypto,Date,Intl,TextEncoder,TextDecoder,URL,URLSearchParams,Uint8Array,structuredClone,console},{filename:file});return module.exports}
 const operations=load('lib/package-operations.ts'),lifecycle=load('lib/ticket-lifecycle.ts'),mutations=load('lib/ticket-mutations.ts'),read=load('lib/ticket-read.ts'),auth=load('lib/authorization-transaction.ts'),staff=load('lib/staff-access.ts'),permissions=load('lib/permissions.ts'),authorization=load('lib/staff-authorization.ts'),clauses=load('lib/fulfillment-sql.ts'),ticketSql=load('lib/ticket-sql.ts'),fulfillment=load('lib/booking-fulfillment.ts'),orders=load('lib/order-source.ts');
 const user=id=>({userId:id,email:id+'@example.test',displayName:id}),root=user('qa-admin'),clerk=user('clerk'),supervisor=user('supervisor'),reader=user('reader'),master=user('master'),sub=user('sub'),other=user('other');
 function role(id,p){sql.prepare('INSERT INTO staff_roles VALUES(?,?,?, ?,\'ACTIVE\',1,0,0)').run('role-'+id,id,'',JSON.stringify(p));sql.prepare('INSERT INTO staff_accounts VALUES(?,?,?,?,?,\'ACTIVE\',\'\',0,1,?,?,0,0)').run('account-'+id,id,id+'@example.test',id,'role-'+id,'request-'+id,'fp')}

@@ -3,6 +3,8 @@ import {env} from 'cloudflare:workers';
 import {AppError,clean,digest} from './booking-logic';
 import {staffAccess,permits,staffPermissionGuard} from './staff-access';
 import {isPlatformAdmin} from './access';
+import {currentAgreementRequirements,prepareAgreementIntake,agreementConsentStatements,andAgreementGuards,assertAgreementGuard} from './agreement-source';
+import {AgreementError,agreementId,normalizeAgreementBundle,normalizeAgreementAcceptance,agreementFingerprint} from './agreement-core';
 export type PortalUser={userId:string;email:string;displayName?:string};
 const db=()=>{if(!env.DB)throw new AppError('데이터베이스 연결이 필요합니다.',503);return env.DB};
 const emailOf=(v:unknown)=>clean(v,160).toLowerCase();
@@ -28,16 +30,34 @@ export async function applyAgency(input:any,user:PortalUser){
  const name=clean(input.companyName,150),contactName=clean(input.contactName,80),country=clean(input.country,80),phone=clean(input.phone,80),website=clean(input.website,300),businessNumber=clean(input.businessNumber,80),email=emailOf(user.email);
  if(name.length<2||contactName.length<2||!country||!phone||!validEmail(email))throw new AppError('업체명·국가·담당자·전화번호를 확인해 주세요.');
  if(website){let u;try{u=new URL(website)}catch{throw new AppError('웹사이트는 HTTPS 주소를 입력해 주세요.')}if(u.protocol!=='https:'||u.username||u.password)throw new AppError('웹사이트는 HTTPS 주소를 입력해 주세요.');}
- const existing=await db().prepare('SELECT * FROM partner_accounts WHERE user_id=? OR email=?').bind(user.userId,email).first<any>();
- if(existing){if(existing.user_id!==user.userId||existing.role!=='MASTER')throw new AppError('이미 계정이 등록되어 있거나 초대된 이메일입니다.',409);const g=await db().prepare('SELECT * FROM partner_agencies WHERE id=?').bind(existing.agency_id).first<any>();if(g.status!=='REJECTED')throw new AppError('이미 가입 신청이 접수되어 있습니다.',409);
-  const r=await db().prepare("UPDATE partner_agencies SET name=?,country=?,business_number=?,website=?,phone=?,status='PENDING',reason='',revision=revision+1,updated_at=? WHERE id=? AND status='REJECTED' AND revision=?").bind(name,country,businessNumber,website,phone,Date.now(),g.id,g.revision).run();if(!r.meta.changes)throw new AppError('가입 신청 상태가 변경되었습니다.',409);return partnerContext(user);
+ const requestKey=input.applicationRequestKey===undefined?'':agreementId(input.applicationRequestKey,'applicationRequestKey'),form={name,contactName,country,phone,website,businessNumber,email};
+ const account=async()=>{const rows=(await db().prepare('SELECT * FROM partner_accounts WHERE user_id=? OR email=?').bind(user.userId,email).all<any>()).results;if(rows.length>1)throw new AppError('이미 계정이 등록되어 있거나 초대된 이메일입니다.',409);return rows[0]??null;};
+ const recover=async()=>{if(!requestKey)return null;const current=await account();if(!current||current.user_id!==user.userId||current.role!=='MASTER')return null;
+  const old=await db().prepare("SELECT requirements,document FROM agreement_consents WHERE target_kind='APPLICATION' AND target_id=? AND subject=? AND json_extract(document,'$.contextId')=? ORDER BY target_revision DESC LIMIT 1").bind(current.agency_id,user.userId,requestKey).first<any>();if(!old)return null;
+  const requirements=normalizeAgreementBundle(JSON.parse(old.requirements),'APPLICATION'),accepted=normalizeAgreementAcceptance(input.agreementAcceptance,requirements),fingerprint=await digest({...form,...agreementFingerprint(accepted)});
+  if(JSON.parse(old.document).submissionFingerprint!==fingerprint)throw new AgreementError('AGREEMENT_REQUEST_CONFLICT',409);return {...await partnerContext(user),replayed:true};
+ };
+ const replayed=await recover();if(replayed)return replayed;
+ const existing=await account();if(existing&&(existing.user_id!==user.userId||existing.role!=='MASTER'||existing.status!=='ACTIVE'))throw new AppError('이미 계정이 등록되어 있거나 초대된 이메일입니다.',409);
+ const requirements=await currentAgreementRequirements('APPLICATION');if(requirements.documents.length&&!requestKey)throw new AgreementError('AGREEMENT_CONTEXT_REQUIRED');
+ const agreement=await prepareAgreementIntake(requirements,input.agreementAcceptance,user.userId,requestKey||crypto.randomUUID()),fingerprint=await digest({...form,...agreement.fingerprint});
+ if(existing){const g=await db().prepare('SELECT * FROM partner_agencies WHERE id=?').bind(existing.agency_id).first<any>();if(!g||g.status!=='REJECTED')throw new AppError('이미 가입 신청이 접수되어 있습니다.',409);
+  const now=Date.now(),guard=andAgreementGuards(agreement.guard,{sql:"EXISTS(SELECT 1 FROM partner_agencies g JOIN partner_accounts a ON a.agency_id=g.id WHERE g.id=? AND g.applicant_id=? AND g.status='REJECTED' AND g.revision=? AND a.id=? AND a.user_id=? AND a.role='MASTER' AND a.status='ACTIVE')",args:[g.id,user.userId,g.revision,existing.id,user.userId]});
+  try{await authorizedBatch(db(),[
+   db().prepare("UPDATE partner_agencies SET name=?,country=?,business_number=?,website=?,phone=?,status='PENDING',reason='',revision=revision+1,updated_at=? WHERE id=?").bind(name,country,businessNumber,website,phone,now,g.id),
+   db().prepare('UPDATE partner_accounts SET name=?,updated_at=? WHERE id=?').bind(contactName,now,existing.id),
+   db().prepare("INSERT INTO partner_events VALUES(?,?,?,'APPLICATION_RESUBMITTED',?,'',?)").bind(crypto.randomUUID(),g.id,existing.id,user.userId,now),
+   ...agreementConsentStatements(agreement,'APPLICATION',g.id,g.revision+1,fingerprint)
+  ],guard);}catch(error){const again=await recover();if(again)return again;await assertAgreementGuard(agreement.guard);if(error instanceof AppError)throw error;throw new AppError('가입 신청 상태가 변경되었습니다.',409);}
+  return partnerContext(user);
  }
  const id=crypto.randomUUID(),aid=crypto.randomUUID(),code='JHT-'+id.slice(0,8).toUpperCase(),now=Date.now();
- try{await db().batch([
+ try{await authorizedBatch(db(),[
   db().prepare("INSERT INTO partner_agencies(id,code,name,country,business_number,website,phone,applicant_id,status,reason,revision,created_at,updated_at,reviewed_by) VALUES(?,?,?,?,?,?,?,?,'PENDING','',1,?,?,'')").bind(id,code,name,country,businessNumber,website,phone,user.userId,now,now),
   db().prepare("INSERT INTO partner_accounts(id,agency_id,user_id,email,name,role,code,slot,status,invite_hash,invite_expires_at,request_key,created_at,updated_at) VALUES(?,?,?,?,?,'MASTER',?,0,'ACTIVE','',0,'application',?,?)").bind(aid,id,user.userId,email,contactName,code+'-M',now,now),
-  db().prepare("INSERT INTO partner_events VALUES(?,?,?,'APPLICATION',?,'',?)").bind(crypto.randomUUID(),id,aid,user.userId,now)
- ])}catch{throw new AppError('이미 접수된 가입 신청 또는 이메일입니다. 계정 화면을 새로고침해 주세요.',409)}
+  db().prepare("INSERT INTO partner_events VALUES(?,?,?,'APPLICATION',?,'',?)").bind(crypto.randomUUID(),id,aid,user.userId,now),
+  ...agreementConsentStatements(agreement,'APPLICATION',id,1,fingerprint)
+ ],andAgreementGuards(agreement.guard,{sql:'NOT EXISTS(SELECT 1 FROM partner_accounts WHERE user_id=? OR email=?)',args:[user.userId,email]}))}catch(error){const again=await recover();if(again)return again;await assertAgreementGuard(agreement.guard);if(error instanceof AgreementError)throw error;if(agreement.items.length&&!await account())throw new AgreementError('AGREEMENT_UNAVAILABLE',503);throw new AppError('이미 접수된 가입 신청 또는 이메일입니다. 계정 화면을 새로고침해 주세요.',409)}
  return partnerContext(user);
 }
 export async function listAgencies(){const agencies=(await db().prepare("SELECT g.*,a.name AS contact_name,a.email AS contact_email,a.code AS master_code,(SELECT COUNT(*) FROM partner_accounts s WHERE s.agency_id=g.id AND s.role='SUB') AS sub_count FROM partner_agencies g JOIN partner_accounts a ON a.agency_id=g.id AND a.role='MASTER' ORDER BY g.created_at DESC").all<any>()).results;return {agencies};}

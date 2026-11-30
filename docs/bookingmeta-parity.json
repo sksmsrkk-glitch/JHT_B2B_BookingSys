@@ -22,19 +22,15 @@
     "formula": "Only implemented contracts may contribute numerator after review, regression/UAT and deployed-version linkage; partial/missing/unverified remain zero. Retain unknown and external-dependent records in denominator unless user explicitly approves a scope change.",
     "important": "These are draft code-audit statuses, not released parity acceptance results. Do not present implemented/denominator as a confirmed BookingMeta completion percentage.",
     "requiredFor98": "At least 108 of 110 retained contracts (>=98%) must meet reviewed acceptance with deployed evidence, and every critical gate must pass. Do not round up or silently exclude incomplete external integrations.",
-    "lastEvidenceVersion": "0.56.0",
+    "lastEvidenceVersion": "0.57.0",
     "latestContractUpdate": {
-      "version": "0.56.0",
+      "version": "0.57.0",
       "contracts": [
-        "ACC-03"
+        "SYS-09"
       ],
-      "note": "Supplier/support JHT implementation with real local browser and server evidence; partial only, denominator110, no percentage claim."
+      "note": "Six-language agreement admin/intake/history with123 authorized regression suites and actual local UI/D1 proof; partial only. Exact source/CI/native deployment receipts separate; denominator110 and no percentage claim."
     },
-    "workInProgress": {
-      "targetVersion": "0.56.0",
-      "state": "119 authorized regression suites covered through verified success checkpoints; final related checks and actual local supplier/support six-language flow. Exact source CI/native deployment tracked separately. Full parity remains unaccepted."
-    },
-    "statusAsOf": "v0.56 source/local verification; exact final source/native deployment/CI recorded separately. Overall parity not accepted."
+    "statusAsOf": "v0.57 source/local verification; final GitHub/native linkage recorded separately. Overall parity remains unaccepted."
   },
   "criticalGates": [
     {
@@ -3661,7 +3657,7 @@
         "F057",
         "F130"
       ],
-      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceEvidence": "2026-11-30 read-only User agreement empty list and unsaved Agreement management form: localized names, Remarks, rich text/link/image toolbar,13-language selector and Enable Forced Reading with pre-booking reading instruction. Cancelled without Save or toggling.",
       "sourceTransactionResultVerified": false,
       "status": "partial",
       "code": [
@@ -3670,7 +3666,7 @@
         "lib/service.ts"
       ],
       "tests": [],
-      "notes": "예약 정책 동의 UI는 있지만 전역 약관 편집/개정·동의 증적 모델 없음.",
+      "notes": "v0.57 candidate adds six-language agreement drafts, private remarks, rich text/image editor, separate write/publish rights, six-language before/after review, immutable editions/read receipts/intake consents, tenant-scoped original-language archives and owner-bound request/upload recovery.57 SQLite,92 sanitized HTTP,54 recipient and56 admin client checks plus actual local rich editor/publication/package/cart/withdrawn archive UI. 123 authorized regression suites pass across four checkpoints; actual resubmission immediately refreshes2→3 immutable consents. Exact CI/deployment receipts and broader operator UAT remain separate. Source13 languages versus JHT6, source real terms and legal equivalence remain unverified. docs/agreements.md; docs/source-research-v057.md. Status stays partial.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -3687,12 +3683,12 @@
         "F058",
         "FE2608"
       ],
-      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceEvidence": "2026-11-30 read-only Transfer Region Management: Busan/Gimpo/Incheon, each Total region1; Busan Edit shows AMap canvas with a green polygon; controls not operated and no drawing/save.",
       "sourceTransactionResultVerified": false,
       "status": "missing",
       "code": [],
       "tests": [],
-      "notes": "원본 지도·주소 판정·경고/차단 의미는 미확인.",
+      "notes": "원본 지도·주소 판정·경고/차단 의미는 미확인. v0.57 direct list/map re-observation adds private hashed viewport evidence. Exact geometry, point/address/airport membership and fare/warning/block behavior remain unverified. docs/source-research-v057.md.",
       "externalDependencies": [
         "approved service-region data or geocoding"
       ],

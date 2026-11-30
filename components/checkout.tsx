@@ -3,6 +3,8 @@ import AddonPicker,{AddonSummary} from './addons';
 import {CouponInput,CouponSummary} from './coupons';
 import DateInput from './date-input';
 import ProductRefreshNotice from './product-refresh-notice';
+import AgreementConsent,{useAgreementConsent} from './agreement-consent';
+import {agreementProblem} from '@/lib/agreement-messages';
 'use client';
 import {AgencyPricingSummary} from './agency-pricing';
 import type {CheckoutProps} from './checkout-types';
@@ -17,7 +19,7 @@ import type {Product} from '@/lib/catalog';
 import {Landscape,Modal} from './shared';
 import SellingCheckout from './selling-checkout';
 export default function Checkout(props:CheckoutProps){const {t,locale}=useI18n();return props.product.sellingModel?.enabled?<SellingCheckout {...props}/>:<LegacyCheckout {...props}/>}
-function LegacyCheckout({product:p,email,onClose,onSuccess,onAdd,initial,cartOnly,productLoading=false,productError='',onProductRetry}:CheckoutProps){const {t,locale}=useI18n();
+function LegacyCheckout({product:p,email,subject,onClose,onSuccess,onAdd,initial,cartOnly,productLoading=false,productError='',onProductRetry}:CheckoutProps){const {t,locale}=useI18n();
  const [date,setDate]=useState(initial?.snapshot.serviceDate??tomorrow()),[quantity,setQuantity]=useState(initial?.snapshot.quantity??1),[travelers,setTravelers]=useState(initial?.snapshot.travelers??2),[luggage,setLuggage]=useState(initial?.snapshot.luggage??0),[quote,setQuote]=useState<any>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[agreed,setAgreed]=useState(false),[name,setName]=useState(''),[mail,setMail]=useState(email),[ref,setRef]=useState(''),[note,setNote]=useState('');const key=useRef('');
  const [couponCode,setCouponCode]=useState('');
  const [addOns,setAddOns]=useState<Array<{id:string;quantity:number}>>((initial?.snapshot.addOns??[]).map((a:any)=>({id:a.id,quantity:a.quantity})));const quoteTicket=useRef(0);
@@ -31,8 +33,9 @@ function LegacyCheckout({product:p,email,onClose,onSuccess,onAdd,initial,cartOnl
  useEffect(()=>{quoteTicket.current++;setQuote(null);setAgreed(false)},[locale,productLoading,productError]);
  const calculate=async()=>{if(productLoading||productError)return;const ticket=++quoteTicket.current;setBusy(true);setError('');setAgreed(false);try{const d=await request('/api/quotes',{productId:p.id,serviceDate:date,quantity:p.unit==='PERSON'?travelers:quantity,travelers,luggage,addOns,locale,...transfer.body,couponCode:cartOnly?'':couponCode});if(ticket===quoteTicket.current){setQuote(d.quote);key.current=crypto.randomUUID()}}catch(e:any){setError(e.message)}finally{setBusy(false)}};
  const add=async()=>{if(!quote||busy||!onAdd||productLoading||productError)return;setBusy(true);setError('');try{await onAdd({snapshot:quote,bookingAnswers})}catch(e:any){setError(e.message)}finally{setBusy(false)}};
- const submit=async(e:React.FormEvent)=>{e.preventDefault();if(cartOnly||!quote||!agreed||productLoading||productError)return;setBusy(true);setError('');try{const d=await request('/api/bookings',{quoteId:quote.id,contactName:name,contactEmail:mail,partnerReference:ref,note,bookingAnswers},key.current);onSuccess(d.booking)}catch(e:any){setError(e.message);setIntakeIssues(Array.isArray(e.issues)?e.issues:[])}finally{setBusy(false)}};
+ const submit=async(e:React.FormEvent)=>{e.preventDefault();if(cartOnly||!quote||!agreed||!legal.ready||productLoading||productError)return;setBusy(true);setError('');try{const consent=await legal.prepare();const d=await request('/api/bookings',{quoteId:quote.id,contactName:name,contactEmail:mail,partnerReference:ref,note,bookingAnswers,...consent.body},key.current,consent.subject);onSuccess(d.booking)}catch(e:any){setError(e.message);setIntakeIssues(Array.isArray(e.issues)?e.issues:[])}finally{setBusy(false)}};
  const visibleQuote=productLoading||productError?null:quote;
+ const legal=useAgreementConsent({scope:'BOOKING',contextId:visibleQuote?.id??'',requirements:visibleQuote?.agreementRequirements,subject,enabled:!cartOnly&&!!visibleQuote});
  return <Modal onClose={()=>{if(!busy)onClose()}} label={t("상품 선택 및 예약 접수")}><div className="checkout">
   <div className="checkout-heading"><span className="eyebrow">RESERVATION REQUEST</span><h2>{productLoading?t('상품을 불러오는 중입니다.'):productError?'':t(p.title)}</h2>{!productLoading&&!productError&&<p>{t(p.subtitle)}</p>}</div>
   <ProductRefreshNotice loading={productLoading} error={productError} onRetry={onProductRetry}/>{!productLoading&&!productError&&<ProductDetails product={p}/>}
@@ -54,8 +57,8 @@ function LegacyCheckout({product:p,email,onClose,onSuccess,onAdd,initial,cartOnl
    </div>
    <label className="full-field">{t("파트너 예약번호")} <small>{t("선택")}</small><input value={ref} onChange={e=>setRef(e.target.value)} maxLength={80} placeholder={t("자사 참조번호")}/></label>
    <label className="full-field">{t("요청 사항")} <small>{t("선택")}</small><textarea value={note} onChange={e=>setNote(e.target.value)} maxLength={1000} rows={3} placeholder={t("픽업 위치, 서비스 언어 등 필요한 조건을 남겨 주세요.")}/></label>
-   <label className="check-label"><input type="checkbox" checked={agreed} onChange={e=>setAgreed(e.target.checked)} disabled={!visibleQuote}/><span>{t("상품 조건을 확인했으며, 예약 접수와 확정이 별도임에 동의합니다.")}</span></label>
-   <button className="button submit" type="submit" disabled={!visibleQuote||!agreed||busy}>{busy?<Loader2 className="spin" size={18}/>:<ClipboardList size={18}/>}{t("예약 요청 접수")}</button></>}{error&&<div className="alert error" role="alert">{t(error)}</div>}
+   <AgreementConsent controller={legal}/><label className="check-label"><input type="checkbox" checked={agreed} onChange={e=>setAgreed(e.target.checked)} disabled={!visibleQuote}/><span>{t("상품 조건을 확인했으며, 예약 접수와 확정이 별도임에 동의합니다.")}</span></label>
+   <button className="button submit" type="submit" disabled={!visibleQuote||!agreed||busy||!legal.ready}>{busy?<Loader2 className="spin" size={18}/>:<ClipboardList size={18}/>}{t("예약 요청 접수")}</button></>}{error&&<div className="alert error" role="alert">{agreementProblem(locale,error)??t(error)}</div>}
   </fieldset></form><aside className="quote-summary">{p.media?.find(m=>m.kind==='image')?<img className="product-cover" src={p.media.find(m=>m.kind==='image')!.url} alt={p.media.find(m=>m.kind==='image')!.alt}/>:<Landscape tone={p.tone}/>}<div><span className="status">{p.demo?t("검토용 상품"):t("예약 요청 상품")}</span><h3>{t("선택 내용")}</h3>
    <dl><dt>{t("지역")}</dt><dd>{t(p.region)}</dd><dt>{t("서비스 날짜")}</dt><dd>{date}</dd><dt>{t("여행자")}</dt><dd>{travelers}{t("명")}</dd>{p.unit!=='PERSON'&&<><dt>{p.unit==='VEHICLE'?t("차량"):t("그룹")}</dt><dd>{quantity}{p.unit==='VEHICLE'?t("대"):t("개")}</dd></>}</dl>
    {!productLoading&&!productError&&<ul>{p.includes.map(x=><li key={x}><Check size={14}/>{t(x)}</li>)}</ul>}

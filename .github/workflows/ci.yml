@@ -32,6 +32,11 @@ jobs:
           node scripts/verify-external-access-core.mjs
           node scripts/verify-external-access-client.mjs
           node scripts/verify-external-workspace-locale.mjs
+      - name: Validate immutable agreements, reading evidence and atomic consent foundations
+        run: |
+          node scripts/verify-agreement-core.mjs
+          node scripts/verify-agreement-client.mjs
+          node scripts/verify-agreement-admin-client.mjs
       - name: Validate calendar append, SQLite guards and review languages
         run: node scripts/verify-calendar-migration-core.mjs
       - name: Validate transfer rules and six-language forms

@@ -8,6 +8,20 @@ v0.52 소스: **130개 테이블/49개 마이그레이션**. `transfer_rule_stat
 
 # 데이터 모델
 
+v0.57 소스는 **144개 테이블/53개 마이그레이션(0000–0052)**이다. 0052는 `agreement_states`(예약/가입 요구 개정), `agreements`(비공개 6언어 초안), `agreement_editions`(메모를 제외한 불변 원문/해시), `agreement_events`(실행자/요청 키별 기록), `agreement_reads`(계정·견적/신청·언어·차수·해시별 한시적 열람), `agreement_consents`(실제 예약/주문/신청 개정의 원래 동의)를 추가한다. 이미 적용된 0000–0051 SQL은 보존했다. 동의는 기존 예약/재고 또는 업체 신청과 같은 최종 D1 거래에 저장한다. 기존 `site_assets` IMAGE 자산을 재사용하며 과거 원문/이미지 참조를 유지한다. 운영 적용은 배포 영수증으로 확인한다. [약관 계약과 검증](agreements.md).
+
+다음은 논리 연결이며 물리 외래 키를 뜻하지 않는다.
+
+```mermaid
+erDiagram
+  AGREEMENTS ||--o{ AGREEMENT_EDITIONS : immutable_publications
+  AGREEMENTS ||--o{ AGREEMENT_EVENTS : reviewed_operations
+  AGREEMENT_STATES ||--o{ AGREEMENT_CONSENTS : frozen_requirements
+  AGREEMENT_EDITIONS ||--o{ AGREEMENT_READS : subject_locale_context
+  AGREEMENT_READS ||--o{ AGREEMENT_CONSENTS : original_receipts
+  AGREEMENT_EDITIONS }o--o{ SITE_ASSETS : preserved_images
+```
+
 v0.56 소스는 **138개 테이블/52개 마이그레이션(0000–0051)**이다. 0051은 `vendor_roles`(독립 공급사 권한·개정), `vendor_accounts`(공급사/이메일·인증 주체·역할·상품 범위·기한·초대 해시), `vendor_shares`(기존 발주별 공개 객체·원본 개정 벡터·공개 상태), `support_grants`(요청/소유자 승인·고정 조회 범위·시작/종료·초대 해시·인증 주체), `external_access_events`(실행자/요청 키·결과·감사)을 추가한다. 기존 발주·예약·지급 테이블을 복제하지 않는다. 수락·반려는 기존 원장과 외부 접근 감사를 같은 D1 거래로 저장한다. 이미 적용한 0050까지의 SQL은 수정하지 않는다. [초대·격리·기한·감사 계약](external-access.md).
 
 v0.51 소스는128개 업무 테이블·48개 마이그레이션(0000–0047)을 선언한다. 이전 v0.47~v0.50은124개/46개였다. 운영 DB의 실제 적용은 배포 기록과 구분해 확인한다. `db/schema.ts`와 `drizzle` SQL이 기준이며 적용된 마이그레이션은 수정하지 않고 후속 파일을 추가한다. 로컬 DB, 운영 DB, GitHub 저장소는 별개다.

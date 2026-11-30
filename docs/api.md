@@ -8,6 +8,8 @@ v0.52: 운송 규칙 관리 `/api/admin/transfer-rules`의 조회/선택지와 R
 
 # API와 서버 권한
 
+v0.57은 `/api/admin/agreements`의 조회/초안 저장과 6언어·이미지 검토 후 게시/회수, `/image` 업로드와 `/image/resume`의 본인 IMAGE 키 복구를 추가한다. `agreements.read/write/publish`를 분리한다. 공개 `/api/agreements`와 로그인 주체별 `/read`, 실제 대상의 `/consents`·`/archive`·`/image`를 연결한다. 단일/전체 주문 견적의 `agreementRequirements`를 접수 시 `agreementAcceptance`와 대조하며 주문함도 같은 최종 거래를 사용한다. 새 약관이 게시되면 옛 견적을 다시 계산해야 하지만 이미 성공한 접수의 재전송과 원래 동의는 보존한다. Origin·현재 주체, 증적 시각·해시·대상·언어는 서버와 최종 SQL이 검사한다. [요청·권한·이력·한도](agreements.md).
+
 v0.56은 `/api/admin/supplier-access`, `/api/admin/support-access`, `/api/supplier`, `/api/external-invite`를 추가한다. 내부 공급사 API는 GET 역할/공급사/계정 및 `view=orders|share-preview`, POST `save-role|invite|edit-account|renew-invite|publish|revoke-share`를 제공한다. 기술지원 API는 GET 기간/상태/상세와 POST `request|approve|reject|renew-invite|revoke`다. 공급사 본인 API는 계정·공개 발주·허용 상품·지급 잔액 조회와 검토한 발주 응답을 제공한다. 모든 새 POST는 같은 origin의 JSON·최대64KB 본문과 인증 주체에 일치하는 `X-JHT-Subject`를 요구한다. 초대는 fragment의 토큰을 화면 메모리에서 전달하는 `preview`와 검토 해시/동의/요청 키를 포함한 `accept`로 구분한다. 서버는 이메일·현재 신분·개정·권한·SQL 실행 시각을 재검사한다. 원문 토큰은 최초 발급 때만 반환하고 감사/재전송 결과에 남기지 않는다. [정확한 동작·운영 제한](external-access.md).
 
 v0.51은 직원 전용 자원 마스터/예약 점유 API를 추가한다. `resources.read/write`, 기존 `dispatch.read/write`를 구분하고 변경 트랜잭션에서 현재 권한을 재검사한다. [경로·본문·개정·재전송 계약](physical-resources.md).
