@@ -1,3 +1,5 @@
+v0.54 운영일 추가: `migrations.manage`와 기존 상품·요금·재고 의존 권한을 사용한다. 기존 공개 상품의 달력 추가는 `catalog.publish`를 요구하지 않는다. `addon_calendar`가 있으면 stage/apply/rollback에 `addons.write`를 더하고 final SQL에서 다시 대조한다. [계약](calendar-migration.md).
+
 v0.53 운송 CSV: `migrations.manage`만으로 운송 규칙을 등록·연결·되돌릴 수 없다. `transfer.write`와 의존 권한이 함께 필요하며 최종 배치 claim에서 현재 권한을 검사한다. 기존 역할의 권한은 자동 확장하지 않는다.
 
 v0.52: `transfer.read`는 상품·요금 조회, `transfer.write`는 추가로 상품·요금·재고 편집을 요구한다. 관리·검토·연결 저장은 현재 직원 권한과 같은 D1 트랜잭션에서 확인한다. 기존 역할에는 자동 추가하지 않는다. [운송 계약](transfer-rules.md).

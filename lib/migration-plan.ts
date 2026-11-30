@@ -1,4 +1,5 @@
 import {migrationAddons} from './migration-addons';
+import type {CalendarAppend} from './migration-calendar';
 import {migrationTransfers,type TransferImportPlan,type TransferImportSource} from './migration-transfers';
 import {normalizePackageOperations} from './package-operations';
 import {organizationImport} from './migration-organization';
@@ -16,7 +17,7 @@ import {productTextFields,productTranslationSource,validateTranslation,translati
 
 export type MigrationIssue={file:string;record:number;message:string};
 export type ImportProduct=Product&{source:Record<string,string>};
-export type MigrationPlan={products:ImportProduct[];models:{productId:string;document:any}[];addonModels?:{productId:string;document:any}[];addonDays?:any[];addonPoolDays?:any[];productDays:any[];poolDays:any[];optionDays:any[];assets:any[];translations:any[];references:any[];errors:MigrationIssue[];warnings:MigrationIssue[];counts:Record<string,number>;sourceRows:number;organization?:{baseHash:string;newGroups:any[];newTags:any[]};tagLinks?:any[];transfer?:TransferImportPlan;version:1|2|3};
+export type MigrationPlan={products:ImportProduct[];models:{productId:string;document:any}[];addonModels?:{productId:string;document:any}[];addonDays?:any[];addonPoolDays?:any[];productDays:any[];poolDays:any[];optionDays:any[];assets:any[];translations:any[];references:any[];errors:MigrationIssue[];warnings:MigrationIssue[];counts:Record<string,number>;sourceRows:number;organization?:{baseHash:string;newGroups:any[];newTags:any[]};tagLinks?:any[];transfer?:TransferImportPlan;calendarAppend?:CalendarAppend;version:1|2|3|4};
 const text=(v:string,max:number,label:string,required=false)=>{v=v?.trim()??'';if((required&&!v)||v.length>max)throw Error(`${label}: ${required?'필수 값 및 ':''}최대 ${max}자를 확인해 주세요.`);return v;};
 const num=(v:string,fallback:number,min:number,max:number,label:string)=>{const n=v===''?fallback:Number(v);if(!Number.isSafeInteger(n)||n<min||n>max)throw Error(label+': 정수 범위를 확인해 주세요.');return n;};
 const bool=(v:string,fallback=true)=>{if(v==='')return fallback;if(['true','1','yes','Y'].includes(v))return true;if(['false','0','no','N'].includes(v))return false;throw Error('불리언 값은 true/false 또는 1/0이어야 합니다.');};

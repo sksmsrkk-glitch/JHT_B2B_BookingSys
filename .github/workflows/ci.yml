@@ -24,6 +24,8 @@ jobs:
           node scripts/verify-physical-resource-locale.mjs
       - name: Validate transfer CSV mapping, review and SQLite upgrade
         run: node scripts/verify-transfer-migration-core.mjs
+      - name: Validate calendar append, SQLite guards and review languages
+        run: node scripts/verify-calendar-migration-core.mjs
       - name: Validate transfer rules and six-language forms
         run: |
           node scripts/verify-transfer-rules-core.mjs

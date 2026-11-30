@@ -1,3 +1,5 @@
+v0.54: 기존 상품의 달력만 이어 넣는 CSV 모드, 원본 ID/현재 모델 소속·활성 점유량 재검사, 정확한 배치 키별 원자 복구를 추가했다. 합성153개 상품/13,770개 추가 운영일과 같은 SKU 견적·예약/관리자 흐름을 확인했으나 실제 원본 CSV 대사·판매 전환·운영 부하/UAT는 미완료다. PROD-05는 partial을 유지하며110개 계약·13 implemented /75 partial /17 missing /5 unverified·완료율 없음과98% 수용 조건은 그대로다. [검증 범위](releases/v0.54.0.md).
+
 v0.53: 운송 규칙과 명시적 상품/단위 옵션 연결 CSV를 기존 상품 이전의 검토·원자 적용·되돌림에 연결했다. 기존 규칙 재사용과 차이 차단을 포함한다. SYS-11은 실제 Notice Subscription 빈 설정 목록 재관찰로 기존 의미 추론을 바로잡아 unverified로 기록한다.110개 분모·수용 조건은 그대로이며13 implemented /75 partial /17 missing /5 unverified, 완료율 없음이다. [정확한 이전 계약](transfer-migration.md).
 
 v0.52: 운송 규칙·명시적 상품/SKU 연결과 실제 견적/주문함/주문/예약 변경/문서에 고정 운송 조건·추가 요금/환율을 연결한다. TRANS-02는 missing→partial이며13 implemented /75 partial /18 missing /4 unverified, 분모110·최소108개 수용·완료율 없음과 필수 게이트를 유지한다. 원본 현재 규칙1개/연결수12의 읽기 전용 관찰은 원본 거래 결과 수용이 아니다. [정확한 계약과 남은 범위](transfer-rules.md).

@@ -1,3 +1,5 @@
+v0.54: `/api/admin/migrations`의 stage 요청에 `mode: "CALENDAR_APPEND"`를 추가한다. 네 종류 달력만 기존 원본 ID에 연결하며 `NEW_PRODUCTS`가 기본이다. mode를 fingerprint에 포함하고, 저장된 v4 계획으로 apply/rollback을 분기한다. stage/배치 GET은 비공개 `calendarRows` 검토 데이터, summary는 mode·현재 상품·counts를 반환한다. 기존 권한에 add-on 달력만 `addons.write`를 더하며 공개 상품의 달력 추가를 허용한다. 기존 키 덮어쓰기·활성 재고 하향·같은 날짜의 예약을 둔 되돌림을 최종 SQL에서 거절한다. [입력·복구 계약](calendar-migration.md).
+
 v0.53: 기존 `/api/admin/migrations`의 표준 유형에 `transfer_rules`·`transfer_bindings`를 추가한다. 운송 CSV의 stage/apply/rollback에는 `migrations.manage`와 `transfer.write` 및 의존 권한이 필요하다. 검토 응답의 `summary.transferReview`는 신규/재사용 규칙의 정규화 조건과 원본→JHT 연결을 제공한다. [전체 열·원자 등록/되돌림·한계](transfer-migration.md). 신규 외부 자격증명은 없다.
 
 v0.52: 운송 규칙 관리 `/api/admin/transfer-rules`의 조회/선택지와 RULE/BINDINGS PREVIEW→APPLY, 공개·원래 예약 업체 범위의 `/api/transfer-rules`를 추가했다. 실제 견적·주문함·예약/변경·문서는 같은 고정 운송 선택·요금/환율을 사용한다. [요청·권한·시간·요금 순서](transfer-rules.md).
