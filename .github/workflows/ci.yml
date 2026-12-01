@@ -127,3 +127,6 @@ jobs:
           node scripts/verify-booking-detail-ui.mjs
           node scripts/verify-operations-locale.mjs
           node scripts/verify-money-locale.mjs
+
+      - name: Validate six-language statistics, exact ratios and holiday calendars
+        run: node scripts/verify-statistics-locale.mjs
