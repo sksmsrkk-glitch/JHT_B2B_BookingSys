@@ -111,6 +111,7 @@ jobs:
       - name: Validate vehicle mapping contracts, SQLite constraints and six-language editors
         run: |
           node scripts/verify-transfer-vehicle-core.mjs
+          node scripts/verify-transfer-vehicle-products.mjs
           node scripts/verify-transfer-vehicle-client.mjs
 
       - name: Validate welcome board settings and PDF layouts

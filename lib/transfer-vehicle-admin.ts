@@ -1,21 +1,22 @@
 import {env}from'cloudflare:workers';
 import {AppError,digest}from'./booking-logic';
 import {authorizedBatch,type AuthorizationGuard}from'./authorization-transaction';
-import {listProducts}from'./commerce';
+import {readVehicleTargetProducts,vehicleProductKey,type VehicleProductRef}from'./transfer-vehicle-products';
 import {transferSource}from'./transfer-rule-source';
 import {applyVehicleChange,normalizeVehicleChange,vehicleCountry,vehicleId,vehicleVersion,externalVehicleCode,vehicleTarget,vehicleMappingReady,type VehicleDocument,type VehicleMapping,type VehicleChannel}from'./transfer-vehicle-core';
 const db=()=>{if(!env.DB)throw new AppError('Database unavailable.',503);return env.DB};
 const canonical=(v:any):any=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;
 const guard=(authorization:AuthorizationGuard)=>{if(!authorization?.sql)throw new AppError('VM_SCOPE',403);return authorization};
-async function sources(authorization:AuthorizationGuard){
+async function sources(authorization:AuthorizationGuard,extraRefs:VehicleProductRef[]=[]){
  const auth=guard(authorization),state=await db().prepare("SELECT COALESCE((SELECT revision FROM commerce_state WHERE id='global'),0) AS revision,(SELECT document FROM transfer_vehicle_state WHERE id='global') AS document").first<any>();
- const [products,transfer]=await Promise.all([listProducts(true),transferSource()]);
+ const transfer=await transferSource(),document=(state.document?JSON.parse(state.document):{channels:[],mappings:[]}) as VehicleDocument;
+ const products=await readVehicleTargetProducts([...transfer.document.bindings,...document.mappings,...extraRefs]);
  const final=await db().prepare("SELECT (SELECT json_group_array(json_object('id',id,'code',code,'name',name,'status',status,'revision',revision)) FROM partner_agencies) AS agencies WHERE COALESCE((SELECT revision FROM commerce_state WHERE id='global'),0)=? AND ("+auth.sql+')').bind(state.revision,...auth.args).first<any>();
  if(!final||transfer.revision!==state.revision)throw new AppError('VM_CHANGED',409);
- return{revision:state.revision,document:(state.document?JSON.parse(state.document):{channels:[],mappings:[]}) as VehicleDocument,products,transfer:transfer.document,agencies:JSON.parse(final.agencies??'[]') as any[]};
+ return{revision:state.revision,document,products,transfer:transfer.document,agencies:JSON.parse(final.agencies??'[]') as any[]};
 }
 type Sources=Awaited<ReturnType<typeof sources>>;
-function target(s:Sources,m:VehicleMapping){const product=s.products.find(p=>p.id===m.productId);if(!product)throw new AppError('VM_TARGET',409);return vehicleTarget(product,m.optionId,s.transfer)}
+function target(s:Sources,m:VehicleMapping){const product=s.products.get(vehicleProductKey(m));if(!product)throw new AppError('VM_TARGET',409);return vehicleTarget(product,m.optionId,s.transfer)}
 function mappingView(s:Sources,m:VehicleMapping){const channel=s.document.channels.find(c=>c.id===m.channelId),agency=s.agencies.find(a=>a.id===channel?.agencyId);let sku=null;try{sku=target(s,m)}catch{}return{...m,target:sku,readiness:vehicleMappingReady(channel,agency,m,sku),providerConnected:false}}
 function requiredAgency(s:Sources,channel:VehicleChannel,active:boolean){const agency=s.agencies.find(a=>a.id===channel.agencyId);if(!agency||active&&agency.status!=='APPROVED')throw new AppError('VM_AGENCY',409);return agency}
 function validate(s:Sources,kind:'CHANNEL'|'MAPPING',value:any,onlyDisabling=false){
@@ -29,7 +30,7 @@ export async function readTransferVehicles(params:URLSearchParams,actor:string,a
  const mode=params.get('mode')??'list';if(!['list','choices','resolve','history'].includes(mode))throw new AppError('VM_INPUT');
  const s=await sources(authorization);
  if(mode==='choices'){
-  const targets=[];for(const b of s.transfer.bindings){const product=s.products.find(p=>p.id===b.productId);if(!product)continue;try{targets.push(vehicleTarget(product,b.optionId,s.transfer))}catch{}}
+  const targets=[];for(const b of s.transfer.bindings){const product=s.products.get(vehicleProductKey(b));if(!product)continue;try{targets.push(vehicleTarget(product,b.optionId,s.transfer))}catch{}}
   return{viewerSubject:actor,revision:s.revision,agencies:s.agencies.map(a=>({id:a.id,code:a.code,name:a.name,status:a.status})),targets};
  }
  if(mode==='history'){
@@ -55,7 +56,7 @@ export async function editTransferVehicles(input:any,actor:string,authorization:
  const fingerprint=await digest(canonical({change,revision:expected,previewHash:input.previewHash??null,reason,reviewed:input.reviewed===true}));
  const replay=async()=>{const row=await db().prepare('SELECT fingerprint,result_json FROM transfer_vehicle_events WHERE actor=? AND request_key=? AND ('+auth.sql+')').bind(actor,key,...auth.args).first<any>();if(!row)return null;if(row.fingerprint!==fingerprint)throw new AppError('VM_KEY',409);return{...JSON.parse(row.result_json),replayed:true}};
  if(phase==='APPLY'){const existing=await replay();if(existing)return existing}
- const s=await sources(auth);if(s.revision!==expected)throw new AppError('VM_CHANGED',409);
+ const s=await sources(auth,change.op==='MAPPING'?[change.value]:[]);if(s.revision!==expected)throw new AppError('VM_CHANGED',409);
  const next=applyVehicleChange(s.document,change),candidate={...s,document:next.document},agency=validate(candidate,next.kind,next.after,change.op==='STATUS'&&change.status==='INACTIVE'),previewHash=await digest(canonical({revision:expected,change,before:next.before,after:next.after,agency:{id:agency.id,revision:agency.revision,status:agency.status}}));
  const readiness=next.kind==='MAPPING'?mappingView(candidate,next.after).readiness:next.after.status==='ACTIVE'?'READY':'VM_CHANNEL_INACTIVE';
  if(phase==='PREVIEW')return{preview:{revision:expected,kind:next.kind,before:next.before,after:next.after,agencyName:agency.name,readiness,previewHash,providerConnected:false}};
