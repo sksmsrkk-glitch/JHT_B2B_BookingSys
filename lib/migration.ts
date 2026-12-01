@@ -1,3 +1,4 @@
+import {assertNoActiveVehicleMappings}from'./transfer-vehicle-bindings';
 import {encodeMigrationPlan,decodeMigrationPlan} from './migration-plan-format';
 import {sourceLocaleOf} from './product-language';
 import {calendarAppendPlan,calendarAppendDetails,mutateCalendarAppend} from './migration-calendar-store';
@@ -94,6 +95,7 @@ async function rollback(input:any,actor:string,authorization:{sql:string;args:an
  const j=await job(clean(input.jobId,80)),summary=JSON.parse(j.summary);if(summary.requiresServiceAreas&&!regionalAuthorization)throw new AppError('Service-area CSV import requires service-area management permission.',403);if(summary.requiresAddons&&!addonAuthorization)throw new AppError('추가 옵션 운영일 이전에는 추가 옵션 관리 권한이 필요합니다.',403);if((summary.transferRules||summary.transferBindings||summary.transferReusedRules)&&!transferAuthorization)throw new AppError('Transfer CSV import requires transfer management permission.',403);if(j.status==='ROLLED_BACK')return {job:serializeJob(j),replayed:true};
  const reason=clean(input.reason,500);if(j.status!=='APPLIED'||reason.length<5)throw new AppError('등록된 배치와 되돌리기 사유를 확인해 주세요.');
  const plan=await loadPlan(j),ids=JSON.stringify(plan.products.map(p=>p.id)),expected=j.applied_revision,now=Date.now();
+ await assertNoActiveVehicleMappings(plan.products.map(p=>p.id));
  if(plan.calendarAppend){if(plan.calendarAppend.requiresAddons){if(!addonAuthorization)throw new AppError('추가 옵션 관리 권한이 필요합니다.',403);authorization={sql:'('+authorization.sql+') AND ('+addonAuthorization.sql+')',args:[...authorization.args,...addonAuthorization.args]};}await mutateCalendarAppend(plan,j,actor,authorization,reason);return {job:serializeJob(await job(j.id))};}
  if(plan.addonModels?.length){if(!addonAuthorization)throw new AppError('추가 옵션 이전에는 추가 옵션 관리 권한이 필요합니다.',403);authorization={sql:'('+authorization.sql+') AND ('+addonAuthorization.sql+')',args:[...authorization.args,...addonAuthorization.args]};}
  if(plan.serviceAreas){if(!regionalAuthorization)throw new AppError('Service-area CSV import requires service-area management permission.',403);authorization={sql:'('+authorization.sql+') AND ('+regionalAuthorization.sql+')',args:[...authorization.args,...regionalAuthorization.args]};}

@@ -9,6 +9,7 @@ export const permissionLabels={
  'support.manage':'기술지원 접근 요청·회수',
  'quote-logs.read':'운송 견적 조회 이력 열람','quote-logs.manage':'운송 견적 이력 분류·결과 대조',
  'transfer.read':'운송 규칙 조회','transfer.write':'운송 규칙·SKU 연결 관리',
+ 'transfer.channels.read':'에이전트·차량 SKU 매핑 조회','transfer.channels.write':'에이전트·차량 SKU 매핑 관리',
  'resources.read':'차량·기사·가이드 자원 조회','resources.write':'차량·기사·가이드 자원·가용 시간 관리',
  'exceptions.read':'예약 예외·판정 근거 조회',
  'welcome.read':'Welcome Board 양식·이력 조회','welcome.write':'Welcome Board 양식·로고 연결 편집','welcome.generate':'최신 예약·배정 Welcome Board 출력',
@@ -46,6 +47,7 @@ export const permissionDependencies:Partial<Record<Permission,Permission[]>>={
  'supplier-access.read':['suppliers.read'],'supplier-access.manage':['supplier-access.read'],'supplier-access.publish':['supplier-access.read','procurement.write'],'support.manage':['settings.read'],
  'quote-logs.read':['bookings.read','pricing.read'],'quote-logs.manage':['quote-logs.read'],
  'transfer.read':['catalog.read','pricing.read'],'transfer.write':['transfer.read','catalog.write','pricing.write','inventory.write'],
+ 'transfer.channels.read':['transfer.read'],'transfer.channels.write':['transfer.channels.read'],
  'resources.read':['dispatch.read'],'resources.write':['resources.read'],
  'exceptions.read':['operations.read'],
  'welcome.write':['welcome.read'],'welcome.generate':['bookings.read','dispatch.read','documents.read'],
@@ -106,7 +108,7 @@ export const rolePresets={
  readonly:expandedPermissions(['statistics.read','bookings.read','catalog.read','documents.read','finance.read','pricing.read','inventory.read','promotions.read','fx.read','audit.read']),
  administrator:[...permissionKeys]
 } as const;
-export const sectionPermissions:Record<string,Permission[]>={'finance-archive':['finance.read','documents.read'],'voucher-templates':['documents.settings'],'reference-numbers':['references.read'],'service-areas':['service-areas.read'],agreements:['agreements.read'],'supplier-access':['supplier-access.read'],'support-access':['support.manage'],'quote-logs':['quote-logs.read'],'transfer-rules':['transfer.read'],resources:['resources.read'],exceptions:['exceptions.read'],'welcome-boards':['welcome.read'],'site-content':['site.read'],addons:['addons.read'],'agency-pricing':['agency-pricing.read'],'supplier-tickets':['supplier-tickets.read'],tickets:['tickets.read'],exports:['bookings.export'],'financial-statistics':['statistics.financial.read'],statistics:['statistics.read'],operations:['operations.read'],procurement:['procurement.read'],payables:['payables.read'],orders:['bookings.read'],changes:['bookings.read'],dispatch:['dispatch.read'],suppliers:['suppliers.read'],bookings:['bookings.read'],cancellations:['bookings.read'],products:['catalog.read'],'poi-library':['catalog.read'],organization:['catalog.read'],variants:['catalog.read'],pricing:['pricing.read'],inventory:['inventory.read'],promotions:['promotions.read'],coupons:['coupons.read'],affiliates:['affiliates.read'],fx:['fx.read'],audit:['audit.read'],partners:['partners.manage'],settlements:['finance.read'],inquiries:['inquiries.read'],settings:['settings.read'],migrations:['migrations.manage'],staff:['staff.manage']};
+export const sectionPermissions:Record<string,Permission[]>={'finance-archive':['finance.read','documents.read'],'voucher-templates':['documents.settings'],'reference-numbers':['references.read'],'service-areas':['service-areas.read'],agreements:['agreements.read'],'supplier-access':['supplier-access.read'],'support-access':['support.manage'],'quote-logs':['quote-logs.read'],'vehicle-mappings':['transfer.channels.read'],'transfer-rules':['transfer.read'],resources:['resources.read'],exceptions:['exceptions.read'],'welcome-boards':['welcome.read'],'site-content':['site.read'],addons:['addons.read'],'agency-pricing':['agency-pricing.read'],'supplier-tickets':['supplier-tickets.read'],tickets:['tickets.read'],exports:['bookings.export'],'financial-statistics':['statistics.financial.read'],statistics:['statistics.read'],operations:['operations.read'],procurement:['procurement.read'],payables:['payables.read'],orders:['bookings.read'],changes:['bookings.read'],dispatch:['dispatch.read'],suppliers:['suppliers.read'],bookings:['bookings.read'],cancellations:['bookings.read'],products:['catalog.read'],'poi-library':['catalog.read'],organization:['catalog.read'],variants:['catalog.read'],pricing:['pricing.read'],inventory:['inventory.read'],promotions:['promotions.read'],coupons:['coupons.read'],affiliates:['affiliates.read'],fx:['fx.read'],audit:['audit.read'],partners:['partners.manage'],settlements:['finance.read'],inquiries:['inquiries.read'],settings:['settings.read'],migrations:['migrations.manage'],staff:['staff.manage']};
 
 export function calendarFields<T extends Record<string,any>>(rows:T[],pricing:boolean,inventory:boolean):T[]{
  if(!pricing&&!inventory)return [];if(pricing&&inventory)return rows;
@@ -119,6 +121,7 @@ export function actionPermissions(action:string,method:string,input:any):Permiss
  if(action==='service-areas')return [method==='GET'?'service-areas.read':'service-areas.write'];
  if(action==='quote-logs')return [method==='GET'?'quote-logs.read':'quote-logs.manage'];
  if(action==='transfer-rules')return [method==='GET'?'transfer.read':'transfer.write'];
+ if(action==='transfer-vehicles')return method==='GET'?['transfer.channels.read']:['transfer.channels.read','transfer.channels.write'];
  if(action==='physical-resources')return [method==='GET'?'resources.read':'resources.write'];
  if(action==='resource-reservations')return method==='GET'?['dispatch.read']:['dispatch.write','resources.read'];
  if(action==='site-content')return method==='GET'?['site.read']:['PUBLISH','UNPUBLISH'].includes(input?.op)?['site.publish']:['site.write'];

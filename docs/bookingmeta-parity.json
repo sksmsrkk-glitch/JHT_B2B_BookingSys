@@ -14,23 +14,23 @@
     "modules": 17,
     "statusCounts": {
       "unverified": 5,
-      "partial": 78,
-      "missing": 14,
+      "partial": 79,
+      "missing": 13,
       "implemented": 13
     },
     "percentClaim": null,
     "formula": "Only implemented contracts may contribute numerator after review, regression/UAT and deployed-version linkage; partial/missing/unverified remain zero. Retain unknown and external-dependent records in denominator unless user explicitly approves a scope change.",
     "important": "These are draft code-audit statuses, not released parity acceptance results. Do not present implemented/denominator as a confirmed BookingMeta completion percentage.",
     "requiredFor98": "At least 108 of 110 retained contracts (>=98%) must meet reviewed acceptance with deployed evidence, and every critical gate must pass. Do not round up or silently exclude incomplete external integrations.",
-    "lastEvidenceVersion": "0.74.0",
+    "lastEvidenceVersion": "0.75.0",
     "latestContractUpdate": {
-      "version": "0.71.0",
+      "version": "0.75.0",
       "contracts": [
-        "SP-07"
+        "TRANS-01"
       ],
-      "note": "All new direct/whole-order zero-fee cancellations require own immutable preview and explicit review, including manual/unknown. Per-positive-line private waiver reason plus current finance authority; valid-preview pending-request fences, exact-key response recovery, linked private/projected history. LocalSQL30/React64/HTTP54, real sixlocale390px UI and owningSub privacy, final continuousR2 173of174 registered,1641 unchanged inputs,sameapi-offruntime/reload1 pass. Source cutoff/transaction equivalence and full external/UAT/scale remain incomplete; all110 statuses retained."
+      "note": "v0.75 internal approved-agency/channel + country/exact external model -> current legacyvehicle/UNIT package-option and active rule, strict identity/reference limits, preview/review/reason, current agency/global revision and authorizedBatch, immutable actor-key recovery, distinct-key CAS, history/filter/cursor, active target/migration rollback protection. providerConnected:false; readiness is structural, no live date inventory/provider guarantee. Core55/React69/realapi-offHTTP48, scoped8suites376, sixlocale390/1440/read-only12forms,4realUIwrites/readback and exact UI target plus/unit-plus110000 booking/front-admin/shared4to3/replay1 verified. 새68SQL/177개 업무 테이블 격리 DB와 같은 api-off Worker에서 허용된 전체179/180개 검사군을 중간 재개·재기동 없이 연속 통과했다(종료0,1045초). 프로그램·검사·빌드 입력1991개의 지문과 런타임ID·reload1을 유지했다. Source model fields/protocol/transaction equivalence, actual provider integration, production scale and full UAT remain unaccepted. Country2letter syntax is JHT design, not verified provider/ISO registry. docs/transfer-vehicle-mapping.md; exactSHA CI/native deployment follows separate receipt."
     },
-    "statusAsOf": "v0.71 final local acceptance: SQL30/React64/realapi-offHTTP54; actual Aside direct/order6locale390px16pxbody/14pxlabels/nooverflow, two real UI cancellations and matching owningSub public history with internal waiver redaction, no-finance full form stays disabled. FinalR2 continuous173allowed/174registered fromnew67SQL/175tablefixture, exit0,975s,1641 unchanged inputs,sameruntime/reload1. R1 failed71 on unreviewed cancelFresh test fixture; corrected explicit retained quote/body, diagnostic102 passed separately and was NOT aggregated. Prior rejected mail-configured16 suite excluded. Public client static sync modes/events/statuses supplement source research, not server/provider acceptance. ExactSHA CI/native publication follows receipt. WebPNGCDPtimeout, all110 draft statuses13/78/14/5 retained, no98%claim; real153CSVmigration deferred untilsitecompletion. v0.72 adds independent stopped synthetic full D1/R2 capture/verify/fresh inactive restore:778files/469753395bytes/5SQLite/175domain tables170populated/772R2refs/583documentrefs. Actual api-off HTTP11 and8PDF downloads preserve all175table contents before/after, completed original-key cancellations, cash/refund due, original PDFs and sharedstock.21filesystem/SQLite failure tests; no new whole-suite continuous claim. Production restore/provider reconciliation/fullUAT remain incomplete; all110 statuses and98%incomplete retained. v0.73 adds sixlocale catalog/package/rules/intake/content/bulk editor labels, locale month/week/currency display, independent holiday country and red national holiday/weekend names on4sale calendars. ActualReact50,UIwritten actualapi-offHTTP9,related7suites204,390pxconfig6locales/calendar24combinations/read-only184controls+31days,1440px/ISOmonthnavigation verified. Source identifiers/numericweekday/amounts/sharedstock retained; PNGCDPtimeout/native-language/fullcontent/fullplatformUAT remain unaccepted.176registered suites, no newfullcontinuousclaim; all110 statuses/98%incomplete retained. v0.74 reproduces and fixes late previous-month commerce responses replacing the currently selected month. Shared account/permission/context/URL-scoped latest-response reads cover both legacy and package sale editors; stale errors/unmounts, account-bound GET/POST, duplicate saves and late section-save feedback are tested. ActualReact43 plus scoped9suites297 on one api-off runtime/reload1; actualAside four calendars hold January GET, show February28 days first, release January and retain February, pending dates0. Source6tabs/active restored.177 registered suites, no new fullcontinuous/pixel/hosted-UAT claim; all110 statuses and98%incomplete retained."
+    "statusAsOf": "v0.71 final local acceptance: SQL30/React64/realapi-offHTTP54; actual Aside direct/order6locale390px16pxbody/14pxlabels/nooverflow, two real UI cancellations and matching owningSub public history with internal waiver redaction, no-finance full form stays disabled. FinalR2 continuous173allowed/174registered fromnew67SQL/175tablefixture, exit0,975s,1641 unchanged inputs,sameruntime/reload1. R1 failed71 on unreviewed cancelFresh test fixture; corrected explicit retained quote/body, diagnostic102 passed separately and was NOT aggregated. Prior rejected mail-configured16 suite excluded. Public client static sync modes/events/statuses supplement source research, not server/provider acceptance. ExactSHA CI/native publication follows receipt. WebPNGCDPtimeout, all110 draft statuses13/78/14/5 retained, no98%claim; real153CSVmigration deferred untilsitecompletion. v0.72 adds independent stopped synthetic full D1/R2 capture/verify/fresh inactive restore:778files/469753395bytes/5SQLite/175domain tables170populated/772R2refs/583documentrefs. Actual api-off HTTP11 and8PDF downloads preserve all175table contents before/after, completed original-key cancellations, cash/refund due, original PDFs and sharedstock.21filesystem/SQLite failure tests; no new whole-suite continuous claim. Production restore/provider reconciliation/fullUAT remain incomplete; all110 statuses and98%incomplete retained. v0.73 adds sixlocale catalog/package/rules/intake/content/bulk editor labels, locale month/week/currency display, independent holiday country and red national holiday/weekend names on4sale calendars. ActualReact50,UIwritten actualapi-offHTTP9,related7suites204,390pxconfig6locales/calendar24combinations/read-only184controls+31days,1440px/ISOmonthnavigation verified. Source identifiers/numericweekday/amounts/sharedstock retained; PNGCDPtimeout/native-language/fullcontent/fullplatformUAT remain unaccepted.176registered suites, no newfullcontinuousclaim; all110 statuses/98%incomplete retained. v0.74 reproduces and fixes late previous-month commerce responses replacing the currently selected month. Shared account/permission/context/URL-scoped latest-response reads cover both legacy and package sale editors; stale errors/unmounts, account-bound GET/POST, duplicate saves and late section-save feedback are tested. ActualReact43 plus scoped9suites297 on one api-off runtime/reload1; actualAside four calendars hold January GET, show February28 days first, release January and retain February, pending dates0. Source6tabs/active restored.177 registered suites, no new fullcontinuous/pixel/hosted-UAT claim; all110 statuses and98%incomplete retained. v0.75: v0.75 internal approved-agency/channel + country/exact external model -> current legacyvehicle/UNIT package-option and active rule, strict identity/reference limits, preview/review/reason, current agency/global revision and authorizedBatch, immutable actor-key recovery, distinct-key CAS, history/filter/cursor, active target/migration rollback protection. providerConnected:false; readiness is structural, no live date inventory/provider guarantee. Core55/React69/realapi-offHTTP48, scoped8suites376, sixlocale390/1440/read-only12forms,4realUIwrites/readback and exact UI target plus/unit-plus110000 booking/front-admin/shared4to3/replay1 verified. 새68SQL/177개 업무 테이블 격리 DB와 같은 api-off Worker에서 허용된 전체179/180개 검사군을 중간 재개·재기동 없이 연속 통과했다(종료0,1045초). 프로그램·검사·빌드 입력1991개의 지문과 런타임ID·reload1을 유지했다. Source model fields/protocol/transaction equivalence, actual provider integration, production scale and full UAT remain unaccepted. Country2letter syntax is JHT design, not verified provider/ISO registry. docs/transfer-vehicle-mapping.md; exactSHA CI/native deployment follows separate receipt."
   },
   "criticalGates": [
     {
@@ -1979,12 +1979,28 @@
         "F008",
         "F6702"
       ],
-      "sourceEvidence": "2026-12-01 read-only /transfer/match: requires agent with Transfer API tag; overview describes agent/channel-model to BookingMeta-model mapping per country, Matched prerequisite, SKU/rule binding and channel quote/log flow. No selectable agent/mapping data or create/save transaction inspected. docs/source-research-open-integrations.md",
+      "sourceEvidence": "2026-12-01 read-only /transfer/match: Transfer API-tagged agent prerequisite hides form/data. Overview describes per-country channel-model mapping, Matched, SKU/rule/quote/log flow. Source-linked overview help currently displays page-not-found; HTTP status/deletion not established. No create/save/provider/source transaction. docs/source-research-v075.md",
       "sourceTransactionResultVerified": false,
-      "status": "missing",
-      "code": [],
-      "tests": [],
-      "notes": "원본 매핑 화면만 관찰. 실제 채널 모델 목록·규격은 미확인.",
+      "status": "partial",
+      "code": [
+        "lib/transfer-vehicle-core.ts",
+        "lib/transfer-vehicle-admin.ts",
+        "lib/transfer-vehicle-bindings.ts",
+        "lib/transfer-rule-bindings.ts",
+        "lib/migration.ts",
+        "lib/permissions.ts",
+        "lib/transfer-vehicle-messages.ts",
+        "components/transfer-vehicle-admin.tsx",
+        "app/api/admin/transfer-vehicles/route.ts",
+        "db/schema.ts",
+        "drizzle/0067_chief_firelord.sql"
+      ],
+      "tests": [
+        "scripts/verify-transfer-vehicle-core.mjs",
+        "scripts/verify-transfer-vehicle-client.mjs",
+        "scripts/verify-transfer-vehicle-api.mjs"
+      ],
+      "notes": "v0.75 internal approved-agency/channel + country/exact external model -> current legacyvehicle/UNIT package-option and active rule, strict identity/reference limits, preview/review/reason, current agency/global revision and authorizedBatch, immutable actor-key recovery, distinct-key CAS, history/filter/cursor, active target/migration rollback protection. providerConnected:false; readiness is structural, no live date inventory/provider guarantee. Core55/React69/realapi-offHTTP48, scoped8suites376, sixlocale390/1440/read-only12forms,4realUIwrites/readback and exact UI target plus/unit-plus110000 booking/front-admin/shared4to3/replay1 verified. 새68SQL/177개 업무 테이블 격리 DB와 같은 api-off Worker에서 허용된 전체179/180개 검사군을 중간 재개·재기동 없이 연속 통과했다(종료0,1045초). 프로그램·검사·빌드 입력1991개의 지문과 런타임ID·reload1을 유지했다. Source model fields/protocol/transaction equivalence, actual provider integration, production scale and full UAT remain unaccepted. Country2letter syntax is JHT design, not verified provider/ISO registry. docs/transfer-vehicle-mapping.md; exactSHA CI/native deployment follows separate receipt.",
       "externalDependencies": [
         "channel vehicle model contract"
       ],
@@ -4053,6 +4069,14 @@
       "date": "2026-12-01",
       "change": "Correct G-MIGRATION sequencing to the user instruction: prepare migration structure now; actual BookingMeta CSV export/import, real-file mapping and cutover after site completion. No contract removed or promoted; all110 statuses retained.",
       "evidence": "User: 우리 사이트가 완성된 이후 전부 csv 파일로 다운받아서 우리 시스템에 그대로 업로드 할 예정이야. 미리 마이그레이션 구조를 잡아놔."
+    },
+    {
+      "dateKST": "2026-12-01",
+      "kind": "evidence-based-partial-status-correction",
+      "contracts": [
+        "TRANS-01"
+      ],
+      "detail": "Internal mapping implementation and scoped/continuous synthetic evidence: missing -> partial only. Source/provider transaction remains false, denominator110 and implemented13 unchanged; no percentage/98 acceptance."
     }
   ]
 }

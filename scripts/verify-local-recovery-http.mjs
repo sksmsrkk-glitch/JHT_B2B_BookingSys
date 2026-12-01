@@ -32,7 +32,9 @@ function allRows(database) {
     return {table: name, count: rows.length, sha256: sha(rows.join('\n'))};
   });
 }
-const baseline = allRows(db), original = allRows(source); assert.equal(baseline.length, 175); assert.deepEqual(baseline, original);
+const schemaDatabase=new DatabaseSync(':memory:');schemaDatabase.exec(fs.readFileSync(fixture.sqlFile,'utf8'));
+const expectedTables=schemaDatabase.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' ORDER BY name").all().map(r=>r.name);schemaDatabase.close();
+const baseline = allRows(db), original = allRows(source); assert.deepEqual(baseline.map(row=>row.table),expectedTables); assert.deepEqual(baseline, original);
 const auth = u => u ? {'oai-authenticated-user-id': u.id, 'oai-authenticated-user-email': u.email, 'X-JHT-Subject': u.id} : {};
 let passed = 0; const pdfs = [];
 async function check(name, fn) { await fn(); console.log('PASS ' + name); passed++; }
@@ -48,7 +50,7 @@ async function download(url, user, expected, name) {
   pdfs.push({name, sha256: sha(bytes), bytes: bytes.length}); return bytes;
 }
 try {
-  await check('all175 restored table contents independently match the original stopped fixture', async () => { assert.deepEqual(baseline, original); });
+  await check('all restored table contents independently match the original stopped fixture', async () => { assert.deepEqual(baseline, original); });
   await check('front owner, Master and admin retain the same booking ID/reference/cancelled status', async () => {
     for (const user of [scenario.root, scenario.master, scenario.sub]) {
       const detail = good(await api('/api/bookings/detail?bookingId=' + scenario.booking.id, user)); assert.equal(detail.booking.id, scenario.booking.id); assert.equal(detail.booking.reference, scenario.booking.reference); assert.equal(detail.booking.status, 'CANCELLED');
@@ -95,7 +97,7 @@ try {
     for (const optionId of ['a', 'b']) { const query = new URLSearchParams({productId: scenario.productId, optionId, slotId: 'am', from: scenario.day, to: scenario.day, view: 'calendar'}); values.push(good(await api('/api/availability?' + query, null)).days[0].remaining); }
     assert.equal(values[0], values[1]); assert.ok(Number.isSafeInteger(values[0]));
   });
-  await check('all175 restored tables remain unchanged: no duplicate stock release, credit, ledger or operation', async () => { assert.deepEqual(allRows(db), baseline); assert.deepEqual(allRows(source), original); });
+  await check('all restored tables remain unchanged: no duplicate stock release, credit, ledger or operation', async () => { assert.deepEqual(allRows(db), baseline); assert.deepEqual(allRows(source), original); });
   const after = read('.sites-runtime/local-worker-runtime-current.json'); assert.equal(after.runtimeId, runtime.runtimeId); assert.equal(after.reloadEvents, runtime.reloadEvents);
   const result = {at: new Date().toISOString(), passed, fixture: fixture.folder, originalFixture: scenario.fixture, manifestSha256: restore.manifestSha256, runtimeId: runtime.runtimeId, reloadEvents: runtime.reloadEvents, tables: baseline.length, allTablesUnchanged: true, originalTablesUnchanged: true, pdfs, scope: 'Restored synthetic local api-off HTTP only. Exact completed-operation recovery, no new booking/cash/provider/mail/AI/production action.'};
   fs.writeFileSync('.sites-runtime/local-recovery-http-qa.json', JSON.stringify(result, null, 2)); console.log(JSON.stringify({passed, tables: baseline.length, downloadedPdfs: pdfs.length, allTablesUnchanged: true}));

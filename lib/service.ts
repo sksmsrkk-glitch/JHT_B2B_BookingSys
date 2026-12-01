@@ -66,6 +66,7 @@ import {amendmentHistory,amendmentOverview,previewAmendment,applyAmendment,origi
 import {dispatchBoard,dispatchChoices,dispatchForBooking,editDispatch} from './dispatch';
 import {physicalResourceList,physicalReservationDetail,editPhysicalResource} from './dispatch-resources';
 import {transferOverview,transferChoices,editTransferRules} from './transfer-rule-admin';
+import {readTransferVehicles,editTransferVehicles}from'./transfer-vehicle-admin';
 import {serviceAreaOverview,serviceAreaChoices,serviceAreaEvent,editServiceAreas} from './service-area-admin';
 import {ServiceAreaError} from './service-area-core';
 import {AreaGeometryError} from './service-area-geometry';
@@ -190,6 +191,7 @@ export async function api(request:Request,action:string){
   if(action==='financial-statistics'&&request.method==='GET')return url.searchParams.get('format')==='csv'?await financialStatisticsCsv(url.searchParams):Response.json(url.searchParams.get('mode')==='choices'?await financialStatisticsChoices(user,can('catalog.read')):await financialStatistics(url.searchParams),{headers:noStore});
   if(action==='traveler-statistics'&&request.method==='GET')return Response.json(url.searchParams.get('mode')==='choices'?await travelerChoices(can('catalog.read')):await travelerReport(url.searchParams,can('catalog.read')),{headers:noStore});
   if(action==='transfer-rules'&&request.method==='GET')return Response.json(url.searchParams.get('mode')==='choices'?await transferChoices():await transferOverview(),{headers:noStore});
+  if(action==='transfer-vehicles'&&request.method==='GET'){if(request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('VM_SESSION',401);return Response.json(await readTransferVehicles(url.searchParams,user.userId,authorization),{headers:noStore});}
   if(action==='reference-numbers'){if(request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('NUMBER_SESSION',401);if(request.method==='GET')return Response.json(await readReferenceNumbers(url.searchParams,user,access),{headers:noStore});if(request.method==='POST')return Response.json(await saveReferenceNumbers(authorizationInput,user,access),{headers:noStore});throw new AppError('NUMBER_INPUT',405);}
   if(action==='service-areas'&&request.method==='GET'){if(request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('AREA_SESSION_CHANGED',401);return Response.json(url.searchParams.get('mode')==='choices'?await serviceAreaChoices(authorization):url.searchParams.get('mode')==='event'?await serviceAreaEvent(clean(url.searchParams.get('id'),100),authorization):await serviceAreaOverview(authorization),{headers:noStore});}
   if(action==='physical-resources'&&request.method==='GET')return Response.json(await physicalResourceList(url.searchParams),{headers:noStore});
@@ -300,6 +302,7 @@ export async function api(request:Request,action:string){
   if(action==='amendments'){if(input.op==='preview')return Response.json(await previewAmendment(input,user,authorization),{headers:noStore});if(input.op!=='apply')throw new AppError('예약 변경 작업을 확인해 주세요.');const result=await applyAmendment(input,user,authorization);return Response.json({...await reservationResponse(result.bookingId,user,access,true),...result},{headers:noStore});}
   if(action==='workflows')return Response.json(await editWorkflow(input,user,authorization),{headers:noStore});
   if(action==='transfer-rules')return Response.json(await editTransferRules(input,user.userId,authorization),{headers:noStore});
+  if(action==='transfer-vehicles'){if(request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('VM_SESSION',401);return Response.json(await editTransferVehicles(input,user.userId,authorization),{headers:noStore});}
   if(action==='service-areas'){if(request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('AREA_SESSION_CHANGED',401);return Response.json(await editServiceAreas(input,user.userId,authorization),{headers:noStore});}
   if(action==='physical-resources'||action==='resource-reservations'){
    if(action==='physical-resources'&&input.op!=='save-resource'||action==='resource-reservations'&&!['reserve','release'].includes(input.op))throw new AppError('Check the resource action.');

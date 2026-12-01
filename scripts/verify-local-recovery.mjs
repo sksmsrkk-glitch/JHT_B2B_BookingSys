@@ -32,6 +32,7 @@ function fixture() {
   fs.mkdirSync(path.join(folder, 'worker'));
   const sql = migrations.map(n => fs.readFileSync(path.join(project, 'drizzle', n), 'utf8')).join('\n\n'), sqlFile = path.join(folder, 'schema.sql'); fs.writeFileSync(sqlFile, sql);
   const db = new DatabaseSync(sqlitePath(path.join(state, domain))); db.exec(sql);
+  insert(db,'transfer_vehicle_state',{id:'global',revision:1,document:JSON.stringify({channels:[],mappings:[]}),updated_at:1});
   insert(db, 'bookings', {id: 'same-booking-id', reference: 'JHT-UNCHANGED', owner_id: 'same-sub-id', quote_id: 'same-quote', idempotency_key: 'same-key', fingerprint: 'same-fingerprint', status: 'CONFIRMED', product_id: 'same-product', product_title: 'Synthetic tour', service_date: '2027-01-01', travelers: 2, total: 12345, currency: 'KRW', snapshot: '{}'});
   const pdf = Buffer.from('%PDF-1.7\nSYNTHETIC PRESERVED DOCUMENT\n%%EOF\n'), blobId = 'original-pdf-blob'; fs.writeFileSync(path.join(state, blobs, blobId), pdf);
   fs.writeFileSync(path.join(state, blobs, 'unreferenced-retained-blob'), 'Do not discard retained objects.');
@@ -67,7 +68,7 @@ const destination = () => path.join(context.runtime, 'regression-recovered-' + i
 try {
   await check('cold snapshot preserves committed WAL, all migration schema objects, R2 parts and retained objects', async () => {
     assert.ok(fs.statSync(active.metadata + '-wal').size > 0); saved = await capture();
-    assert.equal(saved.domainTables, 175); assert.equal(saved.databases, 3);
+    assert.equal(saved.domainTables, 177); assert.equal(saved.databases, 3);
     assert.ok(!JSON.parse(fs.readFileSync(path.join(saved.snapshot, 'snapshot.json'), 'utf8')).files.some(f => /\.sqlite-(wal|shm)$/.test(f.path)));
   });
   await check('verify leaves the sealed snapshot byte-for-byte unchanged', async () => {
