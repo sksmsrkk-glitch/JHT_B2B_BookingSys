@@ -16,6 +16,8 @@ jobs:
       - run: npm run build
       - name: Validate sanitized local Worker lifecycle without a DevTools inspector
         run: node scripts/verify-local-worker-runtime.mjs
+      - name: Validate six-language product and package editors and holiday sale calendars
+        run: node scripts/verify-admin-sale-locale.mjs
       - name: Validate stopped local D1 and R2 recovery, corrupted files and interrupted restores
         run: node scripts/verify-local-recovery.mjs
       - name: Validate voucher templates, private assets and extended mail bridge with pure mocks

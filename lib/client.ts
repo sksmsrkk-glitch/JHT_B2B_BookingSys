@@ -1,5 +1,5 @@
 import {captureReferralFromUrl} from './referral-client';
-export const money=(n:number,currency='KRW')=>new Intl.NumberFormat('ko-KR',{style:'currency',currency,maximumFractionDigits:['KRW','JPY'].includes(currency)?0:2}).format(n);
+export const money=(n:number,currency='KRW',locale='ko-KR')=>new Intl.NumberFormat(locale,{style:'currency',currency,maximumFractionDigits:['KRW','JPY'].includes(currency)?0:2}).format(n);
 export const tomorrow=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(Date.now()+86400000);
 export function startingPrice(p:any):number|null{if(!p.sellingModel?.enabled)return p.price;const rates=p.sellingModel.packages.filter((x:any)=>x.enabled).flatMap((x:any)=>x.options.filter((o:any)=>o.enabled).map((o:any)=>o.pricingMode==='PAX'?o.adultPrice:o.unitPrice));return rates.length?Math.min(...rates):null;}
 export async function request<T=Record<string,any>>(path:string,body?:unknown,key?:string,subject?:string):Promise<T>{
