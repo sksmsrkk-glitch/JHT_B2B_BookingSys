@@ -37,12 +37,19 @@ try{
  check(ready.meta.sanitized===true&&ready.state.mailAndAIConfigured===false,'the guarded child starts after the parent removes forbidden environment markers');
  const config=JSON.parse(fs.readFileSync(ready.meta.config,'utf8'));
  check(JSON.stringify(config.vars)===JSON.stringify({ADMIN_USER_IDS:'qa-admin'})&&[...(config.d1_databases??[]),...(config.r2_buckets??[])].every(binding=>binding.remote===false),'actual generated configuration keeps only the synthetic administrator and LOCAL storage bindings');
+ const expectedName='jht-local-'+createHash('sha256').update(path.resolve(fixture.folder)).digest('hex').slice(0,16);
+ check(config.name===expectedName&&ready.state.workerName===expectedName&&path.resolve(ready.state.registry)===path.join(path.resolve(fixture.folder),'dev-registry'),'the actual runtime has a fixture-specific name and isolated development registry');
+ check(ready.state.requestedWatch===false&&ready.state.watchersStopped===true&&ready.state.liveReload===false&&typeof ready.state.runtimeId==='string'&&Number.isInteger(ready.state.reloadEvents),'configuration and bundler watchers are stopped and runtime identity and reload events are recorded');
  let response=await get('/api/maps/config');check(response.status===200,'non-inspecting runtime serves the application through its HTTP listener');await response.arrayBuffer();
  response=await get('/api/admin/service-areas');check(response.status===401,'anonymous access to geographic administration remains denied');await response.arrayBuffer();
  response=await get('/api/admin/service-areas',{...root,'X-JHT-Subject':'different-subject'});check(response.status===401,'the running handler rejects an incorrect active subject');await response.arrayBuffer();
  response=await get('/api/admin/service-areas',root);const areas=await response.json();check(response.status===200&&areas.document.cities.length===0&&areas.document.bindings.length===0,'actual D1 geography queries work against the newly initialized schema');
  response=await get('/api/admin/migrations?template=service_cities',root);const template=await response.text();check(response.status===200&&template.includes('coordinateOrder')&&template.includes('nameZhCN'),'the authenticated CSV protocol is served by the same runtime');
  response=await get('/brand/jht-logo.svg');const logo=Buffer.from(await response.arrayBuffer());check(response.status===200&&createHash('sha256').update(logo).digest('hex')===createHash('sha256').update(fs.readFileSync('public/brand/jht-logo.svg')).digest('hex'),'static assets retain the exact original cropped JHT logo');
+ const before=JSON.parse(fs.readFileSync('.sites-runtime/local-worker-runtime-current.json','utf8'));
+ // Rewrite only this owned fixture's configuration; production/build inputs stay untouched.
+ const original=fs.readFileSync(ready.meta.config,'utf8');fs.writeFileSync(ready.meta.config,original+'\n');
+ try{await delay(1500);response=await get('/api/maps/config');await response.arrayBuffer();const after=JSON.parse(fs.readFileSync('.sites-runtime/local-worker-runtime-current.json','utf8'));check(response.status===200&&after.runtimeId===before.runtimeId&&after.reloadEvents===before.reloadEvents,'a real local configuration rewrite does not reload a watch-disabled runtime');}finally{fs.writeFileSync(ready.meta.config,original);}
  result={passed,scope:'Standalone sanitized LOCAL startup, actual application/auth/SQLite/static asset HTTP and shutdown. No mail, AI, external provider or production calls.',fixture:fixture.folder,inspectorDisabled:true};
 }finally{
  if(child.connected)child.send({type:'STOP_LOCAL_TEST_WORKER'});
