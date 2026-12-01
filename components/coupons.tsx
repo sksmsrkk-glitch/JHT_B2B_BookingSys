@@ -11,5 +11,5 @@ export function CouponInput({value,onChange,disabled=false}:{value:string;onChan
 }
 export function CouponSummary({snapshot,coupon}:{snapshot?:any;coupon?:any}){
  const {t,locale}=useI18n(),c=coupon??snapshot?.coupon;if(!c||c.discountKrw<=0)return null;
- return <section className="coupon-summary"><h4>{t('Coupon discount')}</h4><p>{c.names?.[locale]??c.name} · <bdi>{c.code}</bdi></p><dl><dt>{t('Before coupon')}</dt><dd>{money(c.beforeKrw)}</dd><dt>{t('Coupon discount')}</dt><dd>−{money(c.discountKrw)}</dd></dl>{c.amendmentPolicy&&<p>{t('The original allocated coupon discount is retained when this booking changes.')}</p>}</section>;
+ return <section className="coupon-summary"><h4>{t('Coupon discount')}</h4><p>{c.names?.[locale]??c.name} · <bdi>{c.code}</bdi></p><dl><dt>{t('Before coupon')}</dt><dd>{money(c.beforeKrw,undefined,locale)}</dd><dt>{t('Coupon discount')}</dt><dd>−{money(c.discountKrw,undefined,locale)}</dd></dl>{c.amendmentPolicy&&<p>{t('The original allocated coupon discount is retained when this booking changes.')}</p>}</section>;
 }

@@ -1,6 +1,7 @@
 import type {Locale} from './i18n-data';
 import {additionalProductTypeMessages,additionalProductGroupMessages} from './product-type-library';
 const rows={
+ priceFrom:['{amount}부터','from {amount}','{amount}起','{amount}から','Mulai {amount}','Desde {amount}'],
  ...additionalProductTypeMessages,...additionalProductGroupMessages,
  filters:['검색 조건','Filters','筛选条件','検索条件','Filter','Filtros'],
  unavailable:['현재 제공되지 않는 조건','Filter currently unavailable','此筛选条件当前不可用','現在利用できない条件','Filter saat ini tidak tersedia','Filtro no disponible actualmente'],
@@ -14,3 +15,5 @@ const rows={
 } as const;
 export type CatalogSearchMessage=keyof typeof rows;
 export function catalogSearchText(locale:Locale,key:CatalogSearchMessage){return rows[key][['ko','en','zh-CN','ja','id','es'].indexOf(locale)];}
+
+export function catalogPriceText(locale:Locale,amount:string,from:boolean){return from?catalogSearchText(locale,'priceFrom').replace('{amount}',()=>amount):amount;}
