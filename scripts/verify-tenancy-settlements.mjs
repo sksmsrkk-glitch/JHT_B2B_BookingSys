@@ -1,7 +1,8 @@
+import {reviewedCancellationBody} from './test-cancellation-review.mjs';
 import assert from 'node:assert/strict';
 const origin='http://127.0.0.1:8787',run=crypto.randomUUID().slice(0,8),admin={id:'qa-admin',email:'admin@example.test'};
 const user=n=>({id:'tenant-'+run+'-'+n,email:run+'-'+n+'@example.test'}),master=user('master'),sub1=user('sub1'),sub2=user('sub2'),foreign=user('foreign'),pending=user('pending');
-const auth=u=>u?{'oai-authenticated-user-id':u.id,'oai-authenticated-user-email':u.email}:{};
+const auth=u=>u?{'oai-authenticated-user-id':u.id,'oai-authenticated-user-email':u.email,'X-JHT-Subject':u.id}:{};
 async function api(path,u=admin,body,key){const r=await fetch(origin+path,{method:body===undefined?'GET':'POST',headers:{...auth(u),...(body===undefined?{}:{Origin:origin,'Content-Type':'application/json'}),...(key?{'Idempotency-Key':key}:{})},body:body===undefined?undefined:JSON.stringify(body)});return {status:r.status,data:await r.json()};}
 let passed=0;async function check(name,fn){await fn();passed++;console.log('PASS '+name)}
 async function apply(u){const r=await api('/api/partner/apply',u,{companyName:'Synthetic agency '+u.id,contactName:'Synthetic operator',country:'Singapore',phone:'+00 1234',website:'https://example.test',businessNumber:'QA'});assert.equal(r.status,200,JSON.stringify(r.data));return r.data;}
@@ -12,7 +13,7 @@ const add=n=>new Date(Date.now()+86400000*n).toISOString().slice(0,10),date=add(
 async function commerce(body){const rev=(await api('/api/admin/commerce')).data.revision;const r=await api('/api/admin/commerce',admin,{...body,revision:rev});assert.equal(r.status,200,JSON.stringify(r.data));return r.data;}
 async function quote(u){const r=await api('/api/quotes',u,{productId:product.id,serviceDate:date,travelers:1,quantity:1,agencyId:'forged'});assert.equal(r.status,200,JSON.stringify(r.data));return r.data.quote;}
 async function book(u,q){const r=await api('/api/bookings',u,{quoteId:q.id,contactName:'Synthetic partner',contactEmail:u.email,agencyId:'forged'},crypto.randomUUID());assert.equal(r.status,201,JSON.stringify(r.data));return r.data.booking;}
-async function transition(b,status){const r=await api('/api/admin/bookings/status',admin,{bookingId:b.id,expectedVersion:b.statusVersion,targetStatus:status,requestKey:crypto.randomUUID(),reason:'Synthetic lifecycle'});assert.equal(r.status,200,JSON.stringify(r.data));return r.data.booking;}
+async function transition(b,status){const r=await api('/api/admin/bookings/status',admin,(status==='CANCELLED'?await reviewedCancellationBody(origin,{bookingId:b.id,expectedVersion:b.statusVersion,targetStatus:status,requestKey:crypto.randomUUID(),reason:'Synthetic lifecycle'},admin):{bookingId:b.id,expectedVersion:b.statusVersion,targetStatus:status,requestKey:crypto.randomUUID(),reason:'Synthetic lifecycle'}));assert.equal(r.status,200,JSON.stringify(r.data));return r.data.booking;}
 const summary=(u=master,extra='')=>api('/api/settlements?from='+date+'&to='+date+extra,u),detail=(b,u)=>api('/api/bookings/detail?bookingId='+b.id,u);
 const pay=(b,amount,type='RECEIPT',key=crypto.randomUUID())=>api('/api/admin/settlements',admin,{bookingId:b.id,amount,type,method:'BANK',reference:'QA',note:'Synthetic record only',occurredOn:add(0),requestKey:key});
 let a,c,bb,b1,b2,bm,bf,i1,i2;

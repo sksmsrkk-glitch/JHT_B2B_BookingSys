@@ -1,3 +1,4 @@
+import {reviewedCancellationBody} from './test-cancellation-review.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -47,7 +48,7 @@ const payload=q=>({quoteId:q.id,...contact});
 const submit=(q,key=crypto.randomUUID(),u=partner)=>api('/api/bookings',payload(q),u,{'Idempotency-Key':key});
 const detail=(b,u=partner)=>api('/api/bookings/detail?bookingId='+b.id,undefined,u);
 const remaining=async(productId,serviceDate=day)=>ok(await api('/api/availability?'+new URLSearchParams({productId,from:serviceDate,to:serviceDate}))).days[0].remaining;
-const status=async(b,targetStatus)=>ok(await api('/api/admin/bookings/status',{bookingId:b.id,targetStatus,expectedVersion:b.statusVersion,reason:'Synthetic numbering test',requestKey:crypto.randomUUID()})).booking;
+const status=async(b,targetStatus)=>ok(await api('/api/admin/bookings/status',(targetStatus==='CANCELLED'?await reviewedCancellationBody(origin,{bookingId:b.id,targetStatus,expectedVersion:b.statusVersion,reason:'Synthetic numbering test',requestKey:crypto.randomUUID()},root):{bookingId:b.id,targetStatus,expectedVersion:b.statusVersion,reason:'Synthetic numbering test',requestKey:crypto.randomUUID()}))).booking;
 async function allHistory(){let cursor,rows=[];do{const p=ok(await read({mode:'history',...(cursor?{cursor}:{})}));rows.push(...p.rows);cursor=p.nextCursor;}while(cursor);return rows;}
 
 try{

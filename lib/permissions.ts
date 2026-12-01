@@ -161,8 +161,8 @@ export function actionPermissions(action:string,method:string,input:any):Permiss
  if(action==='cancellation-queue')return ['bookings.read'];
  if(action==='cancellation-review')return input?.op==='decline'?['bookings.cancel']:['bookings.cancel','finance.write'];
  if(fixed[action])return fixed[action];
- if(action==='order-status')return [input?.targetStatus==='CONFIRMED'?'bookings.confirm':'bookings.cancel'];
- if(action==='booking-status')return [input?.targetStatus==='CONFIRMED'?'bookings.confirm':'bookings.cancel'];
+ if(action==='order-status')return [input?.op==='preview-cancellation'?'bookings.cancel':input?.targetStatus==='CONFIRMED'?'bookings.confirm':'bookings.cancel'];
+ if(action==='booking-status')return [input?.op==='preview-cancellation'?'bookings.cancel':input?.targetStatus==='CONFIRMED'?'bookings.confirm':'bookings.cancel'];
  if(action==='commerce'){
   if(method==='GET')return ['catalog.read'];
   const op=input?.op;if(op==='save-product')return ['catalog.write',...(Array.isArray(input?.product?.libraryMedia)&&input.product.libraryMedia.length?['media.write' as Permission]:[])];if(op==='product-status')return ['catalog.publish'];if(op==='save-promotion')return ['promotions.write'];if(op==='save-fx')return ['fx.write'];if(op==='media-update')return ['media.write'];

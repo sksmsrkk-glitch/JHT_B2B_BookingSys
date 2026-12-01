@@ -1,3 +1,4 @@
+import {reviewedCancellationBody} from './test-cancellation-review.mjs';
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
 const origin='http://127.0.0.1:8787',fixture=JSON.parse(await fs.readFile('.sites-runtime/ticket-api-current.json','utf8')),root={id:'qa-admin',email:'admin@example.test'},partner=fixture.partner;
@@ -17,7 +18,7 @@ check((await api('/api/admin/orders/status',{orderId:d.order.id,versionToken:rev
 ok(await api('/api/admin/tickets',{op:'reverse',eventId:event.id,bookingVersion:consumed.booking.version,revision:consumed.revision,codeRevision:consumed.codes.find(c=>c.id===code.id).revision,reason:'Synthetic correction before cancellation',reviewed:true,requestKey:crypto.randomUUID()}));
 const correctedOrder=ok(await api('/api/orders/detail?orderId='+d.order.id));check(!correctedOrder.ticketUsageBlocked&&correctedOrder.capabilities.cancel,'fresh root order capabilities reopen after explicit reversal');
 check((await api('/api/admin/orders/status',{orderId:d.order.id,versionToken:reviewed,targetStatus:'CANCELLED',reason:'Synthetic stale after reversal',reviewed:true,requestKey:crypto.randomUUID()})).status===409,'whole-order old review remains invalid after used quantity returns to zero');
-d=await order(d.order.id);ok(await api('/api/admin/orders/status',{orderId:d.order.id,versionToken:d.versionToken,targetStatus:'CANCELLED',reason:'Synthetic current whole cancellation',reviewed:true,requestKey:crypto.randomUUID()}));
+d=await order(d.order.id);ok(await api('/api/admin/orders/status',await reviewedCancellationBody(origin,{orderId:d.order.id,versionToken:d.versionToken,targetStatus:'CANCELLED',reason:'Synthetic current whole cancellation',reviewed:true,requestKey:crypto.randomUUID()},root,{scope:'ORDER'})));
 check((await order(d.order.id)).items.every(i=>i.booking.status==='CANCELLED')&&(await tickets(auto.id)).codes.every(c=>c.status==='VOID')&&(await tickets(manual.id)).codes.every(c=>c.status==='VOID'),'fresh whole cancellation revokes every mixed-order code together');
 check(await remaining()===before,'mixed-order cancellation restores the exact shared inventory occupancy');
 const soloQuote=ok(await api('/api/quotes',selection(),partner)).quote,solo=ok(await api('/api/bookings',{quoteId:soloQuote.id,...contact},partner,{'Idempotency-Key':crypto.randomUUID()}),201).booking,initial=await tickets(solo.id);

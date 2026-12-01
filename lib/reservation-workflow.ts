@@ -1,4 +1,5 @@
 import {prepareTicketTransitions} from './ticket-lifecycle';
+import {prepareCancellationOperation,cancellationOperationReplay,cancellationOperationReviewStatement,projectCancellationOperationReview} from './cancellation-operation-policy';
 import {ensureBookingTicketDocument} from './ticket-documents';
 import {fulfillmentSummary} from './fulfillment-types';
 import {fulfillmentJoin,fulfillmentColumns,unfulfilledSql} from './fulfillment-sql';
@@ -21,21 +22,21 @@ export async function reservationDetail(id:string,user:{userId:string;email:stri
  const scope=await bookingScope(user,admin);
  const [rows,events]=await db().batch<any>([
   db().prepare('SELECT b.*,'+fulfillmentColumns+' FROM bookings b'+fulfillmentJoin+' WHERE b.id=? AND '+scope.sql).bind(id,...scope.args),
-  db().prepare('SELECT e.* FROM booking_status_events e JOIN bookings b ON b.id=e.booking_id WHERE b.id=? AND '+scope.sql+' ORDER BY e.version').bind(id,...scope.args)
+  db().prepare("SELECT e.*,pr.document AS cancellation_policy_review FROM booking_status_events e JOIN bookings b ON b.id=e.booking_id LEFT JOIN cancellation_operation_reviews pr ON pr.booking_event_id=e.id OR (e.operation='ORDER_STATUS' AND pr.order_operation_id=substr(e.request_key,7)) WHERE b.id=? AND "+scope.sql+' ORDER BY e.version').bind(id,...scope.args)
  ]);
  const row=rows.results[0];
  if(!row)throw new AppError('예약을 찾을 수 없습니다.',404);
  const booking=serializeBooking(row);
- return {booking,documents:await documentsForBooking(booking),...(admin?{email:await emailOverview(booking)}:{}),history:[{id:'created-'+id,fromStatus:null,toStatus:'REQUESTED',reason:'예약 요청 접수',createdAt:row.created_at,version:0},...events.results.map(e=>({id:e.id,fromStatus:e.from_status,toStatus:e.to_status,reason:e.reason,createdAt:e.created_at,version:e.version,operation:e.operation,amendmentId:e.amendment_id,...(admin?{actor:e.actor}:{})}))]};
+ return {booking,documents:await documentsForBooking(booking),...(admin?{email:await emailOverview(booking)}:{}),history:[{id:'created-'+id,fromStatus:null,toStatus:'REQUESTED',reason:'예약 요청 접수',createdAt:row.created_at,version:0},...events.results.map(e=>({id:e.id,fromStatus:e.from_status,toStatus:e.to_status,reason:e.reason,createdAt:e.created_at,version:e.version,operation:e.operation,amendmentId:e.amendment_id,policyReview:projectCancellationOperationReview(e.cancellation_policy_review,admin,id),...(admin?{actor:e.actor}:{})}))]};
 }
-export async function changeReservationStatus(input:any,actor:string,authorization?:AuthorizationGuard,cancellationReview?:{id:string;revision:number;fee:number;supplierResult:string;fingerprint:string;eventId:string}){
+export async function changeReservationStatus(input:any,actor:string,authorization?:AuthorizationGuard,cancellationReview?:{id:string;revision:number;fee:number;supplierResult:string;fingerprint:string;eventId:string},directPolicy?:{userId:string;financeAuthorization:AuthorizationGuard|null}){
  const id=clean(input.bookingId,80),target=input.targetStatus as ReservationStatus,key=clean(input.requestKey,100),expected=input.expectedVersion;
  if(!id||!['CONFIRMED','REJECTED','CANCELLED'].includes(target)||typeof expected!=='number'||!Number.isSafeInteger(expected)||expected<0||typeof input.requestKey!=='string'||key.length<8||input.requestKey.length>100)throw new AppError('예약과 변경할 상태를 확인해 주세요.');
  if(input.reason!==undefined&&typeof input.reason!=='string'||typeof input.reason==='string'&&input.reason.length>1000)throw new AppError('처리 사유는 1,000자 이내로 입력해 주세요.');
  const reason=clean(input.reason,1000);if(target!=='CONFIRMED'&&reason.length<2)throw new AppError('반려·취소 사유를 2자 이상 입력해 주세요.');
  const replay=await db().prepare('SELECT * FROM booking_status_events WHERE booking_id=? AND request_key=?').bind(id,key).first<any>();
  const matches=(e:any)=>e.to_status===target&&e.reason===reason&&e.version===expected+1;
- if(replay){if(!matches(replay))throw new AppError('이미 처리된 요청과 내용이 다릅니다.',409);if(target==='CONFIRMED'){const b=await db().prepare('SELECT status FROM bookings WHERE id=?').bind(id).first<any>();if(b?.status==='CONFIRMED'){await ensureDocuments(id);await ensureBookingTicketDocument(id)}}await refreshOrderDocumentsForBooking(id);await flushBookingFinancialNotes(id);return {replayed:true};}
+ if(replay){if(!matches(replay))throw new AppError('이미 처리된 요청과 내용이 다릅니다.',409);if(target==='CANCELLED'&&!cancellationReview)await cancellationOperationReplay(replay.id,'BOOKING',input,directPolicy?.userId??actor);if(target==='CONFIRMED'){const b=await db().prepare('SELECT status FROM bookings WHERE id=?').bind(id).first<any>();if(b?.status==='CONFIRMED'){await ensureDocuments(id);await ensureBookingTicketDocument(id)}}await refreshOrderDocumentsForBooking(id);await flushBookingFinancialNotes(id);return {replayed:true};}
  const row=await db().prepare('SELECT * FROM bookings WHERE id=?').bind(id).first<any>();if(!row)throw new AppError('예약을 찾을 수 없습니다.',404);
  if(row.status_version!==expected)throw new AppError('다른 관리자가 예약 상태를 변경했습니다. 새로고침 후 다시 확인해 주세요.',409);
  if(!transitions[row.status as ReservationStatus]?.includes(target))throw new AppError('현재 상태에서는 이 처리를 할 수 없습니다. 예약 상태를 다시 확인해 주세요.',409);
@@ -43,12 +44,13 @@ export async function changeReservationStatus(input:any,actor:string,authorizati
  const requestGuard=cancellationReview?{sql:"EXISTS(SELECT 1 FROM cancellation_requests r WHERE r.id=? AND r.booking_id=bookings.id AND r.status='CONSENTED' AND r.revision=? AND r.base_version=bookings.status_version AND r.fee=?)",args:[cancellationReview.id,cancellationReview.revision,cancellationReview.fee]}:{sql:"NOT EXISTS(SELECT 1 FROM cancellation_requests r WHERE r.booking_id=bookings.id AND r.status IN ('PENDING','AWAITING_CONSENT','CONSENTED'))",args:[]};
  requestGuard.sql+=" AND NOT EXISTS(SELECT 1 FROM change_requests cr WHERE cr.booking_id=bookings.id AND cr.status IN ('PENDING','AWAITING_CONSENT','CONSENTED'))";
  requestGuard.sql+=' AND '+unfulfilledSql('bookings.id');
- const eventId=crypto.randomUUID(),now=Date.now();
+ const eventId=crypto.randomUUID(),now=Date.now(),policy=target==='CANCELLED'&&!cancellationReview?await prepareCancellationOperation('BOOKING',id,input,directPolicy?.userId??actor,directPolicy?.financeAuthorization??null,now):null;
+ if(policy){requestGuard.sql+=' AND ('+policy.guard.sql+')';requestGuard.args.push(...policy.guard.args);}
  // Event insertion and state change share one D1 transaction. A competing request
  // cannot change the same version; stock queries count only active booking states.
  const event=db().prepare(`INSERT INTO booking_status_events(id,booking_id,request_key,from_status,to_status,reason,actor,created_at,version) SELECT ?,id,?,status,?,?,?,?,? FROM bookings WHERE id=? AND status_version=? AND status=? AND ${requestGuard.sql} ON CONFLICT DO NOTHING`).bind(eventId,key,target,reason,actor,now,expected+1,id,expected,row.status,...requestGuard.args);
  const update=db().prepare('UPDATE bookings SET status=?,status_version=?,status_updated_at=?,status_reason=?,cancellation_fee=? WHERE id=? AND status_version=? AND status=? AND EXISTS(SELECT 1 FROM booking_status_events WHERE id=?)').bind(target,expected+1,now,reason,cancellationReview?.fee??0,id,expected,row.status,eventId);
- const statements=[event,update];
+ const statements=[event,update,...(policy?[cancellationOperationReviewStatement(policy,eventId,now)]:[])];
  if(cancellationReview){const r=cancellationReview;statements.push(
   db().prepare("INSERT INTO cancellation_events(id,request_id,request_key,fingerprint,operation,from_status,to_status,revision,fee,reason,supplier_result,actor,actor_kind,created_at) SELECT ?,id,?,?,'APPROVE',status,'APPROVED',revision+1,fee,?,supplier_result,?,'OP',? FROM cancellation_requests WHERE id=? AND revision=? AND status='CONSENTED' AND EXISTS(SELECT 1 FROM booking_status_events WHERE id=?)").bind(r.eventId,key,r.fingerprint,reason,actor,now,r.id,r.revision,eventId),
   db().prepare("UPDATE cancellation_requests SET status='APPROVED',revision=revision+1,review_reason=?,updated_at=? WHERE id=? AND revision=? AND EXISTS(SELECT 1 FROM cancellation_events WHERE id=?)").bind(reason,now,r.id,r.revision,r.eventId)
