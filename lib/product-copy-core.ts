@@ -1,6 +1,7 @@
 import type {Product,Media} from './catalog';
 import type {SellingModel} from './selling-types';
 import {AppError} from './booking-logic';
+import {mapProductContentHtml} from './product-sections';
 import {replaceRichImages} from './rich-text';
 import {productTextFields} from './translation-fields';
 import {templateCopyBinding,type TemplateCopyBinding} from './product-template-types';
@@ -21,7 +22,7 @@ export function productCopyDraft(source:Product,media:CopyMedia[],title:string,n
  p.id=targetId;p.title=title;p.status='DRAFT';p.revision=1;p.demo=!!source.demo;p.sortOrder=0;
  delete p.source;delete p.catalogKeys;delete p.hasDailyPrice;
  p.media=rows.filter(m=>m.placement==='GALLERY').map(m=>({id:m.id,url:'/api/media/'+m.id,kind:m.kind,name:m.name,alt:m.alt,sort:m.sort} satisfies Media));
- if(p.content){p.content.richHtml=replaceRichImages(p.content.richHtml??'',imageMap);p.content.pois=p.content.pois.map(poi=>{const {library,localized,...copy}=poi;return copy})}
+ if(p.content){p.content=mapProductContentHtml(p.content,html=>replaceRichImages(html,imageMap));p.content.pois=p.content.pois.map(poi=>{const {library,localized,...copy}=poi;return copy})}
  const packages=new Map<string,string>();
  if(p.sellingModel){const m: SellingModel=p.sellingModel,pools=new Map(m.pools.map(pool=>[pool.id,newId()])),slots=new Map<string,Map<string,string>>();
   for(const pool of m.pools){const old=pool.id,next=pools.get(old)!;fieldSources['pool.'+next+'.name']='pool.'+old+'.name';fieldSources['pool.'+next+'.unitLabel']='pool.'+old+'.unitLabel';const mapping=new Map(pool.slots.map(slot=>[slot.id,newId()]));slots.set(old,mapping);for(const slot of pool.slots){const before=slot.id;slot.id=mapping.get(before)!;fieldSources['slot.'+slot.id+'.name']='slot.'+before+'.name'}pool.id=next;}

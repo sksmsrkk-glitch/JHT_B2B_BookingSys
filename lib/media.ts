@@ -5,9 +5,24 @@ import {MediaFileError,readMediaBytes,mediaSha} from './media-file';
 import {AppError,clean} from './booking-logic';
 import {commit,findProduct,revision} from './commerce';
 const privateHeaders={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'};
+export async function listProductMedia(request:Request){
+ try{
+  const user=await getChatGPTUser();if(!user)throw new AppError('로그인이 필요합니다.',401);
+  if(request.headers.has('X-JHT-Subject')&&request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('로그인 계정이 변경되었습니다. 화면을 새로고침해 주세요.',401);
+  const access=await staffAccess(user);if(!permits(access,'catalog.read'))throw new AppError('상품 조회 권한이 필요합니다.',403);
+  if(!env.DB)throw new AppError('미디어 저장소 연결이 필요합니다.',503);
+  const productId=clean(new URL(request.url).searchParams.get('productId'),80);await findProduct(productId,true);
+  const rows=(await env.DB.prepare('SELECT id,kind,mime,name,alt,sort,placement FROM product_media WHERE product_id=? AND deleted=0 ORDER BY placement,sort,created_at,id LIMIT 2001').bind(productId).all<any>()).results;
+  if(rows.length>2000)throw new AppError('PRODUCT_MEDIA_LIST_LIMIT',413);
+  const guard=staffPermissionGuard(user.userId,'catalog.read',access),current=await env.DB.prepare('SELECT CASE WHEN ('+guard.sql+') THEN 1 ELSE 0 END AS valid').bind(...guard.args).first<any>();
+  if(!current?.valid)throw new AppError('상품 조회 권한이 변경되었습니다. 새로고침해 주세요.',409);
+  return Response.json({viewerSubject:user.userId,productId,media:rows.map(row=>({...row,url:'/api/media/'+row.id}))},{headers:privateHeaders});
+ }catch(error){const e=error instanceof AppError?error:new AppError('상품 파일을 불러오지 못했습니다. 새로고침해 주세요.',503);return Response.json({error:e.message},{status:e.status,headers:privateHeaders})}
+}
 export async function uploadMedia(request:Request){
  try{
   const user=await getChatGPTUser();if(!user)throw new AppError('로그인이 필요합니다.',401);
+  if(request.headers.has('X-JHT-Subject')&&request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('로그인 계정이 변경되었습니다.',401);
   const access=await staffAccess(user);if(!permits(access,'media.write'))throw new AppError('상품 미디어 편집 권한이 필요합니다.',403);
   if(request.headers.get('origin')!==new URL(request.url).origin)throw new AppError('잘못된 요청 출처입니다.',403);
   if(!env.BUCKET||!env.DB)throw new AppError('미디어 저장소 연결이 필요합니다.',503);

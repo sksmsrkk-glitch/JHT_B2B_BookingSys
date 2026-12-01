@@ -1,3 +1,5 @@
+import {readServiceJsonBody,ordinaryJsonLimits,productJsonLimits} from './service-json-body';
+import {bookingListProjectionSql} from './booking-list-projection';
 import {readReferenceNumbers,saveReferenceNumbers} from './reference-number-admin';
 import {referenceMentions} from './reference-number-core';
 import {allocateReferences} from './reference-number-allocation';
@@ -111,11 +113,11 @@ const db=()=>{if(!env.DB)throw new AppError('데이터베이스 연결을 확인
 export const isAdmin=(_email:string,userId='')=>isPlatformAdmin({userId});
 async function identity(){const user=await getChatGPTUser();if(!user)throw new AppError('로그인이 필요합니다.',401);return user;}
 async function catalogAudience(){const context=await partnerContext(await getChatGPTUser());return agencyPriceSource(context.kind==='MEMBER'&&context.canBook?context.agency.id:null,context.kind!=='MEMBER'||!context.canBook);}
-async function rows(user:any,admin=false){const scope=!admin&&isAdmin(user.email,user.userId)?{sql:'b.owner_id=?',args:[user.userId]}:await bookingScope(user,admin);return (await db().prepare('SELECT b.*,'+fulfillmentColumns+' FROM bookings b'+fulfillmentJoin+' WHERE '+scope.sql+' ORDER BY b.created_at DESC LIMIT '+(admin?'300':'200')).bind(...scope.args).all()).results.map(booking);}
+async function rows(user:any,admin=false){const scope=!admin&&isAdmin(user.email,user.userId)?{sql:'b.owner_id=?',args:[user.userId]}:await bookingScope(user,admin);return (await db().prepare('SELECT b.reference,b.product_title,b.service_date,b.status,b.travelers,b.total,b.currency FROM bookings b WHERE '+scope.sql+' ORDER BY b.created_at DESC LIMIT 10').bind(...scope.args).all()).results;}
 async function bookingPage(user:any,admin:boolean,params:URLSearchParams){
  const scope=await bookingScope(user,admin),page=Number(params.get('page')||1);if(!Number.isSafeInteger(page)||page<1||page>100000)throw new AppError('페이지를 확인해 주세요.');
  const conditions=exportConditions(exportFilters({q:params.get('q')??'',status:params.get('status')??'',fulfillment:params.get('fulfillment')??''})),where='('+scope.sql+') AND '+conditions.sql,args=[...scope.args,...conditions.args];
- const [count,items]=await db().batch<any>([db().prepare('SELECT COUNT(*) AS total FROM bookings b'+fulfillmentJoin+' WHERE '+where).bind(...args),db().prepare('SELECT b.*,'+fulfillmentColumns+' FROM bookings b'+fulfillmentJoin+' WHERE '+where+' ORDER BY b.created_at DESC,b.id LIMIT 50 OFFSET ?').bind(...args,(page-1)*50)]);return {bookings:items.results.map(booking),page,pageSize:50,total:count.results[0].total};
+ const [count,items]=await db().batch<any>([db().prepare('SELECT COUNT(*) AS total FROM bookings b'+fulfillmentJoin+' WHERE '+where).bind(...args),db().prepare('SELECT '+bookingListProjectionSql+','+fulfillmentColumns+' FROM bookings b'+fulfillmentJoin+' WHERE '+where+' ORDER BY b.created_at DESC,b.id LIMIT 50 OFFSET ?').bind(...args,(page-1)*50)]);return {bookings:items.results.map(booking),page,pageSize:50,total:count.results[0].total};
 }
 async function hasTicketUsage(where:string,args:any[]){const row=await db().prepare('SELECT EXISTS(SELECT 1 FROM bookings b WHERE ('+where+') AND NOT ('+unusedTicketsSql('b.id')+')) AS blocked').bind(...args).first<any>();return !!row?.blocked;}
 async function reservationResponse(id:string,user:any,access:StaffAccess,admin:boolean){
@@ -143,8 +145,9 @@ export async function api(request:Request,action:string){
  try{
   let raw='';
   if(request.method==='POST'){
-   if(Number(request.headers.get('content-length')??0)>320000)throw new AppError('요청이 너무 큽니다.',413);
-   raw=await request.text();if(raw.length>160000)throw new AppError('요청이 너무 큽니다.',413);
+   let bodyLimits: {bytes:number;characters:number}=ordinaryJsonLimits;
+   if(action==='commerce'&&request.headers.get('origin')===new URL(request.url).origin&&request.headers.get('content-type')?.includes('application/json')){const candidate=await getChatGPTUser();if(candidate&&permits(await staffAccess(candidate),'catalog.write'))bodyLimits=productJsonLimits;}
+   raw=await readServiceJsonBody(request,bodyLimits);
    if(request.headers.get('origin')!==new URL(request.url).origin)throw new AppError('요청 출처를 확인할 수 없습니다.',403);
    if(!request.headers.get('content-type')?.includes('application/json'))throw new AppError('JSON 요청이 필요합니다.',415);
   }

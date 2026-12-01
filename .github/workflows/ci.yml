@@ -14,6 +14,21 @@ jobs:
       - run: npm run install:ci
       - run: npm run check
       - run: npm run build
+      - name: Validate rich product sections, CSV compatibility, immutable notices and bounded PNG decoding
+        run: |
+          node scripts/verify-document-png.mjs
+          node scripts/verify-product-sections.mjs
+          node scripts/verify-product-sections-client.mjs
+          node scripts/verify-product-media-list.mjs
+          node scripts/verify-service-json-body.mjs
+          node scripts/verify-order-quote-content.mjs
+          node scripts/verify-product-section-migration.mjs
+          node scripts/verify-product-section-assets.mjs
+          node scripts/verify-product-voucher-source.mjs
+          node scripts/verify-product-section-pdfs.mjs
+          node scripts/verify-order-document-snapshots.mjs
+          node scripts/verify-order-rich-snapshot-transactions.mjs
+          node scripts/verify-booking-content-projection.mjs
       - name: Validate sanitized local Worker lifecycle without a DevTools inspector
         run: node scripts/verify-local-worker-runtime.mjs
       - name: Validate six-language product and package editors and holiday sale calendars

@@ -38,10 +38,22 @@ function fixture() {
   fs.writeFileSync(path.join(state, blobs, 'unreferenced-retained-blob'), 'Do not discard retained objects.');
   insert(db, 'booking_documents', {booking_id: 'same-booking-id', id: 'same-document-id', status: 'READY', confirmation_key: 'same-confirmation-key', invoice_key: 'same-invoice-key', confirmation_hash: sha(pdf), invoice_hash: sha(pdf), confirmation_size: pdf.length, invoice_size: pdf.length, issuer_snapshot: '{}', booking_snapshot: '{}'});
   for (const status of ['UNKNOWN', 'SENDING']) insert(db, 'booking_emails', {id: status, booking_id: 'same-booking-id', document_id: 'same-document-id', request_key: 'same-' + status, sequence: status === 'UNKNOWN' ? 1 : 2, status, provider_id: 'synthetic-provider-id-' + status, lease_token: 'preserved-lease', lease_until: 12345});
+  const snapshotBytes=Buffer.from(JSON.stringify({product:{id:'same-product',content:{richSections:{importantNotifications:'Owned retained order notice'}}}})),snapshotBlob='retained-order-source',snapshotHash=sha(snapshotBytes),snapshotKey='order-document-snapshots/same-order/'+snapshotHash+'.json';
+  fs.writeFileSync(path.join(state,blobs,snapshotBlob),snapshotBytes);
+  const marker=JSON.stringify({format:'JHT_ORDER_DOCUMENT_PARTS_V1',orderId:'same-order',fingerprint:'a'.repeat(64),order:{id:'same-order',items:[{id:'same-booking-id'}]},parts:[{bookingId:'same-booking-id',objectKey:snapshotKey,sha256:snapshotHash,bytes:snapshotBytes.length}]});
+  insert(db,'orders',{id:'same-order',reference:'OWNED-ORDER',owner_id:'same-sub-id',quote_id:'owned-order-quote',request_key:'owned-order-key',fingerprint:'owned-order-fp',contact:'{}'});
+  insert(db,'order_documents',{order_id:'same-order',id:'retained-order-document',fingerprint:'a'.repeat(64),status:'PENDING',issuer_snapshot:'{}',order_snapshot:marker});
+  insert(db,'order_document_archives',{id:'retained-order-archive',order_id:'same-order',edition:1,record:JSON.stringify({order_snapshot:marker})});
+  const quoteBytes=Buffer.from(JSON.stringify({content:{richSections:{importantNotifications:'Owned frozen quote notice'}}})),quoteBlob='retained-quote-content',quoteHash=sha(quoteBytes),quoteId='retained-quote',quoteKey='order-quote-product-content/'+quoteId+'/'+quoteHash+'.json';
+  fs.writeFileSync(path.join(state,blobs,quoteBlob),quoteBytes);
+  const quoteDocument={items:[{key:'owned-line',snapshot:{product:{id:'same-product',title:'Owned product'}}}],total:1000,currency:'KRW',contentSnapshotFormat:'JHT_ORDER_QUOTE_CONTENT_V1',contentSnapshotQuoteId:quoteId,contentSnapshots:[{lineKey:'owned-line',productId:'same-product',objectKey:quoteKey,sha256:quoteHash,bytes:quoteBytes.length,productKeys:['id','title','content']}]};
+  insert(db,'order_quotes',{id:quoteId,owner_id:'same-sub-id',document:JSON.stringify(quoteDocument)});
   db.close();
   const r2 = new DatabaseSync(sqlitePath(path.join(state, object)));
   r2.exec('CREATE TABLE _mf_objects(key TEXT PRIMARY KEY,blob_id TEXT,size INTEGER); CREATE TABLE _mf_multipart_parts(upload_id TEXT,blob_id TEXT,size INTEGER); CREATE TABLE _mf_multipart_uploads(upload_id TEXT,state INTEGER)');
   for (const key of ['same-confirmation-key', 'same-invoice-key']) r2.prepare('INSERT INTO _mf_objects VALUES(?,?,?)').run(key, blobId, pdf.length);
+  r2.prepare('INSERT INTO _mf_objects VALUES(?,?,?)').run(snapshotKey,snapshotBlob,snapshotBytes.length);
+  r2.prepare('INSERT INTO _mf_objects VALUES(?,?,?)').run(quoteKey,quoteBlob,quoteBytes.length);
   r2.prepare('INSERT INTO _mf_multipart_parts VALUES(?,?,?)').run('partial-upload', blobId, pdf.length); r2.prepare('INSERT INTO _mf_multipart_uploads VALUES(?,?)').run('partial-upload', 0); r2.close();
   const metadata = path.join(state, 'v3/d1/miniflare-D1DatabaseObject/metadata.sqlite'), wal = new DatabaseSync(sqlitePath(metadata));
   wal.exec('PRAGMA journal_mode=WAL; PRAGMA wal_autocheckpoint=0; CREATE TABLE preserved(i INTEGER,b BLOB,r REAL,n TEXT);');
@@ -51,7 +63,7 @@ function fixture() {
   fs.writeFileSync(runtimeManifest, JSON.stringify({pid: stoppedChild.pid, runtimeId: id(), mode: 'api-off', sanitized: true, mailAndAIConfigured: false, inspectorUrl: null, persistTo: state}));
   fs.writeFileSync(path.join(folder, 'worker/wrangler.json'), JSON.stringify({name: 'jht-local-synthetic-recovery', vars: {ADMIN_USER_IDS: 'qa-admin'}, d1_databases: [{remote: false}], r2_buckets: [{bucket_name: 'synthetic-r2', remote: false}]}));
   fs.writeFileSync(path.join(folder, 'worker/.dev.vars'), '');
-  return {folder, state, domain, object, blobs, pdf, wal, metadata, fixtureManifest, runtimeManifest};
+  return {folder, state, domain, object, blobs, pdf, wal, metadata, fixtureManifest, runtimeManifest,snapshotBytes,snapshotBlob,snapshotKey,quoteId,quoteKey};
 }
 const active = fixture(), capture = options => captureLocalSnapshot({context, fixtureManifest: active.fixtureManifest, runtimeManifest: active.runtimeManifest, ...options});
 let saved;
@@ -73,8 +85,10 @@ try {
   });
   await check('verify leaves the sealed snapshot byte-for-byte unchanged', async () => {
     const before = fs.readdirSync(saved.snapshot, {recursive: true}).sort();
-    const v = await verifyLocalSnapshot({context, ...saved}); assert.equal(v.manifest.objectReferences.references, 3);
+    const v = await verifyLocalSnapshot({context, ...saved}); assert.equal(v.manifest.objectReferences.references, 5);
     assert.equal(v.manifest.objectReferences.documents.find(d => d.table === 'booking_documents').references, 2);
+    assert.equal(v.manifest.objectReferences.documents.find(d=>d.table==='order_document_snapshots').references,2);
+    assert.equal(v.manifest.objectReferences.documents.find(d=>d.table==='order_quote_content').references,1);
     assert.deepEqual(fs.readdirSync(saved.snapshot, {recursive: true}).sort(), before);
   });
   await check('fresh inactive restore retains booking IDs, exact integer/blob types, original PDF and unknown provider states', async () => {
@@ -110,6 +124,21 @@ try {
     const v = cloneSnapshot(); fs.unlinkSync(path.join(v.snapshot, 'state', active.blobs, 'original-pdf-blob')); await rejects(() => verifyLocalSnapshot(v), 'RECOVERY_FILE_HASH');
     const bad = fixture(); bad.wal.close(); const r = new DatabaseSync(sqlitePath(path.join(bad.state, bad.object))); r.prepare('DELETE FROM _mf_objects WHERE key=?').run('same-invoice-key'); r.close();
     await rejects(() => captureLocalSnapshot({context, fixtureManifest: bad.fixtureManifest, runtimeManifest: bad.runtimeManifest}), 'RECOVERY_DOCUMENT_REFERENCE');
+  });
+  await check('missing retained order source blocks capture even when its unreferenced physical blob still exists',async()=>{
+    const bad=fixture();bad.wal.close();const objects=new DatabaseSync(sqlitePath(path.join(bad.state,bad.object)));objects.prepare('DELETE FROM _mf_objects WHERE key=?').run(bad.snapshotKey);objects.close();assert.ok(fs.existsSync(path.join(bad.state,bad.blobs,bad.snapshotBlob)));await rejects(()=>captureLocalSnapshot({context,fixtureManifest:bad.fixtureManifest,runtimeManifest:bad.runtimeManifest}),'RECOVERY_DOCUMENT_REFERENCE');
+  });
+  await check('same-length corruption of a retained order snapshot fails the independent reference hash',async()=>{
+    const bad=fixture();bad.wal.close();const file=path.join(bad.state,bad.blobs,bad.snapshotBlob),bytes=fs.readFileSync(file);bytes[5]^=1;fs.writeFileSync(file,bytes);await rejects(()=>captureLocalSnapshot({context,fixtureManifest:bad.fixtureManifest,runtimeManifest:bad.runtimeManifest}),'RECOVERY_DOCUMENT_REFERENCE');
+  });
+  await check('archived order snapshot references cannot cross the private owning order prefix',async()=>{
+    const bad=fixture();bad.wal.close();const db=new DatabaseSync(sqlitePath(path.join(bad.state,bad.domain))),record=JSON.parse(db.prepare('SELECT record FROM order_document_archives').get().record),marker=JSON.parse(record.order_snapshot);marker.parts[0].objectKey=marker.parts[0].objectKey.replace('/same-order/','/other-order/');insert(db,'order_document_archives',{id:'bad-private-prefix',order_id:'same-order',edition:2,record:JSON.stringify({order_snapshot:JSON.stringify(marker)})});db.close();await rejects(()=>captureLocalSnapshot({context,fixtureManifest:bad.fixtureManifest,runtimeManifest:bad.runtimeManifest}),'RECOVERY_DOCUMENT_REFERENCE');
+  });
+  await check('missing retained quote content cannot be ignored during cold recovery',async()=>{
+    const bad=fixture();bad.wal.close();const objects=new DatabaseSync(sqlitePath(path.join(bad.state,bad.object)));objects.prepare('DELETE FROM _mf_objects WHERE key=?').run(bad.quoteKey);objects.close();await rejects(()=>captureLocalSnapshot({context,fixtureManifest:bad.fixtureManifest,runtimeManifest:bad.runtimeManifest}),'RECOVERY_DOCUMENT_REFERENCE');
+  });
+  await check('quote content references cannot cross another quote private prefix',async()=>{
+    const bad=fixture();bad.wal.close();const db=new DatabaseSync(sqlitePath(path.join(bad.state,bad.domain))),document=JSON.parse(db.prepare('SELECT document FROM order_quotes WHERE id=?').get(bad.quoteId).document);document.contentSnapshots[0].objectKey=bad.quoteKey.replace('/'+bad.quoteId+'/','/other-quote/');db.prepare('UPDATE order_quotes SET document=? WHERE id=?').run(JSON.stringify(document),bad.quoteId);db.close();await rejects(()=>captureLocalSnapshot({context,fixtureManifest:bad.fixtureManifest,runtimeManifest:bad.runtimeManifest}),'RECOVERY_DOCUMENT_REFERENCE');
   });
   await check('R2 multipart references cannot point to missing blobs', async () => {
     const bad = fixture(); bad.wal.close(); const r = new DatabaseSync(sqlitePath(path.join(bad.state, bad.object))); r.prepare('UPDATE _mf_multipart_parts SET blob_id=?').run('missing-part'); r.close();

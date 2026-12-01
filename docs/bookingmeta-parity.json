@@ -177,7 +177,7 @@
         "F6102",
         "F6103"
       ],
-      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified v0.81 staged read-only re-observation: legacy product edit for P8yv1n3qy has seven separate rich editors, displayed50,000 limits; booking instructions target portal detail, booking restriction/important notification target agent/passenger vouchers by explicit help. No source save/output transaction, other-type multi-day or realCSV header verification. docs/source-research-v081.md.",
       "sourceTransactionResultVerified": false,
       "status": "partial",
       "code": [
@@ -196,7 +196,7 @@
         "scripts/verify-poi-library-client.mjs",
         "scripts/verify-poi-library-api.mjs"
       ],
-      "notes": "Current source already supports rich body/images, named country/city/POIs, instructions/booking info and up to50 simple timed itinerary stops. Multi-day structured itinerary, stop-level places/media and actual original content reconciliation remain incomplete; do not treat all itinerary functionality as absent. v0.61 source: shared POI current/immutable versions, aliases, reviewed six-language snapshots, explicit selected media adoption with independent product IDs/shared stored bytes; archive/retained old pins, detach, final actor/revision/file guards, frozen booking and file-retention evidence. Final R5 core38/client38/HTTP30 and uninterrupted148/149 full regression with1477 unchanged inputs passed. R3 actual save/import event/readback and R4 six-language/mobile DOM plus inspected mobile PNGs are retained; desktop capture failed. Exact CI/native deployment linkage is recorded separately. Representative UAT, source-global IDs/gallery transactions and real153 reconciliation remain unaccepted; no status promotion.",
+      "notes": "Current source already supports rich body/images, named country/city/POIs, instructions/booking info and up to50 simple timed itinerary stops. Multi-day structured itinerary, stop-level places/media and actual original content reconciliation remain incomplete; do not treat all itinerary functionality as absent. v0.61 source: shared POI current/immutable versions, aliases, reviewed six-language snapshots, explicit selected media adoption with independent product IDs/shared stored bytes; archive/retained old pins, detach, final actor/revision/file guards, frozen booking and file-retention evidence. Final R5 core38/client38/HTTP30 and uninterrupted148/149 full regression with1477 unchanged inputs passed. R3 actual save/import event/readback and R4 six-language/mobile DOM plus inspected mobile PNGs are retained; desktop capture failed. Exact CI/native deployment linkage is recorded separately. Representative UAT, source-global IDs/gallery transactions and real153 reconciliation remain unaccepted; no status promotion. v0.81 implementation in progress: six optional formatted sections alongside existing itinerary, legacy fingerprint compatibility, named CSV columns/v9 and all-section media references/copy/translation. Not released or accepted yet. The inspected SPA editor provides no observed separate multi-day structure; absence across other types is not inferred. Status remains partial.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -252,7 +252,7 @@
         "F131",
         "USER-CSV-MIGRATION"
       ],
-      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified v0.81 staged read-only re-observation: legacy product edit for P8yv1n3qy has seven separate rich editors, displayed50,000 limits; booking instructions target portal detail, booking restriction/important notification target agent/passenger vouchers by explicit help. No source save/output transaction, other-type multi-day or realCSV header verification. docs/source-research-v081.md.",
       "sourceTransactionResultVerified": false,
       "status": "partial",
       "code": [
@@ -269,7 +269,7 @@
         "scripts/verify-calendar-migration-core.mjs",
         "scripts/verify-calendar-migration-api.mjs"
       ],
-      "notes": "v0.27 audit correction: v0.11–v0.17 implemented column maps/encoding/relational validation, preserved raw/unmapped sources, duplicate/idempotent drafts/rollback and bounded media copy/reconciliation. Still missing actual original CSV export/header/range reconciliation and153-product migration/acceptance. docs/migration.md. Not counted complete. v0.54 adds calendar-only batches for existing source products with current membership/revision checks, daily reviewed prices/stock/blackouts, no overwrite, final active base/add-on stock floors, atomic apply and exact-key guarded undo. Synthetic153 existing products receive13770 calendar rows across3 batches; original masters/references/booked snapshots are preserved. Actual source CSV reconciliation, real153-product migration, performance/UAT and overall acceptance remain unproven; status stays partial. docs/calendar-migration.md.",
+      "notes": "v0.27 audit correction: v0.11–v0.17 implemented column maps/encoding/relational validation, preserved raw/unmapped sources, duplicate/idempotent drafts/rollback and bounded media copy/reconciliation. Still missing actual original CSV export/header/range reconciliation and153-product migration/acceptance. docs/migration.md. Not counted complete. v0.54 adds calendar-only batches for existing source products with current membership/revision checks, daily reviewed prices/stock/blackouts, no overwrite, final active base/add-on stock floors, atomic apply and exact-key guarded undo. Synthetic153 existing products receive13770 calendar rows across3 batches; original masters/references/booked snapshots are preserved. Actual source CSV reconciliation, real153-product migration, performance/UAT and overall acceptance remain unproven; status stays partial. docs/calendar-migration.md. v0.81 implementation in progress: six optional formatted sections alongside existing itinerary, legacy fingerprint compatibility, named CSV columns/v9 and all-section media references/copy/translation. Not released or accepted yet. The inspected SPA editor provides no observed separate multi-day structure; absence across other types is not inferred. Status remains partial.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -858,7 +858,7 @@
       "sourceRefs": [
         "F103"
       ],
-      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified v0.81 staged read-only re-observation: legacy product edit for P8yv1n3qy has seven separate rich editors, displayed50,000 limits; booking instructions target portal detail, booking restriction/important notification target agent/passenger vouchers by explicit help. No source save/output transaction, other-type multi-day or realCSV header verification. docs/source-research-v081.md.",
       "sourceTransactionResultVerified": false,
       "status": "partial",
       "code": [
@@ -875,7 +875,7 @@
         "scripts/verify-booking-intake.mjs",
         "scripts/verify-intake-api.mjs"
       ],
-      "notes": "이름/설명/언어/픽업과 아동 나이는 있으나 나머지 사용자 정의 서비스 필드가 없다. v0.14: 관찰한 여행자24/주문10 필드의 필수·선택·미수집과 대상 인원을 독립 구현하고 로컬 검증·화면 연결을 확인. 원본의 모든 위젯과 추가 SKU duration 등 전체 수용 조건은 아직 미완료이므로 partial 유지.",
+      "notes": "이름/설명/언어/픽업과 아동 나이는 있으나 나머지 사용자 정의 서비스 필드가 없다. v0.14: 관찰한 여행자24/주문10 필드의 필수·선택·미수집과 대상 인원을 독립 구현하고 로컬 검증·화면 연결을 확인. 원본의 모든 위젯과 추가 SKU duration 등 전체 수용 조건은 아직 미완료이므로 partial 유지. v0.81 implementation in progress: six optional formatted sections alongside existing itinerary, legacy fingerprint compatibility, named CSV columns/v9 and all-section media references/copy/translation. Not released or accepted yet. The inspected SPA editor provides no observed separate multi-day structure; absence across other types is not inferred. Status remains partial.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null,
@@ -960,7 +960,7 @@
         "FE2605",
         "FE2606"
       ],
-      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified v0.81 staged read-only re-observation: legacy product edit for P8yv1n3qy has seven separate rich editors, displayed50,000 limits; booking instructions target portal detail, booking restriction/important notification target agent/passenger vouchers by explicit help. No source save/output transaction, other-type multi-day or realCSV header verification. docs/source-research-v081.md.",
       "sourceTransactionResultVerified": false,
       "status": "partial",
       "code": [
@@ -970,7 +970,7 @@
         "lib/reservation-pdf.ts"
       ],
       "tests": [],
-      "notes": "현재 단일 serviceDate와 pickup 자유 텍스트. 구조화 return time·다일 itinerary·사용 지침 구획 미지원.",
+      "notes": "현재 단일 serviceDate와 pickup 자유 텍스트. 구조화 return time·다일 itinerary·사용 지침 구획 미지원. v0.81 implementation in progress: six optional formatted sections alongside existing itinerary, legacy fingerprint compatibility, named CSV columns/v9 and all-section media references/copy/translation. Not released or accepted yet. The inspected SPA editor provides no observed separate multi-day structure; absence across other types is not inferred. Status remains partial.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null

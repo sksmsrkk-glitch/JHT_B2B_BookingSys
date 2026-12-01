@@ -169,11 +169,15 @@ function documentReferences(root, layout, files) {
       ['booking_documents', "SELECT confirmation_key key,confirmation_hash sha256,confirmation_size bytes FROM booking_documents WHERE status='READY' UNION ALL SELECT invoice_key,invoice_hash,invoice_size FROM booking_documents WHERE status='READY'"],
       ['order_documents', "SELECT confirmation_key key,confirmation_hash sha256,confirmation_size bytes FROM order_documents WHERE status='READY' AND allow_confirmation=1 UNION ALL SELECT invoice_key,invoice_hash,invoice_size FROM order_documents WHERE status='READY' AND allow_invoice=1"],
       ...['agent_vouchers', 'supplier_vouchers', 'financial_notes', 'ticket_documents', 'voucher_finance_prints'].map(table => [table, 'SELECT object_key key,sha256,bytes FROM ' + table + " WHERE status='READY'"]),
-      ['financial_note_invoice_links', 'SELECT object_key key,sha256,bytes FROM financial_note_invoice_links']
+      ['financial_note_invoice_links', 'SELECT object_key key,sha256,bytes FROM financial_note_invoice_links'],
+      ['order_quote_content', "SELECT json_extract(p.value,'$.objectKey') key,json_extract(p.value,'$.sha256') sha256,json_extract(p.value,'$.bytes') bytes,q.id snapshot_quote_id FROM order_quotes q JOIN json_each(q.document,'$.contentSnapshots') p WHERE json_extract(q.document,'$.contentSnapshotFormat')='JHT_ORDER_QUOTE_CONTENT_V1'"],
+      ['order_document_snapshots', "SELECT json_extract(p.value,'$.objectKey') key,json_extract(p.value,'$.sha256') sha256,json_extract(p.value,'$.bytes') bytes,d.order_id snapshot_order_id FROM order_documents d JOIN json_each(d.order_snapshot,'$.parts') p WHERE json_extract(d.order_snapshot,'$.format')='JHT_ORDER_DOCUMENT_PARTS_V1' UNION ALL SELECT json_extract(p.value,'$.objectKey'),json_extract(p.value,'$.sha256'),json_extract(p.value,'$.bytes'),a.order_id FROM order_document_archives a JOIN json_each(json_extract(a.record,'$.order_snapshot'),'$.parts') p WHERE json_extract(json_extract(a.record,'$.order_snapshot'),'$.format')='JHT_ORDER_DOCUMENT_PARTS_V1'"]
     ];
     return queries.map(([table, query]) => {
       const rows = domain.prepare(query).all();
       for (const row of rows) {
+        if (table === 'order_quote_content' && (!/^[a-zA-Z0-9_-]{1,80}$/.test(row.snapshot_quote_id) || !/^[a-f0-9]{64}$/.test(row.sha256) || !Number.isSafeInteger(row.bytes) || row.bytes < 2 || row.bytes > 2000000 || row.key !== 'order-quote-product-content/' + row.snapshot_quote_id + '/' + row.sha256 + '.json')) fail('RECOVERY_DOCUMENT_REFERENCE');
+        if (table === 'order_document_snapshots' && (!/^[a-zA-Z0-9_-]{1,100}$/.test(row.snapshot_order_id) || !/^[a-f0-9]{64}$/.test(row.sha256) || !Number.isSafeInteger(row.bytes) || row.bytes < 1 || row.bytes > 2000000 || row.key !== 'order-document-snapshots/' + row.snapshot_order_id + '/' + row.sha256 + '.json')) fail('RECOVERY_DOCUMENT_REFERENCE');
         const object = keys.get(row.key), file = object && entries.get(layout.objectBlobs + '/' + object.blob_id);
         if (!file || object.size !== row.bytes || file.bytes !== row.bytes || file.sha256 !== row.sha256) fail('RECOVERY_DOCUMENT_REFERENCE');
       }

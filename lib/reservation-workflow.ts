@@ -15,8 +15,8 @@ import {documentsForBooking,enqueueDocuments,ensureDocuments,issuerSettings,void
 import {emailOverview} from './reservation-mail';
 const db=()=>{if(!env.DB)throw new AppError('데이터베이스 연결을 확인해 주세요.',503);return env.DB};
 export function serializeBooking(row:any){
- const {owner_id,idempotency_key,fingerprint,quote_id,fulfillment_state,fulfillment_revision,fulfillment_booking_version,fulfillment_occurred_at,...safe}=row;
- return {...safe,fulfillment:fulfillmentSummary(row),snapshot:JSON.parse(row.snapshot),createdAt:row.created_at,serviceDate:row.service_date,productTitle:row.product_title,contactName:row.contact_name,contactEmail:row.contact_email,partnerReference:row.partner_reference,statusVersion:row.status_version??0,statusUpdatedAt:row.status_updated_at||row.created_at,statusReason:row.status_reason??''};
+ const {owner_id,idempotency_key,fingerprint,quote_id,snapshot_summary,fulfillment_state,fulfillment_revision,fulfillment_booking_version,fulfillment_occurred_at,...safe}=row;
+ return {...safe,...(snapshot_summary?{snapshotSummary:true}:{}),fulfillment:fulfillmentSummary(row),snapshot:JSON.parse(row.snapshot),createdAt:row.created_at,serviceDate:row.service_date,productTitle:row.product_title,contactName:row.contact_name,contactEmail:row.contact_email,partnerReference:row.partner_reference,statusVersion:row.status_version??0,statusUpdatedAt:row.status_updated_at||row.created_at,statusReason:row.status_reason??''};
 }
 export async function reservationDetail(id:string,user:{userId:string;email:string},admin:boolean){
  const scope=await bookingScope(user,admin);

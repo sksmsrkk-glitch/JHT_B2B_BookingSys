@@ -1,0 +1,129 @@
+{
+  "sourceCommit": "f80ea5ef29399cbaf0e2e52d95a2c872ec627782",
+  "bookingId": "owned-rich-booking",
+  "snapshot": {
+    "product": {
+      "id": "owned-rich-product",
+      "title": "Owned itinerary",
+      "unit": "PERSON",
+      "meetingPoint": "Seoul station",
+      "includes": [
+        "Admission"
+      ],
+      "excludes": [
+        "Flights"
+      ],
+      "policy": "Owned terms",
+      "content": {
+        "richHtml": "<p>Visit the palace.</p>"
+      }
+    },
+    "quantity": 2,
+    "travelers": 2,
+    "luggage": 0,
+    "timezone": "Asia/Seoul",
+    "bookingAnswers": {
+      "travelers": [
+        {
+          "nameEn": "OWNED GUEST ONE"
+        },
+        {
+          "nameEn": "OWNED GUEST TWO"
+        }
+      ],
+      "order": {},
+      "contact": {
+        "name": "Owned guest",
+        "email": "onsite@example.test"
+      }
+    }
+  },
+  "versions": {
+    "1": {
+      "bookingSnapshot": {
+        "product": {
+          "id": "owned-rich-product",
+          "title": "Owned itinerary",
+          "unit": "PERSON",
+          "meetingPoint": "Seoul station",
+          "includes": [
+            "Admission"
+          ],
+          "excludes": [
+            "Flights"
+          ],
+          "policy": "Owned terms",
+          "content": {
+            "richHtml": "<p>Visit the palace.</p>"
+          }
+        },
+        "quantity": 2,
+        "travelers": 2,
+        "luggage": 0,
+        "timezone": "Asia/Seoul",
+        "bookingAnswers": {
+          "travelers": [
+            {
+              "nameEn": "OWNED GUEST ONE"
+            },
+            {
+              "nameEn": "OWNED GUEST TWO"
+            }
+          ],
+          "order": {},
+          "contact": {
+            "name": "Owned guest",
+            "email": "onsite@example.test"
+          }
+        }
+      },
+      "source": "{\"templateVersion\":1,\"bookingVersion\":1,\"status\":\"CONFIRMED\",\"snapshot\":\"{\\\"product\\\":{\\\"id\\\":\\\"owned-rich-product\\\",\\\"title\\\":\\\"Owned itinerary\\\",\\\"unit\\\":\\\"PERSON\\\",\\\"meetingPoint\\\":\\\"Seoul station\\\",\\\"includes\\\":[\\\"Admission\\\"],\\\"excludes\\\":[\\\"Flights\\\"],\\\"policy\\\":\\\"Owned terms\\\",\\\"content\\\":{\\\"richHtml\\\":\\\"<p>Visit the palace.</p>\\\"}},\\\"quantity\\\":2,\\\"travelers\\\":2,\\\"luggage\\\":0,\\\"timezone\\\":\\\"Asia/Seoul\\\",\\\"bookingAnswers\\\":{\\\"travelers\\\":[{\\\"nameEn\\\":\\\"OWNED GUEST ONE\\\"},{\\\"nameEn\\\":\\\"OWNED GUEST TWO\\\"}],\\\"order\\\":{},\\\"contact\\\":{\\\"name\\\":\\\"Owned guest\\\",\\\"email\\\":\\\"onsite@example.test\\\"}}}\",\"reference\":\"OWNED-owned-rich-booking\",\"product\":\"Owned itinerary\",\"serviceDate\":\"2027-02-03\",\"travelers\":2,\"contactName\":\"Owned contact\",\"contactEmail\":\"contact@example.test\",\"partnerReference\":\"OWNED-PARTNER\",\"total\":120000,\"createdAt\":1796169600000,\"issuerRevision\":0}",
+      "token": "866e0b8c018630fd64a2bd67e1c4678b61bf7019964d6b281ed1260ebf456bae"
+    },
+    "2": {
+      "bookingSnapshot": {
+        "product": {
+          "id": "owned-rich-product",
+          "title": "Owned itinerary",
+          "unit": "PERSON",
+          "meetingPoint": "Seoul station",
+          "includes": [
+            "Admission"
+          ],
+          "excludes": [
+            "Flights"
+          ],
+          "policy": "Owned terms",
+          "content": {
+            "richHtml": "<p>Visit the palace.</p>"
+          }
+        },
+        "quantity": 2,
+        "travelers": 2,
+        "luggage": 0,
+        "timezone": "Asia/Seoul",
+        "bookingAnswers": {
+          "travelers": [
+            {
+              "nameEn": "OWNED GUEST ONE"
+            },
+            {
+              "nameEn": "OWNED GUEST TWO"
+            }
+          ],
+          "order": {},
+          "contact": {
+            "name": "Owned guest",
+            "email": "onsite@example.test"
+          }
+        },
+        "coupon": {
+          "id": "owned-coupon",
+          "code": "OWNED"
+        }
+      },
+      "source": "{\"templateVersion\":2,\"bookingVersion\":1,\"status\":\"CONFIRMED\",\"snapshot\":\"{\\\"product\\\":{\\\"id\\\":\\\"owned-rich-product\\\",\\\"title\\\":\\\"Owned itinerary\\\",\\\"unit\\\":\\\"PERSON\\\",\\\"meetingPoint\\\":\\\"Seoul station\\\",\\\"includes\\\":[\\\"Admission\\\"],\\\"excludes\\\":[\\\"Flights\\\"],\\\"policy\\\":\\\"Owned terms\\\",\\\"content\\\":{\\\"richHtml\\\":\\\"<p>Visit the palace.</p>\\\"}},\\\"quantity\\\":2,\\\"travelers\\\":2,\\\"luggage\\\":0,\\\"timezone\\\":\\\"Asia/Seoul\\\",\\\"bookingAnswers\\\":{\\\"travelers\\\":[{\\\"nameEn\\\":\\\"OWNED GUEST ONE\\\"},{\\\"nameEn\\\":\\\"OWNED GUEST TWO\\\"}],\\\"order\\\":{},\\\"contact\\\":{\\\"name\\\":\\\"Owned guest\\\",\\\"email\\\":\\\"onsite@example.test\\\"}},\\\"coupon\\\":{\\\"id\\\":\\\"owned-coupon\\\",\\\"code\\\":\\\"OWNED\\\"}}\",\"reference\":\"OWNED-owned-rich-booking\",\"product\":\"Owned itinerary\",\"serviceDate\":\"2027-02-03\",\"travelers\":2,\"contactName\":\"Owned contact\",\"contactEmail\":\"contact@example.test\",\"partnerReference\":\"OWNED-PARTNER\",\"total\":120000,\"createdAt\":1796169600000,\"issuerRevision\":0}",
+      "token": "dfd596a5a524c97c8776fa9455c8324f20cfcc5ec42060151a664e69a77e5d6e"
+    }
+  }
+}

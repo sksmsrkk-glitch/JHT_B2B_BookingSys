@@ -1,0 +1,145 @@
+{
+  "sourceCommit": "f80ea5ef29399cbaf0e2e52d95a2c872ec627782",
+  "sourceFile": "lib/translation-fields.ts",
+  "sourceSha256": "87b58d2d15e4bb6a63a545b3e0e7685c10631cad285c4ae727e7b47c13b92f98",
+  "content": {
+    "country": "Korea",
+    "city": "Seoul",
+    "instructions": "Bring passport",
+    "bookingInfo": "Provide flight number",
+    "richHtml": "<p>Day one</p>",
+    "pois": [],
+    "itinerary": []
+  },
+  "locales": {
+    "ko": {
+      "fields": {
+        "title": "Source",
+        "subtitle": "",
+        "region": "Seoul",
+        "category": "Tour",
+        "duration": "1d",
+        "description": "Source tour",
+        "policy": "Terms",
+        "meetingPoint": "",
+        "tag": "",
+        "content.country": "Korea",
+        "content.city": "Seoul",
+        "content.instructions": "Bring passport",
+        "content.bookingInfo": "Provide flight number",
+        "content.rich.text.0": "Day one",
+        "includes.0": "Meal <option>",
+        "excludes.0": "Flights"
+      },
+      "source": {
+        "fields": {
+          "title": "Source",
+          "subtitle": "",
+          "region": "Seoul",
+          "category": "Tour",
+          "duration": "1d",
+          "description": "Source tour",
+          "policy": "Terms",
+          "meetingPoint": "",
+          "tag": "",
+          "content.country": "Korea",
+          "content.city": "Seoul",
+          "content.instructions": "Bring passport",
+          "content.bookingInfo": "Provide flight number",
+          "content.rich.text.0": "Day one",
+          "includes.0": "Meal <option>",
+          "excludes.0": "Flights"
+        },
+        "richHtml": "<p>Day one</p>"
+      }
+    },
+    "en": {
+      "fields": {
+        "title": "Source",
+        "subtitle": "",
+        "region": "Seoul",
+        "category": "Tour",
+        "duration": "1d",
+        "description": "Source tour",
+        "policy": "Terms",
+        "meetingPoint": "",
+        "tag": "",
+        "content.country": "Korea",
+        "content.city": "Seoul",
+        "content.instructions": "Bring passport",
+        "content.bookingInfo": "Provide flight number",
+        "content.rich.text.0": "Day one",
+        "includes.0": "Meal <option>",
+        "excludes.0": "Flights"
+      },
+      "source": {
+        "sourceLocale": "en",
+        "source": {
+          "fields": {
+            "title": "Source",
+            "subtitle": "",
+            "region": "Seoul",
+            "category": "Tour",
+            "duration": "1d",
+            "description": "Source tour",
+            "policy": "Terms",
+            "meetingPoint": "",
+            "tag": "",
+            "content.country": "Korea",
+            "content.city": "Seoul",
+            "content.instructions": "Bring passport",
+            "content.bookingInfo": "Provide flight number",
+            "content.rich.text.0": "Day one",
+            "includes.0": "Meal <option>",
+            "excludes.0": "Flights"
+          },
+          "richHtml": "<p>Day one</p>"
+        }
+      }
+    },
+    "ja": {
+      "fields": {
+        "title": "Source",
+        "subtitle": "",
+        "region": "Seoul",
+        "category": "Tour",
+        "duration": "1d",
+        "description": "Source tour",
+        "policy": "Terms",
+        "meetingPoint": "",
+        "tag": "",
+        "content.country": "Korea",
+        "content.city": "Seoul",
+        "content.instructions": "Bring passport",
+        "content.bookingInfo": "Provide flight number",
+        "content.rich.text.0": "Day one",
+        "includes.0": "Meal <option>",
+        "excludes.0": "Flights"
+      },
+      "source": {
+        "sourceLocale": "ja",
+        "source": {
+          "fields": {
+            "title": "Source",
+            "subtitle": "",
+            "region": "Seoul",
+            "category": "Tour",
+            "duration": "1d",
+            "description": "Source tour",
+            "policy": "Terms",
+            "meetingPoint": "",
+            "tag": "",
+            "content.country": "Korea",
+            "content.city": "Seoul",
+            "content.instructions": "Bring passport",
+            "content.bookingInfo": "Provide flight number",
+            "content.rich.text.0": "Day one",
+            "includes.0": "Meal <option>",
+            "excludes.0": "Flights"
+          },
+          "richHtml": "<p>Day one</p>"
+        }
+      }
+    }
+  }
+}

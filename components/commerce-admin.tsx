@@ -1,4 +1,5 @@
 'use client';
+import {productSectionText} from '@/lib/product-section-messages';
 import { SaleCalendarControls, SaleCalendarWeekdays, SaleHolidayIndex, SaleCalendarLegend, useSaleHolidayCountry, saleWeekdays, saleCalendarOffset, saleDayAttributes } from './admin-sale-calendar';
 import DateInput from './date-input';
 import TranslationEditor from './translation-editor';
@@ -104,8 +105,10 @@ function CommerceOperations({ section, onCatalogChange }: {
  </div>;
 }
 export function ProductEditor({ product, busy, revision, currencies, onClose, onSave, act, reload }: any) {
-    const { can } = useAdminPermissions(), { locale, t } = useI18n();
-    const [p, setP] = useState<Product>({ ...product }), [tab, setTab] = useState('basic'), [error, setError] = useState(''), [uploading, setUploading] = useState(false), [translationPending, setTranslationPending] = useState(false);
+    const { can,user } = useAdminPermissions(), { locale, t } = useI18n();
+    const [p, setP] = useState<Product>({ ...product }), [tab, setTab] = useState('basic'), [error, setError] = useState(''), [uploading, setUploading] = useState(false), [translationPending, setTranslationPending] = useState(false), [placement,setPlacement]=useState<'GALLERY'|'RICH_TEXT'>('GALLERY');
+    const mediaRead=useAdminRead<{productId:string;media:(Media&{placement?:string})[]}>(p.id&&can('catalog.read')?'/api/admin/media?'+new URLSearchParams({productId:p.id}):null,JSON.stringify([p.id,revision]));
+    const registeredMedia:(Media&{placement?:string})[]=mediaRead.data?.productId===p.id?mediaRead.data.media:p.media??[];
     const set = (k: string, v: any) => setP(old => ({ ...old, [k]: v }));
     const save = async (e: React.FormEvent) => { e.preventDefault(); if (translationPending || !can('catalog.write'))
         return; setError(''); try {
@@ -115,13 +118,14 @@ export function ProductEditor({ product, busy, revision, currencies, onClose, on
     catch (e: any) {
         setError(e.message === 'PRODUCT_SOURCE_REVIEW' ? productLanguageText(locale, 'sourceChanged') : e.message === 'PRODUCT_SOURCE_LOCALE' ? productLanguageText(locale, 'sourceInvalid') : String(e.message).startsWith('POI_') ? poiLibraryText(locale, e.message === 'POI_MEDIA_LIMIT' ? 'limit' : 'changed') : e.message);
     } };
-    const upload = async (files: FileList | null) => { if (!files?.length)
+    const upload = async (files: FileList | null) => { if (!can('media.write') || !files?.length)
         return; setUploading(true); setError(''); let rev = revision; try {
         for (const f of Array.from(files)) {
+            if(placement==='RICH_TEXT'&&!['image/jpeg','image/png'].includes(f.type))throw Error(productSectionText(locale,'bodyUploadInvalid'));
             const max = (f.type.startsWith('image/') ? 10 : 24) * 1024 * 1024;
             if (f.size > max)
                 throw Error(f.name + t(": 파일 크기 한도를 초과했습니다."));
-            const r = await fetch('/api/admin/media?productId=' + encodeURIComponent(p.id) + '&revision=' + rev + '&name=' + encodeURIComponent(f.name), { method: 'POST', headers: { 'Content-Type': f.type }, body: f });
+            const r = await fetch('/api/admin/media?productId=' + encodeURIComponent(p.id) + '&revision=' + rev + '&name=' + encodeURIComponent(f.name)+'&placement='+placement, { method: 'POST', headers: { 'Content-Type': f.type,'X-JHT-Subject':String(user?.id??'') }, body: f });
             const d: any = await r.json();
             if (!r.ok)
                 throw Error(d.error);
@@ -139,7 +143,8 @@ export function ProductEditor({ product, busy, revision, currencies, onClose, on
     } };
     return <Modal label={t("상품 등록·편집")} onClose={onClose}><div className="cm-editor" data-workflow-pending={translationPending ? "true" : undefined}><div className="cm-editor-title"><span className="eyebrow">PRODUCT EDITOR</span><h2>{p.id ? t("상품 편집") : t("새 상품 등록")}</h2><p>{p.id || t("기본 정보를 먼저 저장하면 파일을 등록할 수 있습니다.")}</p></div><div className="cm-tabs">{[['basic', t("기본·판매 조건")], ['content', t("설명·안내")], ['details', t("방문지·일정")], ['rules', t("예약 마감·정책")], ['intake', t("예약 입력 항목")], ['media', t("이미지·동영상")], ['languages', t("언어·AI 번역")]].map(([k, label]) => <button className={tab === k ? 'active' : ''} key={k} disabled={translationPending} onClick={() => { if (!translationPending)
         setTab(k); }}>{t(label)}</button>)}</div>
- {tab === 'basic' && p.id && <ProductOperatorEditor productId={p.id}/>}
+ {(tab==='details'||tab==='media')&&mediaRead.error&&<p className="alert error" role="alert">{productSectionText(locale,'mediaLoadFailed')} <button type="button" className="text-link" onClick={()=>void mediaRead.load()}>{productSectionText(locale,'mediaRefresh')}</button></p>} {tab === 'basic' && p.id && <ProductOperatorEditor productId={p.id}/>}
+ {tab==='media'&&<Field label={productSectionText(locale,'mediaPlacement')}><select value={placement} disabled={busy||uploading} onChange={e=>setPlacement(e.target.value as 'GALLERY'|'RICH_TEXT')}><option value="GALLERY">{productSectionText(locale,'galleryFiles')}</option><option value="RICH_TEXT">{productSectionText(locale,'bodyFiles')}</option></select></Field>}
  <form onSubmit={save}><fieldset disabled={busy || (tab === 'languages' ? false : tab === 'media' ? !can('media.write') : !can('catalog.write'))}>
  {tab === 'basic' && <div className="cm-form-grid">
  <ProductLanguageField value={p.sourceLocale} original={product.sourceLocale} isNew={!p.id} reviewed={(p as any).sourceLocaleReviewed === true} onChange={value => set('sourceLocale', value)} onReview={value => set('sourceLocaleReviewed', value)}/>
@@ -152,12 +157,12 @@ export function ProductEditor({ product, busy, revision, currencies, onClose, on
  <Field label={t("카드 부제목")}><input value={p.subtitle} maxLength={200} onChange={e => set('subtitle', e.target.value)}/></Field><Field label={t("표시 태그")}><input value={p.tag} maxLength={40} onChange={e => set('tag', e.target.value)}/></Field><label className="cm-check"><input type="checkbox" checked={!!p.demo} onChange={e => set('demo', e.target.checked)}/>{t("검토용 상품으로 표시")}</label>
  <div className="cm-hint">{t("운영일이 등록된 뒤에는 통화·요금 기준을 변경할 수 없습니다. 일자별 재고가 없는 날은 판매되지 않습니다.")}</div>
  </div>}
- {tab === 'content' && <div className="cm-content-fields"><Field label={t("상품 설명·일정 *")}><textarea rows={8} maxLength={10000} value={p.description} onChange={e => set('description', e.target.value)}/></Field><div className="cm-form-grid"><Field label={t("포함 사항 (줄바꿈으로 구분)")}><textarea rows={5} value={p.includes.join('\n')} onChange={e => set('includes', e.target.value.split('\n'))}/></Field><Field label={t("불포함 사항 (줄바꿈으로 구분)")}><textarea rows={5} value={(p.excludes ?? []).join('\n')} onChange={e => set('excludes', e.target.value.split('\n'))}/></Field></div><Field label={t("미팅·픽업 안내")}><textarea rows={3} maxLength={500} value={p.meetingPoint ?? ''} onChange={e => set('meetingPoint', e.target.value)}/></Field><Field label={t("예약·변경·취소 정책 *")}><textarea rows={5} maxLength={3000} value={p.policy} onChange={e => set('policy', e.target.value)}/></Field></div>}
- {tab === 'details' && <Suspense fallback={<p>{t("상세 편집기를 불러오고 있습니다.")}</p>}><ProductContentEditor value={p.content} onChange={content => set('content', content)} media={p.media} libraryMedia={(p as any).libraryMedia ?? []} onLibraryMediaChange={items => set('libraryMedia', items)}/></Suspense>}
+ {tab === 'content' && <div className="cm-content-fields"><Field label={t("상품 설명·일정 *")}><textarea rows={8} maxLength={10000} value={p.description} onChange={e => set('description', e.target.value)}/></Field><div className="cm-form-grid"><Field label={t("포함 사항 (줄바꿈으로 구분)")}>{p.content?.richSections?.inclusions===undefined?<textarea rows={5} value={p.includes.join('\n')} onChange={e => set('includes', e.target.value.split('\n'))}/>:<button type="button" className="button secondary" onClick={()=>setTab('details')}>{productSectionText(locale,'inclusions')} · {t('본문 편집')}</button>}</Field><Field label={t("불포함 사항 (줄바꿈으로 구분)")}>{p.content?.richSections?.exclusions===undefined?<textarea rows={5} value={(p.excludes ?? []).join('\n')} onChange={e => set('excludes', e.target.value.split('\n'))}/>:<button type="button" className="button secondary" onClick={()=>setTab('details')}>{productSectionText(locale,'exclusions')} · {t('본문 편집')}</button>}</Field></div><Field label={t("미팅·픽업 안내")}><textarea rows={3} maxLength={500} value={p.meetingPoint ?? ''} onChange={e => set('meetingPoint', e.target.value)}/></Field><Field label={t("예약·변경·취소 정책 *")}><textarea rows={5} maxLength={3000} value={p.policy} onChange={e => set('policy', e.target.value)}/></Field></div>}
+ {tab === 'details' && <Suspense fallback={<p>{t("상세 편집기를 불러오고 있습니다.")}</p>}><ProductContentEditor disabled={busy||!can('catalog.write')} value={p.content} includes={p.includes} excludes={p.excludes} onChange={content => set('content', content)} media={registeredMedia} libraryMedia={(p as any).libraryMedia ?? []} onLibraryMediaChange={items => set('libraryMedia', items)}/></Suspense>}
  {tab === 'rules' && <ProductRuleEditor value={p.bookingRules} onChange={rules => set('bookingRules', rules)} timezone={p.timezone} onTimezoneChange={timezone => set('timezone', timezone)}/>}
  {tab === 'intake' && <BookingRequirementsEditor value={p.bookingRequirements} onChange={requirements => set('bookingRequirements', requirements)}/>}
  {tab === 'languages' && <TranslationEditor productId={p.id} sourceLocale={p.sourceLocale} onPendingChange={setTranslationPending}/>}
- {tab === 'media' && <div className="cm-media-editor"><Field label={t("YouTube / Vimeo 동영상 주소")}><input type="url" disabled={!can('catalog.write')} value={p.videoUrl ?? ''} onChange={e => set('videoUrl', e.target.value)} placeholder="https://www.youtube.com/watch?v=..."/></Field><p className="cm-hint">{t("외부 동영상 주소는 상품 저장으로 반영됩니다. 파일 등록은 저장된 상품에 즉시 반영됩니다.")}</p><label className={'cm-upload ' + (!p.id ? 'disabled' : '')}><ImagePlus size={26}/><strong>{uploading ? t("파일을 등록하는 중입니다.") : t("이미지·동영상 파일 등록")}</strong><span>{t("JPG·PNG·WebP·AVIF 10MB / MP4·WebM 24MB · 상품당 최대 20개")}</span><input aria-label={t("상품 미디어 파일")} type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/webm" disabled={!p.id || uploading || busy} onChange={e => upload(e.target.files)}/></label><div className="cm-media-grid">{p.media?.map(m => <MediaItem key={m.id} media={m} busy={busy || uploading} onUpdate={async (v: any) => { try {
+ {tab === 'media' && <div className="cm-media-editor"><Field label={t("YouTube / Vimeo 동영상 주소")}><input type="url" disabled={!can('catalog.write')} value={p.videoUrl ?? ''} onChange={e => set('videoUrl', e.target.value)} placeholder="https://www.youtube.com/watch?v=..."/></Field><p className="cm-hint">{t("외부 동영상 주소는 상품 저장으로 반영됩니다. 파일 등록은 저장된 상품에 즉시 반영됩니다.")}</p><label className={'cm-upload ' + (!p.id ? 'disabled' : '')}><ImagePlus size={26}/><strong>{uploading ? t("파일을 등록하는 중입니다.") : t("이미지·동영상 파일 등록")}</strong><span>{placement==='RICH_TEXT'?productSectionText(locale,'bodyUploadHint'):t("JPG·PNG·WebP·AVIF 10MB / MP4·WebM 24MB · 상품당 최대 20개")}</span><input aria-label={t("상품 미디어 파일")} type="file" multiple accept={placement==='RICH_TEXT'?'image/jpeg,image/png':'image/jpeg,image/png,image/webp,image/avif,video/mp4,video/webm'} disabled={!p.id || uploading || busy || !can('media.write')} onChange={e => upload(e.target.files)}/></label><div className="cm-media-grid">{registeredMedia.filter(m=>(m.placement??'GALLERY')===placement).map(m => <MediaItem key={m.id} media={m} busy={busy || uploading} onUpdate={async (v: any) => { try {
         await act({ op: 'media-update', ...v });
         const d = await reload();
         setP(old => ({ ...old, media: d.products.find((x: Product) => x.id === p.id)?.media ?? old.media }));

@@ -16,12 +16,13 @@ import type {Product} from './catalog';
 import {currencies,dateValue,minor} from './commerce';
 import {mappedCsv,type MigrationFile,type MigrationEntity} from './migration-csv';
 import {normalizeModel} from './selling';
-import {richImages,richPlainText,sanitizeProductHtml} from './rich-text';
+import {richPlainText,sanitizeProductHtml} from './rich-text';
+import {productContentImages,productContentHtmls,productRichSectionKeys} from './product-sections';
 import {productTextFields,productTranslationSource,validateTranslation,translationLocales} from './translation-fields';
 
 export type MigrationIssue={file:string;record:number;message:string};
 export type ImportProduct=Product&{source:Record<string,string>};
-export type MigrationPlan={registrations?:{productId:string;sourceOperator:string}[];products:ImportProduct[];models:{productId:string;document:any}[];addonModels?:{productId:string;document:any}[];addonDays?:any[];addonPoolDays?:any[];productDays:any[];poolDays:any[];optionDays:any[];assets:any[];translations:any[];references:any[];errors:MigrationIssue[];warnings:MigrationIssue[];counts:Record<string,number>;sourceRows:number;organization?:{baseHash:string;newGroups:any[];newTags:any[]};tagLinks?:any[];transfer?:TransferImportPlan;calendarAppend?:CalendarAppend;serviceAreas?:ServiceAreaImportPlan;version:1|2|3|4|5|6|7|8};
+export type MigrationPlan={registrations?:{productId:string;sourceOperator:string}[];products:ImportProduct[];models:{productId:string;document:any}[];addonModels?:{productId:string;document:any}[];addonDays?:any[];addonPoolDays?:any[];productDays:any[];poolDays:any[];optionDays:any[];assets:any[];translations:any[];references:any[];errors:MigrationIssue[];warnings:MigrationIssue[];counts:Record<string,number>;sourceRows:number;organization?:{baseHash:string;newGroups:any[];newTags:any[]};tagLinks?:any[];transfer?:TransferImportPlan;calendarAppend?:CalendarAppend;serviceAreas?:ServiceAreaImportPlan;version:1|2|3|4|5|6|7|8|9};
 const text=(v:string,max:number,label:string,required=false)=>{v=v?.trim()??'';if((required&&!v)||v.length>max)throw Error(`${label}: ${required?'필수 값 및 ':''}최대 ${max}자를 확인해 주세요.`);return v;};
 const num=(v:string,fallback:number,min:number,max:number,label:string)=>{const n=v===''?fallback:Number(v);if(!Number.isSafeInteger(n)||n<min||n>max)throw Error(label+': 정수 범위를 확인해 주세요.');return n;};
 const bool=(v:string,fallback=true)=>{if(v==='')return fallback;if(['true','1','yes','Y'].includes(v))return true;if(['false','0','no','N'].includes(v))return false;throw Error('불리언 값은 true/false 또는 1/0이어야 합니다.');};
@@ -51,15 +52,16 @@ export async function buildMigrationPlan(files:MigrationFile[],existing:CatalogT
   p.productType=normalizeProductType(v.productType);p.source.productType=v.productType??'';
   const sourceOperator=text(v.sourceOperator,160,'원본 Operator');
   const extras=v.contentJson?JSON.parse(v.contentJson):{};for(const k of ['country','city','instructions','bookingInfo']){if(v[k]&&extras[k]&&extras[k]!==v[k])throw Error('상세 JSON과 개별 열의 값이 다릅니다: '+k);if(v[k])extras[k]=v[k]}
+  for(const key of productRichSectionKeys){const column=key+'Html';if(v[column]){if(extras.richSections&&Object.hasOwn(extras.richSections,key)&&extras.richSections[key]!==v[column])throw Error('상세 JSON과 개별 열의 값이 다릅니다: '+column);extras.richSections={...extras.richSections,[key]:v[column]}}}
   if(v.poi){if(extras.pois)throw Error('poi와 contentJson.pois 중 하나만 입력해 주세요.');extras.pois=v.poi.trim().startsWith('[')?JSON.parse(v.poi):list(v.poi).map(name=>({name}))}
   if(v.itinerary&&/<[a-z][^>]*>/i.test(v.itinerary)){if(extras.richHtml)throw Error('itinerary HTML과 contentJson.richHtml 중 하나만 입력해 주세요.');extras.richHtml=v.itinerary}else if(v.itinerary){if(extras.itinerary)throw Error('itinerary와 contentJson.itinerary 중 하나만 입력해 주세요.');extras.itinerary=v.itinerary.trim().startsWith('[')?JSON.parse(v.itinerary):[{title:sourceItineraryTitle(sourceLocaleOf(p)),description:v.itinerary}]}
   if(descriptionHtml){if(extras.richHtml!==rawDescription)extras.richHtml=rawDescription+(extras.richHtml??'');issue(r,'설명 HTML은 본문으로 보존하고 요약 설명은 텍스트 앞부분으로 구성합니다. 공개 전 전체 본문과 대조해 주세요.',true)}
   if(v.bookingRequirementsJson)p.bookingRequirements=normalizeBookingRequirements(JSON.parse(v.bookingRequirementsJson));
   p.content=normalizeProductContent(extras);
   if(p.content.pois.some(p=>p.library))throw new AppError('CSV POIs must use portable place fields; link reviewed local library IDs after import.');
-  const retainedImages=new Set(richImages(p.content.richHtml));if(richImages(extras.richHtml??'').some(url=>!retainedImages.has(url)))throw Error('본문 이미지 주소가 제거되었습니다. 원본 이미지를 확인하고 지원하는 HTTPS 절대 주소로 보정해 주세요. 이미지 누락 상태로 이전하지 않습니다.');
-  for(const url of richImages(p.content.richHtml)){if(url.startsWith('/'))throw Error('이전 본문 이미지는 원본 HTTPS 주소가 필요합니다.');const assetId=await migrationId('body-image',external+'/'+url);plan.assets.push({id:assetId,productId:p.id,sourceUrl:url,kind:'image',name:'본문 이미지',alt:'',sort:0,placement:'RICH_TEXT'});plan.references.push({entity:'body-asset',externalKey:external+'/'+url,targetId:assetId})}
-  if(p.content.richHtml)issue(r,'본문 HTML을 허용 요소로 정리하여 보존합니다. 본문 이미지 URL은 이전 대기 목록에 남으며 이미지 파일의 로컬 저장·연결은 별도 검증이 필요합니다.',true);
+  const retainedImages=new Set(productContentImages(p.content));if(productContentImages(extras).some(url=>!retainedImages.has(url)))throw Error('본문 이미지 주소가 제거되었습니다. 원본 이미지를 확인하고 지원하는 HTTPS 절대 주소로 보정해 주세요. 이미지 누락 상태로 이전하지 않습니다.');
+  for(const url of productContentImages(p.content)){if(url.startsWith('/'))throw Error('이전 본문 이미지는 원본 HTTPS 주소가 필요합니다.');const assetId=await migrationId('body-image',external+'/'+url);plan.assets.push({id:assetId,productId:p.id,sourceUrl:url,kind:'image',name:'본문 이미지',alt:'',sort:0,placement:'RICH_TEXT'});plan.references.push({entity:'body-asset',externalKey:external+'/'+url,targetId:assetId})}
+  if(productContentHtmls(p.content).some(Boolean))issue(r,'본문 HTML을 허용 요소로 정리하여 보존합니다. 본문 이미지 URL은 이전 대기 목록에 남으며 이미지 파일의 로컬 저장·연결은 별도 검증이 필요합니다.',true);
   if(p.videoUrl){const u=new URL(p.videoUrl);if(u.protocol!=='https:'||!['youtube.com','www.youtube.com','youtu.be','vimeo.com','www.vimeo.com'].includes(u.hostname))throw Error('상품 동영상 링크는 YouTube/Vimeo HTTPS 주소여야 합니다. 기타 영상은 media CSV에 보존해 주세요.');}
   if(/<\/?[a-z][^>]*>/i.test(p.description+p.policy))issue(r,'HTML을 텍스트로 표시합니다. 원본 HTML은 CSV 원본에 보존하며 공개 전 편집 검토가 필요합니다.',true);
   if(Object.entries(p.source).some(([k,v])=>!['system','externalId'].includes(k)&&v))issue(r,'추가 콘텐츠·지역·시간대는 원본 보존과 상세/운영 필드로 이전합니다. bookingInfo의 자연어 규칙은 자동 실행되지 않으므로 공개 전 대조해 주세요.',true);

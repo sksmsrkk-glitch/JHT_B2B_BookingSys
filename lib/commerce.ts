@@ -21,7 +21,8 @@ import {catalog,type Product} from './catalog';
 import {AppError,clean,selection} from './booking-logic';
 import {publicModel,quoteSelling,normalizeModel} from './selling';
 import {productTimezone,normalizeBookingRules,assertBookingWindow,bookingWindow} from './product-rules';
-import {richImages} from './rich-text';
+import {productContentImages,productContentHtmls} from './product-sections';
+import {freezeProductImages} from './product-section-assets';
 import {normalizeProductContent} from './product-content';
 import {productPoiBindings} from './poi-library';
 import {normalizeProductType} from './product-discovery';
@@ -80,7 +81,7 @@ export async function edit(input:any,actor:string,authorization?:AuthorizationGu
  const expected=integer(input.revision,0,Number.MAX_SAFE_INTEGER,'변경 버전');if(expected!==await revision())throw new AppError('편집 중 다른 변경이 반영되었습니다. 새로고침해 주세요.',409);
  if(input.op==='product-status'){
   const p=await findProduct(clean(input.productId,80),true),status=input.status;if(!['DRAFT','PUBLISHED','ARCHIVED'].includes(status))throw new AppError('상품 상태를 확인해 주세요.');
-  if(status==='PUBLISHED')await assertMigrationReady(p.id);
+  if(status==='PUBLISHED'){await assertMigrationReady(p.id);if(p.content?.richSections)await freezeProductImages(p.id,productContentHtmls(p.content));}
   const {media,sellingModel,hasDailyPrice,classification,...document}=p;document.status=status;document.revision=p.revision+1;
   const s=db().prepare(`INSERT INTO products(id,document,revision,updated_at) SELECT ?,?,?,? WHERE ${cas} ON CONFLICT(id) DO UPDATE SET document=excluded.document,revision=excluded.revision,updated_at=excluded.updated_at`).bind(p.id,JSON.stringify(document),document.revision,Date.now(),expected);
   return {...await commit(expected,actor,input.op,`${p.title} · ${status}`,status==='PUBLISHED'?supplierPublicationStatements(p.id,sellingModel,[s]):[s],'',[],authorization),product:document};
@@ -104,9 +105,9 @@ export async function edit(input:any,actor:string,authorization?:AuthorizationGu
   product.timezone=productTimezone(v.timezone??old?.timezone);product.bookingRules=normalizeBookingRules(v.bookingRules??old?.bookingRules);product.content=normalizeProductContent(v.content??old?.content);
   if(v.bookingRequirements!==undefined||old?.bookingRequirements!==undefined)product.bookingRequirements=normalizeBookingRequirements(v.bookingRequirements??old?.bookingRequirements);
   if(old?.source)product.source=old.source;
-  if(status==='PUBLISHED')await assertMigrationReady(id);
+  if(status==='PUBLISHED'){await assertMigrationReady(id);if(product.content.richSections)await freezeProductImages(id,productContentHtmls(product.content));}
   const poiStatements=await productPoiBindings(product.content,old?.content,id,v.libraryMedia,expected);
-  if(JSON.stringify(product.content).length>130000)throw new AppError('상품 상세 콘텐츠는 총 130,000자 이내로 입력해 주세요.');
+  if(JSON.stringify(product.content).length>(product.content.richSections?500000:130000))throw new AppError(product.content.richSections?'PRODUCT_SECTIONS_TOTAL':'상품 상세 콘텐츠는 총 130,000자 이내로 입력해 주세요.');
   const s=db().prepare(`INSERT INTO products(id,document,revision,updated_at) SELECT ?,?,?,? WHERE ${cas} ON CONFLICT(id) DO UPDATE SET document=excluded.document,revision=excluded.revision,updated_at=excluded.updated_at`).bind(id,JSON.stringify(product),product.revision,Date.now(),expected);
   const statements=[...poiStatements,s];let supplierModel=old?.sellingModel;
   if(!old&&creator)statements.push(registrationStatement(id,creator,Date.now(),cas,[expected]));
@@ -153,7 +154,7 @@ export async function edit(input:any,actor:string,authorization?:AuthorizationGu
  }
  if(input.op==='media-update'){
   const id=clean(input.id,80),row:any=await db().prepare('SELECT id,product_id FROM product_media WHERE id=? AND deleted=0').bind(id).first();if(!row)throw new AppError('미디어를 찾을 수 없습니다.',404);
-  if(input.remove&&richImages((await findProduct(row.product_id,true)).content?.richHtml??'').includes('/api/media/'+id))throw new AppError('본문에서 사용 중인 이미지입니다. 본문에서 제거하거나 교체한 뒤 숨겨 주세요.',409);
+  if(input.remove&&productContentImages((await findProduct(row.product_id,true)).content).includes('/api/media/'+id))throw new AppError('본문에서 사용 중인 이미지입니다. 본문에서 제거하거나 교체한 뒤 숨겨 주세요.',409);
   const s=db().prepare(`UPDATE product_media SET alt=?,sort=?,deleted=? WHERE id=? AND ${cas}`).bind(clean(input.alt,200),integer(input.sort??0,-10000,10000,'표시 순서'),input.remove?1:0,id,expected);
   return commit(expected,actor,input.op,`${row.product_id} · ${input.remove?'미디어 숨김':'미디어 순서·설명'}`,[s],'',[],authorization);
  }

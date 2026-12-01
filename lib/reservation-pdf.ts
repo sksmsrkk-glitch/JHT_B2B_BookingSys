@@ -1,3 +1,7 @@
+import {productDocumentSections} from './product-sections';
+import {productSectionBilingualLabel} from './product-section-messages';
+import {freezeProductImages,productImageResources,productDocumentHtml,productSectionLeadHeight} from './product-section-assets';
+import {renderDocumentHtml} from './voucher-template-render';
 import {portalOrigin} from './portal-origin';
 import {voucherDay} from './voucher-template-core';
 import {freezeVoucherBranding,renderVoucherBrand,voucherBrandResources} from './voucher-template-render';
@@ -18,7 +22,7 @@ export async function renderReservationPdf(kind:'confirmation'|'invoice',booking
  const pdf=await PDFDocument.create();pdf.registerFontkit(fontkit);pdf.setTitle((kind==='invoice'?'Invoice ':'Reservation Confirmation ')+number);pdf.setAuthor(issuer.englishName||issuer.name);pdf.setCreator('Jung Ho Travel Partner Desk');pdf.setCreationDate(new Date(issuedAt));pdf.setModificationDate(new Date(issuedAt));
  const branding=booking.voucherTemplate?await freezeVoucherBranding(booking.voucherTemplate,booking.voucherTemplate.document.defaultLocale,booking.product_id??booking.snapshot.product.id):undefined,fontBooking={...booking,voucherTemplate:undefined};
  if(branding&&booking.voucherTemplate.document.showGuideQr)branding.guideUrl=new URL('/guide-info?'+new URLSearchParams({bookingId:booking.id,lang:booking.voucherTemplate.document.defaultLocale}),portalOrigin).href;
- const multilingual=!!branding||/[\u0e00-\u0e7f]/.test(JSON.stringify([fontBooking,issuer,number,branding]))?await multilingualPdfText(pdf,[fontBooking,issuer,number,branding]):undefined,font=multilingual?.primary??await embedDocumentFont(pdf,[fontBooking,issuer,number,branding]),charset=new Set(font.getCharacterSet()),measure=(value:string,size:number)=>multilingual?multilingual.width(value,size):font.widthOfTextAtSize(value,size);
+ const multilingual=!!branding||!!booking.snapshot.product.content?.richSections||/[\u0e00-\u0e7f]/.test(JSON.stringify([fontBooking,issuer,number,branding]))?await multilingualPdfText(pdf,[fontBooking,issuer,number,branding]):undefined,font=multilingual?.primary??await embedDocumentFont(pdf,[fontBooking,issuer,number,branding]),charset=new Set(font.getCharacterSet()),measure=(value:string,size:number)=>multilingual?multilingual.width(value,size):font.widthOfTextAtSize(value,size);
  const clean=(v:any)=>String(v??'').normalize('NFC').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,'').replace(/\t/g,' ');
  const text=(v:any)=>{const s=clean(v);if(multilingual)return multilingual.validate(s);for(const c of s)if(c!=='\n'&&c!=='\r'&&!charset.has(c.codePointAt(0)!))throw new Error('PDF 글꼴 미지원 문자: U+'+c.codePointAt(0)!.toString(16).toUpperCase());return s};
  let page!:PDFPage,y=H-M;
@@ -56,12 +60,20 @@ export async function renderReservationPdf(kind:'confirmation'|'invoice',booking
   if(includeGuests&&s.bookingAnswers?.travelers?.length){section('여행자 / Travelers');for(let i=0;i<s.bookingAnswers.travelers.length;i++){const guest=s.bookingAnswers.travelers[i],name=[guest.nameEn,guest.nameZh].filter(Boolean).join(' / ');if(name)field(String(i+1),name)}}
   if(includeGuests&&s.bookingAnswers?.contact){section('현장 연락 담당자 / Service contact');field('이름 / Name',s.bookingAnswers.contact.name);field('전화 / Phone',s.bookingAnswers.contact.phone);if(s.bookingAnswers.contact.email)field('이메일 / Email',s.bookingAnswers.contact.email)}
   if(s.product.description){section('상품 안내 / Tour details');paragraph(s.product.description)}
+  if(s.product.content?.richSections){
+   const entries=productDocumentSections(s.product),images=await freezeProductImages(s.product.id,entries.map(entry=>entry.html),true),resources=await productImageResources(images);
+   const renderEntry=async(entry:typeof entries[number])=>{room(50+productSectionLeadHeight(entry.html,images,CW,(value,width,size)=>multilingual!.wrap(value,width,size)));section(productSectionBilingualLabel(entry.key));await renderDocumentHtml(pdf,multilingual,brandFlow,productDocumentHtml(entry.html,images),resources,{tables:true})};
+   for(const entry of entries.filter(e=>e.key==='itinerary'))await renderEntry(entry);
+   if(s.product.content.itinerary?.length){section('여행 일정 / Itinerary');for(const stop of s.product.content.itinerary){paragraph([stop.time,stop.title].filter(Boolean).join(' - '),11);paragraph(stop.description)}}
+   for(const entry of entries.filter(e=>e.key!=='itinerary'))await renderEntry(entry);
+  }else{
   if(s.product.content?.richHtml){section('상세 일정 / Detailed itinerary');paragraph(richPlainText(s.product.content.richHtml));if(richImages(s.product.content.richHtml).length)paragraph('본문 이미지 일정은 파트너 포털의 상품 상세에서 함께 확인해 주세요.',9,gray)}
   if(s.product.content?.itinerary?.length){section('여행 일정 / Itinerary');for(const stop of s.product.content.itinerary){paragraph([stop.time,stop.title].filter(Boolean).join(' - '),11);paragraph(stop.description)}}
   if(s.product.content?.instructions){section('이용 안내 / Instructions');paragraph(s.product.content.instructions)}
   if(s.product.content?.bookingInfo){section('예약 시 확인 사항 / Booking information');paragraph(s.product.content.bookingInfo)}
   if(s.product.includes?.length){section('포함 사항 / Included');for(const item of s.product.includes)paragraph('- '+item)}
   if(s.product.excludes?.length){section('불포함 사항 / Excluded');for(const item of s.product.excludes)paragraph('- '+item)}
+  }
   if(showAmount){section('예약 금액 / Booking amount');field('확정 금액 / Total',cash(booking.total,'KRW'));}if(booking.note){section('파트너 요청 사항 / Requests');paragraph(booking.note);paragraph('요청 사항은 확정된 제공 조건과 다를 수 있으므로 담당자 안내를 확인해 주세요.',9,gray)}
  }
  if(s.bookingRules?.cutoff?.mode==='DAYS_BEFORE'){section('예약 마감 / Booking cutoff');paragraph('Service date - '+s.bookingRules.cutoff.days+' days, '+s.bookingRules.cutoff.time+' ('+(s.timezone??'Asia/Seoul')+')',9,gray)}
