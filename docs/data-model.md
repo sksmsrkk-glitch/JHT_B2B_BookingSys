@@ -1,3 +1,17 @@
+# 데이터 모델 · v0.66
+
+0061_reference_numbers.sql과0062_reference_history_index.sql을 포함해63SQL/163테이블이다. 기존61SQL/158테이블의 정의와 과거 거래 행을 유지한다.
+
+| 테이블 | 보존 계약 |
+| --- | --- |
+| reference_rules | 전역 현재 정책·단조 revision·변경자/시각 |
+| reference_rule_events | 실행자/요청 키 및 revision 유일·지문·정규화 요청·전후 결과, 변경/삭제 금지 |
+| reference_counters | 표시 접두어+날짜별1–999999999999 단조 카운터, 감소/삭제 금지 |
+| reference_operations | 실행자+종류+요청 키 및 실행자+종류+견적 유일·불변 작업/지문 |
+| reference_assignments | 영속 entity_id·작업 내 순서/행 키·유일 번호·카운터/일련번호·규칙 개정/정책·시각, 변경/삭제 금지 |
+
+부모와 최대20개 자식은 한 할당 거래에 속한다. 최근 이력은 created_at/entity_id 복합 인덱스로30행 키셋 페이지를 읽으며 실제 예약/주문과 왼쪽 조인해 UNUSED를 구분한다. 이 API에는 실행자·견적·지문·내부 entity_id를 노출하지 않는다. 추가 트리거는 기존/신규 bookings와 orders의 ID/번호 변경을 막는다. 기존 재고·금융·R2 문서를 복제하는 테이블을 만들지 않는다. [자세한 운영·실패 경계](reference-number-plan.md). 아래는 이전 릴리스다.
+
 # 데이터 모델 · v0.65
 
 0060_product_templates.sql이4개 테이블을 추가해 전체61SQL/158테이블이다. product_templates는 현재 revision/current_version/status·검색 메타데이터, product_template_versions는 불변 버전별 출처/언어·R2 키/해시/바이트/메타데이터, product_template_media_refs는 버전별 파일 참조, product_template_events는 실행자/요청 키 유일 이력·지문·정규화 요청·전후/결과를 보존한다. 버전/파일 참조/이벤트는 변경·삭제 방지 트리거를 가진다. 현재 템플릿 ID/출처 ID/생성 시각은 고정하며 삭제 대신 보관한다. 이전 원본 상품의 존속에 의존하는 외래 키를 만들지 않는다.

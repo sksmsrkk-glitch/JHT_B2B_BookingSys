@@ -1,3 +1,6 @@
+import {readReferenceNumbers,saveReferenceNumbers} from './reference-number-admin';
+import {referenceMentions} from './reference-number-core';
+import {allocateReferences} from './reference-number-allocation';
 import {hasSupplierMembership} from './vendor-access';
 import {authorizedBatch} from './authorization-transaction';
 import {currentAgreementRequirements,prepareAgreementIntake,agreementConsentStatements,assertAgreementGuard} from './agreement-source';
@@ -185,6 +188,7 @@ export async function api(request:Request,action:string){
   if(action==='financial-statistics'&&request.method==='GET')return url.searchParams.get('format')==='csv'?await financialStatisticsCsv(url.searchParams):Response.json(url.searchParams.get('mode')==='choices'?await financialStatisticsChoices(user,can('catalog.read')):await financialStatistics(url.searchParams),{headers:noStore});
   if(action==='traveler-statistics'&&request.method==='GET')return Response.json(url.searchParams.get('mode')==='choices'?await travelerChoices(can('catalog.read')):await travelerReport(url.searchParams,can('catalog.read')),{headers:noStore});
   if(action==='transfer-rules'&&request.method==='GET')return Response.json(url.searchParams.get('mode')==='choices'?await transferChoices():await transferOverview(),{headers:noStore});
+  if(action==='reference-numbers'){if(request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('NUMBER_SESSION',401);if(request.method==='GET')return Response.json(await readReferenceNumbers(url.searchParams,user,access),{headers:noStore});if(request.method==='POST')return Response.json(await saveReferenceNumbers(authorizationInput,user,access),{headers:noStore});throw new AppError('NUMBER_INPUT',405);}
   if(action==='service-areas'&&request.method==='GET'){if(request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('AREA_SESSION_CHANGED',401);return Response.json(url.searchParams.get('mode')==='choices'?await serviceAreaChoices(authorization):url.searchParams.get('mode')==='event'?await serviceAreaEvent(clean(url.searchParams.get('id'),100),authorization):await serviceAreaOverview(authorization),{headers:noStore});}
   if(action==='physical-resources'&&request.method==='GET')return Response.json(await physicalResourceList(url.searchParams),{headers:noStore});
   if(action==='resource-reservations'&&request.method==='GET')return Response.json(await physicalReservationDetail(clean(url.searchParams.get('bookingId'),80)),{headers:noStore});
@@ -341,20 +345,20 @@ export async function api(request:Request,action:string){
    const agreement=await prepareAgreementIntake(normalizeAgreementBundle(snap.agreementRequirements,'BOOKING'),input.agreementAcceptance,user.userId,quoteId);
    const answers=validateAnswerSelection(normalizeBookingAnswers(input.bookingAnswers,snap.bookingRequirements,snap.travelers,snap.serviceDate),snap),fp=await digest({quoteId,...details,...(answers?{bookingAnswers:answers}:{}),...agreement.fingerprint});if(answers)snap.bookingAnswers=answers;
    const window=assertBookingWindow({...p,bookingRules:snap.bookingRules??p.bookingRules},snap.serviceDate,snap.selection?.start??'24:00');
-   const id=crypto.randomUUID(),ref='JT-'+new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(Date.now()).replaceAll('-','')+'-'+id.slice(0,6).toUpperCase();
+   const numberGroup=await allocateReferences(db(),user.userId,{kind:'SINGLE',requestKey:key,quoteId,fingerprint:fp,items:[{kind:'BOOKING',key:'single',serviceDate:snap.serviceDate,productType:snap.product.productType??null}]},activePartnerGuard(context,user.userId)),issued=numberGroup.references[0],id=issued.id,ref=issued.reference,intakeMarker=crypto.randomUUID();
    const baseGuard=snap.selection?sellingBookingGuard(snap):{sql:`EXISTS(SELECT 1 FROM product_calendar c WHERE c.product_id=? AND c.date=? AND c.blackout=0 AND c.capacity-COALESCE((SELECT SUM(CAST(json_extract(b.snapshot,'$.quantity') AS INTEGER)) FROM bookings b WHERE b.product_id=c.product_id AND b.service_date=c.date AND b.status IN ('REQUESTED','CONFIRMED')),0)>=?)`,args:[p.id,snap.serviceDate,snap.quantity]};
    const stockGuard=withAddonInventory(baseGuard,snap),couponGuard=couponConsumptionGuard(couponOffer),guard={sql:'('+stockGuard.sql+') AND ('+couponGuard.sql+')',args:[...stockGuard.args,...couponGuard.args]};
    const accountGuard=activePartnerGuard(context,user.userId);
    const insert=db().prepare(`INSERT INTO bookings (id,reference,owner_id,quote_id,idempotency_key,fingerprint,status,product_id,product_title,service_date,travelers,currency,total,contact_name,contact_email,partner_reference,note,snapshot,created_at,agency_id,agent_account_id) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,? WHERE (SELECT COALESCE(MAX(revision),0) FROM commerce_state WHERE id='global')=? AND ${guard.sql} AND ${accountGuard.sql} AND CAST(strftime('%s','now') AS INTEGER)*1000<? ON CONFLICT DO NOTHING`).bind(id,ref,user.userId,quoteId,key,fp,'REQUESTED',p.id,snap.product.title,snap.serviceDate,snap.travelers,'KRW',snap.total,details.contactName,details.contactEmail,details.partnerReference,details.note,JSON.stringify(snap),Date.now(),snap.partner?.agencyId??null,snap.partner?.accountId??null,snap.commerceRevision,...guard.args,...accountGuard.args,Math.min(window.cutoffAt,q.expires_at));
    const autoRow={id,reference:ref,owner_id:user.userId,product_id:p.id,product_title:snap.product.title,service_date:snap.serviceDate,travelers:snap.travelers,snapshot:JSON.stringify(snap)};
    const affiliateStatements=await prepareAffiliateAttribution(user,snap.partner?.agencyId??null,[{bookingId:id,snapshot:snap}],snap.commerceRevision,null,request.headers.get('cookie'));
-   let intakeFailure:any;try{await authorizedBatch(db(),[insert,...(snap.selection?[allocationStatement(id,snap)]:[]),...addonAllocationStatements(id,snap),...(couponOffer?consumeCouponStatements(couponOffer,'booking:'+id,user.userId,snap.partner?.agencyId??null,{reference:ref,kind:'BOOKING',bookings:[{key:'single',bookingId:id}]}):[]),...affiliateStatements,...await automaticConfirmationStatements([autoRow]),...agreementConsentStatements(agreement,'BOOKING',id)],agreement.guard)}catch(e){intakeFailure=e}
+   let intakeFailure:any,createdHere=false;try{await authorizedBatch(db(),[insert,db().prepare('INSERT INTO mutation_guards(id,valid) VALUES(?,CASE WHEN changes()=1 THEN 1 ELSE 0 END)').bind(intakeMarker),...(snap.selection?[allocationStatement(id,snap)]:[]),...addonAllocationStatements(id,snap),...(couponOffer?consumeCouponStatements(couponOffer,'booking:'+id,user.userId,snap.partner?.agencyId??null,{reference:ref,kind:'BOOKING',bookings:[{key:'single',bookingId:id}]}):[]),...affiliateStatements,...await automaticConfirmationStatements([autoRow]),...agreementConsentStatements(agreement,'BOOKING',id),db().prepare('DELETE FROM mutation_guards WHERE id=?').bind(intakeMarker)],agreement.guard);createdHere=true;}catch(e){intakeFailure=e}
 
    const created:any=await db().prepare('SELECT * FROM bookings WHERE owner_id=? AND (idempotency_key=? OR quote_id=?) LIMIT 1').bind(user.userId,key,quoteId).first();
    if(!created){if(intakeFailure)await assertAgreementGuard(agreement.guard);if(intakeFailure instanceof AppError)throw intakeFailure;if(intakeFailure&&!String(intakeFailure).includes('mutation_guard_valid'))throw intakeFailure;throw new AppError('판매 재고·공급사 티켓이 부족하거나 조건이 변경되었습니다. 다시 계산해 주세요.',409);}if(intakeFailure)await requirePartner(user,can('bookings.create'));
    if(created.fingerprint!==fp)throw new AppError('중복 요청의 내용이 다릅니다. 예약 내역을 확인해 주세요.',409);
    if(created.status==='CONFIRMED')await finishConfirmedBookingArtifacts([created.id]);
-   return Response.json({booking:booking(created),replayed:created.id!==id},{status:created.id===id?201:200,headers:noStore});
+   return Response.json({booking:booking(created),replayed:!createdHere},{status:createdHere?201:200,headers:noStore});
   }
   if(action==='handoff'){
    await requirePartner(user,can('bookings.create'));
@@ -378,9 +382,9 @@ export async function api(request:Request,action:string){
     }catch{notice='AI 응답 연결을 확인하지 못했습니다. 등록된 정보로 기본 안내합니다.';}
    }
    if(!answer){
-    const mentionedRef=message.match(/JT-\d{8}-[A-Z0-9]{6}/i)?.[0]?.toUpperCase();
-    const scoped=mentionedRef?safeBookings.filter(b=>b.reference===mentionedRef):safeBookings;
-    if(/내 예약|예약번호|booking status|my booking|JT-\d/i.test(message))answer=scoped.length?scoped.map(b=>`${b.reference} · ${b.product} · ${b.date} · ${statusLabel(b.status)} · ${b.travelers}명`).join('\n'):'본인 계정의 접수된 예약이 아직 없습니다. 상품에서 날짜와 인원을 선택하고 예약을 요청해 주세요.';
+    const mentionedRefs=referenceMentions(message);
+    const scoped=mentionedRefs.length?safeBookings.filter(b=>mentionedRefs.includes(b.reference)):safeBookings;
+    if(mentionedRefs.length||/내 예약|예약번호|booking status|my booking/i.test(message))answer=scoped.length?scoped.map(b=>`${b.reference} · ${b.product} · ${b.date} · ${statusLabel(b.status)} · ${b.travelers}명`).join('\n'):'본인 계정의 접수된 예약이 아직 없습니다. 상품에서 날짜와 인원을 선택하고 예약을 요청해 주세요.';
     else if(/확정|confirm/i.test(message))answer=faq[0].answer;
     else if(/취소|변경|cancel|change/i.test(message))answer=faq[1].answer;
     else if(/휴무|운영|holiday|opening/i.test(message))answer=faq[3].answer;

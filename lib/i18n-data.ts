@@ -1,3 +1,4 @@
+import {referenceNumberErrorRows} from './reference-number-messages';
 import {externalPermissionRows} from './external-permission-messages';
 import {transferErrorRows} from './transfer-error-messages';
 import {areaBookingProblem} from './service-area-errors';
@@ -669,4 +670,5 @@ for(const row of addonLocaleRows.trim().split('\n').filter(row=>row.trim())){con
 for(const row of couponLocaleRows.trim().split('\n').filter(row=>row.trim())){const v=row.split('|');if(v.length!==6)throw Error('Invalid coupon language row: '+v[0]);const m=Object.fromEntries(['ko','en','zh-CN','ja','id','es'].map((l,i)=>[l,v[i]]));messages[v[0]]??=m;messages[v[1]]??=m;}
 for(const row of affiliateLocaleRows.trim().split('\n').filter(row=>row.trim())){const v=row.split('|');if(v.length!==6)throw Error('Invalid affiliate language row: '+v[0]);const m=Object.fromEntries(['ko','en','zh-CN','ja','id','es'].map((l,i)=>[l,v[i]]));messages[v[0]]??=m;messages[v[1]]??=m;}
 for(const row of [operationsLocaleRows,resourceLocaleRows,transferErrorRows].join('\n').trim().split('\n').filter(row=>row.trim())){const v=row.split('|');if(v.length!==6)throw Error('Invalid operations language row: '+v[0]);const m=Object.fromEntries(['ko','en','zh-CN','ja','id','es'].map((l,i)=>[l,v[i]]));messages[v[0]]??=m;messages[v[1]]??=m;}
+for(const row of referenceNumberErrorRows.trim().split('\n').filter(row=>row.trim())){const v=row.split('|');if(v.length!==7)throw Error('Invalid numbering language row: '+v[0]);const m=Object.fromEntries(['ko','en','zh-CN','ja','id','es'].map((l,i)=>[l,v[i+1]]));messages[v[0]]=m;messages[v[1]]??=m;messages[v[2]]??=m;}
 export function translateText(source:string|null|undefined,locale:Locale){if(source===null||source===undefined)return '';const areaProblem=areaBookingProblem(source,locale);if(areaProblem)return areaProblem;if(locale==='ko')return messages[source]?.ko??source;const normalized=source.trim().replace(/\s+/g,' ');const direct=messages[source]?.[locale];if(direct!==undefined)return direct;const translated=messages[normalized]?.[locale];return translated===undefined?source:(source.match(/^\s*/)?.[0]??'')+translated+(source.match(/\s*$/)?.[0]??'');}

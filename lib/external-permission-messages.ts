@@ -1,4 +1,6 @@
 export const externalPermissionRows=String.raw`
+예약번호 규칙·할당 이력 조회|View booking number rules and allocation history|查看预订编号规则与分配记录|予約番号の規則と割当履歴の閲覧|Lihat aturan nomor pemesanan dan riwayat alokasi|Ver reglas de numeración e historial de asignación
+예약번호 규칙 변경|Manage booking number rules|管理预订编号规则|予約番号の規則の管理|Kelola aturan nomor pemesanan|Gestionar reglas de numeración
 상품 템플릿 등록·버전·상태 관리|Manage product templates, versions and status|管理商品模板、版本与状态|商品テンプレート・版・状態の管理|Kelola templat produk, versi, dan status|Gestionar plantillas de productos, versiones y estado
 약관 초안·게시 이력 조회|View agreement drafts and publication history|查看协议草稿与发布记录|約款の下書き・公開履歴の閲覧|Lihat draf perjanjian dan riwayat publikasi|Ver borradores de acuerdos e historial de publicación
 약관 초안·언어·이미지 편집|Edit agreement drafts, languages and images|编辑协议草稿、语言与图片|約款の下書き・言語・画像の編集|Edit draf, bahasa dan gambar perjanjian|Editar borradores, idiomas e imágenes de acuerdos

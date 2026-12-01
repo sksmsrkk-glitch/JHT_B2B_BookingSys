@@ -1,0 +1,1 @@
+CREATE INDEX `reference_assignment_recent` ON `reference_assignments` (`created_at`,`entity_id`);

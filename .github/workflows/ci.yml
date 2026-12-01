@@ -16,6 +16,10 @@ jobs:
       - run: npm run build
       - name: Validate sanitized local Worker lifecycle without a DevTools inspector
         run: node scripts/verify-local-worker-runtime.mjs
+      - name: Validate durable booking numbers, immutable history and six-language rule review
+        run: |
+          node scripts/verify-reference-numbers.mjs
+          node scripts/verify-reference-number-client.mjs
       - name: Validate catalog discovery, six languages and URL history
         run: |
           node scripts/verify-catalog-search.mjs

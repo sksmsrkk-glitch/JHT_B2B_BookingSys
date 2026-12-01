@@ -30,7 +30,7 @@
       ],
       "note": "Independent reviewed JHT template library implemented; global source corpus/recommendations and source creation transaction remain unaccepted. No status, denominator or98% promotion."
     },
-    "statusAsOf": "v0.65 final R2: fresh61SQL/158table database and same api-off Worker; uninterrupted157/158 registered suites,1523 program/build/test inputs unchanged. New template core28/React47/HTTP28 plus actual browser capture/search/preview/copy/saved versions, readonly staff and six390px locales with inspected mobile PNG. Exact CI/native deployment follows separate receipt; denominator/status counts/98% remain unaccepted."
+    "statusAsOf": "v0.66 final R4: fresh63SQL/163table DB, same api-off Worker, uninterrupted160/161 suites;1542 program/build/test inputs unchanged. Numbering SQLite32/React41/HTTP50 and actual6-locale390px/readonly/lost-response GET-only browser recovery, plus four inspected native-number PDF pages. Web PNG capture unaccepted after CDP timeout. Exact SHA CI/native deployment follows receipts;110-contract statuses retained, no confirmed completion percentage."
   },
   "criticalGates": [
     {
@@ -61,12 +61,12 @@
     {
       "id": "G-RECOVERY",
       "requirement": "Backup/restore, failed job retry/unknown result reconciliation, operator ownership and migration rollback are exercised with synthetic data.",
-      "state": "partial through v0.33: local migration rollback/file reset, cart and several financial/workflow/document idempotent unknown-response recovery and fault cases are exercised. The v0.33 rejected-body connection stall is separately reproduced/fixed. Production backup/restore, comprehensive provider reconciliation and a full operator recovery drill remain absent. v0.50 local browser injects one delayed503 for a deferred screen, verifies six-language failure guidance and successful reload without replaying business writes. Database/provider/production restore and full drill remain incomplete. v0.63 manual translation reconciles normalized stored text by version/source/status and fences obsolete writes with the final global CAS. Unknown outcomes are not automatically reposted; latest-server adoption is explicit. This is not a durable provider-call operation journal or production restore drill. v0.65 adds immutable template request/version events, independent R2 content and retained media refs, actual completed-HTTP-response loss and explicit same-key recovery. Unknown R2 orphans can remain; production backup/restore and full provider reconciliation remain incomplete."
+      "state": "partial through v0.33: local migration rollback/file reset, cart and several financial/workflow/document idempotent unknown-response recovery and fault cases are exercised. The v0.33 rejected-body connection stall is separately reproduced/fixed. Production backup/restore, comprehensive provider reconciliation and a full operator recovery drill remain absent. v0.50 local browser injects one delayed503 for a deferred screen, verifies six-language failure guidance and successful reload without replaying business writes. Database/provider/production restore and full drill remain incomplete. v0.63 manual translation reconciles normalized stored text by version/source/status and fences obsolete writes with the final global CAS. Unknown outcomes are not automatically reposted; latest-server adoption is explicit. This is not a durable provider-call operation journal or production restore drill. v0.65 adds immutable template request/version events, independent R2 content and retained media refs, actual completed-HTTP-response loss and explicit same-key recovery. Unknown R2 orphans can remain; production backup/restore and full provider reconciliation remain incomplete. v0.66 adds immutable actor/key/quote number groups and rule events, monotonic legacy-aware counters, unused nonreissued numbers on failed intake, actual same-key completed-response-loss recovery and final version/role fences. Browser recovery uses GET only after one committed save. Production backup/restore/provider reconciliation remain unaccepted."
     },
     {
       "id": "G-UX",
       "requirement": "Six required languages, core desktop/mobile and keyboard/error recovery flow succeed with migrated representative content, without clipping or missing semantic fields.",
-      "state": "partial through v0.33: six-language public core and multilingual/Thai PDF subsets plus scoped local admin/partner DOM flows, errors/retry/readonly restrictions and390px requested viewport are checked. Actual migrated content/full mobile/native-language UAT and web pixel QA remain incomplete; repeated Aside CDP screenshot timeouts are documented. v0.51 resource master/window editor and calendar are checked in six locales/default holiday countries, with mobile Spanish screenshot. Resource clocks use explicit24h HH:mm text instead of OS-language AM/PM. Full platform/migrated content UAT remains incomplete. v0.52 transfer forms/picker/fees and fixed API errors have scoped six-language React rendering checks. Actual browser and full platform native-language UAT are separate. v0.52 actual local browser verifies six-language checkout draft retention, invalidated quote after edits,125000 KRW transfer booking and matching partner/admin details plus390px Spanish. Existing admin booking-list fixed Korean copy remains; not full platform language acceptance. v0.56 verifies actual six-language supplier/support new screens and shared holiday calendar, mobile supplier selector overflow correction and translated admin boot/denied guidance. Raster screenshots still failed CDP; no full-platform UAT claim. v0.63 actual six-language React setup/translation controls retain target drafts and handle account/locale races; writer browser creates an English draft and publishes Korean translation, with final390px DOM/actions300x49.6px. Actual read-only parent allows target/refresh but blocks writes. Outer editor Korean labels, full source13 languages, global templates and pixel/native-language/full-platform UAT remain incomplete. v0.65 actual local browser verifies template capture/search/preview/copy/same persisted draft, saved-version review and readonly restrictions. Six390px library locales show no overflow/Korean UI fallback outsideko, loaded images and buttons>=44px; final mobile PNG inspected. Existing outer editor Korean labels/full migrated-content/native-language UAT remain incomplete."
+      "state": "partial through v0.33: six-language public core and multilingual/Thai PDF subsets plus scoped local admin/partner DOM flows, errors/retry/readonly restrictions and390px requested viewport are checked. Actual migrated content/full mobile/native-language UAT and web pixel QA remain incomplete; repeated Aside CDP screenshot timeouts are documented. v0.51 resource master/window editor and calendar are checked in six locales/default holiday countries, with mobile Spanish screenshot. Resource clocks use explicit24h HH:mm text instead of OS-language AM/PM. Full platform/migrated content UAT remains incomplete. v0.52 transfer forms/picker/fees and fixed API errors have scoped six-language React rendering checks. Actual browser and full platform native-language UAT are separate. v0.52 actual local browser verifies six-language checkout draft retention, invalidated quote after edits,125000 KRW transfer booking and matching partner/admin details plus390px Spanish. Existing admin booking-list fixed Korean copy remains; not full platform language acceptance. v0.56 verifies actual six-language supplier/support new screens and shared holiday calendar, mobile supplier selector overflow correction and translated admin boot/denied guidance. Raster screenshots still failed CDP; no full-platform UAT claim. v0.63 actual six-language React setup/translation controls retain target drafts and handle account/locale races; writer browser creates an English draft and publishes Korean translation, with final390px DOM/actions300x49.6px. Actual read-only parent allows target/refresh but blocks writes. Outer editor Korean labels, full source13 languages, global templates and pixel/native-language/full-platform UAT remain incomplete. v0.65 actual local browser verifies template capture/search/preview/copy/same persisted draft, saved-version review and readonly restrictions. Six390px library locales show no overflow/Korean UI fallback outsideko, loaded images and buttons>=44px; final mobile PNG inspected. Existing outer editor Korean labels/full migrated-content/native-language UAT remain incomplete. v0.66 number settings/examples/history and calendar are checked in six390px locales with KR/US/CN/JP/ID/ES defaults, red weekends/holidays, no Korean fallback outsideko/no overflow, and readonly/lost-save recovery. A label wrapper closing the new modal calendar was corrected and actual date selection rechecked. Web PNG failed CDP and remains unaccepted; four native-number PDF pages were independently rendered/inspected."
     }
   ],
   "contracts": [
@@ -1956,9 +1956,10 @@
       ],
       "acceptance": "채널/판매처의 차량 모델과 내부 차량/SKU 모델을 명시적으로 매핑하고 잘못된 참조를 차단한다.",
       "sourceRefs": [
-        "F008"
+        "F008",
+        "F6702"
       ],
-      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceEvidence": "2026-12-01 read-only /transfer/match: requires agent with Transfer API tag; overview describes agent/channel-model to BookingMeta-model mapping per country, Matched prerequisite, SKU/rule binding and channel quote/log flow. No selectable agent/mapping data or create/save transaction inspected. docs/source-research-open-integrations.md",
       "sourceTransactionResultVerified": false,
       "status": "missing",
       "code": [],
@@ -3727,18 +3728,30 @@
       ],
       "acceptance": "예약번호 규칙을 관리하되 발급한 번호 불변·고유성·병렬 생성·과거 조회 호환을 유지한다.",
       "sourceRefs": [
-        "F056"
+        "F056",
+        "F6601",
+        "F6602",
+        "F6603"
       ],
-      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceEvidence": "2026-12-01 read-only BookingNo form: On and ServiceDate selected, fixed D/E/T/S/F/TC/TT/date/serial examples; Hotel shows undefined. No control change or Save; actual issuance/counter/off-mode semantics unverified. docs/source-research-v066.md",
       "sourceTransactionResultVerified": false,
       "status": "partial",
       "code": [
-        "lib/service.ts"
+        "lib/reference-number-core.ts",
+        "lib/reference-number-allocation.ts",
+        "lib/reference-number-admin.ts",
+        "lib/service.ts",
+        "lib/orders.ts",
+        "components/reference-number-admin.tsx",
+        "drizzle/0061_reference_numbers.sql",
+        "drizzle/0062_reference_history_index.sql"
       ],
       "tests": [
-        "scripts/verify-booking.mjs"
+        "scripts/verify-reference-numbers.mjs",
+        "scripts/verify-reference-number-client.mjs",
+        "scripts/verify-reference-number-api.mjs"
       ],
-      "notes": "현재 JT-날짜-임의식별자 고정 규칙. 사용자 편집/채널별 규칙 없음.",
+      "notes": "v0.66: explicit category/date-basis rules, frozen reviewed saves, separate permissions, immutable actor/key/quote allocation groups and monotonic counters with old numeric floors. Same IDs/refs through single/order intake, unused failed-intake reservations, real parallel/replay/response-loss HTTP and front/admin/PDF/CSV preservation. H/B/native-off/JO/overflow are explicit JHT policies, not observed source issuance. Source transactions, production recovery/load/full UAT remain unverified; partial retained. Exact browser/regression/CI/native deployment follow release receipts.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -3830,9 +3843,10 @@
       ],
       "acceptance": "시스템 메시지의 이벤트·수신 대상·열람 상태·권한/보관을 관리한다.",
       "sourceRefs": [
-        "F059"
+        "F059",
+        "F6701"
       ],
-      "sourceEvidence": "2026-11-30 read-only existing signed-in System Message page: actual title Notice Subscription, Module name / Module description / Operation,0 rows. No subscription mutation or delivery/read-state result.",
+      "sourceEvidence": "2026-12-01 read-only /sys/pushservice: Notice Subscription, Module name/Module description/Operation, No data yet in interactive and full snapshots; no subscription, read-state or retention behavior observed. docs/source-research-open-integrations.md",
       "sourceTransactionResultVerified": false,
       "status": "unverified",
       "code": [],

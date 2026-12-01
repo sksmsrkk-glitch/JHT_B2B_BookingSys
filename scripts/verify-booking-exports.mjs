@@ -17,8 +17,25 @@ check(JSON.stringify(sql.prepare('SELECT * FROM bookings ORDER BY id').all())===
 let hook=null,failBatch=false;const stmt=(query,args=[])=>({query,args,bind(...args){return stmt(query,args)},async first(){return sql.prepare(query).get(...args)??null},async all(){return{results:sql.prepare(query).all(...args)}}}),database={prepare:q=>stmt(q),async batch(statements){if(hook&&statements.some(x=>x.query.startsWith('INSERT INTO mutation_guards'))){const fn=hook;hook=null;fn()}if(failBatch){failBatch=false;throw Error('Injected unavailable DB')}sql.exec('BEGIN');try{const result=statements.map(x=>{const p=sql.prepare(x.query);if(/^\s*(SELECT|WITH)\b/.test(x.query))return{results:p.all(...x.args),success:true};return{results:[],success:true,meta:{changes:Number(p.run(...x.args).changes)}}});sql.exec('COMMIT');return result}catch(e){sql.exec('ROLLBACK');throw e}}};
 const objects=new Map();let putFault=false,getHook=null;const bucket={async put(key,bytes){if(putFault){putFault=false;throw Error('Injected storage failure')}objects.set(key,new Uint8Array(bytes));return{}},async get(key){if(getHook){const fn=getHook;getHook=null;fn()}const bytes=objects.get(key);return bytes?{size:bytes.length,arrayBuffer:async()=>new Uint8Array(bytes).buffer}:null},async delete(key){objects.delete(key)}};
 class AppError extends Error{constructor(message,status=400){super(message);this.status=status}}const logic={AppError,digest:async x=>createHash('sha256').update(JSON.stringify(x)).digest('hex')},cache=new Map(),env={DB:database,BUCKET:bucket};let current={userId:'root',email:'root@example.test',displayName:'Synthetic root'};
-async function load(p){if(cache.has(p))return cache.get(p);const deps={};for(const m of(await fs.readFile(p,'utf8')).matchAll(/from ['"]([^'"]+)['"]/g)){const n=m[1];if(n==='cloudflare:workers')deps[n]={env};else if(n==='@/app/chatgpt-auth')deps[n]={getChatGPTUser:async()=>current};else if(n==='./booking-logic')deps[n]=logic;else if(n==='./access')deps[n]={isPlatformAdmin:u=>u.userId==='root'};else if(n==='./partners')deps[n]={};else deps[n]=await load('lib/'+n.replace('./','')+'.ts')}
- const module={exports:{}};vm.runInNewContext(ts.transpileModule(await fs.readFile(p,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText,{module,exports:module.exports,require:n=>deps[n],crypto,structuredClone,URL,URLSearchParams,Request,Response,Intl,Date,TextEncoder,TextDecoder,Uint8Array,DataView,console});cache.set(p,module.exports);return module.exports}
+async function load(p){
+ if(cache.has(p))return cache.get(p);
+ const compiled=ts.transpileModule(await fs.readFile(p,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText;
+ const deps={};
+ // Follow runtime imports only. Type-only imports are erased by TypeScript and
+ // must not create artificial preload cycles through the locale type alias.
+ for(const m of compiled.matchAll(/\brequire\(['"]([^'"]+)['"]\)/g)){
+  const n=m[1];
+  if(n==='cloudflare:workers')deps[n]={env};
+  else if(n==='@/app/chatgpt-auth')deps[n]={getChatGPTUser:async()=>current};
+  else if(n==='./booking-logic')deps[n]=logic;
+  else if(n==='./access')deps[n]={isPlatformAdmin:u=>u.userId==='root'};
+  else if(n==='./partners')deps[n]={};
+  else deps[n]=await load('lib/'+n.replace('./','')+'.ts');
+ }
+ const module={exports:{}};
+ vm.runInNewContext(compiled,{module,exports:module.exports,require:n=>deps[n],crypto,structuredClone,URL,URLSearchParams,Request,Response,Intl,Date,TextEncoder,TextDecoder,Uint8Array,DataView,console});
+ cache.set(p,module.exports);return module.exports;
+}
 const core=await load('lib/booking-export-core.ts'),permissions=await load('lib/permissions.ts'),service=await load('lib/booking-exports.ts'),i18n=await load('lib/i18n-data.ts');
 const call=async(body,query='',extra={})=>{const req=new Request('https://export.test/api/admin/exports'+query,{method:body===undefined?'GET':'POST',headers:body===undefined?{}:{Origin:'https://export.test','Content-Type':'application/json','X-JHT-Subject':current?.userId??'',...extra},body:body===undefined?undefined:JSON.stringify(body)}),r=await service.bookingExportApi(req);return {status:r.status,headers:r.headers,data:r.headers.get('content-type')?.includes('application/json')?await r.json():new Uint8Array(await r.arrayBuffer())}},ok=(r,status=200)=>{assert.equal(r.status,status,JSON.stringify(r.data));return r.data},deny=async(fn,status,label)=>check((await fn()).status===status,label);
 const basic=structuredClone(core.defaultExportTemplate),save=(template=basic,extra={})=>({op:'save-template',revision:0,template,reason:'Synthetic initial template',requestKey:crypto.randomUUID(),...extra});
