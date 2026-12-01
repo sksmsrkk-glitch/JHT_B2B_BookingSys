@@ -1,3 +1,4 @@
+import qrcode from 'qrcode-generator';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8,7 +9,7 @@ import fontkit from '@pdf-lib/fontkit';
 import sanitizeHtml from 'sanitize-html';
 import * as htmlparser2 from 'htmlparser2';
 // Real renderer/font embedding; no remote font, API, user data or money write.
-const dependencies={'pdf-lib':pdfLib,'@pdf-lib/fontkit':{default:fontkit},'sanitize-html':{default:sanitizeHtml},htmlparser2,'cloudflare:workers':{env:{}}},cache=new Map();
+const dependencies={'qrcode-generator':{default:qrcode},'pdf-lib':pdfLib,'@pdf-lib/fontkit':{default:fontkit},'sanitize-html':{default:sanitizeHtml},htmlparser2,'cloudflare:workers':{env:{}}},cache=new Map();
 function load(file){
  if(cache.has(file))return cache.get(file);
  const module={exports:{}};cache.set(file,module.exports);

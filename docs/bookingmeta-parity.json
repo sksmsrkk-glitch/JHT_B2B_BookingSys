@@ -22,15 +22,15 @@
     "formula": "Only implemented contracts may contribute numerator after review, regression/UAT and deployed-version linkage; partial/missing/unverified remain zero. Retain unknown and external-dependent records in denominator unless user explicitly approves a scope change.",
     "important": "These are draft code-audit statuses, not released parity acceptance results. Do not present implemented/denominator as a confirmed BookingMeta completion percentage.",
     "requiredFor98": "At least 108 of 110 retained contracts (>=98%) must meet reviewed acceptance with deployed evidence, and every critical gate must pass. Do not round up or silently exclude incomplete external integrations.",
-    "lastEvidenceVersion": "0.68.0",
+    "lastEvidenceVersion": "0.69.0",
     "latestContractUpdate": {
-      "version": "0.65.0",
+      "version": "0.69.0",
       "contracts": [
-        "PROD-12"
+        "SYS-05"
       ],
-      "note": "Independent reviewed JHT template library implemented; global source corpus/recommendations and source creation transaction remain unaccepted. No status, denominator or98% promotion."
+      "note": "Recipient/company immutable14-profile templates, rich private assets, frozen PDFs/mail review and internal batch archive implemented and locally verified; original output/save/UID/provider/operating acceptance remains unverified. No status, denominator or98% promotion."
     },
-    "statusAsOf": "v0.68: actual archived release reproduces anonymous3 D1 calls/8SQL/2temporary writes and approved SITE support409. Current94 SQLite/route and29 real api-off HTTP checks cover read-only snapshot/final guards, support scopes/revocation, six languages and safe timings/5xx reference logs; existing CMS API113/type/build pass. Same153-product/13770calendar-row local comparison preserves163 business tables and all response data except asOf clock; mobile p95 18.92-to14.59ms,20-featured78.03-to77.41ms. First hosted500 cause remains unestablished; separate admin tab timed out twice but active home tab voucher settings were observed read-only and all six source URLs restored. Full R1 failed161/162 on a Wrangler mid-request503, with one booking/number operation/assignment for the quote; standalone isolated-registry/frozen-watcher runtime checks14 pass. Fresh full R2 and exact SHA CI/native publication follow receipts.110 statuses/denominator retained;no98% claim."
+    "statusAsOf": "v0.69 local acceptance: SQLite63/React36/api-off HTTP39/max20 archive HTTP7/pure bridge16/typecheck/official build; final fresh R4 continuous166 of167 registered suites,1618 unchanged program/build/test inputs, same Worker/reload1. Prior rejected mail-configured16 suite excluded; no provider calls or source/production business writes. Browser six-language/mobile DOM and rich save/reload verified; PNG capture timeout remains unaccepted. Actual153 source CSV export/import is deferred until site completion per explicit user instruction; structure remains prepared. Exact source CI/native publication follows separate receipts. All110 draft statuses and denominator retained; no98% claim."
   },
   "criticalGates": [
     {
@@ -50,8 +50,9 @@
     },
     {
       "id": "G-MIGRATION",
-      "requirement": "Actual source CSV export profile is mapped; row/ID/relationship/price/calendar/media/translation/raw-field counts reconcile; rollback and safe cutover are demonstrated.",
-      "state": "partial v0.17: file download/manual matching, SHA256/R2 verification, HTML relinking, publication gate and pre-link recovery tested. One public JHT logo copied only to localhost. Actual 153-product CSV/media reconciliation and cutover remain unverified; docs/migration-media.md. v0.32 read-only inventory: all153 public IDs across16 pages match all153 Active IDs across8 admin pages, no duplicates or missing IDs. Identity-only manifest stays private; no actual source CSV/details/pricing/calendar/media or cutover acceptance. v0.63 adds explicit six-source-language CSV and a version7 envelope rejected by the previous decoder. A productLanguageProfile:1 fingerprint prevents cached pre-language plans from hiding declared languages; exact current-profile replay and old-record preservation are covered in actual SQLite. Actual153 source exports, reconciliation and cutover remain unverified. v0.64 extends content to13 languages and v8 plans with profile2, preserving v1-v7 and the calendar-append fingerprint. Actual source153 exports/reconciliation/cutover remain unverified."
+      "requirement": "Prepare the canonical CSV migration structure, column/profile mapping workflow, row/ID/relationship/price/calendar/media/translation/raw-field reconciliation, idempotent review/apply, rollback and cutover tooling. Demonstrate the structure with complete-shape synthetic fixtures before site completion. At the user-requested post-completion stage, export/import the actual source products, map the actual export profile and accept the real153-product reconciliation and safe cutover.",
+      "state": "partial v0.17: file download/manual matching, SHA256/R2 verification, HTML relinking, publication gate and pre-link recovery tested. One public JHT logo copied only to localhost. Actual 153-product CSV/media reconciliation and cutover remain unverified; docs/migration-media.md. v0.32 read-only inventory: all153 public IDs across16 pages match all153 Active IDs across8 admin pages, no duplicates or missing IDs. Identity-only manifest stays private; no actual source CSV/details/pricing/calendar/media or cutover acceptance. v0.63 adds explicit six-source-language CSV and a version7 envelope rejected by the previous decoder. A productLanguageProfile:1 fingerprint prevents cached pre-language plans from hiding declared languages; exact current-profile replay and old-record preservation are covered in actual SQLite. Actual153 source exports, reconciliation and cutover remain unverified. v0.64 extends content to13 languages and v8 plans with profile2, preserving v1-v7 and the calendar-append fingerprint. Actual source153 exports/reconciliation/cutover remain unverified. v0.69 scope sequencing correction: the user explicitly plans the actual source CSV export/import after the site is completed. Actual exports, real-profile mapping and153-product cutover stay recorded as deferred post-completion deliverables; they are not silently marked complete and are not prerequisites for implementing the migration structure now. The110 observed-function contracts, their statuses and98% acceptance threshold are unchanged.",
+      "deferredUntil": "After site completion, as explicitly requested by the user"
     },
     {
       "id": "G-PERFORMANCE",
@@ -780,7 +781,7 @@
         "components/commerce-admin.tsx"
       ],
       "tests": [],
-      "notes": "정책은 현재 자유 텍스트다. 자동 취소료 계산/시간 구간·한도는 없다.",
+      "notes": "Current-state audit v0.69: the system already stores versioned typed booking restrictions, confirmation choices, booking cutoff and cancellation tiers alongside legacy policy text. Product-rule validation and the cancellationEstimate helper exist. This does not prove the complete estimate/quote/partner consent/final cancellation-cost workflow: that integration and original-rule output equivalence still require explicit verification. The prior statement that only free text exists is stale. Status remains partial; no contract removed or promoted.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -3633,12 +3634,20 @@
       "code": [
         "lib/reservation-documents.ts",
         "lib/reservation-pdf.ts",
-        "components/document-settings.tsx"
+        "components/document-settings.tsx",
+        "lib/voucher-templates.ts",
+        "lib/voucher-template-render.ts",
+        "lib/voucher-delivery.ts",
+        "lib/voucher-finance.ts",
+        "components/voucher-template-admin.tsx"
       ],
       "tests": [
-        "scripts/verify-documents.mjs"
+        "scripts/verify-documents.mjs",
+        "scripts/verify-voucher-template-core.mjs",
+        "scripts/verify-voucher-template-client.mjs",
+        "scripts/verify-voucher-template-http.mjs"
       ],
-      "notes": "Audit clarification v0.68: current code already has booking-level Agent voucher14language choices/display controls/immutable editions and guest/cost-controlled supplier vouchers. Editable recipient-wide title/body/attachment templates and source output/save equivalence remain unaccepted. docs/agent-vouchers.md and docs/financial-evidence.md; status remains partial. Read-only source refresh confirms Agent/Customer default and per-agent templates, title tokens and attachment page; Supplier default/per-supplier templates and three title events; Internal Finance bulk-print archive template. No source edits/save/output transaction. docs/source-research-v068.md; no status promotion.",
+      "notes": "Audit clarification v0.68: current code already has booking-level Agent voucher14language choices/display controls/immutable editions and guest/cost-controlled supplier vouchers. Editable recipient-wide title/body/attachment templates and source output/save equivalence remain unaccepted. docs/agent-vouchers.md and docs/financial-evidence.md; status remains partial. Read-only source refresh confirms Agent/Customer default and per-agent templates, title tokens and attachment page; Supplier default/per-supplier templates and three title events; Internal Finance bulk-print archive template. No source edits/save/output transaction. docs/source-research-v068.md; no status promotion. v0.69 worktree implements immutable recipient/company14-profile templates, reviewed versions/private logo/rich images/product-scoped attachments, frozen Agent/Supplier/primary PDFs and Finance archive, with current-role/source/tenant checks. Independent SQLite52, React30, actual api-off HTTP39 and pure bridge VM16 passed before the final PDF-pagination adjustment; final build/visual/full regression/CI/publication remain separately pending. Original save/output/UID semantics and real provider/operating acceptance are not claimed. Final v0.69 local acceptance: SQLite63, React36, actual api-off HTTP39, max20-document HTTP7 and pure Apps Script VM16; continuous fresh R4 passed all166 allowed of167 registered suites with1618 unchanged program/build/test inputs and the same runtime/reload1. Prior mail-configured16 suite excluded; no provider calls. Exact source CI/native publication are recorded separately. Source output/save/UID and operating acceptance remain unverified; status stays partial.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -4020,6 +4029,11 @@
         "SYS-07"
       ],
       "detail": "Connect v0.46 deployed CMS evidence and v0.47 Welcome Board implementation. Four missing -> partial; implemented numerator and denominator110 unchanged; no percentage or released parity acceptance claimed."
+    },
+    {
+      "date": "2026-12-01",
+      "change": "Correct G-MIGRATION sequencing to the user instruction: prepare migration structure now; actual BookingMeta CSV export/import, real-file mapping and cutover after site completion. No contract removed or promoted; all110 statuses retained.",
+      "evidence": "User: 우리 사이트가 완성된 이후 전부 csv 파일로 다운받아서 우리 시스템에 그대로 업로드 할 예정이야. 미리 마이그레이션 구조를 잡아놔."
     }
   ]
 }

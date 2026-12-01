@@ -442,6 +442,20 @@
       "when": 1796078950409,
       "tag": "0062_reference_history_index",
       "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "6",
+      "when": 1796094522844,
+      "tag": "0063_voucher_templates",
+      "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "6",
+      "when": 1796096167712,
+      "tag": "0064_voucher_delivery_finance",
+      "breakpoints": true
     }
   ]
 }

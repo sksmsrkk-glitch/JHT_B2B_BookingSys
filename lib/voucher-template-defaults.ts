@@ -1,0 +1,2 @@
+import {purchaseDb as db} from './procurement-source';
+export async function voucherDefaults(identity:any,legacyLocale:string){if(!identity)return {locale:legacyLocale,showPrice:false,includeGuests:true};const row=await db().prepare('SELECT document FROM voucher_template_versions WHERE template_id=? AND version=?').bind(identity.id,identity.version).first<any>();if(!row)return {locale:legacyLocale,showPrice:false,includeGuests:true};const v=JSON.parse(row.document);return {locale:v.defaultLocale,showPrice:v.showPrice,includeGuests:v.includeGuests};}

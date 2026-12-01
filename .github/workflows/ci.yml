@@ -16,6 +16,11 @@ jobs:
       - run: npm run build
       - name: Validate sanitized local Worker lifecycle without a DevTools inspector
         run: node scripts/verify-local-worker-runtime.mjs
+      - name: Validate voucher templates, private assets and extended mail bridge with pure mocks
+        run: |
+          node scripts/verify-voucher-template-core.mjs
+          node scripts/verify-voucher-template-client.mjs
+          node scripts/verify-mail-bridge.mjs
       - name: Validate durable booking numbers, immutable history and six-language rule review
         run: |
           node scripts/verify-reference-numbers.mjs

@@ -1,3 +1,4 @@
+import './voucher-template.css';
 import type { Metadata } from "next";
 import "./globals.css";
 import "./tickets.css";

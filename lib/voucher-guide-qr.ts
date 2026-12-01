@@ -1,0 +1,4 @@
+import qrcode from 'qrcode-generator';
+import type {AgentVoucherLocale} from './agent-voucher-types';
+export function guideQrLabel(locale:AgentVoucherLocale){const labels:Record<AgentVoucherLocale,string>={'en-zh':'Guide information / 导游信息',en:'Guide information','zh-CN':'导游信息',ja:'ガイド情報',th:'ข้อมูลมัคคุเทศก์',vi:'Thông tin hướng dẫn viên','zh-TW':'導遊資訊',id:'Informasi pemandu',es:'Información del guía',ko:'가이드 정보',it:'Informazioni sulla guida',fr:'Informations sur le guide',pt:'Informações do guia',ms:'Maklumat pemandu'};return labels[locale];}
+export function voucherGuideQr(url:string){const u=new URL(url);if(!['http:','https:'].includes(u.protocol)||u.username||u.password||u.pathname!=='/guide-info'||!u.searchParams.get('bookingId')||url.length>500)throw Error('VT_GUIDE_URL');const qr=qrcode(0,'M');qr.addData(url,'Byte');qr.make();return qr;}

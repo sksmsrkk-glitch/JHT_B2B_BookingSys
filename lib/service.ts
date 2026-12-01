@@ -314,11 +314,11 @@ export async function api(request:Request,action:string){
   if(action==='commerce')return Response.json(calendarResponse(await edit(input,user.email,authorization,user),access),{headers:noStore});
   if(action==='selling')return Response.json(calendarResponse(await editSelling(input,user.email,authorization),access),{headers:noStore});
   if(action==='document-settings')return Response.json(input.op==='prepare-cjk-font'?{cjkFont:await prepareCjkFont()}:await saveIssuer(input,authorization),{headers:noStore});
-  if(action==='agent-voucher-generate')return Response.json(await generateAgentVoucher(input,user,authorization),{headers:noStore});
+  if(action==='agent-voucher-generate')return Response.json(await generateAgentVoucher(input,user,authorization,url.origin),{headers:noStore});
   if(action==='document-generate'){await ensureDocuments(clean(input.bookingId,80),authorization);return Response.json(await reservationResponse(clean(input.bookingId,80),user,access,true),{headers:noStore});}
   if(action==='mail-connect')return Response.json(await checkMailConnection(url.origin),{headers:noStore});
   if(action==='mail-send'||action==='mail-check'){
-   const result=action==='mail-send'?await sendBookingEmail(input,url.origin,authorization):await reconcileBookingEmail(input,url.origin);
+   const result=action==='mail-send'?await sendBookingEmail(input,url.origin,authorization):await reconcileBookingEmail(input,url.origin,authorization);
    return Response.json({...await reservationResponse(clean(input.bookingId,80),user,access,true),...result},{headers:noStore});
   }
   if(action==='booking-status'){

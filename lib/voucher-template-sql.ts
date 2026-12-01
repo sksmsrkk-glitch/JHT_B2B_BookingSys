@@ -1,0 +1,3 @@
+import type {VoucherRecipient} from './voucher-template-types';
+/** Only server-owned recipient constants and SQL expressions enter this helper. */
+export function effectiveVoucherTemplateSql(recipient:VoucherRecipient,scopeExpression:string,document=true){return `(SELECT json_object('id',vt.id,'version',vt.version${document?",'document',json(vv.document)":''}) FROM voucher_templates vt JOIN voucher_template_versions vv ON vv.template_id=vt.id AND vv.version=vt.version WHERE vt.recipient='${recipient}' AND vt.enabled=1 AND vt.scope_id IN ('',COALESCE(${scopeExpression},'')) ORDER BY CASE WHEN vt.scope_id='' THEN 0 ELSE 1 END DESC LIMIT 1)`;}

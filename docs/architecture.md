@@ -1,3 +1,26 @@
+# 시스템 아키텍처 · v0.69
+
+현재 작업은65SQL/170테이블이다. 템플릿은 기본값/업체 예외의 현재 헤드와 수정 불가능한 버전·파일 참조·검토 이벤트로 구성한다. 발급/발송/내부 보관은 예약·업체·발급 버전·표시 옵션과 선택된 파일의 크기/해시를 고정하고, SQL 변경/파일 응답 직전 현재 권한과 원자료를 재검사한다. 화면 상태는 계정별로 분리하며 불명확한 결과는 같은 요청 키로 복구한다. [동작·한계](voucher-templates.md). 최종 R4의 전체166개 허용 검사군·1,618개 입력 보존·같은 Worker를 확인했다. 정확한 SHA의 CI와 네이티브 배포는 실행 영수증으로 구분한다.
+
+```mermaid
+flowchart LR
+  Editor[6언어 관리 화면 · 검토] --> Versions[(대상/업체 헤드 · 불변14프로필 버전)]
+  Files[(비공개 파일 · 해시 · 버전 참조)] --> Versions
+  Booking[(같은 확정 예약 · 공급사 합의)] --> Freeze[현재 역할/원자료 검사 · 문서 고정]
+  Versions --> Freeze
+  Freeze --> PDFs[Agent/Supplier · 확정서/인보이스 PDF]
+  Versions --> Archive[최대20개 예약 · 내부 보관 합본]
+  PDFs --> Download[소속/권한 · 현재/이전 문서 검사]
+  PDFs --> Review[수신자/언어/메일/첨부 검토]
+  Review --> Delivery[(발송 ID · lease · 결과 원장)]
+  Delivery --> Bridge[기존 서명 Google Apps Script 연결]
+  Bridge --> Reconcile[확정 실패/성공 · 불명 결과 조회]
+  Booking --> Closure[취소/반려 · 알려진 미발송 대기 중지]
+  Closure --> Delivery
+```
+
+아래는 이전 릴리스 구조다.
+
 # 시스템 아키텍처 · v0.68
 
 공개 설정 조회는 요청별 viewer → 소스/개정 배치 스냅샷 → 참조 상품·요금 투영 → 응답 직전 현재 권한/개정 SELECT로 구성한다. 조회할 업무 쓰기가 없으므로 최종 검사에 임시 mutation_guards INSERT/DELETE를 사용하지 않는다. 예약/설정 변경 등 실제 업무 쓰기의 원자 거래와 기존 파일 다운로드 검증은 유지한다. SITE 임시 지원은 support_grants의 현재 권한·시간·개정·소속 검사를 사용하며 일반 직원 원장으로 치환하지 않는다. [계약·추적·측정](public-site-read.md).
