@@ -14,7 +14,8 @@ import BookingRequirementsEditor from './booking-requirements-editor';
 import { lazy, Suspense } from 'react';
 const ProductContentEditor = lazy(() => import('./product-content-editor'));
 import { useAdminPermissions } from './admin-permissions';
-import { useEffect, useState } from 'react';
+import { adminReadIdentity, useAdminRead, useAdminFeedback } from './admin-read';
+import { useEffect, useRef, useState } from 'react';
 import { CalendarDays, ImagePlus, Loader2, Package, Plus, RefreshCw, Search, X } from 'lucide-react';
 import type { Product, Media } from '@/lib/catalog';
 import { money as formatMoney, request } from '@/lib/client';
@@ -34,7 +35,8 @@ export default function CommerceAdmin({ section, onCatalogChange }: {
     onCatalogChange: () => void;
 }) {
     const { locale, t } = useI18n();
-    return section === 'products' ? <AdminCatalogSearch onCatalogChange={onCatalogChange}/> : <CommerceOperations section={section} onCatalogChange={onCatalogChange}/>;
+    const {user}=useAdminPermissions();
+    return section === 'products' ? <AdminCatalogSearch onCatalogChange={onCatalogChange}/> : <CommerceOperations key={adminReadIdentity(user)} section={section} onCatalogChange={onCatalogChange}/>;
 }
 function CommerceOperations({ section, onCatalogChange }: {
     section: string;
@@ -44,59 +46,61 @@ function CommerceOperations({ section, onCatalogChange }: {
     const weekdays = saleWeekdays(locale);
     const { country, choose } = useSaleHolidayCountry();
     const money = (value: number, currency?: string) => formatMoney(value, currency, locale);
-    const { can, canAction } = useAdminPermissions();
-    const [data, setData] = useState<any>(null), [productId, setProductId] = useState(''), [month, setMonth] = useState(dayNow().slice(0, 7)), [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState(''), [query, setQuery] = useState(''), [status, setStatus] = useState('ALL'), [editing, setEditing] = useState<Product | null>(null), [bulk, setBulk] = useState<any>(null), [promotion, setPromotion] = useState<any>(null);
+    const { can, canAction, user } = useAdminPermissions();
+    const [catalog,setCatalog]=useState<any>(null),[productId, setProductId] = useState(''), [month, setMonth] = useState(dayNow().slice(0, 7)), [saving, setBusy] = useState(false), [query, setQuery] = useState(''), [status, setStatus] = useState('ALL'), [editing, setEditing] = useState<Product | null>(null), [bulk, setBulk] = useState<any>(null), [promotion, setPromotion] = useState<any>(null);
     const range = monthDates(month);
-    const load = async (id = productId, m = month) => { const r = monthDates(m); const d = await request('/api/admin/commerce' + (id ? '?productId=' + encodeURIComponent(id) + '&from=' + r.from + '&to=' + r.to : '')); setData(d); setError(''); if (!id && d.products.length)
-        setProductId(d.products[0].id); return d; };
-    useEffect(() => { load().catch(e => setError(e.message)); }, [productId, month]);
-    useEffect(() => { setError(''); setNotice(''); setBulk(null); }, [section]);
-    const act = async (payload: any) => { if (!canAction('commerce', 'POST', payload)) {
+    const read=useAdminRead<any>('/api/admin/commerce'+(productId?'?'+new URLSearchParams({productId,...range}):''),section,d=>{setCatalog({products:d.products,currencies:d.currencies,calendar:[],promotions:[],audit:[],revision:-1});if(!productId&&d.products.length)setProductId(d.products[0].id)});
+    const data=read.data??catalog,load=read.load,busy=saving||read.loading||!read.data,flight=useRef(false);
+    const feedback=useAdminFeedback(read.scope),error=feedback.error||read.error,{notice,setError,setNotice}=feedback;
+    useEffect(() => { flight.current=false;setBusy(false);setBulk(null);setEditing(null);setPromotion(null); }, [read.scope]);
+    const act = async (payload: any) => { if (flight.current||!read.data||!read.isCurrent(read.scope))return; if (!canAction('commerce', 'POST', payload)) {
         setError(t("이 역할에는 변경 권한이 없습니다."));
         throw Error(t("이 역할에는 변경 권한이 없습니다."));
-    } setBusy(true); setError(''); try {
-        const r = await request('/api/admin/commerce', { ...payload, revision: data.revision });
-        await load();
+    } const owner=read.scope;flight.current=true;read.invalidate();setBusy(true); setError(''); try {
+        const r = await request('/api/admin/commerce', { ...payload, revision: read.data.revision },undefined,user?.id);
+        if(!read.isCurrent(owner))return r;
+        const latest=await load();
+        if(!read.isCurrent(owner))return r;
         onCatalogChange();
-        setNotice(t("변경 사항을 저장했습니다."));
+        if(latest)setNotice(t("변경 사항을 저장했습니다."));
         return r;
     }
     catch (e: any) {
-        setError(e.message);
+        if(read.isCurrent(owner))setError(e.message);
         throw e;
     }
     finally {
-        setBusy(false);
+        if(read.isCurrent(owner)){flight.current=false;setBusy(false);}
     } };
-    const saveProduct = async (p: Product) => { const r = await act({ op: 'save-product', product: p }); setEditing(r.product); setProductId(r.product.id); return r; };
+    const saveProduct = async (p: Product) => { const owner=read.scope,r = await act({ op: 'save-product', product: p }); if(r&&read.isCurrent(owner)){setEditing(r.product); setProductId(r.product.id);} return r; };
     const selected: Product | undefined = data?.products.find((p: Product) => p.id === productId);
     if (!data)
-        return <div className="cm-loading">{error || <><Loader2 className="spin"/>{t("운영 데이터를 불러오는 중입니다.")}</>}</div>;
+        return <div className="cm-loading">{error || <><Loader2 className="spin"/>{t("운영 데이터를 불러오는 중입니다.")}</>}{error&&<button className="button secondary" disabled={read.loading} onClick={()=>void load()}>{t("새로고침")}</button>}</div>;
     const products = data.products.filter((p: Product) => (status === 'ALL' || p.status === status) && `${p.title} ${p.id} ${p.category} ${p.region}`.toLowerCase().includes(query.toLowerCase()));
-    return <div className="commerce">
-  <div className="cm-heading"><div><span className="eyebrow">PRODUCT OPERATIONS</span><h1>{t(labels[section])}</h1><p>{section === 'products' ? t("상품의 콘텐츠와 판매 조건을 관리하세요.") : section === 'pricing' || section === 'inventory' ? t("일자별 조건은 견적과 예약 가능 수량에 바로 반영됩니다.") : section === 'promotions' ? t("여행일·접수일·요일에 따라 정률 또는 정액 할인을 설정하세요.") : section === 'fx' ? t("외화 상품의 KRW 환산 기준과 유효기간을 관리하세요.") : t("상품과 판매 조건의 변경 내역입니다.")}</p></div><button className="button secondary small" disabled={busy} onClick={() => load().catch(e => setError(e.message))}><RefreshCw size={16}/>{t("새로고침")}</button></div>
-  {error && <div className="alert error" role="alert">{t(error)}</div>}{notice && <div className="cm-notice" role="status">{t(notice)}</div>}
+    return <div className="commerce" aria-busy={read.loading}>
+  <div className="cm-heading"><div><span className="eyebrow">PRODUCT OPERATIONS</span><h1>{t(labels[section])}</h1><p>{section === 'products' ? t("상품의 콘텐츠와 판매 조건을 관리하세요.") : section === 'pricing' || section === 'inventory' ? t("일자별 조건은 견적과 예약 가능 수량에 바로 반영됩니다.") : section === 'promotions' ? t("여행일·접수일·요일에 따라 정률 또는 정액 할인을 설정하세요.") : section === 'fx' ? t("외화 상품의 KRW 환산 기준과 유효기간을 관리하세요.") : t("상품과 판매 조건의 변경 내역입니다.")}</p></div><button className="button secondary small" disabled={saving||read.loading} onClick={() => void load()}><RefreshCw size={16}/>{t("새로고침")}</button></div>
+  {error && <div className="alert error" role="alert">{t(error)}</div>}{notice && <div className="cm-notice" role="status">{t(notice)}</div>}{!read.data&&<p className="cm-loading" role="status">{t("운영 데이터를 불러오는 중입니다.")}</p>}
   {section === 'products' && <>
    <div className="cm-toolbar"><label className="cm-search"><Search size={17}/><input aria-label={t("관리 상품 검색")} placeholder={t("상품명, 지역, 분류, ID 검색")} value={query} onChange={e => setQuery(e.target.value)}/></label><select aria-label={t("상품 상태 필터")} value={status} onChange={e => setStatus(e.target.value)}><option value="ALL">{t("모든 상태")}</option>{Object.entries(states).map(([k, v]) => <option value={k} key={k}>{t(v)}</option>)}</select><button className="button" disabled={!can('catalog.write')} onClick={() => setEditing({ ...blank, price: can('pricing.write') ? 0 : null })}><Plus size={18}/>{t("새 상품 등록")}</button></div>
    <div className="cm-product-grid">{products.map((p: Product) => <article key={p.id}><div className="cm-product-image">{p.media?.find(m => m.kind === 'image') ? <img src={p.media.find(m => m.kind === 'image')!.url} alt={p.media.find(m => m.kind === 'image')!.alt}/> : <Landscape tone={p.tone}/>}<span className={'status ' + (p.status === 'PUBLISHED' ? 'ready' : 'waiting')}>{t(states[p.status ?? 'PUBLISHED'])}</span></div><div className="cm-product-body"><small>{p.region} · {p.category} {p.demo ? t("· 검토용") : ''}</small><h2>{p.title}</h2><p>{p.price === null ? (p.hasDailyPrice ? t("일자별 요금") : t("담당자 견적")) : money(p.price, p.currency)} <small>/ {p.unit === 'PERSON' ? t("인") : p.unit === 'VEHICLE' ? t("차량") : t("그룹")}</small></p><code>{p.id}</code><small>{t("표시 순서")}{p.sortOrder ?? 0}</small><a className="text-link" href="/admin?section=organization">{t("분류·순서 관리")}</a><div><button className="button secondary small" onClick={() => setEditing(p)}>{t("상품 상세")}</button>{can('catalog.publish') && <button className="button secondary small" disabled={busy} onClick={() => act({ op: 'product-status', productId: p.id, status: p.status === 'PUBLISHED' ? 'DRAFT' : 'PUBLISHED' }).catch(() => { })}>{p.status === 'PUBLISHED' ? t("판매 중지") : t("상품 공개")}</button>}<a className="text-link" href={'/admin?section=variants&product=' + encodeURIComponent(p.id)}>{t("패키지·옵션")}</a></div></div></article>)}</div>{!products.length && <div className="empty"><Package size={30}/><h3>{t("조건에 맞는 상품이 없습니다")}</h3></div>}
   </>}
   {(section === 'pricing' || section === 'inventory') && <>
-   <div className="cm-toolbar"><Field label={t("관리 상품")}><select value={productId} onChange={e => setProductId(e.target.value)}>{data.products.map((p: Product) => <option key={p.id} value={p.id}>{p.title}</option>)}</select></Field><button className="button" disabled={!!selected?.sellingModel?.enabled || !can(section === 'pricing' ? 'pricing.write' : 'inventory.write')} onClick={() => setBulk({ from: range.from, to: range.to })}><CalendarDays size={17}/>{t("기간·요일 일괄 변경")}</button></div>
-   {!selected?.sellingModel?.enabled && <SaleCalendarControls month={month} onChange={setMonth} country={country} onCountryChange={choose} disabled={busy}/>}
+   <div className="cm-toolbar"><Field label={t("관리 상품")}><select disabled={saving} value={productId} onChange={e => setProductId(e.target.value)}>{data.products.map((p: Product) => <option key={p.id} value={p.id}>{p.title}</option>)}</select></Field><button className="button" disabled={busy||!!selected?.sellingModel?.enabled || !can(section === 'pricing' ? 'pricing.write' : 'inventory.write')} onClick={() => setBulk({ from: range.from, to: range.to })}><CalendarDays size={17}/>{t("기간·요일 일괄 변경")}</button></div>
+   {!selected?.sellingModel?.enabled && <SaleCalendarControls month={month} onChange={setMonth} country={country} onCountryChange={choose} disabled={saving}/>}
    {selected?.sellingModel?.enabled && <div className="cm-hint">{t("이 상품은 패키지 판매 방식입니다.")}<a className="text-link" href={'/admin?section=variants&product=' + encodeURIComponent(selected.id)}>{t("패키지·옵션의 요금·공유 재고 관리 열기")}</a></div>}
    {selected && !selected.sellingModel?.enabled && <div className="cm-summary"><span>{t("기본 요금")} <strong>{selected.price === null ? t("문의") : money(selected.price, selected.currency)}</strong></span><span>{t("재고 단위")} <strong>{selected.unit === 'PERSON' ? t("인원") : selected.unit === 'VEHICLE' ? t("차량") : t("그룹")}</strong></span><span>{t("일자 미설정")} <strong>{t("판매 불가")}</strong></span><small>{t("재고 수량은 총 할당량입니다. 접수 중·확정 예약이 차감됩니다.")}</small></div>}
    {!selected?.sellingModel?.enabled && <div className="cm-calendar admin-sale-calendar"><SaleCalendarWeekdays /><div className="cm-days">{Array.from({ length: saleCalendarOffset(month, locale) }, (_, i) => <div key={'blank' + i} className="cm-day-empty"/>)}{data.calendar.map((d: any) => <button key={d.date} {...saleDayAttributes(d.date, country, locale)} disabled={!can(section === 'pricing' ? 'pricing.write' : 'inventory.write')} className={'cm-day ' + (!d.configured ? 'unset' : d.blackout ? 'blackout' : d.remaining === 0 ? 'soldout' : 'open')} onClick={() => setBulk({ from: d.date, to: d.date })} aria-label={d.date + t(" 요금·재고 편집")}><span className="cm-day-date">{Number(d.date.slice(-2))}<small>{!d.configured ? t("미설정") : !can('inventory.read') ? t("요금 설정") : d.blackout ? 'Black-out' : d.remaining === 0 ? t("품절") : t("판매 중")}</small></span><SaleHolidayIndex date={d.date} country={country}/>{can('pricing.read') && <strong>{money(d.price ?? selected?.price ?? 0, selected?.currency)}</strong>}{can('inventory.read') && <><span>{t("잔여")} <b>{d.remaining}</b> / {d.capacity}</span><small>{t("접수·확정")}{d.used}{d.note ? ' · ' + d.note : ''}</small></>}</button>)}</div></div>}
    <SaleCalendarLegend month={month} country={country}/><div className="cm-legend"><span>{t("미설정: 예약 불가")}</span><span>{t("Black-out: 신규 판매 중지")}</span><span>{t("기존 예약의 금액·조건은 유지됩니다.")}</span></div>
   </>}
   {section === 'promotions' && <>
-   <div className="cm-toolbar"><p>{t("중복 할인 없이 적용 가능한 할인 중 최대 금액 1개를 사용합니다.")}</p><button className="button" disabled={!can('promotions.write')} onClick={() => setPromotion({ id: '', name: '', type: 'PERCENT', value: 10, currency: 'KRW', start: dayNow(), end: range.to, bookingStart: dayNow(), bookingEnd: range.to, weekdays: [0, 1, 2, 3, 4, 5, 6], productIds: [], enabled: true })}><Plus size={18}/>{t("프로모션 등록")}</button></div>
-   <div className="cm-table-wrap"><table><thead><tr><th>{t("프로모션")}</th><th>{t("할인")}</th><th>{t("여행일 / 접수일")}</th><th>{t("대상·요일")}</th><th>{t("상태")}</th><th /></tr></thead><tbody>{data.promotions.map((p: any) => <tr key={p.id}><td><strong>{p.name}</strong></td><td>{p.type === 'PERCENT' ? p.value + '%' : money(p.value, p.currency)}<small>{p.type === 'FIXED' ? t("예약 1건당 정액") : t("상품 합계 기준")}</small></td><td>{p.start} ~ {p.end}<small>{t("접수")}{p.bookingStart} ~ {p.bookingEnd}</small></td><td>{p.productIds.length ? p.productIds.map((id: string) => data.products.find((x: Product) => x.id === id)?.title ?? id).join(', ') : t("전체 상품")}<small>{p.weekdays.map((n: number) => weekdays[n]).join('·')}</small></td><td><span className={'status ' + (p.enabled ? 'ready' : 'waiting')}>{p.enabled ? t("사용") : t("중지")}</span></td><td><button className="text-link" disabled={!can('promotions.write')} onClick={() => setPromotion(p)}>{t("편집")}</button></td></tr>)}</tbody></table>{!data.promotions.length && <div className="empty"><h3>{t("등록된 프로모션이 없습니다")}</h3></div>}</div>
+   <div className="cm-toolbar"><p>{t("중복 할인 없이 적용 가능한 할인 중 최대 금액 1개를 사용합니다.")}</p><button className="button" disabled={busy||!can('promotions.write')} onClick={() => setPromotion({ id: '', name: '', type: 'PERCENT', value: 10, currency: 'KRW', start: dayNow(), end: range.to, bookingStart: dayNow(), bookingEnd: range.to, weekdays: [0, 1, 2, 3, 4, 5, 6], productIds: [], enabled: true })}><Plus size={18}/>{t("프로모션 등록")}</button></div>
+   <div className="cm-table-wrap"><table><thead><tr><th>{t("프로모션")}</th><th>{t("할인")}</th><th>{t("여행일 / 접수일")}</th><th>{t("대상·요일")}</th><th>{t("상태")}</th><th /></tr></thead><tbody>{data.promotions.map((p: any) => <tr key={p.id}><td><strong>{p.name}</strong></td><td>{p.type === 'PERCENT' ? p.value + '%' : money(p.value, p.currency)}<small>{p.type === 'FIXED' ? t("예약 1건당 정액") : t("상품 합계 기준")}</small></td><td>{p.start} ~ {p.end}<small>{t("접수")}{p.bookingStart} ~ {p.bookingEnd}</small></td><td>{p.productIds.length ? p.productIds.map((id: string) => data.products.find((x: Product) => x.id === id)?.title ?? id).join(', ') : t("전체 상품")}<small>{p.weekdays.map((n: number) => weekdays[n]).join('·')}</small></td><td><span className={'status ' + (p.enabled ? 'ready' : 'waiting')}>{p.enabled ? t("사용") : t("중지")}</span></td><td><button className="text-link" disabled={busy||!can('promotions.write')} onClick={() => setPromotion(p)}>{t("편집")}</button></td></tr>)}</tbody></table>{!data.promotions.length && <div className="empty"><h3>{t("등록된 프로모션이 없습니다")}</h3></div>}</div>
   </>}
   {section === 'fx' && <FxManager data={data} act={act} busy={busy || !can('fx.write')}/>}
   {section === 'audit' && <div className="cm-table-wrap"><table><thead><tr><th>{t("변경 일시 (한국)")}</th><th>{t("담당자")}</th><th>{t("작업")}</th><th>{t("변경 내용")}</th></tr></thead><tbody>{data.audit.map((a: any, i: number) => <tr key={i}><td>{new Date(a.created_at).toLocaleString(locale, { timeZone: 'Asia/Seoul' })}</td><td>{a.actor}</td><td>{({ 'save-product': t("상품 저장"), 'calendar-apply': t("요금·재고 일괄 변경"), 'save-promotion': t("프로모션 저장"), 'save-fx': t("환율 저장"), 'upload-media': t("파일 등록"), 'media-update': t("미디어 수정") } as any)[a.operation] ?? a.operation}</td><td>{a.summary}</td></tr>)}</tbody></table>{!data.audit.length && <div className="empty"><h3>{t("변경 이력이 없습니다")}</h3></div>}</div>}
-  {editing && <ProductEditor key={editing.id} product={editing} busy={busy} revision={data.revision} currencies={Object.keys(data.currencies)} onClose={() => setEditing(null)} onSave={saveProduct} act={act} reload={async () => { const d = await load(); setEditing(d.products.find((p: Product) => p.id === editing.id) ?? editing); onCatalogChange(); return d; }}/>}
-  {bulk && selected && <BulkEditor key={JSON.stringify(bulk) + section} product={selected} initial={bulk} mode={section} revision={data.revision} act={act} onClose={() => setBulk(null)}/>}
-  {promotion && <PromotionEditor initial={promotion} products={data.products} currencies={Object.keys(data.currencies)} busy={busy || !can('promotions.write')} onSave={async (p: any) => { await act({ op: 'save-promotion', promotion: p }); setPromotion(null); }} onClose={() => setPromotion(null)}/>}
+  {read.data && editing && <ProductEditor key={editing.id} product={editing} busy={busy} revision={data.revision} currencies={Object.keys(data.currencies)} onClose={() => setEditing(null)} onSave={saveProduct} act={act} reload={async () => { const d = await load(); if(!d)return null; setEditing(d.products.find((p: Product) => p.id === editing.id) ?? editing); onCatalogChange(); return d; }}/>}
+  {read.data && bulk && selected && <BulkEditor key={JSON.stringify(bulk) + section} product={selected} initial={bulk} mode={section} revision={data.revision} act={act} onClose={() => setBulk(null)}/>}
+  {read.data && promotion && <PromotionEditor initial={promotion} products={data.products} currencies={Object.keys(data.currencies)} busy={busy || !can('promotions.write')} onSave={async (p: any) => { await act({ op: 'save-promotion', promotion: p }); setPromotion(null); }} onClose={() => setPromotion(null)}/>}
  </div>;
 }
 export function ProductEditor({ product, busy, revision, currencies, onClose, onSave, act, reload }: any) {

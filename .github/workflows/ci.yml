@@ -105,6 +105,9 @@ jobs:
           node scripts/verify-site-content-locale.mjs
           node scripts/verify-site-content-editor.mjs
 
+      - name: Validate admin calendar selection and account races
+        run: node scripts/verify-admin-sale-races.mjs
+
       - name: Validate welcome board settings and PDF layouts
         run: |
           node scripts/verify-welcome-boards.mjs

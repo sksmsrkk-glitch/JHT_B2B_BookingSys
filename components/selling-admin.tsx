@@ -15,6 +15,7 @@ import BookingRequirementsEditor from './booking-requirements-editor';
 import { normalizeBookingRequirements } from '@/lib/booking-requirements';
 import { normalizeBookingRules } from '@/lib/product-rules';
 import { useAdminPermissions } from './admin-permissions';
+import {adminReadIdentity,useAdminRead,useAdminFeedback} from './admin-read';
 const dayNow = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(Date.now());
 function range(month: string) { const [y, m] = month.split('-').map(Number); return { from: month + '-01', to: new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10) }; }
 function Field({ name, children }: {
@@ -22,7 +23,11 @@ function Field({ name, children }: {
     children: React.ReactNode;
 }) { const { locale, t } = useI18n(); return <label className="cm-field"><span>{name}</span>{children}</label>; }
 const optionsOf = (m: SellingModel) => m.packages.flatMap(pkg => pkg.options.map(option => ({ pkg, option })));
-export default function SellingAdmin({ onCatalogChange }: {
+export default function SellingAdmin({onCatalogChange}:{onCatalogChange:()=>void}){
+    const {user}=useAdminPermissions();
+    return <SellingOperations key={adminReadIdentity(user)} onCatalogChange={onCatalogChange}/>;
+}
+function SellingOperations({ onCatalogChange }: {
     onCatalogChange: () => void;
 }) {
     const { locale, t } = useI18n();
@@ -30,46 +35,47 @@ export default function SellingAdmin({ onCatalogChange }: {
     const { country, choose } = useSaleHolidayCountry();
     const money = (value: number, currency?: string) => formatMoney(value, currency, locale);
     const { can, canAction, user } = useAdminPermissions();
-    const [products, setProducts] = useState<Product[]>([]), [productId, setProductId] = useState(''), [month, setMonth] = useState(dayNow().slice(0, 7)), [view, setView] = useState('config'), [optionId, setOptionId] = useState(''), [slotId, setSlotId] = useState(''), [poolId, setPoolId] = useState(''), [data, setData] = useState<any>(null), [draft, setDraft] = useState<SellingModel | null>(null), [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState(''), [bulk, setBulk] = useState<any>(null);
-    useEffect(() => { request('/api/admin/commerce').then(d => { setProducts(d.products); const wanted = new URLSearchParams(window.location.search).get('product'); setProductId(d.products.some((p: Product) => p.id === wanted) ? wanted! : d.products[0]?.id ?? ''); }).catch(e => setError(e.message)); }, []);
-    const bounds = range(month), loadId = useRef(0);
-    const load = async () => { if (!productId)
-        return; const ticket = ++loadId.current; const q = new URLSearchParams({ productId, ...bounds, ...(view === 'options' && optionId ? { optionId, ...(slotId ? { slotId } : {}) } : {}), ...(view === 'pools' && poolId ? { poolId } : {}) }); const d = await request('/api/admin/selling?' + q); if (ticket !== loadId.current)
-        return d; setData(d); setDraft(d.model.packages.length || d.model.pools.length ? structuredClone(d.model) : newModel(d.product, t)); const entries = optionsOf(d.model); if (!entries.some(e => e.option.id === optionId)) {
+    const [products, setProducts] = useState<Product[]>([]), [productId, setProductId] = useState(''), [month, setMonth] = useState(dayNow().slice(0, 7)), [view, setView] = useState('config'), [optionId, setOptionId] = useState(''), [slotId, setSlotId] = useState(''), [poolId, setPoolId] = useState(''), [draft, setDraft] = useState<SellingModel | null>(null), [saving, setBusy] = useState(false), [bulk, setBulk] = useState<any>(null);
+    const index=useAdminRead<any>('/api/admin/commerce','selling-index',d=>{setProducts(d.products);const wanted=new URLSearchParams(window.location.search).get('product');setProductId(d.products.some((p:Product)=>p.id===wanted)?wanted!:d.products[0]?.id??'')});
+    const bounds = range(month),q=new URLSearchParams({productId,...bounds,...(view==='options'&&optionId?{optionId,...(slotId?{slotId}:{})}:{}),...(view==='pools'&&poolId?{poolId}:{})});
+    const read=useAdminRead<any>(productId?'/api/admin/selling?'+q:null,view,d=>{setDraft(d.model.packages.length || d.model.pools.length ? structuredClone(d.model) : newModel(d.product, t)); const entries = optionsOf(d.model); if (!entries.some(e => e.option.id === optionId)) {
         const opt = entries[0]?.option;
         setOptionId(opt?.id ?? '');
         setSlotId(opt?.slotIds[0] ?? '');
     } if (!d.model.pools.some((p: StockPool) => p.id === poolId))
-        setPoolId(d.model.pools[0]?.id ?? ''); return d; };
-    useEffect(() => { load().catch(e => setError(e.message)); }, [productId, month, view, optionId, slotId, poolId]);
-    const act = async (payload: any) => { if (!canAction('selling', 'POST', payload)) {
+        setPoolId(d.model.pools[0]?.id ?? ''); });
+    const data=read.data,load=read.load,busy=saving||read.loading||!data,flight=useRef(false),feedback=useAdminFeedback(read.scope),error=feedback.error||read.error||index.error,{notice,setError,setNotice}=feedback;
+    useEffect(()=>{flight.current=false;setBusy(false);setBulk(null)},[read.scope]);
+    const act = async (payload: any) => { if(flight.current||!data||!read.isCurrent(read.scope))return; if (!canAction('selling', 'POST', payload)) {
         setError(t("이 역할에는 변경 권한이 없습니다."));
         throw Error(t("이 역할에는 변경 권한이 없습니다."));
-    } setBusy(true); setError(''); try {
+    } const owner=read.scope;flight.current=true;read.invalidate();setBusy(true); setError(''); try {
         const r = await request('/api/admin/selling', { ...payload, productId, revision: data.revision }, undefined, user?.id);
-        await load();
+        if(!read.isCurrent(owner))return r;
+        const latest=await load();
+        if(!read.isCurrent(owner))return r;
         onCatalogChange();
-        setNotice(t("패키지 판매 설정을 저장했습니다."));
+        if(latest)setNotice(t("패키지 판매 설정을 저장했습니다."));
         return r;
     }
     catch (e: any) {
-        setError(e.message);
+        if(read.isCurrent(owner))setError(e.message);
         throw e;
     }
     finally {
-        setBusy(false);
+        if(read.isCurrent(owner)){flight.current=false;setBusy(false);}
     } };
     const mutate = (fn: (m: SellingModel) => void) => { if (!canAction('selling', 'POST', { op: 'save-model' }))
         return; setDraft(old => { const m = structuredClone(old!); fn(m); return m; }); };
     const dirty = !!draft && !!data && JSON.stringify(draft) !== JSON.stringify(data.model);
     const entries: ReturnType<typeof optionsOf> = data ? optionsOf(data.model) : [], selected = entries.find(e => e.option.id === optionId), pool: StockPool | undefined = data?.model.pools.find((p: StockPool) => p.id === (view === 'options' ? selected?.option.poolId : poolId));
     const currency = data?.currency ?? 'KRW';
-    return <div className="commerce selling-admin"><div className="cm-heading"><div><span className="eyebrow">PACKAGES & SHARED INVENTORY</span><h1>{t("패키지·옵션")}</h1><p>{t("옵션별 인원 요금과 시간대, 패키지 간 공유 재고를 관리합니다.")}</p></div><button className="button secondary small" disabled={busy} onClick={() => load().catch(e => setError(e.message))}><RefreshCw size={16}/>{t("새로고침")}</button></div>
-  <div className="cm-toolbar"><Field name={t("패키지 관리 상품")}><select disabled={busy} value={productId} onChange={e => { loadId.current++; setProductId(e.target.value); setOptionId(''); setSlotId(''); setPoolId(''); setData(null); setDraft(null); setView('config'); setError(''); setNotice(''); }}>{products.map(p => <option key={p.id} value={p.id}>{p.title}</option>)}</select></Field>{view !== 'config' && <span />}</div>
-  {view !== 'config' && <SaleCalendarControls month={month} onChange={setMonth} country={country} onCountryChange={choose} disabled={busy}/>}
+    return <div className="commerce selling-admin" aria-busy={read.loading||index.loading}><div className="cm-heading"><div><span className="eyebrow">PACKAGES & SHARED INVENTORY</span><h1>{t("패키지·옵션")}</h1><p>{t("옵션별 인원 요금과 시간대, 패키지 간 공유 재고를 관리합니다.")}</p></div><button className="button secondary small" disabled={saving||read.loading||index.loading} onClick={() => void (productId?load():index.load())}><RefreshCw size={16}/>{t("새로고침")}</button></div>
+  <div className="cm-toolbar"><Field name={t("패키지 관리 상품")}><select disabled={saving} value={productId} onChange={e => { setProductId(e.target.value); setOptionId(''); setSlotId(''); setPoolId(''); setDraft(null); setView('config'); setError(''); setNotice(''); }}>{products.map(p => <option key={p.id} value={p.id}>{p.title}</option>)}</select></Field>{view !== 'config' && <span />}</div>
+  {view !== 'config' && <SaleCalendarControls month={month} onChange={setMonth} country={country} onCountryChange={choose} disabled={saving}/>}
   {error && <div className="alert error" role="alert">{t(error)}</div>}{notice && <div className="cm-notice" role="status">{t(notice)}</div>}
   <div className="cm-tabs">{[['config', t("패키지·옵션 구성")], ['options', t("옵션별 요금·판매일")], ['pools', t("공유 재고 캘린더")]].map(([k, label]) => <button key={k} className={view === k ? 'active' : ''} disabled={busy || k !== 'config' && (!data?.model.enabled || dirty) || k === 'options' && !can('pricing.read') && !can('inventory.read') || k === 'pools' && !can('inventory.read')} onClick={() => { setView(k); setError(''); setNotice(''); }}>{t(label)}</button>)}</div>
-  {!data || !draft ? <div className="cm-loading"><Loader2 className="spin"/>{t("설정을 불러오는 중입니다.")}</div> : view === 'config' ? <fieldset className="sv-config" disabled={!canAction('selling', 'POST', { op: 'save-model' })}>
+  {!data || !draft ? <div className="cm-loading"><Loader2 className="spin"/>{t("설정을 불러오는 중입니다.")}</div> : view === 'config' ? <fieldset className="sv-config" disabled={busy||!canAction('selling', 'POST', { op: 'save-model' })}>
    <div className="sv-model-bar"><label className="cm-check"><input type="checkbox" checked={draft.enabled} onChange={e => mutate(m => { m.enabled = e.target.checked; })}/>{t("이 상품을 패키지·옵션 방식으로 판매")}</label><button className="button" disabled={busy || !dirty} onClick={() => act({ op: 'save-model', model: draft }).catch(() => { })}><Save size={17}/>{t("구성 저장")}</button></div>
    <p className="cm-hint">{t("먼저 재고 그룹과 시간대를 만들고 옵션에 연결하세요. 서로 다른 패키지라도 같은 재고 그룹에 연결하면 재고를 공유합니다. 구성 저장 후 옵션 판매일과 공유 재고를 각각 등록해야 예약할 수 있습니다.")}</p>
    <section className="sv-section"><div className="sv-section-heading"><div><h2>{t("공유 재고 그룹")}</h2><p>{t("실제로 함께 사용하는 좌석·차량·가이드 등의 재고입니다.")}</p></div><button className="button secondary small" onClick={() => mutate(m => { m.pools.push(newPool(t)); })}><Plus size={16}/>{t("재고 그룹 추가")}</button></div>
