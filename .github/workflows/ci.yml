@@ -83,6 +83,7 @@ jobs:
         run: |
           node scripts/verify-site-content-core.mjs
           node scripts/verify-site-content-api.mjs
+          node scripts/verify-public-site-read.mjs
           node scripts/verify-site-content-locale.mjs
           node scripts/verify-site-content-editor.mjs
 

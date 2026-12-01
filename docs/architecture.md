@@ -1,3 +1,20 @@
+# 시스템 아키텍처 · v0.68
+
+공개 설정 조회는 요청별 viewer → 소스/개정 배치 스냅샷 → 참조 상품·요금 투영 → 응답 직전 현재 권한/개정 SELECT로 구성한다. 조회할 업무 쓰기가 없으므로 최종 검사에 임시 mutation_guards INSERT/DELETE를 사용하지 않는다. 예약/설정 변경 등 실제 업무 쓰기의 원자 거래와 기존 파일 다운로드 검증은 유지한다. SITE 임시 지원은 support_grants의 현재 권한·시간·개정·소속 검사를 사용하며 일반 직원 원장으로 치환하지 않는다. [계약·추적·측정](public-site-read.md).
+
+```mermaid
+flowchart LR
+  Request[공개 설정 GET/HEAD] --> Viewer[현재 사용자 · 승인된 범위]
+  Viewer --> Snapshot[(문서 · 파일 메타 · 개정 / 한 배치)]
+  Snapshot --> Projection[허용된 상품 · 콘텐츠 투영]
+  Projection --> Fence[현재 권한 · 개정 / 최종 읽기 SQL]
+  Fence --> Response[같은 응답 · no-store · 추적 헤더]
+  Snapshot -. 실패 .-> Diagnostic[고정 단계 · 범주 · 추적 번호]
+  Fence -. 실패 .-> Diagnostic
+```
+
+63SQL/163테이블이며 새 스키마·제공자 호출은 없다. 익명·일반 공개 조회의 불필요한 임시 쓰기는 제거하지만 임시 기술지원의 필수 ACCESS_CHECK 감사는 유지한다. 아래는 이전 릴리스의 역사적 구조다.
+
 # 시스템 아키텍처 · v0.67
 
 공통 DateInput은 독립적인 날짜 입력·팝오버·휴일 국가 선택을 가진다. 외부 필드에는 div/date-field와 span을 사용하고 입력의 aria-label을 명시한다. 이를 label로 감싸면 내부 휴일 국가 label 및 팝오버의 클릭/포커스와 충돌할 수 있다. 환율·요금·자원·패키지·공급사 티켓·검표의 15개 필드가 같은 규칙을 따른다. 날짜 값은 기존 ISO 문자열과 콜백을 유지하고, 화면 언어와 휴일 국가 선택은 예약·요금·재고 값을 바꾸지 않는다. DB/API 계약과 63SQL/163테이블은 유지한다. [구현 규칙과 검증 범위](date-input-controls.md).
