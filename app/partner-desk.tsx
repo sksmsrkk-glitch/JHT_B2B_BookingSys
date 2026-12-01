@@ -27,7 +27,7 @@ import ProductDetails from '@/components/product-details';
 import CatalogBrowser from '@/components/catalog-browser';
 
 import {AdminPermissionsProvider} from '@/components/admin-permissions';
-import {requestedAdminSection,adminSectionUrl} from '@/lib/admin-navigation';
+import {requestedAdminSection,adminSectionUrl,permittedAdminNavigation} from '@/lib/admin-navigation';
 import {sectionPermissions,type Permission} from '@/lib/permissions';
 import {lazy,Suspense,useEffect,useRef,useState} from 'react';
 import {welcomeTextLabel} from '@/lib/welcome-board-messages';
@@ -124,7 +124,7 @@ export default function PartnerDesk({view,catalogOnly=false}:{view:'catalog'|'bo
  useEffect(()=>{if(!boot?.user||!['admin','bookings'].includes(view))return;refreshRef.current();const sync=()=>{if(document.visibilityState==='visible')refreshRef.current(true)};const timer=setInterval(sync,15000);window.addEventListener('focus',sync);document.addEventListener('visibilitychange',sync);return()=>{loadTicket.current++;clearInterval(timer);window.removeEventListener('focus',sync);document.removeEventListener('visibilitychange',sync)}},[boot?.user?.email,view,statusFilter,fulfillmentFilter,bookingPage]);
  const changed=(b:any)=>{const previous=latestBookings.current.get(b.id),current=remember(b),outcomeChanged=(previous?.fulfillment?.revision??0)!==(current.fulfillment?.revision??0);setItems(old=>old.map(x=>x.id===current.id?current:x).filter(x=>(!statusFilter||x.status===statusFilter)&&matchesOutcome(x)));if(outcomeChanged&&fulfillmentFilter)refreshRef.current(true)};
  useEffect(()=>{if(!notice)return;const t=setTimeout(()=>setNotice(''),6000);return()=>clearTimeout(t)},[notice]);
- useEffect(()=>{if(view==='admin'&&boot?.user){const allowed=Object.keys(sectionPermissions).filter(key=>sectionPermissions[key].every(can));if(!allowed.includes(adminTab)){const section=allowed[0]??'denied';setAdminTab(section);window.history.replaceState(null,'',adminSectionUrl(window.location.href,section))}}},[view,boot?.user?.permissions,adminTab]);
+ useEffect(()=>{if(view==='admin'&&boot?.user){const next=permittedAdminNavigation(window.location.href,adminTab,boot.user.permissions??[]);if(next.section!==adminTab){setAdminTab(next.section);if(next.href)window.history.replaceState(null,'',next.href)}}},[view,boot?.user?.permissions,adminTab]);
  useEffect(()=>{if(!boot?.user||view==='admin')return;const sync=()=>{if(document.visibilityState==='visible')request('/api/session').then(session=>setBoot((old:any)=>({...old,...session}))).catch(()=>{})};const timer=setInterval(sync,15000);window.addEventListener('focus',sync);return()=>{clearInterval(timer);window.removeEventListener('focus',sync)}},[view,boot?.user?.id]);
  const products:ProductCard[]=boot?.catalog??[];
  const signIn='/signin-with-chatgpt?return_to='+encodeURIComponent(view==='admin'?'/admin':view==='bookings'?'/my-bookings':view==='partner'?'/partner':view==='settlements'?'/settlements':'/');

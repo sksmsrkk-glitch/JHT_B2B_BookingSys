@@ -1,0 +1,10 @@
+.cancellation-policy-summary{margin:1rem 0;padding:1rem;border:1px solid #ccd8e4;border-radius:.5rem;background:#f6f9fc;overflow-wrap:anywhere;min-width:0}
+.cancellation-policy-summary h5{font-size:1rem;margin:0 0 .65rem;color:#17334d}
+.booking-detail .cancellation-policy-summary p,.booking-detail .cancellation-policy-summary li{font-size:1rem;line-height:1.6}
+.booking-detail .cancellation-policy-summary dl{display:grid;grid-template-columns:minmax(8rem,.6fr) minmax(0,1fr);gap:.5rem 1rem;margin:1rem 0}
+.booking-detail .cancellation-policy-summary dt{font-size:.875rem;line-height:1.6;color:#425971}
+.booking-detail .cancellation-policy-summary dd{font-size:1rem;line-height:1.6;margin:0;min-width:0}
+.cancellation-policy-summary ul{padding-inline-start:1.25rem;margin:.75rem 0 0}
+.cancellation-panel .reservation-decision small{font-size:.875rem;line-height:1.6}
+.cancellation-panel>.portal-card>.button+.button{margin-inline-start:.5rem}
+@media(max-width:760px){.booking-detail .cancellation-policy-summary dl{grid-template-columns:minmax(0,1fr);gap:.25rem}.booking-detail .cancellation-policy-summary dd{margin-bottom:.5rem}.cancellation-panel>.portal-card>.button{margin:.35rem .35rem 0 0}.cancellation-panel>.portal-card>.button+.button{margin-inline-start:0}}

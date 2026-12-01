@@ -25,7 +25,7 @@ export async function bookingScope(user:PortalUser,admin=false,alias='b'){
  if(!c.canBook)throw new AppError('파트너 가입과 업체 승인이 필요합니다.',403);const master=c.account.role==='MASTER';
  return {sql:master?`(${alias}.agency_id=? OR (${alias}.agency_id IS NULL AND ${alias}.owner_id=?))`:`(${alias}.owner_id=? AND (${alias}.agency_id=? OR ${alias}.agency_id IS NULL))`,args:master?[c.agency.id,user.userId]:[user.userId,c.agency.id]};
 }
-export function activePartnerGuard(c:any,userId:string){return c.kind==='ADMIN'?staffPermissionGuard(userId,'bookings.create'):{sql:"EXISTS(SELECT 1 FROM partner_accounts pa JOIN partner_agencies pg ON pg.id=pa.agency_id WHERE pa.id=? AND pa.user_id=? AND pa.status='ACTIVE' AND pg.status='APPROVED')",args:[c.account.id,userId]};}
+export function activePartnerGuard(c:any,userId:string){return c.kind==='ADMIN'?staffPermissionGuard(userId,'bookings.create'):{sql:"EXISTS(SELECT 1 FROM partner_accounts pa JOIN partner_agencies pg ON pg.id=pa.agency_id WHERE pa.id=? AND pa.user_id=? AND pa.agency_id=? AND pa.role=? AND pa.status='ACTIVE' AND pg.status='APPROVED')",args:[c.account.id,userId,c.agency.id,c.account.role]};}
 export async function applyAgency(input:any,user:PortalUser){
  const name=clean(input.companyName,150),contactName=clean(input.contactName,80),country=clean(input.country,80),phone=clean(input.phone,80),website=clean(input.website,300),businessNumber=clean(input.businessNumber,80),email=emailOf(user.email);
  if(name.length<2||contactName.length<2||!country||!phone||!validEmail(email))throw new AppError('업체명·국가·담당자·전화번호를 확인해 주세요.');

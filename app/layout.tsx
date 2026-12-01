@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import "./tickets.css";
 import "./site-content.css";
+import './cancellation-policy.css';
 import {I18nProvider} from "@/components/i18n";
 import {SitePresentationProvider} from '@/components/site-presentation';
 

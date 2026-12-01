@@ -1,3 +1,4 @@
-import {sectionPermissions} from './permissions';
+import {sectionPermissions,type Permission} from './permissions';
 export function requestedAdminSection(search:string):string|null{const section=new URLSearchParams(search).get('section');return section&&Object.hasOwn(sectionPermissions,section)?section:null;}
 export function adminSectionUrl(href:string,section:string){if(!Object.hasOwn(sectionPermissions,section))throw Error('Unknown admin section');const url=new URL(href);url.pathname='/admin';url.searchParams.set('section',section);return url.pathname+url.search+url.hash;}
+export function permittedAdminNavigation(href:string,current:string,permissions:readonly Permission[]){const allowed=Object.keys(sectionPermissions).filter(key=>sectionPermissions[key].every(permission=>permissions.includes(permission))),section=allowed.includes(current)?current:allowed[0]??'denied';return {section,href:section==='denied'?null:adminSectionUrl(href,section)};}

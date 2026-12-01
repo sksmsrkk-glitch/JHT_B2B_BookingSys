@@ -21,6 +21,11 @@ jobs:
           node scripts/verify-voucher-template-core.mjs
           node scripts/verify-voucher-template-client.mjs
           node scripts/verify-mail-bridge.mjs
+      - name: Validate booked cancellation estimates, membership races and six-language review
+        run: |
+          node scripts/verify-cancellation-policy-core.mjs
+          node scripts/verify-cancellation-policy-transactions.mjs
+          node scripts/verify-cancellation-policy-client.mjs
       - name: Validate durable booking numbers, immutable history and six-language rule review
         run: |
           node scripts/verify-reference-numbers.mjs

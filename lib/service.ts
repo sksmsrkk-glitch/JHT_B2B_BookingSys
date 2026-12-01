@@ -76,6 +76,7 @@ import {productOperatorOverview,saveProductOperator} from './product-operators';
 import {readPoiLibrary,savePoiLibrary} from './poi-library';
 import {adminCatalogSearch,adminCatalogChoices,adminCatalogDetail} from './admin-catalog-search';
 import {cancellationList,cancellationQueue,partnerCancellation,reviewCancellation} from './cancellation-requests';
+import {previewCancellationPolicy} from './cancellation-policy-quotes';
 import {translateText,isLocale} from './i18n-data';
 import {staffAccess,permits,canUseAdmin,authorizationFor,type StaffAccess} from './staff-access';
 import {authorizeStaffAction} from './staff-authorization';
@@ -285,7 +286,11 @@ export async function api(request:Request,action:string){
   if(action==='order-quote'){const partner=await requirePartner(user,can('bookings.create'));quoteTrace=await beginQuoteTrace(input,'ORDER',user,partner);const result=await quoteOrder(input,user,can('bookings.create'),quoteTrace);await settleQuoteTrace(quoteTrace);return Response.json(result,{headers:{...noStore,...(quoteTrace?{'X-JHT-Quote-Trace':quoteTrace.id}:{})}});}
   if(action==='orders-post'){const result=await createOrder(input,user,can('bookings.create'),request.headers.get('cookie'));return Response.json({...await orderResponse(result.orderId,user,access),...result},{status:result.replayed?200:201,headers:noStore});}
   if(action==='partner-change'||action==='change-review'){if(action==='change-review'&&input.op==='preview')return Response.json(await requestChangePreview(input,user,authorization),{headers:noStore});const result=action==='partner-change'?await partnerChange(input,user,can('bookings.create')):await reviewChange(input,user,authorization);return Response.json({...await reservationResponse(result.bookingId,user,access,can('bookings.read')),...result},{headers:noStore});}
-  if(action==='partner-cancellation'||action==='cancellation-review'){const result=action==='partner-cancellation'?await partnerCancellation(input,user,can('bookings.create')):await reviewCancellation(input,user,authorization);return Response.json({...await reservationResponse(result.bookingId,user,access,can('bookings.read')),...result},{headers:noStore});}
+  if(action==='partner-cancellation'||action==='cancellation-review'){
+   if(action==='partner-cancellation'&&(input.op==='preview'||input.quoteId!==undefined)&&request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('CPE_SESSION',401);
+   if(action==='partner-cancellation'&&input.op==='preview')return Response.json({...await previewCancellationPolicy(input,user,can('bookings.create')),viewerSubject:user.userId},{headers:noStore});
+   const result=action==='partner-cancellation'?await partnerCancellation(input,user,can('bookings.create')):await reviewCancellation(input,user,authorization);return Response.json({...await reservationResponse(result.bookingId,user,access,can('bookings.read')),...result},{headers:noStore});
+  }
   if(action==='amendments'){if(input.op==='preview')return Response.json(await previewAmendment(input,user,authorization),{headers:noStore});if(input.op!=='apply')throw new AppError('예약 변경 작업을 확인해 주세요.');const result=await applyAmendment(input,user,authorization);return Response.json({...await reservationResponse(result.bookingId,user,access,true),...result},{headers:noStore});}
   if(action==='workflows')return Response.json(await editWorkflow(input,user,authorization),{headers:noStore});
   if(action==='transfer-rules')return Response.json(await editTransferRules(input,user.userId,authorization),{headers:noStore});
