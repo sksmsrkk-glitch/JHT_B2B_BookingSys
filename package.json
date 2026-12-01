@@ -1,6 +1,6 @@
 {
   "name": "jht-b2b-booking-system",
-  "version": "0.71.0",
+  "version": "0.72.0",
   "private": true,
   "engines": {
     "node": ">=22.13.0"
@@ -16,7 +16,8 @@
     "test:integration": "node scripts/verify-all.mjs",
     "data:holidays": "node scripts/generate-holidays.mjs",
     "test:prepare": "node scripts/prepare-isolated-tests.mjs",
-    "test:worker": "node scripts/local-test-worker.mjs"
+    "test:worker": "node scripts/local-test-worker.mjs",
+    "recovery:local": "node scripts/local-recovery.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
