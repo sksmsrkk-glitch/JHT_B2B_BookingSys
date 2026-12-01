@@ -17,6 +17,8 @@ function load(file){
  if(file.endsWith('.json')){module.exports={__esModule:true,default:JSON.parse(fs.readFileSync(file,'utf8'))};return module.exports;}
  const require=id=>{
   if(id==='react')return hooks;
+  if(id==='./admin-permissions')return{useAdminPermissions:()=>({user:{id:'locale-reader',permissions:['statistics.read','statistics.financial.read']},can:()=>true})};
+  if(id==='./admin-access-denied')return{AdminAccessMessage:()=>null};
   if(id.endsWith('.css'))return{};
   if(['./i18n','@/components/i18n'].includes(id))return{useI18n:()=>({locale,t:key=>dictionary.translateText(key,locale)})};
   if(id==='@/lib/client')return{request:async(url,body)=>{assert.equal(body,undefined,'statistics remain read-only');calls.push(url);return structuredClone(response)}};
@@ -28,7 +30,8 @@ function load(file){
   return load(base+(path.extname(base)?'':fs.existsSync(base+'.tsx')?'.tsx':'.ts'));
  };
  const source=fs.readFileSync(file,'utf8');
- vm.runInNewContext(ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true}}).outputText,{module,exports:module.exports,require,Intl,Date,BigInt,TextEncoder,URL,URLSearchParams,crypto,structuredClone,console,Event,window:{addEventListener:noop,removeEventListener:noop,dispatchEvent:noop},localStorage:{getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value)}},{filename:file});
+ const instrument=file.endsWith('financial-statistics.tsx')?'\nexports.default=FinancialStatisticsView;':file.endsWith('traveler-statistics.tsx')?'\nexports.default=TravelerStatisticsView;':'';
+ vm.runInNewContext(ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true}}).outputText+instrument,{module,exports:module.exports,require,Intl,Date,BigInt,TextEncoder,URL,URLSearchParams,crypto,structuredClone,console,Event,window:{addEventListener:noop,removeEventListener:noop,dispatchEvent:noop},localStorage:{getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value)}},{filename:file});
  return module.exports;
 }
 dictionary=load('lib/i18n-data.ts');

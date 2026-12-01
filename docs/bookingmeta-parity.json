@@ -22,7 +22,7 @@
     "formula": "Only implemented contracts may contribute numerator after review, regression/UAT and deployed-version linkage; partial/missing/unverified remain zero. Retain unknown and external-dependent records in denominator unless user explicitly approves a scope change.",
     "important": "These are draft code-audit statuses, not released parity acceptance results. Do not present implemented/denominator as a confirmed BookingMeta completion percentage.",
     "requiredFor98": "At least 108 of 110 retained contracts (>=98%) must meet reviewed acceptance with deployed evidence, and every critical gate must pass. Do not round up or silently exclude incomplete external integrations.",
-    "lastEvidenceVersion": "0.78.0",
+    "lastEvidenceVersion": "0.79.0",
     "latestContractUpdate": {
       "version": "0.78.0",
       "contracts": [
@@ -2537,15 +2537,20 @@
         "app/api/admin/statistics/financial/route.ts",
         "lib/statistics-locale.ts",
         "lib/statistics-messages.ts",
-        "components/statistics-calendar.tsx"
+        "components/statistics-calendar.tsx",
+        "components/admin-read.ts",
+        "components/admin-permissions.tsx",
+        "lib/service.ts"
       ],
       "tests": [
         "scripts/verify-financial-statistics-core.mjs",
         "scripts/verify-financial-statistics.mjs",
         "scripts/verify-financial-statistics-upgrade.mjs",
-        "scripts/verify-statistics-locale.mjs"
+        "scripts/verify-statistics-locale.mjs",
+        "scripts/verify-statistics-session.mjs",
+        "scripts/verify-statistics-subject.mjs"
       ],
-      "notes": "v0.34 current-ledger exact integer KRW charge/receipt/refund/cost/reviewed gross/contribution aggregates, same-row supplier/receipt filters, frozen tags/intake, roles and complete CSV; KST service/booked/paid/recorded/manual billing dates, RANGE366 or sparse ALL, legacy unknowns. Original fractional converted KRW is a real unresolved difference; one displayed cost ratio, parent/child status, binding/commission/spreader and separate History storage/point-in-time semantics remain unverified. Historical dates query CURRENT JHT ledger, not an archival reconstruction. Retain partial and null release acceptance; docs/financial-statistics.md. v0.78 adds six-language statistics labels, definitions, exact display formatting and locale-aligned national-holiday calendar without changing canonical report values, filters or CSV. See docs/statistics-languages.md and docs/releases/v0.78.0.md. Source paid-order/archive semantics and complete UAT remain partial.",
+      "notes": "v0.34 current-ledger exact integer KRW charge/receipt/refund/cost/reviewed gross/contribution aggregates, same-row supplier/receipt filters, frozen tags/intake, roles and complete CSV; KST service/booked/paid/recorded/manual billing dates, RANGE366 or sparse ALL, legacy unknowns. Original fractional converted KRW is a real unresolved difference; one displayed cost ratio, parent/child status, binding/commission/spreader and separate History storage/point-in-time semantics remain unverified. Historical dates query CURRENT JHT ledger, not an archival reconstruction. Retain partial and null release acceptance; docs/financial-statistics.md. v0.78 adds six-language statistics labels, definitions, exact display formatting and locale-aligned national-holiday calendar without changing canonical report values, filters or CSV. See docs/statistics-languages.md and docs/releases/v0.78.0.md. Source paid-order/archive semantics and complete UAT remain partial. v0.79: actual own isolated browser reproduces same-ID catalog.read revocation leaving private unbooked product/tag choices after session/navigation update; keyed ID+sortedpermissions state boundary and subject-pinned reads discard late choices/report/errors/CSV headers+body/detail. ActualReact40 and existinglocale146 pass. Exact-source full regression/browser/CI/publication follow execution receipt. No source transaction/provider/full UAT/status/98 promotion. Actual baseline HTTP accepts mismatched statistics subject; optional subject mismatch401 check expanded from booking detail to statistics/report/CSV, while matching/headerless reads remain compatible. Actual21 HTTP assertions are registered separately; source/provider/full UAT/status claims remain unchanged.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -2573,15 +2578,20 @@
         "app/api/admin/statistics/financial/route.ts",
         "lib/statistics-locale.ts",
         "lib/statistics-messages.ts",
-        "components/statistics-calendar.tsx"
+        "components/statistics-calendar.tsx",
+        "components/admin-read.ts",
+        "components/admin-permissions.tsx",
+        "lib/service.ts"
       ],
       "tests": [
         "scripts/verify-financial-statistics-core.mjs",
         "scripts/verify-financial-statistics.mjs",
         "scripts/verify-financial-statistics-upgrade.mjs",
-        "scripts/verify-statistics-locale.mjs"
+        "scripts/verify-statistics-locale.mjs",
+        "scripts/verify-statistics-session.mjs",
+        "scripts/verify-statistics-subject.mjs"
       ],
-      "notes": "v0.34 current-ledger exact integer KRW charge/receipt/refund/cost/reviewed gross/contribution aggregates, same-row supplier/receipt filters, frozen tags/intake, roles and complete CSV; KST service/booked/paid/recorded/manual billing dates, RANGE366 or sparse ALL, legacy unknowns. Original fractional converted KRW is a real unresolved difference; one displayed cost ratio, parent/child status, binding/commission/spreader and separate History storage/point-in-time semantics remain unverified. Historical dates query CURRENT JHT ledger, not an archival reconstruction. Retain partial and null release acceptance; docs/financial-statistics.md. v0.78 adds six-language statistics labels, definitions, exact display formatting and locale-aligned national-holiday calendar without changing canonical report values, filters or CSV. See docs/statistics-languages.md and docs/releases/v0.78.0.md. Source paid-order/archive semantics and complete UAT remain partial.",
+      "notes": "v0.34 current-ledger exact integer KRW charge/receipt/refund/cost/reviewed gross/contribution aggregates, same-row supplier/receipt filters, frozen tags/intake, roles and complete CSV; KST service/booked/paid/recorded/manual billing dates, RANGE366 or sparse ALL, legacy unknowns. Original fractional converted KRW is a real unresolved difference; one displayed cost ratio, parent/child status, binding/commission/spreader and separate History storage/point-in-time semantics remain unverified. Historical dates query CURRENT JHT ledger, not an archival reconstruction. Retain partial and null release acceptance; docs/financial-statistics.md. v0.78 adds six-language statistics labels, definitions, exact display formatting and locale-aligned national-holiday calendar without changing canonical report values, filters or CSV. See docs/statistics-languages.md and docs/releases/v0.78.0.md. Source paid-order/archive semantics and complete UAT remain partial. v0.79: actual own isolated browser reproduces same-ID catalog.read revocation leaving private unbooked product/tag choices after session/navigation update; keyed ID+sortedpermissions state boundary and subject-pinned reads discard late choices/report/errors/CSV headers+body/detail. ActualReact40 and existinglocale146 pass. Exact-source full regression/browser/CI/publication follow execution receipt. No source transaction/provider/full UAT/status/98 promotion. Actual baseline HTTP accepts mismatched statistics subject; optional subject mismatch401 check expanded from booking detail to statistics/report/CSV, while matching/headerless reads remain compatible. Actual21 HTTP assertions are registered separately; source/provider/full UAT/status claims remain unchanged.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -2611,13 +2621,18 @@
         "app/api/admin/statistics/travelers/route.ts",
         "lib/statistics-locale.ts",
         "lib/statistics-messages.ts",
-        "components/statistics-calendar.tsx"
+        "components/statistics-calendar.tsx",
+        "components/admin-read.ts",
+        "components/admin-permissions.tsx",
+        "lib/service.ts"
       ],
       "tests": [
         "scripts/verify-traveler-statistics.mjs",
-        "scripts/verify-statistics-locale.mjs"
+        "scripts/verify-statistics-locale.mjs",
+        "scripts/verify-statistics-session.mjs",
+        "scripts/verify-statistics-subject.mjs"
       ],
-      "notes": "v0.33 adds service-date multi-product week/month reports, period navigation, explicit JT/unique JO/quantity/recorded traveler metrics, active or selected closed statuses, age/quantity/classification unknowns, frozen tag paths and permission-redacted choices. Local synthetic API and DOM acceptance are separate from original Tourist metric, cancellation/binding/group formula and hosted performance; these remain unverified. docs/traveler-statistics.md. v0.78 adds six-language statistics labels, definitions, exact display formatting and locale-aligned national-holiday calendar without changing canonical report values, filters or CSV. See docs/statistics-languages.md and docs/releases/v0.78.0.md. Source paid-order/archive semantics and complete UAT remain partial.",
+      "notes": "v0.33 adds service-date multi-product week/month reports, period navigation, explicit JT/unique JO/quantity/recorded traveler metrics, active or selected closed statuses, age/quantity/classification unknowns, frozen tag paths and permission-redacted choices. Local synthetic API and DOM acceptance are separate from original Tourist metric, cancellation/binding/group formula and hosted performance; these remain unverified. docs/traveler-statistics.md. v0.78 adds six-language statistics labels, definitions, exact display formatting and locale-aligned national-holiday calendar without changing canonical report values, filters or CSV. See docs/statistics-languages.md and docs/releases/v0.78.0.md. Source paid-order/archive semantics and complete UAT remain partial. v0.79: actual own isolated browser reproduces same-ID catalog.read revocation leaving private unbooked product/tag choices after session/navigation update; keyed ID+sortedpermissions state boundary and subject-pinned reads discard late choices/report/errors/CSV headers+body/detail. ActualReact40 and existinglocale146 pass. Exact-source full regression/browser/CI/publication follow execution receipt. No source transaction/provider/full UAT/status/98 promotion. Actual baseline HTTP accepts mismatched statistics subject; optional subject mismatch401 check expanded from booking detail to statistics/report/CSV, while matching/headerless reads remain compatible. Actual21 HTTP assertions are registered separately; source/provider/full UAT/status claims remain unchanged.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -2644,15 +2659,20 @@
         "app/api/admin/statistics/financial/route.ts",
         "lib/statistics-locale.ts",
         "lib/statistics-messages.ts",
-        "components/statistics-calendar.tsx"
+        "components/statistics-calendar.tsx",
+        "components/admin-read.ts",
+        "components/admin-permissions.tsx",
+        "lib/service.ts"
       ],
       "tests": [
         "scripts/verify-financial-statistics-core.mjs",
         "scripts/verify-financial-statistics.mjs",
         "scripts/verify-financial-statistics-upgrade.mjs",
-        "scripts/verify-statistics-locale.mjs"
+        "scripts/verify-statistics-locale.mjs",
+        "scripts/verify-statistics-session.mjs",
+        "scripts/verify-statistics-subject.mjs"
       ],
-      "notes": "v0.34 current-ledger exact integer KRW charge/receipt/refund/cost/reviewed gross/contribution aggregates, same-row supplier/receipt filters, frozen tags/intake, roles and complete CSV; KST service/booked/paid/recorded/manual billing dates, RANGE366 or sparse ALL, legacy unknowns. Original fractional converted KRW is a real unresolved difference; one displayed cost ratio, parent/child status, binding/commission/spreader and separate History storage/point-in-time semantics remain unverified. Historical dates query CURRENT JHT ledger, not an archival reconstruction. Retain partial and null release acceptance; docs/financial-statistics.md. v0.78 adds six-language statistics labels, definitions, exact display formatting and locale-aligned national-holiday calendar without changing canonical report values, filters or CSV. See docs/statistics-languages.md and docs/releases/v0.78.0.md. Source paid-order/archive semantics and complete UAT remain partial.",
+      "notes": "v0.34 current-ledger exact integer KRW charge/receipt/refund/cost/reviewed gross/contribution aggregates, same-row supplier/receipt filters, frozen tags/intake, roles and complete CSV; KST service/booked/paid/recorded/manual billing dates, RANGE366 or sparse ALL, legacy unknowns. Original fractional converted KRW is a real unresolved difference; one displayed cost ratio, parent/child status, binding/commission/spreader and separate History storage/point-in-time semantics remain unverified. Historical dates query CURRENT JHT ledger, not an archival reconstruction. Retain partial and null release acceptance; docs/financial-statistics.md. v0.78 adds six-language statistics labels, definitions, exact display formatting and locale-aligned national-holiday calendar without changing canonical report values, filters or CSV. See docs/statistics-languages.md and docs/releases/v0.78.0.md. Source paid-order/archive semantics and complete UAT remain partial. v0.79: actual own isolated browser reproduces same-ID catalog.read revocation leaving private unbooked product/tag choices after session/navigation update; keyed ID+sortedpermissions state boundary and subject-pinned reads discard late choices/report/errors/CSV headers+body/detail. ActualReact40 and existinglocale146 pass. Exact-source full regression/browser/CI/publication follow execution receipt. No source transaction/provider/full UAT/status/98 promotion. Actual baseline HTTP accepts mismatched statistics subject; optional subject mismatch401 check expanded from booking detail to statistics/report/CSV, while matching/headerless reads remain compatible. Actual21 HTTP assertions are registered separately; source/provider/full UAT/status claims remain unchanged.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null

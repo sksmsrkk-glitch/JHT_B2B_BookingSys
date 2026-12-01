@@ -8,14 +8,21 @@ import {request} from '@/lib/client';
 import {shiftCountPeriod,type CountView} from '@/lib/statistics-period';
 import {statusLabel} from '@/lib/reservation-status';
 import BookingTagFilter,{blankTagSelection} from './booking-tag-filter';
+import {useAdminPermissions} from './admin-permissions';
+import {adminReadIdentity} from './admin-read';
+import {AdminAccessMessage} from './admin-access-denied';
 import '@/app/statistics.css';
 const initial=()=>({view:'WEEK' as CountView,anchor:new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(Date.now()),productIds:[] as string[],statuses:'REQUESTED,CONFIRMED',...blankTagSelection()});
 const labels={bookings:'예약 건수',orders:'고유 주문 수',quantity:'예약 수량',travelers:'예약별 인원 합계'} as const;
 export default function TravelerStatistics(){
+ const {user,can}=useAdminPermissions();
+ return user?.id&&can('statistics.read')?<TravelerStatisticsView key={adminReadIdentity(user)} subject={user.id}/>:<AdminAccessMessage/>;
+}
+function TravelerStatisticsView({subject}:{subject:string}){
  const {locale}=useI18n(),tr=(source:string)=>statisticsText(locale,source),number=(value:number)=>statisticsNumber(locale,value),stamp=(value:number)=>statisticsStamp(locale,value);
  const[form,setForm]=useState(initial),[applied,setApplied]=useState<ReturnType<typeof initial>|null>(null),[choices,setChoices]=useState<any>(null),[query,setQuery]=useState(''),[data,setData]=useState<any>(null),[loading,setLoading]=useState(false),[error,setError]=useState(''),[metric,setMetric]=useState<keyof typeof labels>('travelers'),[displayProduct,setDisplayProduct]=useState(''),ticket=useRef(0);
- const load=async(v:ReturnType<typeof initial>)=>{const n=++ticket.current;setLoading(true);setError('');try{const d=await request('/api/admin/statistics/travelers?'+new URLSearchParams({...v,productIds:JSON.stringify(v.productIds)}));if(n===ticket.current){setData(d);setApplied(structuredClone(v));setDisplayProduct(id=>id&&d.products.some((p:any)=>p.id===id)?id:'')}}catch(e:any){if(n===ticket.current)setError(e.message)}finally{if(n===ticket.current)setLoading(false)}};
- useEffect(()=>{let active=true;request('/api/admin/statistics/travelers?mode=choices').then(d=>{if(active)setChoices(d)}).catch(e=>{if(active)setError(e.message)});return()=>{active=false;ticket.current++}},[]);
+ const load=async(v:ReturnType<typeof initial>)=>{const n=++ticket.current;setLoading(true);setError('');try{const d=await request('/api/admin/statistics/travelers?'+new URLSearchParams({...v,productIds:JSON.stringify(v.productIds)}),undefined,undefined,subject);if(n===ticket.current){setData(d);setApplied(structuredClone(v));setDisplayProduct(id=>id&&d.products.some((p:any)=>p.id===id)?id:'')}}catch(e:any){if(n===ticket.current)setError(e.message)}finally{if(n===ticket.current)setLoading(false)}};
+ useEffect(()=>{let active=true;request('/api/admin/statistics/travelers?mode=choices',undefined,undefined,subject).then(d=>{if(active)setChoices(d)}).catch(e=>{if(active)setError(e.message)});return()=>{active=false;ticket.current++}},[subject]);
  const dirty=!!applied&&JSON.stringify(form)!==JSON.stringify(applied),matching=(choices?.products??[]).filter((p:any)=>(p.title+' '+p.id).toLocaleLowerCase('und').includes(query.trim().toLocaleLowerCase('und'))),visible=matching.slice(0,200),selectedNames=new Map((choices?.products??[]).map((p:any)=>[p.id,p.title])),toggle=(id:string,checked:boolean)=>setForm({...form,productIds:checked?[...form.productIds,id]:form.productIds.filter(v=>v!==id)});
  const move=(step:number)=>{if(!applied||dirty)return;try{const next={...applied,anchor:shiftCountPeriod(applied.anchor,applied.view,step)};setForm(next);load(next)}catch(e:any){setError(e.message)}},switchView=(view:CountView)=>{const next={...form,view};setForm(next);if(applied&&!dirty)load(next)};
  const displayed=data?.products.find((p:any)=>p.id===displayProduct),days=displayed?.days??data?.days??[],totals=displayed?.totals??data?.totals,offset=data?.period.view==='MONTH'?(new Date(data.period.from).getUTCDay()+6)%7:0;
