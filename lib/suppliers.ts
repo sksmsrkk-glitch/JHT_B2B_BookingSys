@@ -1,6 +1,7 @@
 import {env} from 'cloudflare:workers';
 import {AppError,digest} from './booking-logic';
 import {authorizedBatch,type AuthorizationGuard} from './authorization-transaction';
+import {supplierEventViews,assertSupplierRead} from './supplier-read';
 import {listProducts,revision} from './commerce';
 import type {PortalUser} from './partners';
 import {contactMethods,supplierCurrencies,type Supplier,type SupplierContact,type SupplierResource,type SupplierLink} from './supplier-types';
@@ -26,7 +27,8 @@ async function targets(){
  const products=await listProducts(true);return products.map(p=>({id:p.id,title:p.title,status:p.status??'PUBLISHED',options:p.sellingModel?.enabled?p.sellingModel.packages.filter(k=>k.enabled).flatMap(k=>k.options.filter(o=>o.enabled).map(o=>({id:o.id,name:k.name+' / '+o.name}))):[{id:'',name:'기본 상품'}]}));
 }
 function annotate(links:SupplierLink[],catalog:Awaited<ReturnType<typeof targets>>){return links.map(l=>{const p=catalog.find(p=>p.id===l.productId),o=p?.options.find(o=>o.id===l.optionId);return {...l,productTitle:p?.title??l.productId,optionName:o?.name??l.optionId,state:!p?'MISSING_PRODUCT':!o?'MISSING_OPTION':p.status!=='PUBLISHED'?'UNPUBLISHED':'READY'};});}
-export async function supplierOverview(params:URLSearchParams,canCatalog:boolean){
+export async function supplierOverview(params:URLSearchParams,canCatalog:boolean,authorization?:AuthorizationGuard){
+ const finish=async<T,>(value:T)=>{await assertSupplierRead(db(),authorization);return value};
  const supplierId=params.get('supplierId');
  if(supplierId){
   const s=await supplierRow(id(supplierId)),[rows,links,events,catalog,rev]=await Promise.all([
@@ -34,13 +36,13 @@ export async function supplierOverview(params:URLSearchParams,canCatalog:boolean
    db().prepare('SELECT l.* FROM supplier_resource_links l JOIN supplier_resources r ON r.id=l.resource_id WHERE r.supplier_id=?').bind(s.id).all<any>(),
    db().prepare('SELECT id,target_id,operation,reason,before_json,after_json,created_at FROM supplier_events WHERE supplier_id=? ORDER BY created_at DESC,rowid DESC LIMIT 100').bind(s.id).all<any>(),
    canCatalog?targets():Promise.resolve([]),revision()]);
-  return {supplier:supplierView(s),resources:rows.results.map(r=>resourceView(r,canCatalog?annotate(links.results.filter(l=>l.resource_id===r.id).map(l=>({productId:l.product_id,optionId:l.option_id})),catalog):[])),events:events.results.map(e=>({...e,before:JSON.parse(e.before_json),after:JSON.parse(e.after_json),before_json:undefined,after_json:undefined})),catalog,catalogRevision:rev,resourceLimit:500};
+  return finish({supplier:supplierView(s),resources:rows.results.map(r=>resourceView(r,canCatalog?annotate(links.results.filter(l=>l.resource_id===r.id).map(l=>({productId:l.product_id,optionId:l.option_id})),catalog):[])),events:supplierEventViews(events.results,canCatalog),catalog,catalogVisible:canCatalog,catalogRevision:rev,resourceLimit:500});
  }
  const page=Number(params.get('page')||1),q=text(params.get('q'),100,'검색어'),currency=text(params.get('currency'),3,'정산 통화'),state=text(params.get('status'),10,'사용 상태');
  if(!Number.isSafeInteger(page)||page<1||page>100000||currency&&!supplierCurrencies.includes(currency as any)||state&&!['ACTIVE','INACTIVE'].includes(state))throw new AppError('공급사 검색 조건을 확인해 주세요.');
  const clauses=['1=1'],args:any[]=[];if(q){clauses.push('(name LIKE ? OR code LIKE ? OR contract_name LIKE ?)');args.push(...Array(3).fill('%'+q+'%'));}if(currency){clauses.push('currency=?');args.push(currency);}if(state){clauses.push('status=?');args.push(state);}const where=clauses.join(' AND ');
  const [count,rows]=await db().batch<any>([db().prepare('SELECT COUNT(*) AS total FROM suppliers WHERE '+where).bind(...args),db().prepare('SELECT s.*,(SELECT COUNT(*) FROM supplier_resources r WHERE r.supplier_id=s.id) AS resource_count FROM suppliers s WHERE '+where+' ORDER BY updated_at DESC,id LIMIT 50 OFFSET ?').bind(...args,(page-1)*50)]);
- return {suppliers:rows.results.map(supplierView),page,pageSize:50,total:count.results[0].total,supplierLimit:2000};
+ return finish({suppliers:rows.results.map(supplierView),page,pageSize:50,total:count.results[0].total,supplierLimit:2000});
 }
 async function replay(actor:string,key:string,fp:string){const r=await db().prepare('SELECT target_id,fingerprint FROM supplier_events WHERE actor=? AND request_key=?').bind(actor,key).first<any>();if(!r)return null;if(r.fingerprint!==fp)throw new AppError('같은 요청 키의 공급사 변경 내용이 다릅니다.',409);return {id:r.target_id,replayed:true};}
 async function commit(statements:D1PreparedStatement[],condition:string,args:any[],event:{id:string;targetId:string;supplierId:string;op:string;actor:string;key:string;fp:string;reason:string;before:any;after:any;now:number},authorization:AuthorizationGuard){

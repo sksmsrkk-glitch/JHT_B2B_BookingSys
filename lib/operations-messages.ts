@@ -1,5 +1,7 @@
 // Korean source | English | Simplified Chinese | Japanese | Indonesian | Spanish.
 export const operationsLocaleRows=String.raw`
+상품 연결 정보는 상품 조회 권한이 있어야 볼 수 있습니다.|Product mappings require catalog read permission.|查看商品映射需要商品目录查看权限。|商品連携の表示には商品閲覧権限が必要です。|Pemetaan produk memerlukan izin baca katalog.|Las vinculaciones de productos requieren permiso de lectura del catálogo.
+직원 역할 또는 이용 상태가 변경되었습니다. 새로고침해 주세요.|Your staff role or access status changed. Please refresh.|员工角色或访问状态已更改，请刷新。|スタッフ権限または利用状態が変更されました。再読み込みしてください。|Peran staf atau status akses berubah. Silakan perbarui.|Su rol de personal o estado de acceso ha cambiado. Actualice la pantalla.
 미설정|Unset|未设置|未設定|Belum diatur|Sin configurar
 이미 저장된 요청입니다. 현재 업무를 표시합니다.|This request was already saved. Showing current work.|此请求已保存，现显示当前任务。|保存済みのリクエストです。現在の業務を表示します。|Permintaan ini sudah disimpan. Menampilkan tugas saat ini.|La solicitud ya se guardó. Se muestra la tarea actual.
 운영 업무를 저장했습니다.|Operations task saved.|操作任务已保存。|運営業務を保存しました。|Tugas operasi disimpan.|Tarea operativa guardada.

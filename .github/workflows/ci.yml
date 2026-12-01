@@ -132,3 +132,9 @@ jobs:
         run: |
           node scripts/verify-statistics-locale.mjs
           node scripts/verify-statistics-session.mjs
+
+      - name: Validate portal identity leases and supplier mapping history
+        run: |
+          node scripts/verify-session-scope.mjs
+          node scripts/verify-supplier-read.mjs
+          node scripts/verify-supplier-client.mjs
