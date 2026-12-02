@@ -1,5 +1,5 @@
 import {readServiceJsonBody,ordinaryJsonLimits,productJsonLimits} from './service-json-body';
-import {bookingListProjectionSql} from './booking-list-projection';
+import {bookingListProjectionSql,bookingListSummaryProjectionSql} from './booking-list-projection';
 import {localizeReservationRead} from './reservation-display-source';
 import {readReferenceNumbers,saveReferenceNumbers} from './reference-number-admin';
 import {referenceMentions} from './reference-number-core';
@@ -120,19 +120,25 @@ async function rows(user:any,admin=false){const scope=!admin&&isAdmin(user.email
 async function bookingPage(user:any,admin:boolean,params:URLSearchParams){
  const scope=await bookingScope(user,admin),page=Number(params.get('page')||1);if(!Number.isSafeInteger(page)||page<1||page>100000)throw new AppError('페이지를 확인해 주세요.');
  const conditions=exportConditions(exportFilters({q:params.get('q')??'',status:params.get('status')??'',fulfillment:params.get('fulfillment')??''})),where='('+scope.sql+') AND '+conditions.sql,args=[...scope.args,...conditions.args];
- const [count,items]=await db().batch<any>([db().prepare('SELECT COUNT(*) AS total FROM bookings b'+fulfillmentJoin+' WHERE '+where).bind(...args),db().prepare('SELECT '+bookingListProjectionSql+','+fulfillmentColumns+' FROM bookings b'+fulfillmentJoin+' WHERE '+where+' ORDER BY b.created_at DESC,b.id LIMIT 50 OFFSET ?').bind(...args,(page-1)*50)]);return {bookings:items.results.map(booking),page,pageSize:50,total:count.results[0].total};
+ const summary=params.get('view')==='summary-v1',projection=summary?bookingListSummaryProjectionSql:bookingListProjectionSql;
+ const [count,items]=await db().batch<any>([db().prepare('SELECT COUNT(*) AS total FROM bookings b'+fulfillmentJoin+' WHERE '+where).bind(...args),db().prepare('SELECT '+projection+','+fulfillmentColumns+' FROM bookings b'+fulfillmentJoin+' WHERE '+where+' ORDER BY b.created_at DESC,b.id LIMIT 50 OFFSET ?').bind(...args,(page-1)*50)]);return {scope,data:{bookings:items.results.map(booking),page,pageSize:50,total:count.results[0].total,...(summary?{listView:'summary-v1'}:{})}};
 }
-async function reservationJson(data:any,action:string,user:any,access:StaffAccess,params:URLSearchParams){
- const locale=params.get('locale');if(!locale)return Response.json(data,{headers:noStore});
+async function reservationJson(data:any,action:string,user:any,access:StaffAccess,params:URLSearchParams,readScope?:{sql:string;args:any[]}){
+ const locale=params.get('locale');if(!locale&&!readScope)return Response.json(data,{headers:noStore});
  const admin=action==='admin'||(['booking-detail','order-detail'].includes(action)&&permits(access,'bookings.read')),context=admin?null:await partnerContext(user,permits(access,'bookings.create'));
  if(context?.kind==='MEMBER'&&!context.canBook)throw new AppError('파트너 가입과 업체 승인이 필요합니다.',403);
  const account=context?.kind==='MEMBER'||action==='cart'?activePartnerGuard(await requirePartner(user,permits(access,'bookings.create')),user.userId):null;
  const staff=authorizationFor(access,user.userId,access.internal?[access.permissions[0]]:[]),ids=[...new Set<string>([data.booking?.id,...(data.bookings??[]).map((b:any)=>b.id),...(data.items??[]).map((i:any)=>i.booking?.id)].filter(Boolean))];
- const result=await localizeReservationRead(data,locale,async()=>{
+ const assertCurrentAccess=async()=>{
   const scope=action==='cart'?null:await bookingScope(user,admin),guards=[staff,...(account?[account]:[])],guard=guards.map(g=>'('+g.sql+')').join(' AND '),args=guards.flatMap(g=>g.args);
+  // Row rechecks alone cannot protect a total from an earlier wider scope
+  // when the current page happens to contain only the caller's own rows.
+  if(readScope&&(readScope.sql!==scope?.sql||JSON.stringify(readScope.args)!==JSON.stringify(scope?.args)))throw new AppError('예약 조회 권한이 변경되었습니다. 화면을 새로고침해 주세요.',403);
   const allowed=ids.length?await db().prepare('SELECT COUNT(*) AS n FROM bookings b WHERE b.id IN(SELECT value FROM json_each(?)) AND ('+scope!.sql+') AND '+guard).bind(JSON.stringify(ids),...scope!.args,...args).first<any>():await db().prepare('SELECT 0 AS n WHERE '+guard).bind(...args).first<any>();
   if(!allowed||Number(allowed.n)!==ids.length)throw new AppError('예약 조회 권한이 변경되었습니다. 화면을 새로고침해 주세요.',403);
- });return Response.json({...result,viewerSubject:user.userId},{headers:noStore});
+ };
+ let result=data;if(locale)result=await localizeReservationRead(data,locale,assertCurrentAccess);else await assertCurrentAccess();
+ return Response.json(locale||data.listView==='summary-v1'?{...result,viewerSubject:user.userId}:result,{headers:noStore});
 }
 async function orderListResponse(user:any,admin:boolean,authorization:any,params:URLSearchParams){
  const context=admin?null:await partnerContext(user);
@@ -303,7 +309,7 @@ export async function api(request:Request,action:string){
    const data=await withCommerceRead(guard,()=>overview(url.searchParams.get('productId')??undefined,url.searchParams.get('from')??undefined,url.searchParams.get('to')??undefined));return Response.json({...data,viewerSubject:user.userId,promotions:can('promotions.read')?data.promotions:[],rates:can('fx.read')?data.rates:[],audit:can('audit.read')?data.audit:[],calendar:calendarFields(data.calendar,can('pricing.read'),can('inventory.read'))},{headers:noStore});
   }
   if((action==='bookings-get'||action==='admin')&&request.method==='GET'){
-   return await reservationJson(await bookingPage(user,action==='admin',url.searchParams),action,user,access,url.searchParams);
+   const page=await bookingPage(user,action==='admin',url.searchParams);return await reservationJson(page.data,action,user,access,url.searchParams,page.scope);
   }
   if(action==='settings')return Response.json({database:!!env.DB,aiConnected:!!(env.OPENAI_API_KEY&&env.OPENAI_MODEL),modelConfigured:!!env.OPENAI_MODEL,demo:true},{headers:noStore});
   if(action==='inquiries-admin')return Response.json({inquiries:(await db().prepare('SELECT id,contact_email,message,status,created_at FROM inquiries ORDER BY created_at DESC LIMIT 100').all()).results},{headers:noStore});
