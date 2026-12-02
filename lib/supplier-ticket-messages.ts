@@ -30,6 +30,7 @@ const text:Record<string,string[]>={
  error:['티켓을 조회할 수 없습니다. 담당자에게 확인하세요.','Unable to load tickets. Contact your operator.','无法读取票券，请联系操作员。','チケットを取得できません。担当者に確認してください。','Tiket tidak dapat dimuat. Hubungi operator.','No se pueden cargar las entradas. Contacta con tu operador.'],
  loading:['불러오는 중…','Loading…','加载中…','読み込み中…','Memuat…','Cargando…'],
  refresh:['새로고침','Refresh','刷新','更新','Muat ulang','Actualizar'],
+ PAX:['승객','Passenger','乘客','旅客','Penumpang','Pasajero'],SENIOR:['경로','Senior','长者','シニア','Lansia','Mayor'],YOUTH:['청소년','Youth','青少年','青少年','Remaja','Joven'],STUDENT:['학생','Student','学生','学生','Pelajar','Estudiante'],
  ADULT:['성인','Adult','成人','大人','Dewasa','Adulto'],CHILD:['아동','Child','儿童','子供','Anak','Niño'],INFANT:['유아','Infant','婴儿','幼児','Bayi','Bebé'],ORDER:['예약 항목','Booking item','预订项目','予約項目','Item pemesanan','Servicio reservado'],
  valid:['유효기간','Valid from / until','有效起止时间','有効期間','Berlaku dari / sampai','Validez desde / hasta'],
  expired:['만료','Expired','已过期','期限切れ','Kedaluwarsa','Caducada'],upcoming:['유효 시작 전','Not yet valid','尚未生效','有効期間前','Belum berlaku','Aún no válida'],

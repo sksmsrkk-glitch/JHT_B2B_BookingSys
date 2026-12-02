@@ -10,7 +10,7 @@ import {refreshOrderDocumentsForBooking} from './order-documents';
 import {env} from 'cloudflare:workers';
 import {AppError,clean,contact,digest} from './booking-logic';
 import {listProducts,pricedSelection,revision} from './commerce';
-import {allocationStatement,sellingBookingGuard} from './selling';
+import {allocationStatements,sellingBookingGuard} from './selling';
 import {assertBookingWindow} from './product-rules';
 import {normalizeSnapshotBookingAnswers,validateAnswerSelection} from './booking-requirements';
 import {authorizedBatch,authorizedRun,type AuthorizationGuard} from './authorization-transaction';
@@ -59,10 +59,10 @@ async function apply(input:any,user:PortalUser,authorization:AuthorizationGuard,
   db().prepare('INSERT INTO booking_originals(booking_id,document,created_at) VALUES(?,?,?) ON CONFLICT(booking_id) DO NOTHING').bind(bookingId,JSON.stringify(b),now),
   db().prepare('INSERT INTO booking_amendments(id,booking_id,quote_id,actor,request_key,fingerprint,version,reason,before_json,after_json,delta,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)').bind(id,bookingId,quoteId,user.userId,key,fp,nextVersion,reason,JSON.stringify(b),JSON.stringify(after),delta,now),
   db().prepare("INSERT INTO booking_status_events(id,booking_id,request_key,from_status,to_status,operation,amendment_id,reason,actor,created_at,version) VALUES(?,?,?,?,?,'AMENDMENT',?,?,?,?,?)").bind(eventId,bookingId,'amend:'+key,b.status,b.status,id,reason,user.userId,now,nextVersion),
-  db().prepare('DELETE FROM stock_allocations WHERE booking_id=?').bind(bookingId),db().prepare('DELETE FROM addon_allocations WHERE booking_id=?').bind(bookingId),
+  db().prepare('DELETE FROM stock_allocations WHERE booking_id=?').bind(bookingId),db().prepare('DELETE FROM addon_allocations WHERE booking_id=?').bind(bookingId),db().prepare('DELETE FROM fare_stock_allocations WHERE booking_id=?').bind(bookingId),
   db().prepare('UPDATE bookings SET product_id=?,product_title=?,service_date=?,travelers=?,total=?,contact_name=?,contact_email=?,partner_reference=?,note=?,snapshot=?,status_version=?,status_updated_at=?,status_reason=? WHERE id=?').bind(after.product_id,after.product_title,after.service_date,after.travelers,after.total,after.contact_name,after.contact_email,after.partner_reference,after.note,after.snapshot,nextVersion,now,reason,bookingId)
  ];
- if(snap.selection)statements.push(allocationStatement(bookingId,snap));statements.push(...addonAllocationStatements(bookingId,snap));
+ if(snap.selection)statements.push(...allocationStatements(bookingId,snap));statements.push(...addonAllocationStatements(bookingId,snap));
  // Preserve dispatch details but require operational review and stop sharing them.
  statements.push(db().prepare("INSERT INTO dispatch_events(id,kind,target_id,operation_id,operation,actor,reason,before_json,after_json,revision,created_at) SELECT ?,'BOOKING',booking_id,?,'AMENDMENT_REVIEW',?,?,json_object('status',status,'details',json(details)),json_object('status','DRAFT','details',json(json_set(details,'$.shareWithPartner',json('false')))),revision+1,? FROM booking_assignments WHERE booking_id=?").bind(crypto.randomUUID(),id,user.userId,reason,now,bookingId),db().prepare("UPDATE booking_assignments SET status='DRAFT',details=json_set(details,'$.shareWithPartner',json('false')),revision=revision+1,updated_at=? WHERE booking_id=?").bind(now,bookingId),voidQueuedEmails(bookingId,eventId));
  if(b.status==='CONFIRMED')statements.push(...replaceDocuments(after,nextVersion,issuer,now,eventId,id));

@@ -1,3 +1,4 @@
+import {fareAgeEligible,fareForTraveler} from './fare-categories';
 import {normalizePackagePickupAnswers,PackagePickupValidationError,type PackagePickupAnswers} from './package-pickup';
 import {AppError} from './booking-logic';
 export const requirementLevels=['REQUIRED','OPTIONAL','NOT_COLLECTED'] as const;
@@ -63,7 +64,7 @@ export function validateAnswerSelection(answers:BookingAnswers|undefined,snapsho
 export function normalizeSnapshotBookingAnswers(value:unknown,snapshot:any,travelers=snapshot.travelers,serviceDate=snapshot.serviceDate):BookingAnswers|undefined{
  if(object(value)&&Object.hasOwn(value as object,'pickup')&&JSON.stringify(value).length>60000)throw new IntakeValidationError([{scope:'intake',field:'',code:'TOO_LARGE'}]);
  const ordinary=object(value)?Object.fromEntries(Object.entries(value as Record<string,unknown>).filter(([key])=>key!=='pickup')):value;
- const base=normalizeBookingAnswers(ordinary,snapshot.bookingRequirements,travelers,serviceDate);let pickup;
+ const base=normalizeBookingAnswers(ordinary,snapshot.bookingRequirements,travelers,serviceDate);if(snapshot.selection?.fares&&base?.travelers?.length){const issues:IntakeIssue[]=[];base.travelers.forEach((guest,index)=>{if(guest.birthDate&&!fareAgeEligible(fareForTraveler(snapshot.selection.fares,index).age,guest.birthDate,serviceDate))issues.push({scope:'travelers',field:'birthDate',code:'INVALID',index})});if(issues.length)throw new IntakeValidationError(issues);}let pickup;
  try{pickup=normalizePackagePickupAnswers(object(value)?(value as any).pickup:undefined,snapshot.selection?.pickupSettings)}catch(error){if(error instanceof PackagePickupValidationError)throw new IntakeValidationError(error.issues);throw error}
  return pickup?{...(base??{travelers:[],order:{}}),pickup}:base;
 }

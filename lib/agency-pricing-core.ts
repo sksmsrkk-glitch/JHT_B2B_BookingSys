@@ -5,7 +5,7 @@ export const priceCurrencies:Record<string,number>={KRW:0,USD:2,EUR:2,JPY:0,CNY:
 export const adjustmentKinds=['INCREASE_PERCENT','DECREASE_PERCENT','INCREASE_AMOUNT','DECREASE_AMOUNT'] as const;
 export type PriceAdjustment={kind:typeof adjustmentKinds[number];value:number;currency:string};
 export type AgencyPriceGroup={id:string;name:string;active:boolean;agencyIds:string[];adjustment:PriceAdjustment};
-export type AgencyPriceRule={id:string;target:'GROUP'|'AGENCY'|'PUBLIC';targetId:string;productId:string;packageId:string;optionId:string;slotId:string;pax:'ALL'|'ADULT'|'CHILD'|'INFANT'|'UNIT';from:string;to:string;weekdays:number[];active:boolean;adjustment:PriceAdjustment};
+export type AgencyPriceRule={id:string;target:'GROUP'|'AGENCY'|'PUBLIC';targetId:string;productId:string;packageId:string;optionId:string;slotId:string;pax:'ALL'|'PAX'|'ADULT'|'CHILD'|'SENIOR'|'YOUTH'|'STUDENT'|'INFANT'|'UNIT';from:string;to:string;weekdays:number[];active:boolean;adjustment:PriceAdjustment};
 export type AgencyPriceDocument={precision:number|null;publicPrecision:number|null;publicPlan:PriceAdjustment|null;ungroupedPlan:PriceAdjustment|null;groups:AgencyPriceGroup[];rules:AgencyPriceRule[];sales?:AgencyProductSale[]};
 export type AgencyPriceContext={document:AgencyPriceDocument;agencyId:string|null;publicOnly:boolean;revision:number;rates:any[];bookingDate:string};
 export const defaultAgencyPrices=():AgencyPriceDocument=>({precision:null,publicPrecision:null,publicPlan:null,ungroupedPlan:null,groups:[],rules:[],sales:[]});
@@ -28,7 +28,7 @@ export function normalizePriceGroup(v:any):AgencyPriceGroup{
  return {id:id(v.id),name,active:flag(v.active),agencyIds,adjustment:normalizeAdjustment(v.adjustment)};
 }
 export function normalizePriceRule(v:any):AgencyPriceRule{
- if(!v||!['GROUP','AGENCY','PUBLIC'].includes(v.target)||!['ALL','ADULT','CHILD','INFANT','UNIT'].includes(v.pax))error('Check the pricing rule.');
+ if(!v||!['GROUP','AGENCY','PUBLIC'].includes(v.target)||!['ALL','PAX','ADULT','CHILD','SENIOR','YOUTH','STUDENT','INFANT','UNIT'].includes(v.pax))error('Check the pricing rule.');
  const targetId=v.target==='PUBLIC'?'':id(v.targetId),productId=id(v.productId),packageId=id(v.packageId,true),optionId=id(v.optionId,true),slotId=id(v.slotId,true),from=date(v.from),to=date(v.to);
  if((!from)!==(!to)||from&&from>to||optionId&&!packageId||slotId&&!optionId||!Array.isArray(v.weekdays)||v.weekdays.length<1||v.weekdays.some((d:any)=>!Number.isInteger(d)||d<0||d>6)||new Set(v.weekdays).size!==v.weekdays.length)error('Check the pricing dates and scope.');
  return {id:id(v.id),target:v.target,targetId,productId,packageId,optionId,slotId,pax:v.pax,from,to,weekdays:[...v.weekdays].sort(),active:flag(v.active),adjustment:normalizeAdjustment(v.adjustment)};

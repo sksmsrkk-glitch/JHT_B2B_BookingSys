@@ -4,12 +4,13 @@ import {authorizedBatch,type AuthorizationGuard} from './authorization-transacti
 import {listProducts} from './commerce';
 import {agencyPriceSource} from './agency-pricing-source';
 import {normalizeProductSale,saleKey} from './agency-sales-core';
+import {optionPriceCategories} from './agency-price-categories';
 import {normalizeAgencyPrices,normalizePriceGroup,normalizePriceRule,normalizeAdjustment,type AgencyPriceDocument} from './agency-pricing-core';
 const db=()=>{if(!env.DB)throw new AppError('데이터베이스 연결이 필요합니다.',503);return env.DB};
 const canonical=(v:any):any=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;
 export async function agencyPriceOverview(){
  const [context,agencies,products,events]=await Promise.all([agencyPriceSource(null),db().prepare('SELECT id,code,name,status FROM partner_agencies ORDER BY name LIMIT 1001').all<any>(),listProducts(true),db().prepare('SELECT id,operation,actor,reason,revision,created_at FROM agency_pricing_events ORDER BY revision DESC LIMIT 80').all<any>()]);
- return {document:context.document,revision:context.revision,agencies:agencies.results.slice(0,1000),agencyTruncated:agencies.results.length>1000,products:products.map(p=>({id:p.id,title:p.title,currency:p.currency??'KRW',status:p.status,packages:p.sellingModel?.packages.map(k=>({id:k.id,name:k.name,options:k.options.map(o=>({id:o.id,name:o.name,pricingMode:o.pricingMode,poolId:o.poolId}))}))??[],pools:p.sellingModel?.pools.map(p=>({id:p.id,slots:p.slots.map(s=>({id:s.id,name:s.name}))}))??[]})),events:events.results};
+ return {document:context.document,revision:context.revision,agencies:agencies.results.slice(0,1000),agencyTruncated:agencies.results.length>1000,products:products.map(p=>({id:p.id,title:p.title,currency:p.currency??'KRW',status:p.status,packages:p.sellingModel?.packages.map(k=>({id:k.id,name:k.name,options:k.options.map(o=>({id:o.id,name:o.name,pricingMode:o.pricingMode,poolId:o.poolId,...(o.fareCategories?{fareCategories:o.fareCategories.map(f=>({kind:f.kind,enabled:f.enabled}))}:{})}))}))??[],pools:p.sellingModel?.pools.map(p=>({id:p.id,slots:p.slots.map(s=>({id:s.id,name:s.name}))}))??[]})),events:events.results};
 }
 async function proposal(before:AgencyPriceDocument,input:any){
  const next=structuredClone(before),values=input.values??{};
@@ -39,7 +40,7 @@ async function references(document:AgencyPriceDocument,input:any){
  if(input.op==='sales-bulk'){const products=new Set((await listProducts(true)).map(p=>p.id));if(input.values.some((v:any)=>!products.has(v.productId)))throw new AppError('Pricing product not found.',404);return;}
  if(!['save-rule','bulk-rules'].includes(input.op))return;
  const rules=(input.op==='save-rule'?[input.values]:input.values).map(normalizePriceRule),products=await listProducts(true);
- for(const r of rules){if(!r.active)continue;const p=products.find(p=>p.id===r.productId);if(!p)throw new AppError('Pricing product not found.',404);if(r.packageId){const k=p.sellingModel?.packages.find(k=>k.id===r.packageId);if(!k)throw new AppError('Check the pricing dates and scope.');if(r.optionId){const o=k.options.find(o=>o.id===r.optionId);if(!o||r.pax==='UNIT'&&o.pricingMode!=='UNIT'||['ADULT','CHILD','INFANT'].includes(r.pax)&&o.pricingMode!=='PAX')throw new AppError('Check the pricing dates and scope.');if(r.slotId&&!p.sellingModel?.pools.find(p=>p.id===o.poolId)?.slots.some(s=>s.id===r.slotId))throw new AppError('Check the pricing dates and scope.');}}}
+ for(const r of rules){if(!r.active)continue;const p=products.find(p=>p.id===r.productId);if(!p)throw new AppError('Pricing product not found.',404);if(r.packageId){const k=p.sellingModel?.packages.find(k=>k.id===r.packageId);if(!k)throw new AppError('Check the pricing dates and scope.');if(r.optionId){const o=k.options.find(o=>o.id===r.optionId);if(!o||!optionPriceCategories(o).includes(r.pax))throw new AppError('Check the pricing dates and scope.');if(r.slotId&&!p.sellingModel?.pools.find(p=>p.id===o.poolId)?.slots.some(s=>s.id===r.slotId))throw new AppError('Check the pricing dates and scope.');}}}
 }
 export async function editAgencyPrices(input:any,actor:string,authorization:AuthorizationGuard){
  const revision=input.revision,phase=input.phase;if(!Number.isSafeInteger(revision)||revision<0||!['PREVIEW','APPLY'].includes(phase))throw new AppError('Check the pricing revision and review.');

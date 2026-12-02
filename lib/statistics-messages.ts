@@ -321,4 +321,5 @@ CSV 형식을 확인해 주세요.|Check the CSV format.|请检查CSV格式。|C
 {0} 종료|{0} end|{0}结束|{0}終了|Akhir {0}|Fin de {0}
 이용일 통계|SERVICE DATE STATISTICS|服务日期统计|利用日統計|STATISTIK TANGGAL LAYANAN|ESTADÍSTICAS POR FECHA DEL SERVICIO
 재무 통계|FINANCIAL STATISTICS|财务统计|財務統計|STATISTIK KEUANGAN|ESTADÍSTICAS FINANCIERAS
+예약 당시 고정한 요금 분류의 합계가 기록 인원과 일치할 때만 7종별 집계. 기존 예약은 기록된 성인/아동/유아만 사용하며 불명확한 인원은 미분류|Count the seven frozen fare categories only when their total matches recorded travelers. Legacy bookings use recorded adults, children and infants; unclear counts remain unclassified.|仅在预订时固定的票价分类总数与记录人数一致时按七类统计。旧预订仅使用已记录的成人、儿童和婴幼儿，不明确的人数保持未分类。|予約時に固定した料金区分の合計が記録人数と一致する場合のみ7区分を集計します。旧予約は記録済みの大人・子供・幼児を使用し、不明な人数は未分類とします。|Hitung tujuh kategori tarif tersimpan hanya bila totalnya cocok dengan peserta tercatat. Reservasi lama memakai dewasa, anak, dan bayi yang tercatat; jumlah tidak jelas tetap tanpa klasifikasi.|Las siete categorías guardadas se cuentan solo si suman los viajeros registrados. Las reservas antiguas usan adultos, niños y bebés registrados; las cifras dudosas quedan sin clasificar.
 `;

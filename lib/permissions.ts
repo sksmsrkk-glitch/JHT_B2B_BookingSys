@@ -112,8 +112,8 @@ export const sectionPermissions:Record<string,Permission[]>={'finance-archive':[
 
 export function calendarFields<T extends Record<string,any>>(rows:T[],pricing:boolean,inventory:boolean):T[]{
  if(!pricing&&!inventory)return [];if(pricing&&inventory)return rows;
- const hidden=new Set([...(pricing?[]:['price','oldPrice','adultPrice','childPrice','infantPrice','unitPrice','overrides']),...(inventory?[]:['capacity','oldCapacity','used','remaining','blackout','oldBlackout','note','poolCapacity','poolUsed','poolRemaining','poolConfigured','poolBlackout','quota','optionUsed','available'])]);
- return rows.map(row=>Object.fromEntries(Object.entries(row).filter(([key])=>!hidden.has(key))) as T);
+ const hidden=new Set([...(pricing?[]:['price','priceMinor','overridePrice','oldPrice','adultPrice','childPrice','infantPrice','unitPrice','overrides']),...(inventory?[]:['capacity','oldCapacity','used','remaining','blackout','oldBlackout','note','poolCapacity','poolUsed','poolRemaining','poolConfigured','poolBlackout','quota','optionUsed','optionRemaining','available'])]);
+ return rows.map(row=>{const result=Object.fromEntries(Object.entries(row).filter(([key])=>!hidden.has(key)));if(Array.isArray(result.fares))result.fares=calendarFields(result.fares,pricing,inventory);if(result.previous&&typeof result.previous==='object'&&!Array.isArray(result.previous))result.previous=calendarFields([result.previous],pricing,inventory)[0];return result as T;});
 }
 
 export function actionPermissions(action:string,method:string,input:any):Permission[]{
@@ -174,7 +174,7 @@ export function actionPermissions(action:string,method:string,input:any):Permiss
  }
  if(action==='selling'){
   if(method==='GET')return ['catalog.read'];if(input?.op==='save-model')return ['catalog.write','pricing.write','inventory.write'];
-  const patch=input?.patch??{},prices=['adultPrice','childPrice','infantPrice','unitPrice'].some(k=>Object.hasOwn(patch,k)),stock=['capacity','quota','blackout','note'].some(k=>Object.hasOwn(patch,k));return [...(prices?['pricing.write'] as Permission[]:[]),...(stock||!prices?['inventory.write'] as Permission[]:[])];
+  const patch=input?.patch??{},prices=['price','adultPrice','childPrice','infantPrice','unitPrice'].some(k=>Object.hasOwn(patch,k)),stock=['capacity','quota','blackout','note'].some(k=>Object.hasOwn(patch,k));return [...(prices?['pricing.write'] as Permission[]:[]),...(stock||!prices?['inventory.write'] as Permission[]:[])];
  }
  return [];
 }

@@ -1,3 +1,6 @@
+import {currencies,minor,major} from './commerce-money';
+export {currencies,minor,major} from './commerce-money';
+import {fareUsageProjection,fareUsageRows} from './fare-stock';
 import {currencyDigits as fxCurrencies} from './procurement-types';
 import {registrationStatement} from './product-registration';
 import {normalizeSourceLocale,sourceLocaleOf} from './product-language';
@@ -28,13 +31,10 @@ import {productPoiBindings} from './poi-library';
 import {normalizeProductType} from './product-discovery';
 import {normalizeBookingRequirements,effectiveBookingRequirements} from './booking-requirements';
 
-export const currencies:Record<string,number>={KRW:0,USD:2,EUR:2,JPY:0,CNY:2,THB:2,SGD:2,TWD:2,HKD:2};
 const db=()=>{if(!env.DB)throw new AppError('데이터베이스 연결이 필요합니다.',503);return env.DB};
 export const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(Date.now());
 export function dateValue(v:unknown){const d=clean(v,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!Number.isFinite(Date.parse(d))||new Date(d).toISOString().slice(0,10)!==d)throw new AppError('올바른 날짜가 필요합니다.');return d;}
 function integer(v:unknown,min:number,max:number,label:string){if(typeof v!=='number'||!Number.isSafeInteger(v)||v<min||v>max)throw new AppError(label+' 값을 확인해 주세요.');return v;}
-export function minor(v:unknown,currency:string){if(!(currency in currencies)||typeof v!=='number'||!Number.isFinite(v)||v<0||v>100000000)throw new AppError('통화와 금액을 확인해 주세요.');const n=v*10**currencies[currency];if(Math.abs(n-Math.round(n))>.00001)throw new AppError(currency+'의 소수 자릿수를 확인해 주세요.');return Math.round(n);}
-export const major=(v:number,currency:string)=>v/10**currencies[currency];
 export async function revision(){return Number((await db().prepare("SELECT revision FROM commerce_state WHERE id='global'").first<any>())?.revision??0);}
 export async function listProducts(admin=false):Promise<Product[]>{
  const [stored,media,models,daily]=await Promise.all([db().prepare('SELECT id,document,revision FROM products ORDER BY updated_at DESC LIMIT 1000').all<any>(),db().prepare("SELECT id,product_id,kind,name,alt,sort FROM product_media WHERE deleted=0 AND placement='GALLERY' ORDER BY sort,created_at LIMIT 5000").all<any>(),db().prepare('SELECT product_id,document FROM selling_models LIMIT 1000').all<any>(),db().prepare('SELECT product_id FROM product_calendar WHERE price IS NOT NULL GROUP BY product_id').all<any>()]);
@@ -94,7 +94,7 @@ export async function edit(input:any,actor:string,authorization?:AuthorizationGu
   const price=v.price===null?null:major(minor(v.price,currency),currency),title=clean(v.title,200),description=clean(v.description,10000),region=clean(v.region,80),policy=clean(v.policy,3000);
   if(!title||!region||!description||!policy)throw new AppError('상품명·지역·설명·예약 정책을 입력해 주세요.');
   if(old&&((old.currency??'KRW')!==currency||old.unit!==v.unit)){
-   const count:any=await db().prepare("SELECT (SELECT COUNT(*) FROM product_calendar WHERE product_id=?)+(SELECT COUNT(*) FROM option_calendar WHERE product_id=?)+(SELECT COUNT(*) FROM product_addon_models WHERE product_id=? AND json_array_length(document,'$.addons')>0) n").bind(id,id,id).first();if(count.n)throw new AppError('운영일이 등록된 상품의 통화·요금 기준은 변경할 수 없습니다. 새 상품을 생성해 주세요.',409);
+   const count:any=await db().prepare("SELECT (SELECT COUNT(*) FROM product_calendar WHERE product_id=?)+(SELECT COUNT(*) FROM option_calendar WHERE product_id=?)+(SELECT COUNT(*) FROM product_addon_models WHERE product_id=? AND json_array_length(document,'$.addons')>0)+(SELECT COUNT(*) FROM fare_calendar WHERE product_id=?) n").bind(id,id,id,id).first();if(count.n)throw new AppError('운영일이 등록된 상품의 통화·요금 기준은 변경할 수 없습니다. 새 상품을 생성해 주세요.',409);
   }
   const product:Product={id,title,subtitle:clean(v.subtitle,200),region,category:clean(v.category,80),unit:v.unit,price,currency,status,description,policy,maxPeople:integer(v.maxPeople,1,100,'최대 승객'),maxLuggage:integer(v.maxLuggage,0,100,'최대 수하물'),duration:clean(v.duration,80),includes:strings(v.includes),excludes:strings(v.excludes),meetingPoint:clean(v.meetingPoint,500),videoUrl:videoLink(v.videoUrl),tag:clean(v.tag,40),tone:['navy','green','blue','sand'].includes(v.tone)?v.tone:'navy',revision:(old?.revision??0)+1,demo:!!v.demo};
   if(Object.hasOwn(v,'sourceLocale')||old?.sourceLocale!==undefined){try{product.sourceLocale=normalizeSourceLocale(Object.hasOwn(v,'sourceLocale')?v.sourceLocale:old?.sourceLocale)}catch{throw new AppError('PRODUCT_SOURCE_LOCALE')}if(old&&sourceLocaleOf(old)!==product.sourceLocale&&v.sourceLocaleReviewed!==true)throw new AppError('PRODUCT_SOURCE_REVIEW',409);}
@@ -195,7 +195,7 @@ export async function pricedSelection(input:any,excludeBookingId='',context?:Bat
 
 export async function availability(productId:string,from:string,to:string){const p=await findProduct(productId);return {productId:p.id,currency:p.currency??'KRW',unit:p.unit,timezone:productTimezone(p.timezone),days:(await calendar(p.id,from,to)).map(x=>{let window;try{window=bookingWindow(p,x.date)}catch{}const price=x.price??p.price;return {date:x.date,price,remaining:x.remaining,blackout:!!x.blackout,configured:x.configured,bookingCutoffAt:window?.cutoffAt??null,available:price!==null&&x.configured&&!x.blackout&&x.remaining>0&&!!window?.open}})};}
 
-export type BatchPricingContext={revision:number;products:Map<string,Product>;promotions:any[];rates:any[];legacyRows:any[];optionRows:any[];poolRows:any[];used:any[];bookingDate:string;addonData?:AddonBatchData;transferData?:Promise<{revision:number;document:TransferRuleSet}>;serviceAreaData?:ReturnType<typeof serviceAreaQuoteSource>};
+export type BatchPricingContext={revision:number;products:Map<string,Product>;promotions:any[];rates:any[];legacyRows:any[];optionRows:any[];poolRows:any[];used:any[];fareRows?:any[];fareBookings?:any[];bookingDate:string;addonData?:AddonBatchData;transferData?:Promise<{revision:number;document:TransferRuleSet}>;serviceAreaData?:ReturnType<typeof serviceAreaQuoteSource>};
 // Private server-side context for one new-order quotation. Every row is limited
 // to the requested product/date keys; the quote INSERT repeats this revision.
 export async function orderPricingContext(inputs:any[]):Promise<BatchPricingContext>{
@@ -214,5 +214,6 @@ export async function orderPricingContext(inputs:any[]):Promise<BatchPricingCont
   ...(inputs.some(i=>Array.isArray(i.addOns)&&i.addOns.length)?[db().prepare('SELECT product_id,document,revision FROM product_addon_models WHERE product_id'+inIds).bind(ids),db().prepare('SELECT c.* FROM addon_calendar c '+wanted('c')).bind(dates),db().prepare('SELECT c.* FROM addon_pool_calendar c '+wanted('c')).bind(dates)]:[])
  ]);
  const products=new Map<string,Product>();for(const id of new Set(wants.map(i=>i.productId))){const stored=r[1].results.find(p=>p.id===id),base=catalog.find(p=>p.id===id),p:Product|undefined=stored?{...JSON.parse(stored.document),revision:stored.revision}:base?{...base,currency:'KRW',status:'PUBLISHED',demo:true}:undefined;if(!p||p.status!=='PUBLISHED')continue;const m=r[2].results.find(x=>x.product_id===id);products.set(id,{...p,hasDailyPrice:r[4].results.some(x=>x.product_id===id),...(m?{sellingModel:publicModel(JSON.parse(m.document))}:{}),media:r[3].results.filter(x=>x.product_id===id).slice(0,20).map(x=>({id:x.id,url:'/api/media/'+x.id,kind:x.kind,name:x.name,alt:x.alt,sort:x.sort}))});}
- return {revision:r[0].results[0].revision,products:new Map((await enrichOrganization([...products.values()])).map(p=>[p.id,p])),promotions:r[5].results.map(x=>JSON.parse(x.document)),rates:r[6].results.map(x=>JSON.parse(x.document)),legacyRows:r[7].results,optionRows:r[8].results,poolRows:r[9].results,used:r[10].results,...(r[11]?{addonData:{models:r[11].results,calendar:r[12].results,pools:r[13].results}}:{}),bookingDate:today()};
+ const hasFares=[...products.values()].some(p=>p.sellingModel?.packages.some(k=>k.options.some(o=>o.fareCategories))),fareData=hasFares?await db().batch<any>([db().prepare('SELECT c.* FROM fare_calendar c '+wanted('c')).bind(dates),db().prepare(fareUsageProjection+" JOIN(SELECT DISTINCT json_extract(value,'$.productId') AS pid,json_extract(value,'$.date') AS day FROM json_each(?)) w ON w.pid=b.product_id AND w.day=b.service_date WHERE b.status IN ('REQUESTED','CONFIRMED')").bind(dates)]):undefined;
+ return {...(fareData?{fareRows:fareData[0].results,fareBookings:fareUsageRows(fareData[1].results)}:{}),revision:r[0].results[0].revision,products:new Map((await enrichOrganization([...products.values()])).map(p=>[p.id,p])),promotions:r[5].results.map(x=>JSON.parse(x.document)),rates:r[6].results.map(x=>JSON.parse(x.document)),legacyRows:r[7].results,optionRows:r[8].results,poolRows:r[9].results,used:r[10].results,...(r[11]?{addonData:{models:r[11].results,calendar:r[12].results,pools:r[13].results}}:{}),bookingDate:today()};
 }

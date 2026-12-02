@@ -51,7 +51,7 @@ for(const [label,body]of [['empty',undefined],['json','{}'],['utf8',JSON.stringi
  const resumed=await fetch(origin+route+'?'+params({}),{headers:{'oai-authenticated-user-id':reporter.id,'oai-authenticated-user-email':reporter.email},signal:AbortSignal.timeout(5000)}),nextData=await resumed.json();check(resumed.status===200&&nextData.totals.bookings===4,'pooled GET after rejected '+label+' POST finishes and preserves exact totals');
 }
 
-let r=await report({},reporter);const primary={bookings:4,orders:3,quantity:5,travelers:18,adults:4,children:3,infants:1,unclassifiedTravelers:10,unknownQuantityBookings:0,unknownClassificationBookings:0};
+let r=await report({},reporter);const primary={bookings:4,orders:3,quantity:5,travelers:18,adults:4,children:3,infants:1,pax:0,seniors:0,youths:0,students:0,unclassifiedTravelers:10,unknownQuantityBookings:0,unknownClassificationBookings:0};
 check(JSON.stringify(r.totals)===JSON.stringify(primary),'mixed JO/JT, unit quantity, mixed ages and legacy unknown ages aggregate exactly');
 check(r.days.length===7&&r.period.from===anchor&&r.period.to===last,'week has exactly seven ISO service dates');
 check(r.days[0].bookings===2&&r.days[0].quantity===2&&r.days[0].travelers===10&&r.days[1].travelers===5&&r.days[6].quantity===2,'per-date counts distinguish vehicles and recorded passenger services');

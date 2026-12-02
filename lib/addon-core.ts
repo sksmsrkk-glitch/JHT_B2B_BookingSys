@@ -34,5 +34,5 @@ export function validateAddonSelection(model:AddonModel,input:any,packageId:stri
 export function addonText(a:AddonDefinition,locale:string){const translated=a.translations[locale as keyof typeof a.translations];return {name:translated?.name??a.name,description:translated?.description??a.description};}
 export const addonPoolId=(id:string)=>'addon:'+id;
 export const addonOptionId=(id:string)=>'addon:'+id;
-export function pendingStocks(snapshot:any):Array<AddonStock|any>{return [...(snapshot.stock?[snapshot.stock]:[]),...(snapshot.addOns??[]).flatMap((a:any)=>a.stock?[a.stock]:[])];}
+export function pendingStocks(snapshot:any):Array<AddonStock|any>{return [...(snapshot.stock?[snapshot.stock]:[]),...(snapshot.fareStocks??[]),...(snapshot.addOns??[]).flatMap((a:any)=>a.stock?[a.stock]:[])];}
 export function peakQuantity(rows:Array<{startMinute:number;endMinute:number;quantity:number}>){const events=new Map<number,number>();for(const row of rows){events.set(row.startMinute,(events.get(row.startMinute)??0)+row.quantity);events.set(row.endMinute,(events.get(row.endMinute)??0)-row.quantity)}let n=0,peak=0;for(const [,delta]of [...events].sort((a,b)=>a[0]-b[0])){n+=delta;peak=Math.max(n,peak)}return peak;}

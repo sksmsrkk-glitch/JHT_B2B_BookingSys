@@ -1,3 +1,4 @@
+import {ticketUsedSql,ticketCapacitySql} from './ticket-sql';
 import {env} from 'cloudflare:workers';
 import {AppError} from './booking-logic';
 import {authorizedRun,type AuthorizationGuard} from './authorization-transaction';
@@ -9,7 +10,7 @@ import {isLocale,type Locale} from './i18n-data';
 import type {PortalUser} from './partners';
 const bucket=()=>{if(!env.BUCKET)throw new AppError('티켓 파일 저장소 연결이 필요합니다.',503);return env.BUCKET};
 const hash=async(a:Uint8Array)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new Uint8Array(a))),b=>b.toString(16).padStart(2,'0')).join('');
-const consistent="t.used_count=(SELECT COALESCE(SUM(json_extract(c.used,'$.ADULT')+json_extract(c.used,'$.CHILD')+json_extract(c.used,'$.INFANT')),0) FROM ticket_codes c WHERE c.set_id=s.id AND c.status='ACTIVE') AND t.total_count=(SELECT COALESCE(SUM(json_extract(c.counts,'$.ADULT')+json_extract(c.counts,'$.CHILD')+json_extract(c.counts,'$.INFANT')),0) FROM ticket_codes c WHERE c.set_id=s.id AND c.status='ACTIVE')";
+const consistent="t.used_count=(SELECT COALESCE(SUM("+ticketUsedSql('c')+"),0) FROM ticket_codes c WHERE c.set_id=s.id AND c.status='ACTIVE') AND t.total_count=(SELECT COALESCE(SUM("+ticketCapacitySql('c')+"),0) FROM ticket_codes c WHERE c.set_id=s.id AND c.status='ACTIVE')";
 const live="EXISTS(SELECT 1 FROM ticket_sets s JOIN bookings b ON b.id=s.booking_id JOIN booking_ticket_states t ON t.booking_id=b.id WHERE s.id=ticket_documents.set_id AND s.status='ACTIVE' AND b.status='CONFIRMED' AND s.booking_version=b.status_version AND t.current_set_id=s.id AND t.booking_version=b.status_version AND "+consistent+")";
 async function current(bookingId:string){return ticketDb().prepare("SELECT s.* FROM booking_ticket_states t JOIN ticket_sets s ON s.id=t.current_set_id JOIN bookings b ON b.id=t.booking_id WHERE b.id=? AND b.status='CONFIRMED' AND s.status='ACTIVE' AND s.booking_version=b.status_version AND t.booking_version=b.status_version AND "+consistent).bind(bookingId).first<any>()}
 export async function ensureBookingTicketDocument(bookingId:string,locale:Locale='en',authorization?:AuthorizationGuard){

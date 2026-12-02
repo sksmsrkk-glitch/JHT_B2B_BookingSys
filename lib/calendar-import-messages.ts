@@ -1,5 +1,8 @@
 import type {Locale} from './i18n-data';
 const messages:Record<string,string[]>={
+ fare_calendar:['승객 요금·시간대','Passenger fare / time slot','乘客票价 / 时段','乗客料金・時間枠','Tarif penumpang / waktu','Tarifa de pasajero / horario'],
+ fare:['요금 분류','Fare category','票价类别','料金区分','Kategori tarif','Categoría de tarifa'],
+ physicalStock:['물리 재고','Physical stock','实体库存','実在庫','Stok fisik','Inventario físico'],
  mode:['이전 모드','Import mode','导入模式','取込モード','Mode impor','Modo de importación'],
  new:['신규 상품 초안 등록','Create new product drafts','创建商品草稿','新規商品を下書き登録','Buat draf produk baru','Crear borradores de productos'],
  append:['기존 상품에 운영일 추가','Append dates to existing products','为现有商品追加日期','既存商品に営業日を追加','Tambahkan tanggal ke produk lama','Añadir fechas a productos existentes'],

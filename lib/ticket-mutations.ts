@@ -3,11 +3,10 @@ import {authorizedBatch,type AuthorizationGuard} from './authorization-transacti
 import type {PortalUser} from './partners';
 import {ticketDb,prepareTicketTransitions,ticketSeats} from './ticket-lifecycle';
 import {ticketId,ticketText,ticketVersion,ticketCodeState,ticketCodeView} from './ticket-read';
-import {ticketCounts,totalTickets,type TicketCategory,type TicketCounts} from './package-operations';
+import {ticketCounts,totalTickets,ticketCategoryKeys,ticketCount,type TicketCategory,type TicketCounts} from './package-operations';
 import {issuerSettings} from './reservation-documents';
-const categoryKeys=['ADULT','CHILD','INFANT'] as TicketCategory[];
-const used=(alias:string)=>categoryKeys.map(k=>"json_extract("+alias+".used,'$."+k+"')").join('+');
-const capacity=(alias:string)=>categoryKeys.map(k=>"json_extract("+alias+".counts,'$."+k+"')").join('+');
+import {ticketUsedSql as used,ticketCapacitySql as capacity} from './ticket-sql';
+const categoryKeys=ticketCategoryKeys;
 const nowSql="CAST((julianday('now')-2440587.5)*86400000 AS INTEGER)";
 function inputKeys(input:any,keys:string[]){if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(k=>!keys.includes(k)))throw new AppError('지원하지 않는 티켓 요청 항목입니다.');}
 async function codeTarget(id:string,byHash=false){const r=await ticketDb().prepare("SELECT c.*,b.reference,b.status AS booking_status,b.status_version AS booking_version,s.status AS set_status,s.booking_version AS set_version,s.document AS set_document,t.revision AS state_revision,t.booking_version AS state_booking_version,t.current_set_id,t.total_count,t.used_count,(SELECT COALESCE(SUM("+used('a')+"),0) FROM ticket_codes a WHERE a.set_id=c.set_id AND a.status='ACTIVE') AS actual_used,(SELECT COALESCE(SUM("+capacity('a')+"),0) FROM ticket_codes a WHERE a.set_id=c.set_id AND a.status='ACTIVE') AS actual_total,EXISTS(SELECT 1 FROM cancellation_requests r WHERE r.booking_id=b.id AND r.status IN ('PENDING','AWAITING_CONSENT','CONSENTED')) OR EXISTS(SELECT 1 FROM change_requests r WHERE r.booking_id=b.id AND r.status IN ('PENDING','AWAITING_CONSENT','CONSENTED')) AS open_request,EXISTS(SELECT 1 FROM booking_fulfillments f WHERE f.booking_id=b.id AND f.state IN ('COMPLETED','NO_SHOW')) AS service_closed FROM ticket_codes c JOIN ticket_sets s ON s.id=c.set_id JOIN bookings b ON b.id=c.booking_id LEFT JOIN booking_ticket_states t ON t.booking_id=b.id WHERE c."+(byHash?'code_hash':'id')+'=?').bind(id).first<any>();
@@ -40,7 +39,7 @@ async function mutate(input:any,user:PortalUser,authorization:AuthorizationGuard
  if(op==='redeem'&&(!['ACTIVE','PARTIAL'].includes(target.state)||r.open_request||r.service_closed))throw new AppError('유효기간·남은 수량·예약/이용/열린 요청 상태를 확인해 주세요.',409);
  if(op==='reverse'&&(r.status!=='ACTIVE'||s.status!=='ACTIVE'||b.status!=='CONFIRMED'||t.current_set_id!==s.id||s.booking_version!==bookingVersion))throw new AppError('현재 티켓 차수의 검표만 정정할 수 있습니다.',409);
  const before=ticketCounts(JSON.parse(r.used),true),capacity=ticketCounts(JSON.parse(r.counts)),delta=op==='redeem'?(normalized as any).counts:ticketCounts(JSON.parse(original.document).delta),after={...before},amount=totalTickets(delta);
- for(const k of categoryKeys){after[k]+=op==='redeem'?delta[k]:-delta[k];if(after[k]<0||after[k]>capacity[k])throw new AppError('검표 또는 정정 수량이 현재 남은 수량과 다릅니다.',409)}
+ for(const k of categoryKeys){const value=ticketCount(before,k)+(op==='redeem'?ticketCount(delta,k):-ticketCount(delta,k));if(value<0||value>ticketCount(capacity,k))throw new AppError('검표 또는 정정 수량이 현재 남은 수량과 다릅니다.',409);if(Object.hasOwn(before,k)||value>0)after[k]=value;}
  const eventId=crypto.randomUUID(),now=Date.now(),next=revision+1,marker=crypto.randomUUID();
  let guard=liveCode,args:any[]=[r.id,codeRevision,bookingVersion,revision];
  if(op==='redeem'){guard+=' AND c.valid_from<='+nowSql+' AND '+nowSql+"<c.valid_until AND NOT EXISTS(SELECT 1 FROM booking_fulfillments f WHERE f.booking_id=b.id AND f.state IN ('COMPLETED','NO_SHOW')) AND NOT EXISTS(SELECT 1 FROM cancellation_requests r WHERE r.booking_id=b.id AND r.status IN ('PENDING','AWAITING_CONSENT','CONSENTED')) AND NOT EXISTS(SELECT 1 FROM change_requests r WHERE r.booking_id=b.id AND r.status IN ('PENDING','AWAITING_CONSENT','CONSENTED'))"}

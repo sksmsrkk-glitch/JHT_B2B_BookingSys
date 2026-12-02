@@ -30,6 +30,25 @@ jobs:
           node scripts/verify-order-document-snapshots.mjs
           node scripts/verify-order-rich-snapshot-transactions.mjs
           node scripts/verify-booking-content-projection.mjs
+      - name: Validate passenger fares, documents and schema preservation
+        run: |
+          node scripts/verify-fare-category-core.mjs
+          node scripts/verify-fare-category-client.mjs
+          node scripts/verify-fare-calendar-core.mjs
+          node scripts/verify-fare-category-sql.mjs
+          node scripts/verify-fare-selling-core.mjs
+          node scripts/verify-fare-booking-transaction.mjs
+          node scripts/verify-fare-ticket-sql.mjs
+          node scripts/verify-fare-ticket-core.mjs
+          node scripts/verify-fare-discovery-statistics.mjs
+          node scripts/verify-fare-documents.mjs
+          node scripts/verify-order-document-policy.mjs
+          node scripts/verify-fare-text-copy.mjs
+          node scripts/verify-fare-migration.mjs
+          node scripts/verify-fare-migration-client.mjs
+          node scripts/verify-fare-calendar-migration.mjs
+          node scripts/verify-fare-checkout-locale.mjs
+          node scripts/verify-coupon-documents.mjs
       - name: Validate package pickup policies, intake, CSV and document privacy
         run: |
           node scripts/verify-package-pickup-core.mjs
