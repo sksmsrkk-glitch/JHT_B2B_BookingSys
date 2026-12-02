@@ -1829,7 +1829,7 @@
         "F076",
         "F051"
       ],
-      "sourceEvidence": "2026-11-29 read-only Smart Bookings Export + existing custom template editor. Original save/export/mail was not executed; actual source bytes/job outcomes remain unverified.",
+      "sourceEvidence": "2026-12-03 read-only export template list, existing internal field-help/editor and empty supplier tab. No original save/export/mail; supplier output behavior and byte equivalence unverified.",
       "sourceTransactionResultVerified": false,
       "status": "partial",
       "code": [
@@ -1837,13 +1837,18 @@
         "lib/booking-exports.ts",
         "components/booking-exports.tsx",
         "app/api/admin/exports/route.ts",
-        "drizzle/0033_steady_brood.sql"
+        "drizzle/0033_steady_brood.sql",
+        "lib/booking-export-rows.ts",
+        "lib/booking-export-supplier.ts"
       ],
       "tests": [
         "scripts/verify-booking-exports.mjs",
-        "scripts/verify-booking-export-api.mjs"
+        "scripts/verify-booking-export-api.mjs",
+        "scripts/verify-booking-export-rows.mjs",
+        "scripts/verify-booking-export-client.mjs",
+        "scripts/verify-booking-export-rows-api.mjs"
       ],
-      "notes": "v0.36 internal booking-per-row CSV/real OOXML, shared list filters,26 fields,6 header/value locales, ordered/custom titles, role+field policies, immutable template versions/snapshot/hash, explicit generation lease/failure/recovery and download-start history. SKU adult/child rows, supplier templates, free numeric/date formats, arbitrary multilingual heading sets, FX/background and asynchronous bill delivery remain incomplete; partner general-export UI absent. docs/booking-exports.md. No parity percentage or source transaction success claim.",
+      "notes": "v0.91 internal booking/fare rows and supplier-bound non-draft PO/fare rows, 64 allowed fields, six locales, frozen legacy/modern identities, first-row totals, exact source-currency gross price text, supplier field allowlist, current PO/booking/supplier/resource/link fences at creation/READY/download. Existing fingerprints, CSV/OOXML hashes, leases, recovery and audit remain. Source export bytes, arbitrary formats/colors/headings, FX, partial SKU cancellation, traveler subfields and asynchronous bill delivery remain incomplete. No accepted parity percentage; releaseAcceptance remains null. docs/booking-exports.md.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -3356,10 +3361,16 @@
       "status": "partial",
       "code": [
         "app/partner-desk.tsx",
-        "app/globals.css"
+        "app/globals.css",
+        "lib/site-content-core.ts",
+        "components/site-content-admin.tsx"
       ],
-      "tests": [],
-      "notes": "반응형 UI는 있으나 모바일 CMS 구성/공개 버전은 없다. 브라우저 모바일 기능 동등성 검증도 미완료.",
+      "tests": [
+        "scripts/verify-site-content-core.mjs",
+        "scripts/verify-site-content-api.mjs",
+        "scripts/verify-site-content-editor.mjs"
+      ],
+      "notes": "Separate DESKTOP/MOBILE CMS draft/published documents and responsive public rendering exist with API/editor tests. Full original mobile configuration parity, all functional/pixel UAT and performance acceptance remain incomplete.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -3387,7 +3398,7 @@
       "tests": [
         "scripts/verify-commerce.mjs"
       ],
-      "notes": "상품 상태는 있지만 현재 공개 상품 편집은 바로 반영된다. 사이트 CMS/별도 published revision이 없다.",
+      "notes": "Site CMS has separate draft and published revisions, review and publication workflow. Existing published product edits still take effect immediately; separate product-content draft publication and full source UAT remain incomplete.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -4087,7 +4098,7 @@
         "F051",
         "F122"
       ],
-      "sourceEvidence": "2026-11-29 read-only Smart Bookings Export + existing custom template editor. Original save/export/mail was not executed; actual source bytes/job outcomes remain unverified.",
+      "sourceEvidence": "2026-12-03 read-only export template list, existing internal field-help/editor and empty supplier tab. No original save/export/mail; supplier output behavior and byte equivalence unverified.",
       "sourceTransactionResultVerified": false,
       "status": "partial",
       "code": [
@@ -4095,13 +4106,18 @@
         "lib/booking-exports.ts",
         "components/booking-exports.tsx",
         "app/api/admin/exports/route.ts",
-        "drizzle/0033_steady_brood.sql"
+        "drizzle/0033_steady_brood.sql",
+        "lib/booking-export-rows.ts",
+        "lib/booking-export-supplier.ts"
       ],
       "tests": [
         "scripts/verify-booking-exports.mjs",
-        "scripts/verify-booking-export-api.mjs"
+        "scripts/verify-booking-export-api.mjs",
+        "scripts/verify-booking-export-rows.mjs",
+        "scripts/verify-booking-export-client.mjs",
+        "scripts/verify-booking-export-rows-api.mjs"
       ],
-      "notes": "v0.36 internal booking-per-row CSV/real OOXML, shared list filters,26 fields,6 header/value locales, ordered/custom titles, role+field policies, immutable template versions/snapshot/hash, explicit generation lease/failure/recovery and download-start history. SKU adult/child rows, supplier templates, free numeric/date formats, arbitrary multilingual heading sets, FX/background and asynchronous bill delivery remain incomplete; partner general-export UI absent. docs/booking-exports.md. No parity percentage or source transaction success claim.",
+      "notes": "v0.91 internal booking/fare rows and supplier-bound non-draft PO/fare rows, 64 allowed fields, six locales, frozen legacy/modern identities, first-row totals, exact source-currency gross price text, supplier field allowlist, current PO/booking/supplier/resource/link fences at creation/READY/download. Existing fingerprints, CSV/OOXML hashes, leases, recovery and audit remain. Source export bytes, arbitrary formats/colors/headings, FX, partial SKU cancellation, traveler subfields and asynchronous bill delivery remain incomplete. No accepted parity percentage; releaseAcceptance remains null. docs/booking-exports.md.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null

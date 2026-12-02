@@ -66,7 +66,7 @@ PRELOADED `operationsJson`과 JHT 내부 `supplierTemplateId`를 초안에 보�
 
 외부 ID는 `BOOKINGMETA + entity + external key`의 고유 참조에 보존한다. 내부 ID는 해당 원본 키에서 결정적으로 계산한다. 상품과 하위 항목은 동일 배치에 포함한다. 목록 필드는 `|`로 구분하거나 문자열 JSON 배열을 사용한다. 날짜는 YYYY-MM-DD, 시간은 HH:mm, 불리언은 true/false 또는 1/0이다. 옵션은 실제 연결할 공유 재고 그룹과 시간대를 명시한다.
 
-빈 가격은 미설정이며 무료는 숫자 0이다. 현재 실행 가능한 통화는 KRW/USD/EUR/JPY/CNY/THB/SGD/TWD/HKD다. 통화의 소수 단위·정수 재고·중복 키·날짜·관계·공유 재고일 누락을 검사한다. 원본 Student/Senior/Youth 등의 추가 요금 카테고리는 아직 실행되지 않으며 원본 열을 보존해 후속 매핑 대상으로 남긴다.
+빈 가격은 미설정이며 무료는 숫자 0이다. 현재 실행 가능한 통화는 KRW/USD/EUR/JPY/CNY/THB/SGD/TWD/HKD다. 통화의 소수 단위·정수 재고·중복 키·날짜·관계·공유 재고일 누락을 검사한다. PAX/ADULT/CHILD/SENIOR/YOUTH/STUDENT/INFANT 요금 식별자·별칭·원가 아닌 판매가·연령·재고 연결은 요금 분류 이전 스키마를 따른다. 지원되지 않는 원본 열은 원문을 보존하며 추정해 실행 필드로 넣지 않는다.
 
 products와 options의 선택적인 `bookingRequirementsJson`은 여행자/주문 필수·선택·미수집과 안정적인 지점 선택을 보존한다. [입력 스키마](booking-intake.md)의 명시적 키만 지원하며 실제 여행자 개인값을 상품 CSV로 가져오지 않는다.
 

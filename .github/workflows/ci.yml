@@ -190,3 +190,9 @@ jobs:
           node scripts/verify-session-scope.mjs
           node scripts/verify-supplier-read.mjs
           node scripts/verify-supplier-client.mjs
+
+      - name: Validate booking summaries and fare / supplier exports
+        run: |
+          node scripts/verify-booking-list-summary.mjs
+          node scripts/verify-booking-export-rows.mjs
+          node scripts/verify-booking-export-client.mjs
