@@ -351,6 +351,7 @@ QQ|QQ|QQ|QQ|QQ|QQ
 자사 참조번호|Your reference|贵公司参考编号|自社参照番号|Referensi Anda|Su referencia
 요청 사항|Special requests|特殊要求|ご要望|Permintaan khusus|Solicitudes especiales
 선택|Optional|选填|任意|Opsional|Opcional
+선택 입력|Optional|选填|任意入力|Opsional|Opcional
 상품 조건을 확인했으며, 예약 접수와 확정이 별도임에 동의합니다.|I reviewed the conditions and understand that a request is separate from confirmation.|我已核对条件，并理解申请与确认属于不同步骤。|条件を確認し、予約申請と確定が別の手続きであることに同意します。|Saya telah memeriksa ketentuan dan memahami pengajuan berbeda dari konfirmasi.|He revisado las condiciones y entiendo que solicitar no equivale a confirmar.
 선택한 패키지·옵션·인원과 정책을 확인했으며 접수와 확정이 별도임에 동의합니다.|I reviewed the package, option, travelers and policy, and understand confirmation is separate.|我已核对套餐、选项、人数及政策，并理解确认是独立步骤。|パッケージ・オプション・人数・条件を確認し、申請と確定が別であることに同意します。|Saya memeriksa paket, opsi, peserta dan kebijakan serta memahami konfirmasi terpisah.|He revisado paquete, opción, viajeros y política; entiendo que la confirmación es independiente.
 예약 요청 접수|Request booking|提交预订申请|予約を申請|Ajukan pemesanan|Solicitar reserva

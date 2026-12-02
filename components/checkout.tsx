@@ -59,8 +59,8 @@ function LegacyCheckout({product:p,email,subject,onClose,onSuccess,onAdd,initial
     <label>{t("담당자 이름")}<input value={name} onChange={e=>setName(e.target.value)} maxLength={80} autoComplete="name" required placeholder={t("이름")}/></label>
     <label>{t("안내받을 이메일")}<input type="email" value={mail} onChange={e=>setMail(e.target.value)} maxLength={160} autoComplete="email" required/></label>
    </div>
-   <label className="full-field">{t("파트너 예약번호")} <small>{t("선택")}</small><input value={ref} onChange={e=>setRef(e.target.value)} maxLength={80} placeholder={t("자사 참조번호")}/></label>
-   <label className="full-field">{t("요청 사항")} <small>{t("선택")}</small><textarea value={note} onChange={e=>setNote(e.target.value)} maxLength={1000} rows={3} placeholder={t("픽업 위치, 서비스 언어 등 필요한 조건을 남겨 주세요.")}/></label>
+   <label className="full-field">{t("파트너 예약번호")} <small>{t("선택 입력")}</small><input value={ref} onChange={e=>setRef(e.target.value)} maxLength={80} placeholder={t("자사 참조번호")}/></label>
+   <label className="full-field">{t("요청 사항")} <small>{t("선택 입력")}</small><textarea value={note} onChange={e=>setNote(e.target.value)} maxLength={1000} rows={3} placeholder={t("픽업 위치, 서비스 언어 등 필요한 조건을 남겨 주세요.")}/></label>
    <AgreementConsent controller={legal}/><label className="check-label"><input type="checkbox" checked={agreed} onChange={e=>setAgreed(e.target.checked)} disabled={!visibleQuote}/><span>{t("상품 조건을 확인했으며, 예약 접수와 확정이 별도임에 동의합니다.")}</span></label>
    <button className="button submit" type="submit" disabled={!visibleQuote||!agreed||busy||!legal.ready}>{busy?<Loader2 className="spin" size={18}/>:<ClipboardList size={18}/>}{t("예약 요청 접수")}</button></>}{error&&<div className="alert error" role="alert">{agreementProblem(locale,error)??t(error)}</div>}
   </fieldset></form><aside className="quote-summary">{p.media?.find(m=>m.kind==='image')?<img className="product-cover" src={p.media.find(m=>m.kind==='image')!.url} alt={p.media.find(m=>m.kind==='image')!.alt}/>:<Landscape tone={p.tone}/>}<div><span className="status">{p.demo?t("검토용 상품"):t("예약 요청 상품")}</span><h3>{t("선택 내용")}</h3>

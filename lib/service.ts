@@ -1,5 +1,6 @@
 import {readServiceJsonBody,ordinaryJsonLimits,productJsonLimits} from './service-json-body';
 import {bookingListProjectionSql} from './booking-list-projection';
+import {localizeReservationRead} from './reservation-display-source';
 import {readReferenceNumbers,saveReferenceNumbers} from './reference-number-admin';
 import {referenceMentions} from './reference-number-core';
 import {allocateReferences} from './reference-number-allocation';
@@ -119,6 +120,27 @@ async function bookingPage(user:any,admin:boolean,params:URLSearchParams){
  const conditions=exportConditions(exportFilters({q:params.get('q')??'',status:params.get('status')??'',fulfillment:params.get('fulfillment')??''})),where='('+scope.sql+') AND '+conditions.sql,args=[...scope.args,...conditions.args];
  const [count,items]=await db().batch<any>([db().prepare('SELECT COUNT(*) AS total FROM bookings b'+fulfillmentJoin+' WHERE '+where).bind(...args),db().prepare('SELECT '+bookingListProjectionSql+','+fulfillmentColumns+' FROM bookings b'+fulfillmentJoin+' WHERE '+where+' ORDER BY b.created_at DESC,b.id LIMIT 50 OFFSET ?').bind(...args,(page-1)*50)]);return {bookings:items.results.map(booking),page,pageSize:50,total:count.results[0].total};
 }
+async function reservationJson(data:any,action:string,user:any,access:StaffAccess,params:URLSearchParams){
+ const locale=params.get('locale');if(!locale)return Response.json(data,{headers:noStore});
+ const admin=action==='admin'||(['booking-detail','order-detail'].includes(action)&&permits(access,'bookings.read')),context=admin?null:await partnerContext(user,permits(access,'bookings.create'));
+ if(context?.kind==='MEMBER'&&!context.canBook)throw new AppError('파트너 가입과 업체 승인이 필요합니다.',403);
+ const account=context?.kind==='MEMBER'||action==='cart'?activePartnerGuard(await requirePartner(user,permits(access,'bookings.create')),user.userId):null;
+ const staff=authorizationFor(access,user.userId,access.internal?[access.permissions[0]]:[]),ids=[...new Set<string>([data.booking?.id,...(data.bookings??[]).map((b:any)=>b.id),...(data.items??[]).map((i:any)=>i.booking?.id)].filter(Boolean))];
+ const result=await localizeReservationRead(data,locale,async()=>{
+  const scope=action==='cart'?null:await bookingScope(user,admin),guards=[staff,...(account?[account]:[])],guard=guards.map(g=>'('+g.sql+')').join(' AND '),args=guards.flatMap(g=>g.args);
+  const allowed=ids.length?await db().prepare('SELECT COUNT(*) AS n FROM bookings b WHERE b.id IN(SELECT value FROM json_each(?)) AND ('+scope!.sql+') AND '+guard).bind(JSON.stringify(ids),...scope!.args,...args).first<any>():await db().prepare('SELECT 0 AS n WHERE '+guard).bind(...args).first<any>();
+  if(!allowed||Number(allowed.n)!==ids.length)throw new AppError('예약 조회 권한이 변경되었습니다. 화면을 새로고침해 주세요.',403);
+ });return Response.json({...result,viewerSubject:user.userId},{headers:noStore});
+}
+async function orderListResponse(user:any,admin:boolean,authorization:any,params:URLSearchParams){
+ const context=admin?null:await partnerContext(user);
+ if(context?.kind==='MEMBER'&&!context.canBook)throw new AppError('파트너 가입과 업체 승인이 필요합니다.',403);
+ const account=context?.kind==='MEMBER'?activePartnerGuard(context,user.userId):null;
+  const data=await orderList(user,admin,params),scope=await bookingScope(user,admin,'o'),guards=[authorization,...(account?[account]:[])],guard=guards.map(g=>'('+g.sql+')').join(' AND '),args=guards.flatMap(g=>g.args),ids=data.orders.map(o=>o.id);
+  const allowed=ids.length?await db().prepare('SELECT COUNT(*) AS n FROM orders o WHERE o.id IN(SELECT value FROM json_each(?)) AND ('+scope.sql+') AND '+guard).bind(JSON.stringify(ids),...scope.args,...args).first<any>():await db().prepare('SELECT 0 AS n WHERE '+guard).bind(...args).first<any>();
+  if(!allowed||Number(allowed.n)!==ids.length)throw new AppError('예약 조회 권한이 변경되었습니다. 화면을 새로고침해 주세요.',403);
+  return Response.json({...data,viewerSubject:user.userId},{headers:noStore});
+}
 async function hasTicketUsage(where:string,args:any[]){const row=await db().prepare('SELECT EXISTS(SELECT 1 FROM bookings b WHERE ('+where+') AND NOT ('+unusedTicketsSql('b.id')+')) AS blocked').bind(...args).first<any>();return !!row?.blocked;}
 async function reservationResponse(id:string,user:any,access:StaffAccess,admin:boolean){
  const result=await reservationDetail(id,user,admin),ticketUsageBlocked=await hasTicketUsage('b.id=?',[id]),serviceClosed=fulfillmentClosed(result.booking.fulfillment.state)||ticketUsageBlocked,member=await partnerContext(user);let ownApprovedPartner=false;
@@ -169,7 +191,7 @@ export async function api(request:Request,action:string){
   if(action==='availability'){const audience=await catalogAudience();assertProductSale(audience,clean(url.searchParams.get('productId'),80));const rawData=url.searchParams.get('optionId')?await sellingCalendar(clean(url.searchParams.get('productId'),80),clean(url.searchParams.get('from'),10),clean(url.searchParams.get('to'),10),clean(url.searchParams.get('optionId'),80),clean(url.searchParams.get('slotId'),80)||undefined,undefined,false):await availability(clean(url.searchParams.get('productId'),80),clean(url.searchParams.get('from'),10),clean(url.searchParams.get('to'),10)),data=await publicPriceCalendar(rawData,audience);return Response.json(url.searchParams.get('view')==='calendar'?publicCalendar(data):('product' in data?{...data,product:publicProduct(data.product)}:data),{headers:noStore});}
   const user=await identity(),access=await staffAccess(user),can=(permission:Permission)=>permits(access,permission);let authorizationInput:any={};if(request.method==='POST'){try{authorizationInput=JSON.parse(raw)}catch{}}await authorizeStaffAction(access,action,request.method,authorizationInput);const authorization=authorizationFor(access,user.userId,actionPermissions(action,request.method,authorizationInput));
   if(access.internal&&['agent-vouchers','agent-voucher-download','order-document-download','document-download','settlements','settlements-csv','settlement-detail'].includes(action)&&!can(['agent-vouchers','agent-voucher-download','document-download','order-document-download'].includes(action)?'documents.read':'finance.read')&&(await partnerContext(user)).kind!=='MEMBER')throw new AppError('문서·정산 조회 권한이 필요합니다.',403);
-  if(['booking-detail','order-detail','translation-admin','traveler-statistics','financial-statistics','suppliers'].includes(action)&&request.headers.has('X-JHT-Subject')&&request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('로그인 계정이 변경되었습니다. 화면을 새로고침해 주세요.',401);
+  if(['bookings-get','admin','booking-detail','orders-get','orders-admin','order-detail','translation-admin','traveler-statistics','financial-statistics','suppliers'].includes(action)&&request.headers.has('X-JHT-Subject')&&request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('로그인 계정이 변경되었습니다. 화면을 새로고침해 주세요.',401);
   if(request.method==='POST'&&request.headers.has('X-JHT-Subject')&&request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('로그인 계정이 변경되었습니다.',401);
   if(request.method==='POST'&&['ticket-admin','ticket-document-generate','fulfillment-edit','workflows','organization','financial-note-retry','order-agent-finance','agent-journal','agent-billing','supplier-billing','financial-file-retire','supplier-vouchers','agent-voucher-generate'].includes(action)&&request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('로그인 계정이 변경되었습니다. 화면을 다시 열어 주세요.',401);
   if(action==='cart'&&request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('로그인 계정이 변경되었습니다. 화면을 새로고침해 주세요.',401);
@@ -179,14 +201,14 @@ export async function api(request:Request,action:string){
   if(action==='selling'&&request.method==='POST'&&authorizationInput?.model?.packages?.some((p:any)=>['PRELOADED','PER_ORDER'].includes(p.operations?.voucherSource))&&request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('로그인 계정이 변경되었습니다.',401);
   if(action==='supplier-tickets'&&request.method==='GET')return Response.json(await supplierTicketOverview(url.searchParams,can('supplier-tickets.codes.read'),authorization),{headers:noStore});
   if(action==='booking-supplier-tickets'&&request.method==='GET')return Response.json(await bookingSupplierTickets(url.searchParams.get('bookingId'),user),{headers:noStore});
-  if(action==='cart'&&request.method==='GET')return Response.json(await readCart(user,can('bookings.create')),{headers:noStore});
+  if(action==='cart'&&request.method==='GET')return await reservationJson(await readCart(user,can('bookings.create')),action,user,access,url.searchParams);
   if(action==='booking-tickets'&&request.method==='GET')return Response.json(await ticketDetail(url.searchParams.get('bookingId'),user,url.searchParams.get('beforeRevision')),{headers:noStore});
   if(action==='ticket-document-download'&&request.method==='GET')return await downloadTicketDocument(url.searchParams,user);
   if(action==='ticket-admin'&&request.method==='GET')return Response.json(url.searchParams.get('mode')==='choices'?await ticketLogChoices():await ticketLog(url.searchParams),{headers:noStore});
   if(action==='order-document-download'&&request.method==='GET')return await downloadOrderDocument(clean(url.searchParams.get('orderId'),80),clean(url.searchParams.get('kind'),20),user,can('documents.read'),clean(url.searchParams.get('edition'),8));
   if(action==='document-download'&&request.method==='GET')return await downloadDocument(clean(url.searchParams.get('bookingId'),80),clean(url.searchParams.get('kind'),20),user,can('documents.read'),clean(url.searchParams.get('edition'),8));
-  if((action==='orders-get'||action==='orders-admin')&&request.method==='GET')return Response.json(await orderList(user,action==='orders-admin',url.searchParams),{headers:noStore});
-  if(action==='order-detail'&&request.method==='GET')return Response.json(await orderResponse(clean(url.searchParams.get('orderId'),80),user,access),{headers:noStore});
+  if((action==='orders-get'||action==='orders-admin')&&request.method==='GET')return await orderListResponse(user,action==='orders-admin',authorization,url.searchParams);
+  if(action==='order-detail'&&request.method==='GET')return await reservationJson(await orderResponse(clean(url.searchParams.get('orderId'),80),user,access),action,user,access,url.searchParams);
   if(action==='change-queue'&&request.method==='GET')return Response.json(await changeQueue(url.searchParams),{headers:noStore});
   if(action==='partner-change'&&request.method==='GET')return Response.json(url.searchParams.get('mode')==='choices'?await changeChoices(clean(url.searchParams.get('bookingId'),80),user):{changeRequests:await changeRequestList(clean(url.searchParams.get('bookingId'),80),user,can('bookings.read'))},{headers:noStore});
   if(action==='amendments'&&request.method==='GET')return Response.json(await amendmentOverview(clean(url.searchParams.get('bookingId'),80)),{headers:noStore});
@@ -235,7 +257,7 @@ export async function api(request:Request,action:string){
   if(action==='translation-admin'&&request.method==='GET')return Response.json(await translationEditor(clean(url.searchParams.get('productId'),80),clean(url.searchParams.get('locale'),10),authorization,user.userId),{headers:noStore});
   if(action==='document-settings'&&request.method==='GET')return Response.json({...await issuerSettings(),mail:mailConnection(),cjkFont:await fontCacheStatus(env.BUCKET)},{headers:noStore});
   if(action==='fulfillment'&&request.method==='GET')return Response.json(await fulfillmentDetail(url.searchParams.get('bookingId'),user,can('bookings.read'),can('operations.read'),url.searchParams.get('beforeRevision')),{headers:noStore});
-  if(action==='booking-detail'&&request.method==='GET')return Response.json(await reservationResponse(clean(url.searchParams.get('bookingId'),80),user,access,can('bookings.read')),{headers:noStore});
+  if(action==='booking-detail'&&request.method==='GET')return await reservationJson(await reservationResponse(clean(url.searchParams.get('bookingId'),80),user,access,can('bookings.read')),action,user,access,url.searchParams);
   if(action==='selling'&&request.method==='GET'){const data=await sellingOverview(clean(url.searchParams.get('productId'),80),clean(url.searchParams.get('from'),10),clean(url.searchParams.get('to'),10),clean(url.searchParams.get('optionId'),80)||undefined,clean(url.searchParams.get('slotId'),80)||undefined,clean(url.searchParams.get('poolId'),80)||undefined);const choices=can('packages.operations')&&can('suppliers.read')?await supplierPackageChoices(clean(url.searchParams.get('productId'),80),authorizationFor(access,user.userId,['packages.operations','suppliers.read'])):null;return Response.json({...calendarResponse(data,access),...(choices?{supplierResources:choices.resources,supplierResourceTruncated:choices.resourceTruncated,supplierTemplates:choices.templates,supplierTemplateTruncated:choices.truncated}:{})},{headers:noStore});}
   if(action==='product-operators'){
    if(request.headers.has('X-JHT-Subject')&&request.headers.get('X-JHT-Subject')!==user.userId||request.method==='POST'&&!request.headers.has('X-JHT-Subject'))throw new AppError('로그인 계정이 변경되었습니다. 화면을 다시 열어 주세요.',401);
@@ -264,7 +286,7 @@ export async function api(request:Request,action:string){
   }
   if(action==='commerce'&&request.method==='GET'){const data=await overview(url.searchParams.get('productId')??undefined,url.searchParams.get('from')??undefined,url.searchParams.get('to')??undefined);return Response.json({...data,promotions:can('promotions.read')?data.promotions:[],rates:can('fx.read')?data.rates:[],audit:can('audit.read')?data.audit:[],calendar:calendarFields(data.calendar,can('pricing.read'),can('inventory.read'))},{headers:noStore});}
   if((action==='bookings-get'||action==='admin')&&request.method==='GET'){
-   return Response.json(await bookingPage(user,action==='admin',url.searchParams),{headers:noStore});
+   return await reservationJson(await bookingPage(user,action==='admin',url.searchParams),action,user,access,url.searchParams);
   }
   if(action==='settings')return Response.json({database:!!env.DB,aiConnected:!!(env.OPENAI_API_KEY&&env.OPENAI_MODEL),modelConfigured:!!env.OPENAI_MODEL,demo:true},{headers:noStore});
   if(action==='inquiries-admin')return Response.json({inquiries:(await db().prepare('SELECT id,contact_email,message,status,created_at FROM inquiries ORDER BY created_at DESC LIMIT 100').all()).results},{headers:noStore});
@@ -289,7 +311,7 @@ export async function api(request:Request,action:string){
   if(action==='procurement')return Response.json(await editPurchase(input,user,authorization),{headers:noStore});
   if(action==='supplier-tickets')return Response.json(await editSupplierTickets(input,user,authorization),{headers:noStore});
   if(action==='supplier-finance')return Response.json(await editSupplierPayment(input,user,authorization),{headers:noStore});
-  if(action==='cart')return Response.json(await editCart(input,user,can('bookings.create')),{headers:noStore});
+  if(action==='cart')return await reservationJson(await editCart(input,user,can('bookings.create')),action,user,access,url.searchParams);
   if(['booking-status','order-status'].includes(action)){
    if(input.op!==undefined&&input.op!=='preview-cancellation'||input.targetStatus!=='CANCELLED'&&(input.op!==undefined||input.policyQuoteId!==undefined||input.policyReviewed!==undefined||input.policyOverrides!==undefined))throw new AppError('CPO_INPUT');
    if((input.op==='preview-cancellation'||input.policyQuoteId!==undefined)&&request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('CPO_SESSION',401);

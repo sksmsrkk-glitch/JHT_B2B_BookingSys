@@ -48,6 +48,7 @@ jobs:
           node scripts/verify-fare-migration-client.mjs
           node scripts/verify-fare-calendar-migration.mjs
           node scripts/verify-fare-checkout-locale.mjs
+          node scripts/verify-reservation-display.mjs
           node scripts/verify-coupon-documents.mjs
       - name: Validate package pickup policies, intake, CSV and document privacy
         run: |
