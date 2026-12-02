@@ -1,5 +1,5 @@
-import fs from 'node:fs/promises';import ts from 'typescript';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
-const source=await fs.readFile('lib/media-file.ts','utf8'),m=await import('data:text/javascript;base64,'+Buffer.from(ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText).toString('base64'));
+import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import {contentTestEnvironment} from './test-product-content-environment.mjs';
+const context=contentTestEnvironment(),m=context.load('lib/media-file.ts');
 let passed=0;const check=async(label,fn)=>{await fn();passed++;console.log('PASS '+label)},png=new Uint8Array(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jvwAAAABJRU5ErkJggg==','base64'));
 await check('supported formats have bounded image and video limits',()=>{for(const mime of ['image/jpeg','image/png','image/webp','image/avif'])assert.equal(m.mediaKind(mime),'image');for(const mime of ['video/mp4','video/webm'])assert.equal(m.mediaKind(mime),'video');assert.equal(m.mediaLimits.image,10*1024*1024);assert.equal(m.mediaLimits.video,24*1024*1024)});
 await check('HTML SVG executable and unknown MIME types are rejected',()=>{for(const type of ['image/svg+xml','text/html','application/javascript','application/octet-stream'])assert.throws(()=>m.mediaKind(type))});
@@ -19,3 +19,5 @@ await check('cross-host redirects are not followed even to another public server
 await check('expired forbidden and missing source files fail without a false completion',async()=>{for(const status of [403,404,500])await assert.rejects(()=>m.downloadMigrationMedia('https://file.bookingmeta.com/public.png','image',async()=>new Response('not a file',{status})),e=>e.status===502)});
 await check('remote HTML MIME and wrong-kind payloads are rejected',async()=>{await assert.rejects(()=>m.downloadMigrationMedia('https://file.bookingmeta.com/public.png','image',async()=>new Response(png,{headers:{'Content-Type':'text/html'}})));await assert.rejects(()=>m.downloadMigrationMedia('https://file.bookingmeta.com/public.png','video',async()=>new Response(png,{headers:{'Content-Type':'image/png'}})))});
 console.log(JSON.stringify({passed,scope:'Actual media byte, hashing, stream and host-validation modules; outbound transport mocked, no source or production requests.'}));
+
+context.close();

@@ -83,6 +83,8 @@ import {cancellationList,cancellationQueue,partnerCancellation,reviewCancellatio
 import {previewCancellationPolicy} from './cancellation-policy-quotes';
 import {translateText,isLocale} from './i18n-data';
 import {staffAccess,permits,canUseAdmin,authorizationFor,type StaffAccess} from './staff-access';
+import {commerceOperationSelection} from './commerce-operations-types';
+import {commerceOperationsOverview,withCommerceRead} from './commerce-operations-read';
 import {authorizeStaffAction} from './staff-authorization';
 import {assertBookingWindow} from './product-rules';
 import {normalizeSnapshotBookingAnswers,validateAnswerSelection,IntakeValidationError} from './booking-requirements';
@@ -92,7 +94,7 @@ import {env} from 'cloudflare:workers';
 import {getChatGPTUser} from '@/app/chatgpt-auth';
 import {acceptPartnerInvite,activePartnerGuard,applyAgency,bookingScope,listAgencies,managePartnerTeam,partnerContext,partnerTeam,requirePartner,reviewAgency} from './partners';
 import {bookingSettlement,recordSettlement,settlementCsv,settlementOverview,voidSettlement} from './settlements';
-import {editTranslation,translatedCatalog,translationEditor} from './translations';
+import {editTranslation,translatedCatalog,translatedCatalogCards,translationEditor} from './translations';
 import {readProductCopy,createProductCopy} from './product-copy';
 import {readProductTemplates} from './product-templates-read';
 import {saveProductTemplate} from './product-templates-write';
@@ -177,10 +179,10 @@ export async function api(request:Request,action:string){
   if(action==='bootstrap'||action==='session'){
    const user=await getChatGPTUser(),access=await staffAccess(user),context=await partnerContext(user,permits(access,'bookings.create'));
    const supplierMember=user&&env.DB?await hasSupplierMembership(user):false;
-   const session={user:user?{isSupplier:supplierMember,id:user.userId,name:user.displayName,email:user.email,isAdmin:canUseAdmin(access),isStaff:access.internal,isRoot:access.root,permissions:access.permissions,staffRole:access.roleName,...(access.supportGrantId?{supportGrant:{id:access.supportGrantId,expiresAt:access.expiresAt}}:{})}:null,partner:access.internal&&context.kind==='NONE'?{kind:'STAFF',canBook:false}:context};
+   const session={user:user?{isSupplier:supplierMember,id:user.userId,name:user.displayName,email:user.email,isAdmin:canUseAdmin(access),isStaff:access.internal,isRoot:access.root,permissions:access.permissions,staffRole:access.roleName,...(access.internal?{adminLease:{accountId:access.accountId,accountRevision:access.accountRevision,roleId:access.roleId,roleRevision:access.roleRevision,supportGrantId:access.supportGrantId??'',expiresAt:access.expiresAt??0}}:{}),...(access.supportGrantId?{supportGrant:{id:access.supportGrantId,expiresAt:access.expiresAt}}:{})}:null,partner:access.internal&&context.kind==='NONE'?{kind:'STAFF',canBook:false}:context};
    if(action==='session')return Response.json(session,{headers:noStore});
    const schema=url.searchParams.get('catalogSchema')??'1';if(!['1','2'].includes(schema))throw new AppError('상품 목록 형식 버전을 확인해 주세요.');
-   const translated=await translatedCatalog(clean(url.searchParams.get('locale'),10)||'ko'),audience=await agencyPriceSource(context.kind==='MEMBER'&&context.canBook?context.agency.id:null,context.kind!=='MEMBER'||!context.canBook),catalog=await publicPriceCatalog(translated.catalog,audience);return Response.json({catalog:url.searchParams.get('catalogView')==='cards'?catalog.map(p=>schema==='2'?productCard(p):legacyProductCard(p)):catalog,catalogSchema:Number(schema),...session,aiConnected:!!(env.OPENAI_API_KEY&&env.OPENAI_MODEL),modelConnected:!!env.OPENAI_MODEL,demo:true},{headers:noStore});
+   const cards=url.searchParams.get('catalogView')==='cards',locale=clean(url.searchParams.get('locale'),10)||'ko',translated=await (cards?translatedCatalogCards(locale):translatedCatalog(locale)),audience=await agencyPriceSource(context.kind==='MEMBER'&&context.canBook?context.agency.id:null,context.kind!=='MEMBER'||!context.canBook),catalog=await publicPriceCatalog(translated.catalog,audience);return Response.json({catalog:cards?catalog.map(p=>schema==='2'?productCard(p):legacyProductCard(p)):catalog,catalogSchema:Number(schema),...session,aiConnected:!!(env.OPENAI_API_KEY&&env.OPENAI_MODEL),modelConnected:!!env.OPENAI_MODEL,demo:true},{headers:noStore});
   }
   if(action==='public-product'){const productId=clean(url.searchParams.get('productId'),80);if(!productId)throw new AppError('상품을 선택해 주세요.');const audience=await catalogAudience();assertProductSale(audience,productId);const {catalog}=await translatedCatalog(clean(url.searchParams.get('locale'),10)||'ko',productId);return Response.json({product:(await publicPriceCatalog(catalog,audience))[0]},{headers:noStore});}
   if(action==='transfer-public'){const productId=clean(url.searchParams.get('productId'),80),optionId=clean(url.searchParams.get('optionId'),80),bookingId=clean(url.searchParams.get('bookingId'),80);let audience=await catalogAudience();if(bookingId){const user=await identity(),access=await staffAccess(user),scope=await bookingScope(user,permits(access,'bookings.amend')),booking=await db().prepare('SELECT agency_id FROM bookings b WHERE b.id=? AND '+scope.sql).bind(bookingId,...scope.args).first<any>();if(!booking)throw new AppError('예약을 찾을 수 없습니다.',404);audience=await agencyPriceSource(booking.agency_id??null,!booking.agency_id)}assertProductSale(audience,productId);const product=await findProduct(productId);if(optionId&&!product.sellingModel?.packages.some(p=>p.enabled&&p.options.some(o=>o.enabled&&o.id===optionId)))throw new AppError('Product option not found.',404);return Response.json(await publicTransferRule(productId,optionId),{headers:noStore});}
@@ -258,7 +260,11 @@ export async function api(request:Request,action:string){
   if(action==='document-settings'&&request.method==='GET')return Response.json({...await issuerSettings(),mail:mailConnection(),cjkFont:await fontCacheStatus(env.BUCKET)},{headers:noStore});
   if(action==='fulfillment'&&request.method==='GET')return Response.json(await fulfillmentDetail(url.searchParams.get('bookingId'),user,can('bookings.read'),can('operations.read'),url.searchParams.get('beforeRevision')),{headers:noStore});
   if(action==='booking-detail'&&request.method==='GET')return await reservationJson(await reservationResponse(clean(url.searchParams.get('bookingId'),80),user,access,can('bookings.read')),action,user,access,url.searchParams);
-  if(action==='selling'&&request.method==='GET'){const data=await sellingOverview(clean(url.searchParams.get('productId'),80),clean(url.searchParams.get('from'),10),clean(url.searchParams.get('to'),10),clean(url.searchParams.get('optionId'),80)||undefined,clean(url.searchParams.get('slotId'),80)||undefined,clean(url.searchParams.get('poolId'),80)||undefined);const choices=can('packages.operations')&&can('suppliers.read')?await supplierPackageChoices(clean(url.searchParams.get('productId'),80),authorizationFor(access,user.userId,['packages.operations','suppliers.read'])):null;return Response.json({...calendarResponse(data,access),...(choices?{supplierResources:choices.resources,supplierResourceTruncated:choices.resourceTruncated,supplierTemplates:choices.templates,supplierTemplateTruncated:choices.truncated}:{})},{headers:noStore});}
+  if(action==='selling'&&request.method==='GET'){
+   if(request.headers.has('X-JHT-Subject')&&request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('로그인 계정이 변경되었습니다. 화면을 새로고침해 주세요.',401);
+   const guard=authorizationFor(access,user.userId,['catalog.read',...(['pricing.read','inventory.read','packages.operations','suppliers.read'] as Permission[]).filter(p=>can(p))]);
+   const result=await withCommerceRead(guard,async()=>{const data=await sellingOverview(clean(url.searchParams.get('productId'),80),clean(url.searchParams.get('from'),10),clean(url.searchParams.get('to'),10),clean(url.searchParams.get('optionId'),80)||undefined,clean(url.searchParams.get('slotId'),80)||undefined,clean(url.searchParams.get('poolId'),80)||undefined);const choices=can('packages.operations')&&can('suppliers.read')?await supplierPackageChoices(clean(url.searchParams.get('productId'),80),authorizationFor(access,user.userId,['packages.operations','suppliers.read'])):null;return {...calendarResponse(data,access),...(choices?{supplierResources:choices.resources,supplierResourceTruncated:choices.resourceTruncated,supplierTemplates:choices.templates,supplierTemplateTruncated:choices.truncated}:{})};});return Response.json({...result,viewerSubject:user.userId},{headers:noStore});
+  }
   if(action==='product-operators'){
    if(request.headers.has('X-JHT-Subject')&&request.headers.get('X-JHT-Subject')!==user.userId||request.method==='POST'&&!request.headers.has('X-JHT-Subject'))throw new AppError('로그인 계정이 변경되었습니다. 화면을 다시 열어 주세요.',401);
    return Response.json(request.method==='GET'?await productOperatorOverview(url.searchParams,user,authorization):await saveProductOperator(authorizationInput,user,authorization),{headers:noStore});
@@ -284,7 +290,18 @@ export async function api(request:Request,action:string){
    if(!['GET','POST'].includes(request.method))throw new AppError('COPY_INPUT',405);
    return Response.json(request.method==='GET'?await readProductCopy(url.searchParams,user,access):await createProductCopy(authorizationInput,user,access),{headers:noStore});
   }
-  if(action==='commerce'&&request.method==='GET'){const data=await overview(url.searchParams.get('productId')??undefined,url.searchParams.get('from')??undefined,url.searchParams.get('to')??undefined);return Response.json({...data,promotions:can('promotions.read')?data.promotions:[],rates:can('fx.read')?data.rates:[],audit:can('audit.read')?data.audit:[],calendar:calendarFields(data.calendar,can('pricing.read'),can('inventory.read'))},{headers:noStore});}
+  if(action==='commerce'&&request.method==='GET'){
+   const subject=request.headers.get('X-JHT-Subject');if(subject!==null&&subject!==user.userId)throw new AppError('로그인 계정이 변경되었습니다. 화면을 새로고침해 주세요.',401);
+   const readPermissions:Permission[]=['catalog.read',...(['pricing.read','inventory.read','promotions.read','fx.read','audit.read'] as Permission[]).filter(p=>can(p))],guard=authorizationFor(access,user.userId,readPermissions);
+   if(url.searchParams.has('view')){
+    if(subject!==user.userId)throw new AppError('로그인 계정이 변경되었습니다. 화면을 새로고침해 주세요.',401);
+    let selection;try{selection=commerceOperationSelection(url.searchParams)}catch{throw new AppError('처리 중 문제가 발생했습니다.',400)}
+    const permission={pricing:'pricing.read',inventory:'inventory.read',promotions:'promotions.read',fx:'fx.read',audit:'audit.read',variants:'catalog.read'} as const;
+    if(!can(permission[selection.section]))throw new AppError('이 작업을 수행할 직원 권한이 없습니다.',403);
+    const data=await commerceOperationsOverview(selection,guard);return Response.json({...data,viewerSubject:user.userId,calendar:calendarFields(data.calendar,can('pricing.read'),can('inventory.read'))},{headers:noStore});
+   }
+   const data=await withCommerceRead(guard,()=>overview(url.searchParams.get('productId')??undefined,url.searchParams.get('from')??undefined,url.searchParams.get('to')??undefined));return Response.json({...data,viewerSubject:user.userId,promotions:can('promotions.read')?data.promotions:[],rates:can('fx.read')?data.rates:[],audit:can('audit.read')?data.audit:[],calendar:calendarFields(data.calendar,can('pricing.read'),can('inventory.read'))},{headers:noStore});
+  }
   if((action==='bookings-get'||action==='admin')&&request.method==='GET'){
    return await reservationJson(await bookingPage(user,action==='admin',url.searchParams),action,user,access,url.searchParams);
   }

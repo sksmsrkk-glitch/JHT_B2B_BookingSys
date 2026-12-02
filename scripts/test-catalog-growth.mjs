@@ -2,8 +2,8 @@ import {contentTestEnvironment} from './test-product-content-environment.mjs';
 import {packageServiceInput,packageServiceProduct} from './test-package-service.mjs';
 
 export const growthId=i=>'catalog-growth-'+String(i).padStart(6,'0');
-export async function catalogGrowthFixture({size=153,drafts=0,sameTimestamp=false,days=0}={}){
- const e=contentTestEnvironment({'@/app/chatgpt-auth':{getChatGPTUser:async()=>null}}),{sql,load}=e;
+export async function catalogGrowthFixture({size=153,drafts=0,sameTimestamp=false,days=0,reviewed='first',getUser=async()=>null}={}){
+ const e=contentTestEnvironment({'@/app/chatgpt-auth':{getChatGPTUser:getUser}}),{sql,load}=e;
  const input=packageServiceInput();input.packages[0].options.push({...input.packages[0].options[0],id:'hidden-option',name:'Original disabled option',enabled:false});
  const model=load('lib/selling.ts').normalizeModel(input,'KRW'),{sellingModel,...base}=packageServiceProduct(load,model);
  const paragraph='<p>Synthetic itinerary content for isolated catalog growth validation. No source product or customer information.</p>',richHtml='<h2>Synthetic itinerary</h2>'+paragraph.repeat(145);
@@ -27,5 +27,6 @@ export async function catalogGrowthFixture({size=153,drafts=0,sameTimestamp=fals
  const commerce=load('lib/commerce.ts'),first=await commerce.findProduct(growthId(1),true),fields=load('lib/translation-fields.ts'),hash=await load('lib/booking-logic.ts').digest(fields.productTranslationSource(first));
  const translated=locale=>Object.fromEntries(Object.entries(fields.productTextFields(first)).map(([key,value])=>[key,value?locale+': '+value:'']));
  for(const locale of ['ko','zh-CN','ja','id','es'])sql.prepare("INSERT INTO product_translations(product_id,locale,source_hash,fields,status,revision,created_at,updated_at,updated_by,model) VALUES(?,?,?,?,'REVIEWED',1,1,1,'owned','MANUAL')").run(first.id,locale,hash,JSON.stringify(translated(locale)));
- return {...e,size,drafts,model,first,content,richHtml,from,to:dates.at(-1)??from,dates,translated};
+ if(reviewed==='all'){for(let i=2;i<=size;i++){const p=await commerce.findProduct(growthId(i),true),sourceHash=await load('lib/booking-logic.ts').digest(fields.productTranslationSource(p));for(const locale of ['ko','zh-CN','ja','id','es'])sql.prepare("INSERT INTO product_translations(product_id,locale,source_hash,fields,status,revision,created_at,updated_at,updated_by,model) VALUES(?,?,?,?,'REVIEWED',1,1,1,'owned','MANUAL')").run(p.id,locale,sourceHash,JSON.stringify(Object.fromEntries(Object.entries(fields.productTextFields(p)).map(([key,value])=>[key,value?locale+': '+value:'']))));}}
+ return {...e,size,drafts,reviewed,model,first,content,richHtml,from,to:dates.at(-1)??from,dates,translated};
 }

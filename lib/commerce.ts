@@ -16,7 +16,7 @@ import type {AreaQuoteActor} from './service-area-places';
 import {assertTransferProductBindings} from './transfer-rule-bindings';
 import {assertServiceAreaProductBindings} from './service-area-bindings';
 import type {TransferRuleSet} from './transfer-rule-core';
-import {enrichOrganization} from './catalog-organization-source';
+import {enrichOrganization,enrichOrganizationRows,taxonomySource} from './catalog-organization-source';
 import {catalogSort,productOrder,selectedClassification} from './catalog-organization-types';
 import {authorizedBatch,authorizedRun,type AuthorizationGuard} from './authorization-transaction';
 import {env} from 'cloudflare:workers';
@@ -36,38 +36,49 @@ export const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',ye
 export function dateValue(v:unknown){const d=clean(v,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!Number.isFinite(Date.parse(d))||new Date(d).toISOString().slice(0,10)!==d)throw new AppError('올바른 날짜가 필요합니다.');return d;}
 function integer(v:unknown,min:number,max:number,label:string){if(typeof v!=='number'||!Number.isSafeInteger(v)||v<min||v>max)throw new AppError(label+' 값을 확인해 주세요.');return v;}
 export async function revision(){return Number((await db().prepare("SELECT revision FROM commerce_state WHERE id='global'").first<any>())?.revision??0);}
-export async function listProducts(admin=false,options?:{publishedOnly?:boolean;ids?:readonly string[]}):Promise<Product[]>{
+type ProductSelection={publishedOnly?:boolean;ids?:readonly string[]};
+async function* productPages(admin=false,options?:ProductSelection,pageSize=200,organization?:{source:Awaited<ReturnType<typeof taxonomySource>>;budget:{links:number}}):AsyncGenerator<Product[]>{
  const requested=options?.ids===undefined?null:new Set(options.ids),publishedOnly=!admin||options?.publishedOnly===true;
- const merged=new Map<string,Product>(),seen=new Set<string>(),demos=catalog.filter(p=>!requested||requested.has(p.id)).map(p=>({...p,currency:'KRW',status:'PUBLISHED',demo:true} as Product)),demoIds=JSON.stringify(demos.map(p=>p.id));
+ const seen=new Set<string>(),demos=catalog.filter(p=>!requested||requested.has(p.id)).map(p=>({...p,currency:'KRW',status:'PUBLISHED',demo:true} as Product)),demoIds=JSON.stringify(demos.map(p=>p.id));
  const adopt=(records:any[],media:any[],models:any[],daily:any[])=>{
   const dailyPrices=new Set(daily.map(d=>d.product_id)),modelByProduct=new Map(models.map(m=>[m.product_id,m])),mediaByProduct=new Map<string,NonNullable<Product['media']>>();
   for(const m of media){const items=mediaByProduct.get(m.product_id)??[];items.push({id:m.id,url:'/api/media/'+m.id,kind:m.kind,name:m.name,alt:m.alt,sort:m.sort});mediaByProduct.set(m.product_id,items);}
-  for(const r of records){const model=modelByProduct.get(r.id);merged.set(r.id,{...JSON.parse(r.document),revision:r.revision,hasDailyPrice:dailyPrices.has(r.id),...(model?{sellingModel:admin?JSON.parse(model.document):publicModel(JSON.parse(model.document))}:{}),media:mediaByProduct.get(r.id)??[]});}
+  return records.map(r=>{const model=modelByProduct.get(r.id);return {...JSON.parse(r.document),revision:r.revision,hasDailyPrice:dailyPrices.has(r.id),...(model?{sellingModel:admin?JSON.parse(model.document):publicModel(JSON.parse(model.document))}:{}),media:mediaByProduct.get(r.id)??[]} as Product;}).filter(p=>!publishedOnly||p.status==='PUBLISHED');
  };
  // Stable IDs keep ordinary edits from moving rows behind the cursor. Each page's
  // products, models, gallery and legacy prices share one atomic D1 batch.
  let after='';
  for(;;){
-  const eligible='SELECT id FROM products WHERE id>?'+(publishedOnly?" AND (json_extract(document,'$.status')='PUBLISHED' OR id IN(SELECT value FROM json_each(?)))":'')+(requested?' AND id IN(SELECT value FROM json_each(?))':'')+' ORDER BY id LIMIT 200',args:any[]=[after,...(publishedOnly?[demoIds]:[]),...(requested?[JSON.stringify([...requested])]:[])];
-  const [stored,media,models,daily]=await db().batch<any>([
+  const eligible='SELECT id FROM products WHERE id>?'+(publishedOnly?" AND (json_extract(document,'$.status')='PUBLISHED' OR id IN(SELECT value FROM json_each(?)))":'')+(requested?' AND id IN(SELECT value FROM json_each(?))':'')+' ORDER BY id LIMIT '+pageSize,args:any[]=[after,...(publishedOnly?[demoIds]:[]),...(requested?[JSON.stringify([...requested])]:[])];
+  const [stored,media,models,daily,links]=await db().batch<any>([
    db().prepare('SELECT id,document,revision FROM products WHERE id IN('+eligible+') ORDER BY id').bind(...args),
    db().prepare("SELECT id,product_id,kind,name,alt,sort FROM product_media WHERE product_id IN("+eligible+") AND deleted=0 AND placement='GALLERY' ORDER BY sort,created_at").bind(...args),
    db().prepare('SELECT product_id,document FROM selling_models WHERE product_id IN('+eligible+')').bind(...args),
-   db().prepare('SELECT product_id FROM product_calendar WHERE product_id IN('+eligible+') AND price IS NOT NULL GROUP BY product_id').bind(...args)
+   db().prepare('SELECT product_id FROM product_calendar WHERE product_id IN('+eligible+') AND price IS NOT NULL GROUP BY product_id').bind(...args),
+   ...(organization?[db().prepare("SELECT l.product_id,l.package_id,l.tag_id FROM catalog_tag_links l JOIN products p ON p.id=l.product_id WHERE l.product_id IN("+eligible+") AND json_extract(p.document,'$.status')='PUBLISHED' ORDER BY l.product_id,l.package_id,l.tag_id LIMIT 100001").bind(...args)]:[])
   ]);
   if(!stored.results.length)break;
   for(const r of stored.results)seen.add(r.id);
-  adopt(stored.results,media.results,models.results,daily.results);
+  const page=adopt(stored.results,media.results,models.results,daily.results);yield organization?enrichOrganizationRows(page,organization.source.document,links.results,true,organization.budget):page;
   after=stored.results[stored.results.length-1].id;
-  if(stored.results.length<200)break;
+  if(stored.results.length<pageSize)break;
  }
  const fallback=demos.filter(p=>!seen.has(p.id));
- if(fallback.length){const ids=JSON.stringify(fallback.map(p=>p.id)),[media,models,daily]=await db().batch<any>([
+ if(fallback.length){const ids=JSON.stringify(fallback.map(p=>p.id)),[media,models,daily,links]=await db().batch<any>([
   db().prepare("SELECT id,product_id,kind,name,alt,sort FROM product_media WHERE product_id IN(SELECT value FROM json_each(?)) AND deleted=0 AND placement='GALLERY' ORDER BY sort,created_at").bind(ids),
   db().prepare('SELECT product_id,document FROM selling_models WHERE product_id IN(SELECT value FROM json_each(?))').bind(ids),
-  db().prepare('SELECT product_id FROM product_calendar WHERE product_id IN(SELECT value FROM json_each(?)) AND price IS NOT NULL GROUP BY product_id').bind(ids)
- ]);adopt(fallback.map(p=>({id:p.id,document:JSON.stringify(p),revision:p.revision})),media.results,models.results,daily.results);}
- return (await enrichOrganization([...merged.values()].filter(p=>!publishedOnly||p.status==='PUBLISHED'),admin)).sort(productOrder);
+  db().prepare('SELECT product_id FROM product_calendar WHERE product_id IN(SELECT value FROM json_each(?)) AND price IS NOT NULL GROUP BY product_id').bind(ids),
+  ...(organization?[db().prepare('SELECT product_id,package_id,tag_id FROM catalog_tag_links WHERE product_id IN(SELECT value FROM json_each(?)) ORDER BY product_id,package_id,tag_id LIMIT 100001').bind(ids)]:[])
+ ]);const page=adopt(fallback.map(p=>({id:p.id,document:JSON.stringify(p),revision:p.revision})),media.results,models.results,daily.results);yield organization?enrichOrganizationRows(page,organization.source.document,links.results,true,organization.budget):page;}
+}
+export async function listProducts(admin=false,options?:ProductSelection):Promise<Product[]>{
+ const products:Product[]=[];for await(const page of productPages(admin,options))products.push(...page);
+ return (await enrichOrganization(products,admin)).sort(productOrder);
+}
+// Public cards consume and discard full source material one bounded page at a
+// time. Source hashes still include disabled options and all rich-text sections.
+export async function* productCardSourcePages(ids?:readonly string[]):AsyncGenerator<Product[]>{
+ const source=await taxonomySource(),budget={links:0};yield* productPages(true,{publishedOnly:true,ids},50,{source,budget});
 }
 export async function findProduct(id:string,admin=false):Promise<Product>{
  const stored=await db().prepare('SELECT document,revision FROM products WHERE id=?').bind(id).first<any>();

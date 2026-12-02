@@ -4,7 +4,9 @@ import {request} from '@/lib/client';
 import {affiliateDecimalInput,affiliateDecimalText} from '@/lib/affiliate-input';
 import {currencyDigits} from '@/lib/procurement-types';
 import {useAdminPermissions} from './admin-permissions';
+import {adminReadIdentity} from './admin-read';
 import {useI18n} from './i18n';
+import {commerceOperationQuery,commerceOperationSelection,isCommerceOperationsRead} from '@/lib/commerce-operations-types';
 import DateInput from './date-input';
 
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(Date.now());
@@ -13,9 +15,12 @@ export function FxRates({rates,onEdit}:{rates:any[];onEdit?:(r:any)=>void}){
  return <section className="portal-card"><h2>{t('등록 환율')}</h2>{rates.map(r=><article className="cm-fx-rate" key={r.currency}><div><strong>1 {r.currency} = {new Intl.NumberFormat(locale,{maximumFractionDigits:6}).format(r.rate)} KRW</strong><span className={'status '+(day>=r.from&&day<=r.to?'ready':'waiting')}>{t(day>=r.from&&day<=r.to?'유효':'기간 외')}</span></div><p>{date(r.from)} – {date(r.to)}</p><p>{r.source}</p><small>{new Intl.DateTimeFormat(locale,{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Seoul'}).format(r.updatedAt)} · Asia/Seoul</small>{onEdit&&<button type="button" className="text-link" onClick={()=>onEdit(r)}>{t('수정')}</button>}</article>)}{!rates.length&&<p>{t('등록된 외화 환율이 없습니다.')}</p>}</section>;
 }
 export default function FxAdmin({onCatalogChange}:{onCatalogChange:()=>void}){
+ const {user}=useAdminPermissions();return <FxOperations key={adminReadIdentity(user)} onCatalogChange={onCatalogChange}/>;
+}
+function FxOperations({onCatalogChange}:{onCatalogChange:()=>void}){
  const {user,can}=useAdminPermissions(),{t,locale}=useI18n(),blank=()=>({currency:'USD',rate:'',from:today(),to:today(),source:''}),[data,setData]=useState<any>(null),[form,setForm]=useState(blank),[busy,setBusy]=useState(false),[pending,setPending]=useState<any>(null),[error,setError]=useState(''),[notice,setNotice]=useState(''),alive=useRef(false),owner=useRef(user?.id),inflight=useRef(false),job=useRef<any>(null),ticket=useRef(0);
  const failure=(e:any)=>e.status===401?'로그인 계정이 변경되었습니다. 화면을 새로고침해 주세요.':e.status===403?'이 작업에 필요한 권한이 없습니다.':e.status===409?'환율 설정이 변경되었습니다. 다시 불러와 검토해 주세요.':e.status===400?'환율·통화·유효기간을 확인해 주세요.':'환율 저장 결과를 확인하지 못했습니다. 결과를 다시 확인해 주세요.';
- const load=async()=>{const subject=owner.current,n=++ticket.current,d=await request('/api/admin/commerce',undefined,undefined,subject);if(alive.current&&owner.current===subject&&ticket.current===n)setData(d);return d;};
+ const load=async()=>{const subject=owner.current;if(!subject)throw Object.assign(Error('로그인 계정이 변경되었습니다.'),{status:401});const query=commerceOperationQuery('fx'),selection=commerceOperationSelection(query),n=++ticket.current,d=await request('/api/admin/commerce?'+query,undefined,undefined,subject);if(!isCommerceOperationsRead(d,subject,selection))throw Object.assign(Error('처리 중 문제가 발생했습니다.'),{status:502});if(alive.current&&owner.current===subject&&ticket.current===n)setData(d);return d;};
  useEffect(()=>{alive.current=true;owner.current=user?.id;setData(null);setError('');setNotice('');setPending(null);job.current=null;void load().catch(e=>{if(alive.current){setError(failure(e));setData(null);}});return()=>{alive.current=false;ticket.current++;};},[user?.id]);
  useEffect(()=>{const warn=(e:BeforeUnloadEvent)=>{if(job.current){e.preventDefault();e.returnValue='';}};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[]);
  const edit=(r:any)=>{if(!busy&&!pending){setForm({...r,rate:affiliateDecimalText(String(r.rate),locale)});setError('');setNotice('');}};

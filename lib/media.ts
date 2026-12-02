@@ -1,7 +1,8 @@
 import {staffAccess,permits,staffPermissionGuard} from './staff-access';
 import {env} from 'cloudflare:workers';
 import {getChatGPTUser} from '@/app/chatgpt-auth';
-import {MediaFileError,readMediaBytes,mediaSha} from './media-file';
+import {MediaFileError,readMediaBytes,mediaSha,mediaLimits} from './media-file';
+import {discardUnusedRequestBody} from './request-body-discard';
 import {AppError,clean} from './booking-logic';
 import {commit,findProduct,revision} from './commerce';
 const privateHeaders={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'};
@@ -44,9 +45,7 @@ export async function uploadMedia(request:Request){
   }
   return Response.json({...result,media:{id,url:'/api/media/'+id,kind,name,alt:name}},{headers:privateHeaders});
  }catch(error){
-  // Drain small rejected uploads so the HTTP connection remains reusable.
-  // Large unauthorized streams are cancelled without buffering them in memory.
-  if(request.body&&!request.bodyUsed){try{const reader=request.body.getReader();let discarded=0;while(discarded<65536){const chunk=await reader.read();if(chunk.done)break;discarded+=chunk.value.length;}await reader.cancel();}catch{}}
+  await discardUnusedRequestBody(request,(request.headers.get('content-type')?.toLowerCase().startsWith('video/')?mediaLimits.video:mediaLimits.image)+65536);
   const e=error instanceof MediaFileError?new AppError(error.message,error.status):error instanceof AppError?error:new AppError('파일 업로드에 실패했습니다.',500);return Response.json({error:e.message},{status:e.status,headers:privateHeaders});
  }
 }

@@ -1,3 +1,4 @@
+import {discardBodyReader} from './request-body-discard';
 export class MediaFileError extends Error{constructor(message:string,public status=400){super(message)}}
 export const mediaLimits={image:10*1024*1024,video:24*1024*1024};
 export function mediaKind(mime:string){if(['image/jpeg','image/png','image/webp','image/avif'].includes(mime))return 'image' as const;if(['video/mp4','video/webm'].includes(mime))return 'video' as const;throw new MediaFileError('JPG·PNG·WebP·AVIF 또는 MP4·WebM 파일이 필요합니다.');}
@@ -18,7 +19,7 @@ export async function readMediaBytes(stream:ReadableStream<Uint8Array>|null,mime
  const actual=mediaKind(mime);if(kind&&kind!==actual)throw new MediaFileError('원본 목록의 미디어 종류와 실제 파일이 다릅니다.');const max=mediaLimits[actual];
  if(Number(length??0)>max)throw new MediaFileError('이미지 10MB, 동영상 24MB 한도를 확인해 주세요.',413);
  if(!stream)throw new MediaFileError('파일 본문이 없습니다.');const reader=stream.getReader(),chunks:Uint8Array[]=[];let size=0;
- try{while(true){const r=await reader.read();if(r.done)break;size+=r.value.length;if(size>max)throw new MediaFileError('파일 크기 한도를 초과했습니다.',413);chunks.push(r.value)}}catch(e){await reader.cancel().catch(()=>{});throw e;}
+ try{while(true){const r=await reader.read();if(r.done)break;size+=r.value.length;if(size>max)throw new MediaFileError('파일 크기 한도를 초과했습니다.',413);chunks.push(r.value)}}catch(e){await discardBodyReader(reader,65536);throw e;}finally{try{reader.releaseLock()}catch{}}
  const bytes=new Uint8Array(size);let at=0;for(const chunk of chunks){bytes.set(chunk,at);at+=chunk.length;}inspectMedia(bytes,mime,kind);return bytes;
 }
 export const mediaSha=async(bytes:Uint8Array)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes as Uint8Array<ArrayBuffer>))).map(x=>x.toString(16).padStart(2,'0')).join('');

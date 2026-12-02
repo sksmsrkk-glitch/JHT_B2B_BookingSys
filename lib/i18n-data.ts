@@ -527,6 +527,8 @@ CSV 다운로드|Download CSV|下载CSV|CSVダウンロード|Unduh CSV|Descarga
 로그인이 필요합니다.|Sign-in is required.|请先登录。|ログインが必要です。|Harap masuk.|Es necesario iniciar sesión.
 파트너 가입과 업체 승인이 필요합니다. 파트너 계정 화면을 확인해 주세요.|Agency approval is required. Please check your partner account.|需要公司审核通过，请查看合作伙伴账户。|会社の承認が必要です。パートナーアカウントをご確認ください。|Persetujuan perusahaan diperlukan. Periksa akun mitra.|Se requiere aprobación de la agencia. Revise su cuenta de socio.
 처리 중 문제가 발생했습니다.|The request could not be completed.|请求处理失败。|処理を完了できませんでした。|Permintaan tidak dapat diselesaikan.|No se pudo completar la solicitud.
+이 작업을 수행할 직원 권한이 없습니다.|Your staff role does not allow this action.|当前员工角色无权执行此操作。|この操作を実行するスタッフ権限がありません。|Peran staf Anda tidak mengizinkan tindakan ini.|Tu rol de empleado no permite esta acción.
+편집 중 다른 변경이 반영되었습니다. 새로고침해 주세요.|Other changes were applied while you were editing. Refresh this page.|编辑期间数据已更新，请刷新页面。|編集中に別の変更が反映されました。ページを更新してください。|Perubahan lain diterapkan saat Anda mengedit. Muat ulang halaman.|Se aplicaron otros cambios mientras editabas. Actualiza la página.
 저장|Save|保存|保存|Simpan|Guardar
 처리 중|Processing|处理中|処理中|Memproses|Procesando
 로그인한 계정|Signed-in account|当前登录账户|ログイン中のアカウント|Akun yang masuk|Cuenta de la sesión
@@ -668,6 +670,7 @@ Jeju · Tailor-made itinerary|Jeju · Tailor-made itinerary|济州 · 定制行�
 마지막 확인 금액|Last checked amount|上次确认金额|前回確認した金額|Jumlah terakhir diperiksa|Último importe consultado
 주문 항목 또는 견적이 변경되었습니다. 전체 금액을 다시 계산해 주세요.|Order items or the quote changed. Recalculate the full order.|订单项目或报价已变更，请重新计算总金额。|注文項目または見積もりが変更されました。合計を再計算してください。|Item atau penawaran berubah. Hitung ulang seluruh pesanan.|Han cambiado los artículos o el presupuesto. Recalcula todo el pedido.
 편집 중 주문함이 변경되었습니다. 최신 항목을 다시 열어 주세요.|The cart changed while you were editing. Reopen the latest item.|编辑期间购物车已变更，请重新打开最新项目。|編集中にカートが変更されました。最新の項目を開き直してください。|Keranjang berubah saat diedit. Buka ulang item terbaru.|El carrito cambió durante la edición. Vuelve a abrir el artículo actualizado.
+로그인 계정이 변경되었습니다.|The signed-in account changed.|登录账户已变更。|ログインアカウントが変更されました。|Akun masuk berubah.|La cuenta conectada ha cambiado.
 로그인 계정이 변경되었습니다. 화면을 새로고침해 주세요.|The signed-in account changed. Refresh this page.|登录账户已变更，请刷新页面。|ログインアカウントが変更されました。ページを更新してください。|Akun masuk berubah. Muat ulang halaman.|La cuenta conectada ha cambiado. Actualiza la página.
 주문함 항목이 변경되었습니다. 다시 확인해 주세요.|The cart item changed. Review it again.|购物车项目已变更，请重新确认。|カートの項目が変更されました。再確認してください。|Item keranjang berubah. Periksa kembali.|El artículo del carrito ha cambiado. Revísalo de nuevo.
 이 상품은 현재 선택할 수 없습니다. 기존 항목을 삭제하고 다른 상품을 골라 주세요.|This product is no longer selectable. Remove the saved item and choose another product.|此商品目前无法选择，请删除原项目并选择其他商品。|この商品は現在選択できません。保存項目を削除し、別の商品を選んでください。|Produk ini tidak lagi dapat dipilih. Hapus item tersimpan dan pilih produk lain.|Este producto ya no se puede seleccionar. Elimina el artículo guardado y elige otro producto.

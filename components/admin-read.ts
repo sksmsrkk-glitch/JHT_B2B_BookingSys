@@ -4,12 +4,14 @@ import {request} from '@/lib/client';
 import {useAdminPermissions} from './admin-permissions';
 
 export function adminReadIdentity(user:any){
- return JSON.stringify([String(user?.id??''),[...(user?.permissions??[])].sort()]);
+ return JSON.stringify([String(user?.id??''),[...(user?.permissions??[])].sort(),...(user?.adminLease?[user.adminLease]:[]),...(user?.supportGrant?[user.supportGrant]:[])]);
 }
 
 /** Keep editable reads attached to the account and exact selection that requested them. */
 export function useAdminRead<T>(path:string|null,context='',onAccepted?:(data:T)=>void){
- const {user}=useAdminPermissions(),actor=String(user?.id??''),scope=JSON.stringify([adminReadIdentity(user),context,path]);
+ const {user}=useAdminPermissions(),actor=String(user?.id??''),base=JSON.stringify([adminReadIdentity(user),context,path]);
+ const lease=useRef({base,epoch:0});if(lease.current.base!==base)lease.current={base,epoch:lease.current.epoch+1};
+ const scope=JSON.stringify([base,lease.current.epoch]);
  const [accepted,setAccepted]=useState<{scope:string;value:T}|null>(null);
  const [failure,setFailure]=useState<{scope:string;message:string}|null>(null);
  const [pending,setPending]=useState<{scope:string;ticket:number}|null>(null);
@@ -24,7 +26,7 @@ export function useAdminRead<T>(path:string|null,context='',onAccepted?:(data:T)
    const value=await request<T>(path,undefined,undefined,actor);
    if(!isCurrent(owner,n))return null;
    onAccepted?.(value);setAccepted({scope:owner,value});return value;
-  }catch(e:any){if(isCurrent(owner,n))setFailure({scope:owner,message:e.message});return null;}
+  }catch(e:any){if(isCurrent(owner,n)){setAccepted(null);setFailure({scope:owner,message:e.message});}return null;}
   finally{if(isCurrent(owner,n))setPending(null);}
  };
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;invalidate()}},[]);

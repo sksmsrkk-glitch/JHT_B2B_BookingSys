@@ -1,4 +1,5 @@
 import {AppError,digest} from './booking-logic';
+import {discardBodyReader} from './request-body-discard';
 import {productTimezone,localInstant} from './product-rules';
 export const financialFileMax=1024*1024;
 export const financialFileAccept='.pdf,.jpg,.jpeg,.png,.doc,.docx,.zip,.7z,.xls,.xlsx';
@@ -20,6 +21,6 @@ export function inspectFinancialFile(bytes:Uint8Array,mime:string,name:string){i
  if(ext==='zip')accepted=['application/zip','application/x-zip-compressed','application/octet-stream'].includes(mime)&&zip;
  if(ext==='7z')accepted=['application/x-7z-compressed','application/octet-stream'].includes(mime)&&[55,122,188,175,39,28].every((n,i)=>header[i]===n);
  if(!accepted||bytes.length<12)throw new AppError('지원하는 증빙 파일의 확장자·형식·내용을 확인해 주세요.');return normalized;}
-export async function financialBytes(request:Request){if(Number(request.headers.get('content-length')??0)>financialFileMax)throw new AppError('증빙 파일당 최대1,024KB입니다.',413);if(!request.body)throw new AppError('증빙 파일 본문이 없습니다.');const reader=request.body.getReader(),chunks:Uint8Array[]=[];let size=0;try{while(true){const r=await reader.read();if(r.done)break;size+=r.value.length;if(size>financialFileMax)throw new AppError('증빙 파일당 최대1,024KB입니다.',413);chunks.push(r.value)}}finally{await reader.cancel().catch(()=>{});}const bytes=new Uint8Array(size);let offset=0;for(const b of chunks){bytes.set(b,offset);offset+=b.length}return bytes;}
+export async function financialBytes(request:Request){if(Number(request.headers.get('content-length')??0)>financialFileMax)throw new AppError('증빙 파일당 최대1,024KB입니다.',413);if(!request.body)throw new AppError('증빙 파일 본문이 없습니다.');const reader=request.body.getReader(),chunks:Uint8Array[]=[];let size=0;try{while(true){const r=await reader.read();if(r.done)break;size+=r.value.length;if(size>financialFileMax)throw new AppError('증빙 파일당 최대1,024KB입니다.',413);chunks.push(r.value)}}catch(error){await discardBodyReader(reader,65536);throw error}finally{try{reader.releaseLock()}catch{}}const bytes=new Uint8Array(size);let offset=0;for(const b of chunks){bytes.set(b,offset);offset+=b.length}return bytes;}
 export const financialHash=async(bytes:Uint8Array)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes as Uint8Array<ArrayBuffer>))).map(x=>x.toString(16).padStart(2,'0')).join('');
 export const financialFingerprint=(value:any)=>digest(value);
