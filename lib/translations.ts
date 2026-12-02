@@ -6,7 +6,8 @@ import {AppError,clean,digest,outputText} from './booking-logic';
 import {listProducts,findProduct,productCardSourcePages,revision as commerceRevision} from './commerce';
 import {productOrder} from './catalog-organization-types';
 import type {Product} from './catalog';
-import {cardTranslationFieldSql,cardTranslationProduct,isCardTranslationField} from './catalog-card-translation';
+import {cardTranslationProduct,isCardTranslationField,cardTranslationFieldSql} from './catalog-card-translation';
+import {productCardSourceHasher} from './catalog-card-source';
 import {sourceLocaleOf,translationTargets,legacyProductLocales} from './product-language';
 import {publicProduct} from './catalog-public';
 import {publicModel} from './selling';
@@ -28,7 +29,7 @@ export async function translatedCatalog(locale:string,productId?:string,productI
  }));return {catalog:localized};
 }
 export async function translatedCatalogCards(locale:string,productIds?:readonly string[]){
- locale=localeOf(locale||'ko');const catalog:Product[]=[];
+ locale=localeOf(locale||'ko');const catalog:Product[]=[],sourceHash=productCardSourceHasher();
  for await(const source of productCardSourcePages(productIds)){
   const target=source.filter(p=>sourceLocaleOf(p)!==locale),rows=target.length?(await db().prepare("SELECT t.product_id,t.source_hash,(SELECT COALESCE(json_group_object(key,value),'{}') FROM json_each(t.fields) WHERE "+cardTranslationFieldSql+") AS fields FROM product_translations t WHERE locale=? AND status='REVIEWED' AND product_id IN(SELECT value FROM json_each(?))").bind(locale,JSON.stringify(target.map(p=>p.id))).all<any>()).results:[],byId=new Map(rows.map(r=>[r.product_id,r]));
   const localized=await Promise.all(source.map(async original=>{
@@ -36,7 +37,7 @@ export async function translatedCatalogCards(locale:string,productIds?:readonly 
    if(sourceLocaleOf(original)!==locale){
     // Hash the complete original before projecting a card. Hidden options,
     // gallery text, POI pins and rich sections must still invalidate a review.
-    const hash=await digest(productTranslationSource(original)),r=byId.get(original.id),demo=demoCatalog.find(d=>d.id===original.id),builtin=(legacyProductLocales as readonly string[]).includes(locale)&&sourceLocaleOf(original)==='ko'&&!!demo&&await digest(productTranslationSource(demo))===hash;
+    const hash=await sourceHash(original),r=byId.get(original.id),demo=demoCatalog.find(d=>d.id===original.id),builtin=(legacyProductLocales as readonly string[]).includes(locale)&&sourceLocaleOf(original)==='ko'&&!!demo&&await sourceHash(demo)===hash;
     p=builtin&&!r?{...overlayProductText(p,Object.fromEntries(Object.entries(productTextFields(original)).filter(([key])=>isCardTranslationField(key)).map(([key,value])=>[key,translateText(value,locale as Locale)]))),translation:{locale,status:'REVIEWED',method:'BUILTIN',sourceHash:hash}} as Product:r&&r.source_hash===hash?{...overlayProductText(p,JSON.parse(r.fields)),translation:{locale,status:'REVIEWED',sourceHash:hash}} as Product:{...p,translation:{locale,status:r?'STALE':'MISSING',sourceHash:hash}} as Product;
    }
    return {...publicProduct({...((p as any).translation?.status==='REVIEWED'?p:localizePoiSnapshot(p,locale)),...(p.sellingModel?{sellingModel:publicModel(p.sellingModel)}:{})}),catalogKeys:productCatalogKeys(original)};

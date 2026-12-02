@@ -91,6 +91,7 @@ jobs:
           node scripts/verify-catalog-growth.mjs
           node scripts/verify-commerce-operations.mjs
           node scripts/verify-catalog-card-translations.mjs
+          node scripts/verify-card-source-compatibility.mjs
           node scripts/verify-catalog-search.mjs
           node scripts/verify-catalog-search-client.mjs
           node scripts/verify-catalog-bootstrap.mjs
