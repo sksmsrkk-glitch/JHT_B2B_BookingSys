@@ -1,4 +1,5 @@
 import {bookingExportCopy} from './booking-export-copy';
+import {bookingSearchProblem} from './booking-search-copy';
 // Backend messages remain stable for existing clients and recorded jobs.
 // UI guidance is translated here, including historical export failure strings.
 const rows:[string,string[]][]=[
@@ -72,6 +73,7 @@ const locales=['en','zh-CN','ja','id','es'],lookup=new Map(rows),korean:Record<s
  'Stored passenger fare quantities require operational review.':'내보내기 전에 운영 담당자가 저장된 승객 요금 수량을 재검토해야 합니다.'
 };
 export function bookingExportProblem(locale:string,message:string):string|undefined{
+ const search=bookingSearchProblem(locale,message);if(search)return search;
  if(['EXPORT_SOURCE_CHANGED','INVALID_SOURCE','INVALID_REFERENCE','INVALID_FIELDS'].includes(message))return bookingExportCopy(locale).sourceChanged;
  const currency=/^([A-Z]{3})의 소수 자릿수를 확인해 주세요\.$/.exec(message);if(currency)return bookingExportProblem(locale,'통화와 금액을 확인해 주세요.')+' ('+currency[1]+')';
  if(['Failed to fetch','NetworkError when attempting to fetch resource.','Load failed'].includes(message))return bookingExportProblem(locale,'내보내기 처리 결과를 확인해 주세요.');

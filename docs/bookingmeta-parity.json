@@ -1392,18 +1392,27 @@
         "F136",
         "F140"
       ],
-      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceEvidence": "2026-12-03 read-only Smart Bookings and More Filter controls/dropdown labels. Source search results, combination semantics and transactions remain unverified.",
       "sourceTransactionResultVerified": false,
       "status": "partial",
       "code": [
         "lib/service.ts",
         "lib/reservation-workflow.ts",
-        "app/partner-desk.tsx"
+        "app/partner-desk.tsx",
+        "lib/booking-search.ts",
+        "lib/booking-export-core.ts",
+        "lib/booking-exports.ts",
+        "components/booking-search-fields.tsx",
+        "components/booking-search-form.tsx"
       ],
       "tests": [
-        "scripts/verify-tenancy-settlements.mjs"
+        "scripts/verify-tenancy-settlements.mjs",
+        "scripts/verify-booking-search.mjs",
+        "scripts/verify-booking-search-client.mjs",
+        "scripts/verify-booking-search-api.mjs",
+        "scripts/verify-session-scope.mjs"
       ],
-      "notes": "50개 페이지와 텍스트/상태 검색 있음. 나머지 고급 필터와 운영 분류는 없다.",
+      "notes": "v0.92 candidate: shared independent booked-KST/service-local ranges, captured product/package/option, contact/traveler names, agency/account/partner-reference matching, actual same non-draft PO supplier/reference, OP assignment/pending/review/exact markers and captured current-booking-version tags. Same normalized conditions feed paged COUNT/rows, export preview and immutable jobs. Current scope and predicate permissions gate metadata, create/READY/download. Six-language shared UI separates drafts from applied conditions. Individual actual SQLite73, shared React62, export React58, session112 and api-off HTTP40 diagnostics passed. A parent refresh erasing draft input was reproduced and repaired; the final browser/frozen full regression and native release still require their own exact-source receipts. Payment/financial flags, arbitrary employee roles, itinerary/expiry/settlement fields and complete source/UAT parity remain incomplete. No percentage or releaseAcceptance promotion.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null

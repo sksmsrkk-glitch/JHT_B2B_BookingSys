@@ -8,6 +8,7 @@ import type {Permission} from './permissions';
 import {statusLabel} from './reservation-status';
 import {fulfillmentLabels} from './fulfillment-types';
 import {bookingExportCopy} from './booking-export-copy';
+import {bookingSearch,bookingSearchConditions,type BookingSearch} from './booking-search';
 
 export const exportFields=[
  ['pickupHotel','픽업 호텔명·주소'],['dropoffHotel','샌딩 호텔명·주소'],['defaultPickupTime','기본 픽업 시간 (현지)'],['reference','예약번호'],['orderReference','주문번호'],['partnerReference','파트너 예약번호'],['version','예약 버전'],
@@ -27,7 +28,7 @@ export const exportKind=(t:ExportTemplate)=>t.kind??'INTERNAL';
 export const exportRowMode=(t:ExportTemplate)=>t.rowMode??'BOOKING';
 const supplierCommon=new Set(['reference','version','productId','product','package','option','slot','date','status','travelers','quantity','adults','children','infants','pax','seniors','youths','students','fareSummary','fareDetails','fareSelections','defaultPickupTime','pickupHotel','dropoffHotel','packageServiceLanguage','packageDuration','packageServiceRange']);
 export const availableExportFields=(kind:ExportTemplate['kind']='INTERNAL',rowMode:ExportTemplate['rowMode']='BOOKING')=>allExportFields.filter(([id])=>(kind==='SUPPLIER'?supplierCommon.has(id)||supplierExportFields.some(([f])=>f===id)||fareRowFields.slice(0,4).some(([f])=>f===id):!supplierExportFields.some(([f])=>f===id))&&(rowMode==='FARE'||!fareRowFields.some(([f])=>f===id)));
-export type ExportFilters={q:string;status:string;fulfillment:string;from:string;to:string;basis:'SERVICE'|'BOOKED';bookingIds:string[]};
+export type ExportFilters={q:string;status:string;fulfillment:string;from:string;to:string;basis:'SERVICE'|'BOOKED';bookingIds:string[]} & BookingSearch;
 export const defaultExportTemplate:ExportTemplate={name:'JHT booking report',locale:'en',columns:['reference','product','package','option','slot','date','status','outcome','travelers','quantity'].map(field=>({field:field as ExportField,heading:''})),roleIds:[],status:'ACTIVE'};
 export const fieldPermissions=(field:ExportField):Permission[]=>field==='internalNote'?['operations.read']:['contactName','contactEmail','note','serviceOrigin','serviceDestination','pickupHotel','dropoffHotel'].includes(field)?['exports.personal']:['total','couponDiscount','beforeCoupon','serviceAreaFee','fareCurrency','fareUnitPrice','fareGross','purchaseCost','purchaseCharge'].includes(field)?['finance.read']:[];
 export const templatePermissions=(t:ExportTemplate):Permission[]=>[...new Set<Permission>(['bookings.export',...(exportKind(t)==='SUPPLIER'?['procurement.read','supplier-access.publish'] as Permission[]:[]),...t.columns.flatMap(c=>fieldPermissions(c.field))])];
@@ -44,7 +45,7 @@ export function exportFilters(input:any):ExportFilters{
  if(!input||typeof input!=='object'||Array.isArray(input))throw new AppError('내보내기 검색 조건을 확인해 주세요.');
  const q=text(input.q??'',100),status=text(input.status??'',20),fulfillment=text(input.fulfillment??'',20),from=text(input.from??'',10),to=text(input.to??'',10),basis=input.basis??'SERVICE',bookingIds=input.bookingIds??[];
  if(status&&!['REQUESTED','CONFIRMED','REJECTED','CANCELLED'].includes(status)||fulfillment&&!['REVIEW','UNRECORDED','COMPLETED','NO_SHOW'].includes(fulfillment)||!['SERVICE','BOOKED'].includes(basis)||!!from!==!!to||from&&(!validDate(from)||!validDate(to)||to<from)||!Array.isArray(bookingIds)||bookingIds.length>200)throw new AppError('내보내기 검색 조건을 확인해 주세요.');
- const ids=bookingIds.map(exportId);if(new Set(ids).size!==ids.length)throw new AppError('중복 예약 ID를 확인해 주세요.');return {q,status,fulfillment,from,to,basis,bookingIds:[...ids].sort()};
+ const ids=bookingIds.map(exportId);if(new Set(ids).size!==ids.length)throw new AppError('중복 예약 ID를 확인해 주세요.');return {q,status,fulfillment,from,to,basis,bookingIds:[...ids].sort(),...bookingSearch(input)};
 }
 export function exportConditions(f:ExportFilters){
  const clauses=['1=1'],args:any[]=[];const add=(sql:string,...a:any[])=>{clauses.push(sql);args.push(...a)};
@@ -52,7 +53,7 @@ export function exportConditions(f:ExportFilters){
  if(f.status)add('b.status=?',f.status);
  if(f.fulfillment==='REVIEW')add("fs.state IN ('COMPLETED','NO_SHOW') AND (fs.booking_version<>b.status_version OR b.status<>'CONFIRMED')");else if(f.fulfillment){add("COALESCE(fs.state,'UNRECORDED')=?",f.fulfillment);if(f.fulfillment==='UNRECORDED')add("b.status='CONFIRMED'");}
  if(f.from)add(f.basis==='SERVICE'?'b.service_date BETWEEN ? AND ?':'b.created_at>=? AND b.created_at<?',...(f.basis==='SERVICE'?[f.from,f.to]:[Date.parse(f.from+'T00:00:00+09:00'),Date.parse(f.to+'T00:00:00+09:00')+86400000]));
- if(f.bookingIds.length)add('b.id IN(SELECT value FROM json_each(?))',JSON.stringify(f.bookingIds));return {sql:clauses.join(' AND '),args};
+ if(f.bookingIds.length)add('b.id IN(SELECT value FROM json_each(?))',JSON.stringify(f.bookingIds));const advanced=bookingSearchConditions(f);clauses.push(...advanced.clauses);args.push(...advanced.args);return {sql:clauses.join(' AND '),args};
 }
 export function exportHeading(column:ExportColumn,locale:Locale){const pickupCopy=packagePickupCopy(locale),copy=packageServiceCopy(locale),serviceHeadings:Partial<Record<ExportField,string>>={pickupHotel:pickupCopy.pickupHotel,dropoffHotel:pickupCopy.dropoffHotel,defaultPickupTime:pickupCopy.defaultTime,packageServiceLanguage:copy.language,packageDuration:copy.duration,packageServiceRange:copy.range};return column.heading||bookingExportCopy(locale)[column.field as keyof ReturnType<typeof bookingExportCopy>]||fareExportHeading(column.field,locale)||serviceHeadings[column.field]||serviceAreaExportHeading(column.field,locale)||translateText(allExportFields.find(([f])=>f===column.field)![1],locale)}
 export function projectExport(row:any,t:ExportTemplate){

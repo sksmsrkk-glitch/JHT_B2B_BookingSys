@@ -196,3 +196,8 @@ jobs:
           node scripts/verify-booking-list-summary.mjs
           node scripts/verify-booking-export-rows.mjs
           node scripts/verify-booking-export-client.mjs
+
+      - name: Validate scoped booking search and export selection
+        run: |
+          node scripts/verify-booking-search.mjs
+          node scripts/verify-booking-search-client.mjs

@@ -37,6 +37,7 @@ import {ticketDetail,ticketLog,ticketLogChoices} from './ticket-read';
 import {editTickets} from './ticket-mutations';
 import {downloadTicketDocument,generateTicketDocument,ensureBookingTicketDocument} from './ticket-documents';
 import {exportFilters,exportConditions} from './booking-export-core';
+import {assertBookingSearchPermission,bookingSearchPermissions} from './booking-search';
 import {fulfillmentDetail,editFulfillment} from './booking-fulfillment';
 import {fulfillmentJoin,fulfillmentColumns} from './fulfillment-sql';
 import {fulfillmentStates,fulfillmentClosed} from './fulfillment-types';
@@ -117,18 +118,19 @@ export const isAdmin=(_email:string,userId='')=>isPlatformAdmin({userId});
 async function identity(){const user=await getChatGPTUser();if(!user)throw new AppError('로그인이 필요합니다.',401);return user;}
 async function catalogAudience(){const context=await partnerContext(await getChatGPTUser());return agencyPriceSource(context.kind==='MEMBER'&&context.canBook?context.agency.id:null,context.kind!=='MEMBER'||!context.canBook);}
 async function rows(user:any,admin=false){const scope=!admin&&isAdmin(user.email,user.userId)?{sql:'b.owner_id=?',args:[user.userId]}:await bookingScope(user,admin);return (await db().prepare('SELECT b.reference,b.product_title,b.service_date,b.status,b.travelers,b.total,b.currency FROM bookings b WHERE '+scope.sql+' ORDER BY b.created_at DESC LIMIT 10').bind(...scope.args).all()).results;}
-async function bookingPage(user:any,admin:boolean,params:URLSearchParams){
+async function bookingPage(user:any,admin:boolean,params:URLSearchParams,access:StaffAccess){
  const scope=await bookingScope(user,admin),page=Number(params.get('page')||1);if(!Number.isSafeInteger(page)||page<1||page>100000)throw new AppError('페이지를 확인해 주세요.');
- const conditions=exportConditions(exportFilters({q:params.get('q')??'',status:params.get('status')??'',fulfillment:params.get('fulfillment')??''})),where='('+scope.sql+') AND '+conditions.sql,args=[...scope.args,...conditions.args];
+ const filters=exportFilters(Object.fromEntries(params)),required=bookingSearchPermissions(filters);assertBookingSearchPermission(filters,p=>permits(access,p));
+ const conditions=exportConditions(filters),where='('+scope.sql+') AND '+conditions.sql,args=[...scope.args,...conditions.args];
  const summary=params.get('view')==='summary-v1',projection=summary?bookingListSummaryProjectionSql:bookingListProjectionSql;
- const [count,items]=await db().batch<any>([db().prepare('SELECT COUNT(*) AS total FROM bookings b'+fulfillmentJoin+' WHERE '+where).bind(...args),db().prepare('SELECT '+projection+','+fulfillmentColumns+' FROM bookings b'+fulfillmentJoin+' WHERE '+where+' ORDER BY b.created_at DESC,b.id LIMIT 50 OFFSET ?').bind(...args,(page-1)*50)]);return {scope,data:{bookings:items.results.map(booking),page,pageSize:50,total:count.results[0].total,...(summary?{listView:'summary-v1'}:{})}};
+ const [count,items]=await db().batch<any>([db().prepare('SELECT COUNT(*) AS total FROM bookings b'+fulfillmentJoin+' WHERE '+where).bind(...args),db().prepare('SELECT '+projection+','+fulfillmentColumns+' FROM bookings b'+fulfillmentJoin+' WHERE '+where+' ORDER BY b.created_at DESC,b.id LIMIT 50 OFFSET ?').bind(...args,(page-1)*50)]);return {scope:{...scope,permissions:required},data:{bookings:items.results.map(booking),page,pageSize:50,total:count.results[0].total,...(summary?{listView:'summary-v1'}:{}),...(params.get('filtersVersion')==='1'?{filters}:{})}};
 }
-async function reservationJson(data:any,action:string,user:any,access:StaffAccess,params:URLSearchParams,readScope?:{sql:string;args:any[]}){
+async function reservationJson(data:any,action:string,user:any,access:StaffAccess,params:URLSearchParams,readScope?:{sql:string;args:any[];permissions?:Permission[]}){
  const locale=params.get('locale');if(!locale&&!readScope)return Response.json(data,{headers:noStore});
  const admin=action==='admin'||(['booking-detail','order-detail'].includes(action)&&permits(access,'bookings.read')),context=admin?null:await partnerContext(user,permits(access,'bookings.create'));
  if(context?.kind==='MEMBER'&&!context.canBook)throw new AppError('파트너 가입과 업체 승인이 필요합니다.',403);
  const account=context?.kind==='MEMBER'||action==='cart'?activePartnerGuard(await requirePartner(user,permits(access,'bookings.create')),user.userId):null;
- const staff=authorizationFor(access,user.userId,access.internal?[access.permissions[0]]:[]),ids=[...new Set<string>([data.booking?.id,...(data.bookings??[]).map((b:any)=>b.id),...(data.items??[]).map((i:any)=>i.booking?.id)].filter(Boolean))];
+ const staff=authorizationFor(access,user.userId,[...(access.internal?[access.permissions[0]]:[]),...(readScope?.permissions??[])]),ids=[...new Set<string>([data.booking?.id,...(data.bookings??[]).map((b:any)=>b.id),...(data.items??[]).map((i:any)=>i.booking?.id)].filter(Boolean))];
  const assertCurrentAccess=async()=>{
   const scope=action==='cart'?null:await bookingScope(user,admin),guards=[staff,...(account?[account]:[])],guard=guards.map(g=>'('+g.sql+')').join(' AND '),args=guards.flatMap(g=>g.args);
   // Row rechecks alone cannot protect a total from an earlier wider scope
@@ -309,7 +311,7 @@ export async function api(request:Request,action:string){
    const data=await withCommerceRead(guard,()=>overview(url.searchParams.get('productId')??undefined,url.searchParams.get('from')??undefined,url.searchParams.get('to')??undefined));return Response.json({...data,viewerSubject:user.userId,promotions:can('promotions.read')?data.promotions:[],rates:can('fx.read')?data.rates:[],audit:can('audit.read')?data.audit:[],calendar:calendarFields(data.calendar,can('pricing.read'),can('inventory.read'))},{headers:noStore});
   }
   if((action==='bookings-get'||action==='admin')&&request.method==='GET'){
-   const page=await bookingPage(user,action==='admin',url.searchParams);return await reservationJson(page.data,action,user,access,url.searchParams,page.scope);
+   const page=await bookingPage(user,action==='admin',url.searchParams,access);return await reservationJson(page.data,action,user,access,url.searchParams,page.scope);
   }
   if(action==='settings')return Response.json({database:!!env.DB,aiConnected:!!(env.OPENAI_API_KEY&&env.OPENAI_MODEL),modelConfigured:!!env.OPENAI_MODEL,demo:true},{headers:noStore});
   if(action==='inquiries-admin')return Response.json({inquiries:(await db().prepare('SELECT id,contact_email,message,status,created_at FROM inquiries ORDER BY created_at DESC LIMIT 100').all()).results},{headers:noStore});
