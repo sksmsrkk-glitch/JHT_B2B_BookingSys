@@ -30,6 +30,12 @@ jobs:
           node scripts/verify-order-document-snapshots.mjs
           node scripts/verify-order-rich-snapshot-transactions.mjs
           node scripts/verify-booking-content-projection.mjs
+      - name: Validate package pickup policies, intake, CSV and document privacy
+        run: |
+          node scripts/verify-package-pickup-core.mjs
+          node scripts/verify-package-pickup-migration.mjs
+          node scripts/verify-package-pickup-client.mjs
+          node scripts/verify-package-pickup-documents.mjs
       - name: Validate package service details, frozen documents, CSV compatibility and client guards
         run: |
           node scripts/verify-package-service-core.mjs

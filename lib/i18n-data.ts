@@ -19,6 +19,9 @@ export type Locale=typeof locales[number]['id'];
 export const isLocale=(v:string):v is Locale=>locales.some(l=>l.id===v);
 // Columns: Korean source, English, Simplified Chinese, Japanese, Indonesian, Spanish.
 const rows=String.raw`
+패키지 픽업 설정을 확인해 주세요.|Check the package pick-up settings.|请检查套餐接送设置。|パッケージの送迎設定を確認してください。|Periksa pengaturan penjemputan paket.|Revisa la configuración de recogida del paquete.
+기본 현지 픽업 시간은 HH:mm 형식으로 입력해 주세요.|Use HH:mm for the default local pick-up time.|请使用HH:mm格式输入默认当地接客时间。|既定の現地お迎え時刻はHH:mm形式で入力してください。|Gunakan format HH:mm untuk waktu jemput lokal standar.|Usa HH:mm para la hora local de recogida por defecto.
+픽업·샌딩 호텔 정보를 확인해 주세요.|Check the pick-up and drop-off hotel information.|请检查接送酒店信息。|送迎先のホテル情報を確認してください。|Periksa informasi hotel penjemputan dan pengantaran.|Revisa los datos de los hoteles de recogida y destino.
 패키지 서비스 언어|Package service language|套餐服务语言|パッケージのサービス言語|Bahasa layanan paket|Idioma del servicio del paquete
 패키지 이용 시간|Package duration|套餐时长|パッケージ所要時間|Durasi paket|Duración del paquete
 패키지 서비스 범위|Package service range|套餐服务范围|パッケージのサービス範囲|Cakupan layanan paket|Cobertura del servicio del paquete

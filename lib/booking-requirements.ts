@@ -1,3 +1,4 @@
+import {normalizePackagePickupAnswers,PackagePickupValidationError,type PackagePickupAnswers} from './package-pickup';
 import {AppError} from './booking-logic';
 export const requirementLevels=['REQUIRED','OPTIONAL','NOT_COLLECTED'] as const;
 export type RequirementLevel=typeof requirementLevels[number];
@@ -16,8 +17,8 @@ export const orderFieldDefinitions:FieldDefinition[]=[
  {id:'alternateDate',label:'대체 날짜',kind:'DATE',max:10},{id:'alternateTime',label:'대체 시각',kind:'TEXT',max:80}
 ];
 export type BookingRequirements={travelerMode:'NONE'|'AT_LEAST_ONE'|'EACH';contactMode:'NONE'|'REQUIRED';travelerFields:Record<string,RequirementLevel>;orderFields:Record<string,RequirementLevel>;branches:{id:string;name:string}[]};
-export type BookingAnswers={travelers:Record<string,string>[];order:Record<string,string>;contact?:{name:string;phone:string;email:string}};
-export type IntakeIssue={scope:'travelers'|'order'|'contact'|'intake';index?:number;field:string;code:'REQUIRED'|'INVALID'|'NOT_COLLECTED'|'COUNT'|'TOO_LARGE'};
+export type BookingAnswers={travelers:Record<string,string>[];order:Record<string,string>;contact?:{name:string;phone:string;email:string};pickup?:PackagePickupAnswers};
+export type IntakeIssue={scope:'travelers'|'order'|'contact'|'intake'|'pickup';index?:number;field:string;code:'REQUIRED'|'INVALID'|'NOT_COLLECTED'|'COUNT'|'TOO_LARGE'};
 export class IntakeValidationError extends AppError{constructor(public issues:IntakeIssue[]){super('여행자·예약 정보의 누락 또는 형식을 확인해 주세요.');}}
 function object(v:any){return v&&typeof v==='object'&&!Array.isArray(v)}
 function keys(v:any,allowed:string[]){if(!object(v)||Object.keys(v).some(k=>!allowed.includes(k)))throw new AppError('예약 입력 항목의 형식과 매핑을 확인해 주세요.');}
@@ -57,4 +58,12 @@ export function normalizeBookingAnswers(value:unknown,configuration:unknown,trav
 }
 export function validateAnswerSelection(answers:BookingAnswers|undefined,snapshot:any){
  if(answers?.order.totalBags!==undefined&&!snapshot.selection&&snapshot.product?.unit==='VEHICLE'&&Number(answers.order.totalBags)!==Number(snapshot.luggage??0))throw new IntakeValidationError([{scope:'order',field:'totalBags',code:'INVALID'}]);return answers;
+}
+
+export function normalizeSnapshotBookingAnswers(value:unknown,snapshot:any,travelers=snapshot.travelers,serviceDate=snapshot.serviceDate):BookingAnswers|undefined{
+ if(object(value)&&Object.hasOwn(value as object,'pickup')&&JSON.stringify(value).length>60000)throw new IntakeValidationError([{scope:'intake',field:'',code:'TOO_LARGE'}]);
+ const ordinary=object(value)?Object.fromEntries(Object.entries(value as Record<string,unknown>).filter(([key])=>key!=='pickup')):value;
+ const base=normalizeBookingAnswers(ordinary,snapshot.bookingRequirements,travelers,serviceDate);let pickup;
+ try{pickup=normalizePackagePickupAnswers(object(value)?(value as any).pickup:undefined,snapshot.selection?.pickupSettings)}catch(error){if(error instanceof PackagePickupValidationError)throw new IntakeValidationError(error.issues);throw error}
+ return pickup?{...(base??{travelers:[],order:{}}),pickup}:base;
 }

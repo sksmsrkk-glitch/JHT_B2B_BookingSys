@@ -24,15 +24,16 @@
     "requiredFor98": "At least 108 of 110 retained contracts (>=98%) must meet reviewed acceptance with deployed evidence, and every critical gate must pass. Do not round up or silently exclude incomplete external integrations.",
     "lastEvidenceVersion": "0.80.0",
     "latestContractUpdate": {
-      "version": "0.78.0",
+      "version": "0.84.0 candidate",
       "contracts": [
-        "DASH-01",
-        "STAT-01",
-        "STAT-02",
-        "STAT-03",
-        "STAT-04"
+        "PROD-03",
+        "PROD-05",
+        "SP-09",
+        "SP-12",
+        "SB-03",
+        "SYS-09"
       ],
-      "note": "No status promotions. Read-only Dashboard/Order Statistic/Traveler count re-observation is recorded in docs/source-research-v078.md. Source Dashboard still exposes no numeric KPI contract in observed scope; original paid/timed-out order inclusion semantics and real source aggregation results remain unverified. JHT statistics UI now has321 localization rows, exact large percentage formatting and locale weekday/holiday calendar; backend5modules byte-identical and canonical reports preserved on rebuilt0.78. LocalReact146/scoped12suites1109/typecheck/officialbuild pass. Actual browser/country/viewport and exactSHA CI/native publication follow the release receipt. No full184continuous/source/provider/native-language-UAT/98 claim."
+      "note": "Stale notes/test links corrected without promotion. Pickup candidate48/45/49/21 and19PDF local checks; actual HTTP22 includes v11 apply/source/rollback, related7HTTP358, mobile admin/front6locales/readonly8/UI booking same admin/stock17. Browser feature pixel acceptance remains false. Continuous214of215/exactSHA CI/native release follows receipt. Keep110 denominator13/79/13/5; no98% claim."
     },
     "statusAsOf": "v0.71 final local acceptance: SQL30/React64/realapi-offHTTP54; actual Aside direct/order6locale390px16pxbody/14pxlabels/nooverflow, two real UI cancellations and matching owningSub public history with internal waiver redaction, no-finance full form stays disabled. FinalR2 continuous173allowed/174registered fromnew67SQL/175tablefixture, exit0,975s,1641 unchanged inputs,sameruntime/reload1. R1 failed71 on unreviewed cancelFresh test fixture; corrected explicit retained quote/body, diagnostic102 passed separately and was NOT aggregated. Prior rejected mail-configured16 suite excluded. Public client static sync modes/events/statuses supplement source research, not server/provider acceptance. ExactSHA CI/native publication follows receipt. WebPNGCDPtimeout, all110 draft statuses13/78/14/5 retained, no98%claim; real153CSVmigration deferred untilsitecompletion. v0.72 adds independent stopped synthetic full D1/R2 capture/verify/fresh inactive restore:778files/469753395bytes/5SQLite/175domain tables170populated/772R2refs/583documentrefs. Actual api-off HTTP11 and8PDF downloads preserve all175table contents before/after, completed original-key cancellations, cash/refund due, original PDFs and sharedstock.21filesystem/SQLite failure tests; no new whole-suite continuous claim. Production restore/provider reconciliation/fullUAT remain incomplete; all110 statuses and98%incomplete retained. v0.73 adds sixlocale catalog/package/rules/intake/content/bulk editor labels, locale month/week/currency display, independent holiday country and red national holiday/weekend names on4sale calendars. ActualReact50,UIwritten actualapi-offHTTP9,related7suites204,390pxconfig6locales/calendar24combinations/read-only184controls+31days,1440px/ISOmonthnavigation verified. Source identifiers/numericweekday/amounts/sharedstock retained; PNGCDPtimeout/native-language/fullcontent/fullplatformUAT remain unaccepted.176registered suites, no newfullcontinuousclaim; all110 statuses/98%incomplete retained. v0.74 reproduces and fixes late previous-month commerce responses replacing the currently selected month. Shared account/permission/context/URL-scoped latest-response reads cover both legacy and package sale editors; stale errors/unmounts, account-bound GET/POST, duplicate saves and late section-save feedback are tested. ActualReact43 plus scoped9suites297 on one api-off runtime/reload1; actualAside four calendars hold January GET, show February28 days first, release January and retain February, pending dates0. Source6tabs/active restored.177 registered suites, no new fullcontinuous/pixel/hosted-UAT claim; all110 statuses and98%incomplete retained. v0.75: v0.75 internal approved-agency/channel + country/exact external model -> current legacyvehicle/UNIT package-option and active rule, strict identity/reference limits, preview/review/reason, current agency/global revision and authorizedBatch, immutable actor-key recovery, distinct-key CAS, history/filter/cursor, active target/migration rollback protection. providerConnected:false; readiness is structural, no live date inventory/provider guarantee. Core55/React69/realapi-offHTTP48, scoped8suites376, sixlocale390/1440/read-only12forms,4realUIwrites/readback and exact UI target plus/unit-plus110000 booking/front-admin/shared4to3/replay1 verified. 새68SQL/177개 업무 테이블 격리 DB와 같은 api-off Worker에서 허용된 전체179/180개 검사군을 중간 재개·재기동 없이 연속 통과했다(종료0,1045초). 프로그램·검사·빌드 입력1991개의 지문과 런타임ID·reload1을 유지했다. Source model fields/protocol/transaction equivalence, actual provider integration, production scale and full UAT remain unaccepted. Country2letter syntax is JHT design, not verified provider/ISO registry. docs/transfer-vehicle-mapping.md; exactSHA CI/native deployment follows separate receipt. v0.76 reproduces two existing mapped products behind1001 newer unrelated rows becoming409VM_TARGET without any original source-row change. Exact-reference compact SQL projection replaces general latest1000 list for mapping; single-booking admission also uses existing scoped public findProduct and preserves original409/revision/expiry/company/agreement/stock/replay fences. Actual old-target HTTP18 preserves100000/110000 front/admin bookings, packageplus/unitplus, shared4to3 and one replay. SQLite21 and scoped12suites485 pass,1996inputs unchanged,sameapi-offruntime/reload1,typecheck/finalofficialbuildR3.182registered181allowed, no new wholecontinuous claim. Other general selectors, source/provider contracts, actual external connection, production scale and full UAT remain incomplete. Status remains partial; no98 claim. docs/releases/v0.76.0.md."
   },
@@ -196,7 +197,7 @@
         "scripts/verify-poi-library-client.mjs",
         "scripts/verify-poi-library-api.mjs"
       ],
-      "notes": "Current source already supports rich body/images, named country/city/POIs, instructions/booking info and up to50 simple timed itinerary stops. Multi-day structured itinerary, stop-level places/media and actual original content reconciliation remain incomplete; do not treat all itinerary functionality as absent. v0.61 source: shared POI current/immutable versions, aliases, reviewed six-language snapshots, explicit selected media adoption with independent product IDs/shared stored bytes; archive/retained old pins, detach, final actor/revision/file guards, frozen booking and file-retention evidence. Final R5 core38/client38/HTTP30 and uninterrupted148/149 full regression with1477 unchanged inputs passed. R3 actual save/import event/readback and R4 six-language/mobile DOM plus inspected mobile PNGs are retained; desktop capture failed. Exact CI/native deployment linkage is recorded separately. Representative UAT, source-global IDs/gallery transactions and real153 reconciliation remain unaccepted; no status promotion. v0.81 implementation in progress: six optional formatted sections alongside existing itinerary, legacy fingerprint compatibility, named CSV columns/v9 and all-section media references/copy/translation. Not released or accepted yet. The inspected SPA editor provides no observed separate multi-day structure; absence across other types is not inferred. Status remains partial.",
+      "notes": "Current source already supports rich body/images, named country/city/POIs, instructions/booking info and up to50 simple timed itinerary stops. Multi-day structured itinerary, stop-level places/media and actual original content reconciliation remain incomplete; do not treat all itinerary functionality as absent. v0.61 source: shared POI current/immutable versions, aliases, reviewed six-language snapshots, explicit selected media adoption with independent product IDs/shared stored bytes; archive/retained old pins, detach, final actor/revision/file guards, frozen booking and file-retention evidence. Final R5 core38/client38/HTTP30 and uninterrupted148/149 full regression with1477 unchanged inputs passed. R3 actual save/import event/readback and R4 six-language/mobile DOM plus inspected mobile PNGs are retained; desktop capture failed. Exact CI/native deployment linkage is recorded separately. Representative UAT, source-global IDs/gallery transactions and real153 reconciliation remain unaccepted; no status promotion. v0.81 서식 구획·CSV v9는 v0.82와 v0.83 운영 배포의 회귀 근거에 포함된다. 원본 다일 구조/실CSV153 대사와 원본 저장 거래·전체 UAT는 미수용이므로 partial을 유지한다.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -269,7 +270,7 @@
         "scripts/verify-calendar-migration-core.mjs",
         "scripts/verify-calendar-migration-api.mjs"
       ],
-      "notes": "v0.27 audit correction: v0.11–v0.17 implemented column maps/encoding/relational validation, preserved raw/unmapped sources, duplicate/idempotent drafts/rollback and bounded media copy/reconciliation. Still missing actual original CSV export/header/range reconciliation and153-product migration/acceptance. docs/migration.md. Not counted complete. v0.54 adds calendar-only batches for existing source products with current membership/revision checks, daily reviewed prices/stock/blackouts, no overwrite, final active base/add-on stock floors, atomic apply and exact-key guarded undo. Synthetic153 existing products receive13770 calendar rows across3 batches; original masters/references/booked snapshots are preserved. Actual source CSV reconciliation, real153-product migration, performance/UAT and overall acceptance remain unproven; status stays partial. docs/calendar-migration.md. v0.81 implementation in progress: six optional formatted sections alongside existing itinerary, legacy fingerprint compatibility, named CSV columns/v9 and all-section media references/copy/translation. Not released or accepted yet. The inspected SPA editor provides no observed separate multi-day structure; absence across other types is not inferred. Status remains partial.",
+      "notes": "v0.27 audit correction: v0.11–v0.17 implemented column maps/encoding/relational validation, preserved raw/unmapped sources, duplicate/idempotent drafts/rollback and bounded media copy/reconciliation. Still missing actual original CSV export/header/range reconciliation and153-product migration/acceptance. docs/migration.md. Not counted complete. v0.54 adds calendar-only batches for existing source products with current membership/revision checks, daily reviewed prices/stock/blackouts, no overwrite, final active base/add-on stock floors, atomic apply and exact-key guarded undo. Synthetic153 existing products receive13770 calendar rows across3 batches; original masters/references/booked snapshots are preserved. Actual source CSV reconciliation, real153-product migration, performance/UAT and overall acceptance remain unproven; status stays partial. docs/calendar-migration.md. v0.81 서식 구획·CSV v9는 v0.82와 v0.83 운영 배포의 회귀 근거에 포함된다. 원본 다일 구조/실CSV153 대사와 원본 저장 거래·전체 UAT는 미수용이므로 partial을 유지한다.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -869,13 +870,19 @@
         "lib/booking-requirements.ts",
         "components/booking-requirements-editor.tsx",
         "components/booking-intake.tsx",
-        "components/booking-intake-detail.tsx"
+        "components/booking-intake-detail.tsx",
+        "lib/package-service-details.ts",
+        "lib/package-pickup.ts",
+        "components/package-pickup.tsx"
       ],
       "tests": [
         "scripts/verify-booking-intake.mjs",
-        "scripts/verify-intake-api.mjs"
+        "scripts/verify-intake-api.mjs",
+        "scripts/verify-package-service-core.mjs",
+        "scripts/verify-package-pickup-core.mjs",
+        "scripts/verify-package-pickup-client.mjs"
       ],
-      "notes": "이름/설명/언어/픽업과 아동 나이는 있으나 나머지 사용자 정의 서비스 필드가 없다. v0.14: 관찰한 여행자24/주문10 필드의 필수·선택·미수집과 대상 인원을 독립 구현하고 로컬 검증·화면 연결을 확인. 원본의 모든 위젯과 추가 SKU duration 등 전체 수용 조건은 아직 미완료이므로 partial 유지. v0.81 implementation in progress: six optional formatted sections alongside existing itinerary, legacy fingerprint compatibility, named CSV columns/v9 and all-section media references/copy/translation. Not released or accepted yet. The inspected SPA editor provides no observed separate multi-day structure; absence across other types is not inferred. Status remains partial.",
+      "notes": "기존 옵션 이름/설명/언어/픽업·아동 나이와 여행자24/주문10 수집 설정을 구현했다. v0.83 운영 배포는 패키지 서비스 언어9종·시간 단위3종·범위2종과 서버 견적/예약/문서/CSV v10을 포함한다. 실제 연속209/210, 정확한 SHA CI36 및 저장84 배포는 v086 실행 영수증에 연결된다. 임의 요금 카테고리·SKU Return Time·원본 저장/운영 UAT는 미완료이다. v0.84 로컬 후보: 호텔 수집·동일 주소·첫 기본 픽업 시각과 엄격 접수/초안·개인 정보 제외·CSV v11을 연결한다. 코어48/CSV45/React49/문서21 및 PDF19개를 확인했다. 실제 api-off HTTP22·관련7개 HTTP 검사군358개, 모바일 프론트/어드민6언어·조회 전용8입력과 UI 저장/접수→동일 관리자 상세·공유 재고를 확인했다. 픽업 브라우저 픽셀·최종 전체 회귀/CI/배포 수용은 실행 영수증에 분리한다. 두 번째 시각·SKU 귀환 시각은 추정하지 않는다. docs/package-pickup.md 및 docs/source-research-v084.md.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null,
@@ -960,7 +967,7 @@
         "FE2605",
         "FE2606"
       ],
-      "sourceEvidence": "UI observation/imported capture; source transaction result unverified v0.81 staged read-only re-observation: legacy product edit for P8yv1n3qy has seven separate rich editors, displayed50,000 limits; booking instructions target portal detail, booking restriction/important notification target agent/passenger vouchers by explicit help. No source save/output transaction, other-type multi-day or realCSV header verification. docs/source-research-v081.md. 2026-12-02 P4k9xn04k existing editor/service detail and public six packages read-only. docs/source-research-v083.md.",
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified v0.81 staged read-only re-observation: legacy product edit for P8yv1n3qy has seven separate rich editors, displayed50,000 limits; booking instructions target portal detail, booking restriction/important notification target agent/passenger vouchers by explicit help. No source save/output transaction, other-type multi-day or realCSV header verification. docs/source-research-v081.md. 2026-12-02 P4k9xn04k existing editor/service detail and public six packages read-only. docs/source-research-v083.md. 2026-12-02 read-only package hotel collection/same-address/first default clock and public pickup panel re-observation; second clock semantics unverified. docs/source-research-v084.md.",
       "sourceTransactionResultVerified": false,
       "status": "partial",
       "code": [
@@ -970,16 +977,24 @@
         "lib/reservation-pdf.ts",
         "lib/package-service-details.ts",
         "lib/package-service-csv.ts",
-        "components/package-service-details.tsx"
+        "components/package-service-details.tsx",
+        "lib/package-pickup.ts",
+        "lib/package-pickup-csv.ts",
+        "components/package-pickup.tsx"
       ],
       "tests": [
         "scripts/verify-package-service-core.mjs",
         "scripts/verify-package-service-migration.mjs",
         "scripts/verify-package-service-client.mjs",
         "scripts/verify-package-service-documents.mjs",
-        "scripts/verify-package-service-api.mjs"
+        "scripts/verify-package-service-api.mjs",
+        "scripts/verify-package-pickup-core.mjs",
+        "scripts/verify-package-pickup-migration.mjs",
+        "scripts/verify-package-pickup-client.mjs",
+        "scripts/verify-package-pickup-documents.mjs",
+        "scripts/verify-package-pickup-api.mjs"
       ],
-      "notes": "기존 v0.81 서식 구획·일정·예약 문서 보존은 v0.82 운영 배포 및 해당 연속 회귀 근거에 포함된다. v0.83: 읽기 전용 재관찰의 패키지별 9개 가이드 방식/3개 시간 단위/2개 서비스 범위를 선택적으로 저장하고 서버 견적/예약/문서/CSV v10에 연결했다. 코어37/CSV43/React37/문서26/실제 api-off HTTP15와 독립 PDF18개를 검증했다. 실제 브라우저의 어드민/프론트 모바일6언어·조회 전용10입력·UI 저장→예약→동일 관리자 상세와 공유 재고를 확인했다. PNG CDP 시간 초과로 픽셀 검수는 미수용이며 최종 연속 회귀/CI/배포는 실행 영수증을 따른다. 구조화 호텔 픽업·샌딩·기본 시간/동일 주소·귀환 시간·다일 일정과 원본 트랜잭션 동등성은 미완료이다. 상태 partial과 전체 분모/완료율 없음은 유지한다.",
+      "notes": "기존 v0.81 서식 구획·일정·예약 문서 보존은 v0.82 운영 배포 및 해당 연속 회귀 근거에 포함된다. v0.83: 읽기 전용 재관찰의 패키지별 9개 가이드 방식/3개 시간 단위/2개 서비스 범위를 선택적으로 저장하고 서버 견적/예약/문서/CSV v10에 연결했다. 코어37/CSV43/React37/문서26/실제 api-off HTTP15와 독립 PDF18개를 검증했다. 실제 브라우저의 어드민/프론트 모바일6언어·조회 전용10입력·UI 저장→예약→동일 관리자 상세와 공유 재고를 확인했다. PNG CDP 시간 초과로 픽셀 검수는 미수용이며 최종 연속 회귀/CI/배포는 실행 영수증을 따른다. 구조화 호텔 픽업·샌딩·기본 시간/동일 주소·귀환 시간·다일 일정과 원본 트랜잭션 동등성은 미완료이다. 상태 partial과 전체 분모/완료율 없음은 유지한다. v0.84 로컬 후보: 호텔 수집·동일 주소·첫 기본 픽업 시각과 엄격 접수/초안·개인 정보 제외·CSV v11을 연결한다. 코어48/CSV45/React49/문서21 및 PDF19개를 확인했다. 실제 api-off HTTP22·관련7개 HTTP 검사군358개, 모바일 프론트/어드민6언어·조회 전용8입력과 UI 저장/접수→동일 관리자 상세·공유 재고를 확인했다. 픽업 브라우저 픽셀·최종 전체 회귀/CI/배포 수용은 실행 영수증에 분리한다. 두 번째 시각·SKU 귀환 시각은 추정하지 않는다. docs/package-pickup.md 및 docs/source-research-v084.md.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -1436,12 +1451,23 @@
       "code": [
         "components/checkout.tsx",
         "components/selling-checkout.tsx",
-        "lib/booking-logic.ts"
+        "lib/booking-logic.ts",
+        "lib/booking-requirements.ts",
+        "components/booking-intake.tsx",
+        "components/booking-intake-detail.tsx",
+        "lib/service-area-quote.ts",
+        "lib/package-pickup.ts",
+        "lib/booking-exception-core.ts"
       ],
       "tests": [
-        "scripts/verify-booking.mjs"
+        "scripts/verify-booking.mjs",
+        "scripts/verify-booking-intake.mjs",
+        "scripts/verify-intake-api.mjs",
+        "scripts/verify-service-area-quote-api.mjs",
+        "scripts/verify-package-pickup-core.mjs",
+        "scripts/verify-package-pickup-api.mjs"
       ],
-      "notes": "현재 대표 연락처·인원/수하물·메모만 있다. 개별 여행자/항공/주소 서비스권역 미지원.",
+      "notes": "기존 구현은 여행자24/주문10 필드의 필수·선택·미수집, 항공편·연락처·주소/서비스 권역과 서버 견적·예약 상세·문서 연결을 포함한다. 대표 연락처만 있다는 예전 메모를 현재 코드에 맞게 정정한다. v0.84 후보는 별도 패키지 호텔 수집을 단건·주문·변경 검증과 INFO 예외 판정에 연결한다. 원본 전체 입력 위젯·주소/공항 제공자와 실제 운영/외부 결과·귀환 정보 수용은 미완료이며 partial을 유지한다.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -3894,9 +3920,15 @@
       "code": [
         "components/checkout.tsx",
         "components/selling-checkout.tsx",
-        "lib/service.ts"
+        "lib/service.ts",
+        "components/agreement-consent.tsx"
       ],
-      "tests": [],
+      "tests": [
+        "scripts/verify-agreement-core.mjs",
+        "scripts/verify-agreement-api.mjs",
+        "scripts/verify-agreement-client.mjs",
+        "scripts/verify-agreement-admin-client.mjs"
+      ],
       "notes": "v0.57 candidate adds six-language agreement drafts, private remarks, rich text/image editor, separate write/publish rights, six-language before/after review, immutable editions/read receipts/intake consents, tenant-scoped original-language archives and owner-bound request/upload recovery.57 SQLite,92 sanitized HTTP,54 recipient and56 admin client checks plus actual local rich editor/publication/package/cart/withdrawn archive UI. 123 authorized regression suites pass across four checkpoints; actual resubmission immediately refreshes2→3 immutable consents. Exact CI/deployment receipts and broader operator UAT remain separate. Source13 languages versus JHT6, source real terms and legal equivalence remain unverified. docs/agreements.md; docs/source-research-v057.md. Status stays partial.",
       "externalDependencies": [],
       "retainedInDenominator": true,

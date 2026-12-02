@@ -1,3 +1,4 @@
+import {packagePickupField} from './package-pickup';
 import {packageServiceDetailsField} from './package-service-details';
 import {perOrderReady,perOrderSelectionGuard,preloadedModelGuard,supplierAvailability,supplierMinimumAvailable,assertSupplierSelection} from './supplier-package-source';
 import {assertAddonModelBindings} from './addon-admin';
@@ -41,7 +42,7 @@ export function normalizeModel(v:any,currency:string):SellingModel{
   unique(slots.map(s=>s.id),'시간대');if(!slots.length)throw new AppError('재고 그룹에 시간대를 추가해 주세요.');
   return {id:id(p.id),name:name(p.name,'재고 그룹'),scope:p.scope,unit:p.unit,unitLabel:clean(p.unitLabel,20)||(p.unit==='PERSON'?'명':'개'),countInfants:p.countInfants!==false,slots};
  });unique(pools.map(p=>p.id),'재고 그룹');
- const packages:TourPackage[]=array(v.packages,20,'패키지').map(p=>({id:id(p.id),name:name(p.name,'패키지'),description:clean(p.description,1000),enabled:!!p.enabled,...packageServiceDetailsField(p.serviceDetails),...(p.operations===undefined||p.operations===null?{}:{operations:normalizePackageOperations(p.operations)}),options:array(p.options,30,'패키지별 옵션').map(o=>{
+ const packages:TourPackage[]=array(v.packages,20,'패키지').map(p=>({id:id(p.id),name:name(p.name,'패키지'),description:clean(p.description,1000),enabled:!!p.enabled,...packageServiceDetailsField(p.serviceDetails),...packagePickupField(p.pickupSettings),...(p.operations===undefined||p.operations===null?{}:{operations:normalizePackageOperations(p.operations)}),options:array(p.options,30,'패키지별 옵션').map(o=>{
   const pool=pools.find(p=>p.id===o.poolId);if(!pool)throw new AppError('옵션에 연결할 재고 그룹을 선택해 주세요.');
   const slotIds=array(o.slotIds,24,'옵션 시간대').map(id);unique(slotIds,'옵션 시간대');if(!slotIds.length||slotIds.some(s=>!pool.slots.some(x=>x.id===s)))throw new AppError('재고 그룹에 속하는 시간대를 선택해 주세요.');
   if(!['PAX','UNIT'].includes(o.pricingMode))throw new AppError('요금 계산 기준을 선택해 주세요.');
@@ -159,7 +160,7 @@ export async function quoteSelling(input:any,product:Product,rev:number,excludeB
  const interval=timeInterval(pool,slot!);
  const {sellingModel:config,...productSnapshot}=product;
  const operations=freezeOperations(pkg.operations,{serviceDate:date,timezone:window.timezone,travelers,selection:{adults,children,infants}});
- const snapshot={...(operations?{operations}:{}),product:productSnapshot,classification:selectedClassification(product,pkg.id),serviceDate:date,quantity,travelers,luggage:0,timezone:window.timezone,bookingCutoffAt:window.cutoffAt,bookingRules:window.bookingRules,bookingRequirements:effectiveBookingRequirements(product,option),commerceRevision:rev,...priced,selection:{packageId:pkg.id,packageName:pkg.name,optionId:option.id,optionName:option.name,slotId:slot!.id,slotName:slot!.name,start:slot!.start,end:slot!.end,adults,children,infants,quantity,pricingMode:option.pricingMode,language:option.language,pickup:option.pickup,...packageServiceDetailsField(pkg.serviceDetails),childMinAge:option.childMinAge,childMaxAge:option.childMaxAge},stock:{poolId:pool.id,poolName:pool.name,scope:pool.scope,unit:pool.unit,unitLabel:pool.unitLabel,quantity:stockQuantity,startMinute:interval.start,endMinute:interval.end,optionId:option.id,slotId:slot!.id},availability:{remaining:day.remaining,unit:pool.unit,unitLabel:pool.unitLabel}};
+ const snapshot={...(operations?{operations}:{}),product:productSnapshot,classification:selectedClassification(product,pkg.id),serviceDate:date,quantity,travelers,luggage:0,timezone:window.timezone,bookingCutoffAt:window.cutoffAt,bookingRules:window.bookingRules,bookingRequirements:effectiveBookingRequirements(product,option),commerceRevision:rev,...priced,selection:{packageId:pkg.id,packageName:pkg.name,optionId:option.id,optionName:option.name,slotId:slot!.id,slotName:slot!.name,start:slot!.start,end:slot!.end,adults,children,infants,quantity,pricingMode:option.pricingMode,language:option.language,pickup:option.pickup,...packageServiceDetailsField(pkg.serviceDetails),...packagePickupField(pkg.pickupSettings),childMinAge:option.childMinAge,childMaxAge:option.childMaxAge},stock:{poolId:pool.id,poolName:pool.name,scope:pool.scope,unit:pool.unit,unitLabel:pool.unitLabel,quantity:stockQuantity,startMinute:interval.start,endMinute:interval.end,optionId:option.id,slotId:slot!.id},availability:{remaining:day.remaining,unit:pool.unit,unitLabel:pool.unitLabel}};
  await assertSupplierSelection(snapshot,excludeBookingId);return snapshot;
 }
 

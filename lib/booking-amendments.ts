@@ -12,7 +12,7 @@ import {AppError,clean,contact,digest} from './booking-logic';
 import {listProducts,pricedSelection,revision} from './commerce';
 import {allocationStatement,sellingBookingGuard} from './selling';
 import {assertBookingWindow} from './product-rules';
-import {normalizeBookingAnswers,validateAnswerSelection} from './booking-requirements';
+import {normalizeSnapshotBookingAnswers,validateAnswerSelection} from './booking-requirements';
 import {authorizedBatch,authorizedRun,type AuthorizationGuard} from './authorization-transaction';
 import {ensureDocuments,issuerSettings,replaceDocuments,voidQueuedEmails} from './reservation-documents';
 import type {PortalUser} from './partners';
@@ -45,7 +45,7 @@ const requestFingerprint=(input:any,context?:AmendmentRequestContext)=>context?.
 async function apply(input:any,user:PortalUser,authorization:AuthorizationGuard,context?:AmendmentRequestContext){
  const bookingId=text(input.bookingId,80,'예약',true),quoteId=text(input.quoteId,80,'변경 견적',true),key=text(input.requestKey,100,'요청 키',true),reason=text(input.reason,1000,'변경 사유',true);if(key.length<8||reason.length<2||input.reviewed!==true)throw new AppError('변경 사유와 공급사·파트너·차액 검토를 확인해 주세요.');const fp=await requestFingerprint(input,context),again=await replay(user.userId,key,fp);if(again)return again;
  const q=await db().prepare('SELECT * FROM amendment_quotes WHERE id=? AND booking_id=?').bind(quoteId,bookingId).first<any>();if(!q)throw new AppError('예약 변경 견적을 찾을 수 없습니다.',404);const b=await row(bookingId);assertActive(b);if(b.status_version!==q.base_version||q.expires_at<=Date.now()||q.commerce_revision!==await revision())throw new AppError('예약 변경 견적이 만료되었거나 예약·판매 조건이 변경되었습니다.',409);
- const snap=JSON.parse(q.snapshot),c=JSON.parse(q.contact),answers=validateAnswerSelection(normalizeBookingAnswers(input.bookingAnswers,snap.bookingRequirements,snap.travelers,snap.serviceDate),snap);if(answers)snap.bookingAnswers=answers;
+ const snap=JSON.parse(q.snapshot),c=JSON.parse(q.contact),answers=validateAnswerSelection(normalizeSnapshotBookingAnswers(input.bookingAnswers,snap),snap);if(answers)snap.bookingAnswers=answers;
  const window=assertBookingWindow({...snap.product,bookingRules:snap.bookingRules??snap.product.bookingRules},snap.serviceDate,snap.selection?.start??'24:00'),now=Date.now(),id=crypto.randomUUID(),eventId=crypto.randomUUID(),nextVersion=q.base_version+1,delta=snap.total-b.total;
  snap.amendment={id,reason,previousTotal:b.total,delta,appliedAt:now};
  const after={...b,product_id:snap.product.id,product_title:snap.product.title,service_date:snap.serviceDate,travelers:snap.travelers,total:snap.total,contact_name:c.contactName,contact_email:c.contactEmail,partner_reference:c.partnerReference,note:c.note,snapshot:JSON.stringify(snap),status_version:nextVersion,status_updated_at:now,status_reason:reason};

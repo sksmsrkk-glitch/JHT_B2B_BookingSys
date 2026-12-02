@@ -84,7 +84,7 @@ import {translateText,isLocale} from './i18n-data';
 import {staffAccess,permits,canUseAdmin,authorizationFor,type StaffAccess} from './staff-access';
 import {authorizeStaffAction} from './staff-authorization';
 import {assertBookingWindow} from './product-rules';
-import {normalizeBookingAnswers,validateAnswerSelection,IntakeValidationError} from './booking-requirements';
+import {normalizeSnapshotBookingAnswers,validateAnswerSelection,IntakeValidationError} from './booking-requirements';
 import {actionPermissions,calendarFields,type Permission} from './permissions';
 import {isPlatformAdmin} from './access';
 import {env} from 'cloudflare:workers';
@@ -357,13 +357,13 @@ export async function api(request:Request,action:string){
    const details=contact(input),quoteId=clean(input.quoteId,80),key=clean(request.headers.get('idempotency-key'),100);
    if(!key||!quoteId)throw new AppError('견적과 중복 방지 키가 필요합니다.');
    const old:any=await db().prepare('SELECT * FROM bookings WHERE owner_id=? AND (idempotency_key=? OR quote_id=?) LIMIT 1').bind(user.userId,key,quoteId).first();
-   if(old){const original=await originalReplayBooking(old),snap=JSON.parse(original.snapshot),answers=validateAnswerSelection(normalizeBookingAnswers(input.bookingAnswers,snap.bookingRequirements,original.travelers,original.service_date),snap),accepted=normalizeAgreementAcceptance(input.agreementAcceptance,normalizeAgreementBundle(snap.agreementRequirements,'BOOKING')),fp=await digest({quoteId,...details,...(answers?{bookingAnswers:answers}:{}),...agreementFingerprint(accepted)});if(old.fingerprint!==fp)throw new AppError('이미 접수된 요청과 내용이 다릅니다. 예약 내역을 확인해 주세요.',409);if(old.status==='CONFIRMED')await finishConfirmedBookingArtifacts([old.id]);return Response.json({booking:booking(old),replayed:true},{headers:noStore});}
+   if(old){const original=await originalReplayBooking(old),snap=JSON.parse(original.snapshot),answers=validateAnswerSelection(normalizeSnapshotBookingAnswers(input.bookingAnswers,snap,original.travelers,original.service_date),snap),accepted=normalizeAgreementAcceptance(input.agreementAcceptance,normalizeAgreementBundle(snap.agreementRequirements,'BOOKING')),fp=await digest({quoteId,...details,...(answers?{bookingAnswers:answers}:{}),...agreementFingerprint(accepted)});if(old.fingerprint!==fp)throw new AppError('이미 접수된 요청과 내용이 다릅니다. 예약 내역을 확인해 주세요.',409);if(old.status==='CONFIRMED')await finishConfirmedBookingArtifacts([old.id]);return Response.json({booking:booking(old),replayed:true},{headers:noStore});}
    const q:any=await db().prepare('SELECT * FROM quotes WHERE id=? AND owner_id=?').bind(quoteId,user.userId).first();
    if(!q)throw new AppError('견적을 찾을 수 없습니다.',404);if((q.agency_id??null)!==(context.agency?.id??null)||(q.agent_account_id??null)!==(context.account?.id??null))throw new AppError('파트너 계정이 변경되었습니다. 견적을 다시 계산해 주세요.',409);if(q.expires_at<=Date.now())throw new AppError('견적이 만료되었습니다. 다시 계산해 주세요.',409);
    const snap=JSON.parse(q.snapshot),couponOffer=snap.couponOffer,p=await findProduct(q.product_id).catch((error:unknown)=>{if(error instanceof AppError&&error.status===404)return null;throw error;});delete snap.couponOffer;
    if(!p||p.revision!==snap.product.revision||snap.commerceRevision!==await revision())throw new AppError('상품 조건이 변경되었습니다. 다시 확인해 주세요.',409);
    const agreement=await prepareAgreementIntake(normalizeAgreementBundle(snap.agreementRequirements,'BOOKING'),input.agreementAcceptance,user.userId,quoteId);
-   const answers=validateAnswerSelection(normalizeBookingAnswers(input.bookingAnswers,snap.bookingRequirements,snap.travelers,snap.serviceDate),snap),fp=await digest({quoteId,...details,...(answers?{bookingAnswers:answers}:{}),...agreement.fingerprint});if(answers)snap.bookingAnswers=answers;
+   const answers=validateAnswerSelection(normalizeSnapshotBookingAnswers(input.bookingAnswers,snap),snap),fp=await digest({quoteId,...details,...(answers?{bookingAnswers:answers}:{}),...agreement.fingerprint});if(answers)snap.bookingAnswers=answers;
    const window=assertBookingWindow({...p,bookingRules:snap.bookingRules??p.bookingRules},snap.serviceDate,snap.selection?.start??'24:00');
    const numberGroup=await allocateReferences(db(),user.userId,{kind:'SINGLE',requestKey:key,quoteId,fingerprint:fp,items:[{kind:'BOOKING',key:'single',serviceDate:snap.serviceDate,productType:snap.product.productType??null}]},activePartnerGuard(context,user.userId)),issued=numberGroup.references[0],id=issued.id,ref=issued.reference,intakeMarker=crypto.randomUUID();
    const baseGuard=snap.selection?sellingBookingGuard(snap):{sql:`EXISTS(SELECT 1 FROM product_calendar c WHERE c.product_id=? AND c.date=? AND c.blackout=0 AND c.capacity-COALESCE((SELECT SUM(CAST(json_extract(b.snapshot,'$.quantity') AS INTEGER)) FROM bookings b WHERE b.product_id=c.product_id AND b.service_date=c.date AND b.status IN ('REQUESTED','CONFIRMED')),0)>=?)`,args:[p.id,snap.serviceDate,snap.quantity]};

@@ -1077,3 +1077,7 @@ flowchart LR
   X[변경·취소 / 공급사 개정] --> G
   L --> A[예약 변경 견적 / 부모 주문 검토 토큰]
 ```
+
+## 패키지 호텔 수집 계약 (v0.84 후보)
+
+`TourPackage.pickupSettings` → 서버 선택 → `snapshot.selection.pickupSettings`로 설정을 고정한다. 엄격 단건/주문/변경 입력은 `normalizeSnapshotBookingAnswers`를 거쳐 `bookingAnswers.pickup`을 저장하며, 장바구니는 같은 정책의 부분 입력만 허용한다. 공통 상세·PDF·바우처는 예약 원본에서 읽고 여행자 제외 시 호텔을 가린다. CSV v11은 이전 계획과 경계를 분리하며 호텔 내보내기는 `exports.personal` 권한을 요구한다. 기본 픽업 시각은 안내 메타데이터이며 서비스 슬롯/재고·요금·최종 배정 시각을 대체하지 않는다. [계약과 검증 범위](package-pickup.md).
