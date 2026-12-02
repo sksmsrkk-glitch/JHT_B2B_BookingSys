@@ -240,6 +240,14 @@
         "wholeContinuousAccepted": false,
         "productionDeployed": false
       }
+    },
+    "latestGateEvidence": {
+      "version": "0.87.0 candidate",
+      "gates": [
+        "G-PERFORMANCE"
+      ],
+      "statusPromotion": false,
+      "note": "Final local growth proof only; overall contract statuses unchanged. ExactSHA release and unaccepted performance criteria remain separate."
     }
   },
   "criticalGates": [
@@ -267,7 +275,7 @@
     {
       "id": "G-PERFORMANCE",
       "requirement": "Measure payload and cold/warm p50/p95 for catalog/detail/availability/quote/booking/list/PDF using a representative 153-product synthetic profile and larger growth profile; test safe local concurrency and define budgets. Original production only ordinary single-user observation, no load tests.",
-      "state": "partial: v0.15 isolated153-product/13770-calendar-row payload/warm-read p50/p95/concurrency5 baseline; v0.33 adds a153-product zero-filled month response and local pooled405/GET recovery. Real source distribution, dense activity/growth, hosted cold start, concurrent booking/PDF/statistics load and cost/plan budgets remain unverified; docs/performance.md. v0.34 tests153 populated synthetic booking/accepted-PO/receipt/review rows plus pagination/CSV and10001-candidate fail-closed cap. This is local response evidence, not hosted concurrency or original distribution acceptance. v0.50 measures actual initial HTML JS (deployed v0.49 vs final local candidate) 1723186→1171858 raw bytes; URL count15→26. Final build validates440 executable edges/103 hints. This is payload/asset evidence, not hosted latency/load/SLA. v0.68 combines CMS source/revision snapshot and uses a final SELECT instead of temporary guard writes. Anonymous basic configuration goes3-to2 D1 calls/8-to6SQL/2-to0 temporary writes. Same local153 published+4 archived/13770calendar rows/20featured profile preserves163 business tables and response data except asOf. Mobile p50/p95 17.72/18.92 to13.00/14.59ms;20featured72.26/78.03 to70.87/77.41ms (small difference). Only two configuration reads measured; real source/growth/cold/all-endpoint/hosted SLA remain unaccepted."
+      "state": "partial: v0.15 isolated153-product/13770-calendar-row payload/warm-read p50/p95/concurrency5 baseline; v0.33 adds a153-product zero-filled month response and local pooled405/GET recovery. Real source distribution, dense activity/growth, hosted cold start, concurrent booking/PDF/statistics load and cost/plan budgets remain unverified; docs/performance.md. v0.34 tests153 populated synthetic booking/accepted-PO/receipt/review rows plus pagination/CSV and10001-candidate fail-closed cap. This is local response evidence, not hosted concurrency or original distribution acceptance. v0.50 measures actual initial HTML JS (deployed v0.49 vs final local candidate) 1723186→1171858 raw bytes; URL count15→26. Final build validates440 executable edges/103 hints. This is payload/asset evidence, not hosted latency/load/SLA. v0.68 combines CMS source/revision snapshot and uses a final SELECT instead of temporary guard writes. Anonymous basic configuration goes3-to2 D1 calls/8-to6SQL/2-to0 temporary writes. Same local153 published+4 archived/13770calendar rows/20featured profile preserves163 business tables and response data except asOf. Mobile p50/p95 17.72/18.92 to13.00/14.59ms;20featured72.26/78.03 to70.87/77.41ms (small difference). Only two configuration reads measured; real source/growth/cold/all-endpoint/hosted SLA remain unaccepted. v0.87 candidate: independent product/model/gallery truncation removed using published/selected-ID stable pages and atomic per-page batches. Reviewed translation rows are also restricted to the selected public source IDs while disabled source models retain their translation hash. Actual SQLite23 groups and final-build LOCAL153/1530/153+1001draft profiles passed:315 reads,36 separate quote/booking/front/admin/PDF/cancel/reject/shared-stock groups;2187 source/dist inputs unchanged. docs/catalog-growth-performance.md records measured first/sequential/concurrency5 results and explicit development targets. Large admin payload~30.7MB and Japanese growth latency exceed those targets, so performance stays partial. Quote/booking/list/PDF dense latency, isolate-cold/hosted memory and cost/plan budgets remain unaccepted. Final uninterrupted239/240 regression and exactSHA CI/native release follow execution receipts; no98 claim."
     },
     {
       "id": "G-RECOVERY",

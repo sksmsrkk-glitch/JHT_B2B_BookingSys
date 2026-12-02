@@ -88,6 +88,7 @@ jobs:
           node scripts/verify-reference-number-client.mjs
       - name: Validate catalog discovery, six languages and URL history
         run: |
+          node scripts/verify-catalog-growth.mjs
           node scripts/verify-catalog-search.mjs
           node scripts/verify-catalog-search-client.mjs
           node scripts/verify-catalog-bootstrap.mjs

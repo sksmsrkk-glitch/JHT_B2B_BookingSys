@@ -36,15 +36,38 @@ export const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',ye
 export function dateValue(v:unknown){const d=clean(v,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!Number.isFinite(Date.parse(d))||new Date(d).toISOString().slice(0,10)!==d)throw new AppError('올바른 날짜가 필요합니다.');return d;}
 function integer(v:unknown,min:number,max:number,label:string){if(typeof v!=='number'||!Number.isSafeInteger(v)||v<min||v>max)throw new AppError(label+' 값을 확인해 주세요.');return v;}
 export async function revision(){return Number((await db().prepare("SELECT revision FROM commerce_state WHERE id='global'").first<any>())?.revision??0);}
-export async function listProducts(admin=false):Promise<Product[]>{
- const [stored,media,models,daily]=await Promise.all([db().prepare('SELECT id,document,revision FROM products ORDER BY updated_at DESC LIMIT 1000').all<any>(),db().prepare("SELECT id,product_id,kind,name,alt,sort FROM product_media WHERE deleted=0 AND placement='GALLERY' ORDER BY sort,created_at LIMIT 5000").all<any>(),db().prepare('SELECT product_id,document FROM selling_models LIMIT 1000').all<any>(),db().prepare('SELECT product_id FROM product_calendar WHERE price IS NOT NULL GROUP BY product_id').all<any>()]);
- const merged=new Map(catalog.map(p=>[p.id,{...p,currency:'KRW',status:'PUBLISHED',demo:true} as Product]));
- for(const r of stored.results)merged.set(r.id,{...JSON.parse(r.document),revision:r.revision});
- const dailyPrices=new Set(daily.results.map(d=>d.product_id));
- const modelByProduct=new Map(models.results.map(m=>[m.product_id,m]));
- const mediaByProduct=new Map<string,NonNullable<Product['media']>>();
- for(const m of media.results){const items=mediaByProduct.get(m.product_id)??[];items.push({id:m.id,url:'/api/media/'+m.id,kind:m.kind,name:m.name,alt:m.alt,sort:m.sort});mediaByProduct.set(m.product_id,items);}
- return (await enrichOrganization([...merged.values()].filter(p=>admin||p.status==='PUBLISHED').map(p=>{const model=modelByProduct.get(p.id);return {...p,hasDailyPrice:dailyPrices.has(p.id),...(model?{sellingModel:admin?JSON.parse(model.document):publicModel(JSON.parse(model.document))}:{}),media:mediaByProduct.get(p.id)??[]};}),admin)).sort(productOrder);
+export async function listProducts(admin=false,options?:{publishedOnly?:boolean;ids?:readonly string[]}):Promise<Product[]>{
+ const requested=options?.ids===undefined?null:new Set(options.ids),publishedOnly=!admin||options?.publishedOnly===true;
+ const merged=new Map<string,Product>(),seen=new Set<string>(),demos=catalog.filter(p=>!requested||requested.has(p.id)).map(p=>({...p,currency:'KRW',status:'PUBLISHED',demo:true} as Product)),demoIds=JSON.stringify(demos.map(p=>p.id));
+ const adopt=(records:any[],media:any[],models:any[],daily:any[])=>{
+  const dailyPrices=new Set(daily.map(d=>d.product_id)),modelByProduct=new Map(models.map(m=>[m.product_id,m])),mediaByProduct=new Map<string,NonNullable<Product['media']>>();
+  for(const m of media){const items=mediaByProduct.get(m.product_id)??[];items.push({id:m.id,url:'/api/media/'+m.id,kind:m.kind,name:m.name,alt:m.alt,sort:m.sort});mediaByProduct.set(m.product_id,items);}
+  for(const r of records){const model=modelByProduct.get(r.id);merged.set(r.id,{...JSON.parse(r.document),revision:r.revision,hasDailyPrice:dailyPrices.has(r.id),...(model?{sellingModel:admin?JSON.parse(model.document):publicModel(JSON.parse(model.document))}:{}),media:mediaByProduct.get(r.id)??[]});}
+ };
+ // Stable IDs keep ordinary edits from moving rows behind the cursor. Each page's
+ // products, models, gallery and legacy prices share one atomic D1 batch.
+ let after='';
+ for(;;){
+  const eligible='SELECT id FROM products WHERE id>?'+(publishedOnly?" AND (json_extract(document,'$.status')='PUBLISHED' OR id IN(SELECT value FROM json_each(?)))":'')+(requested?' AND id IN(SELECT value FROM json_each(?))':'')+' ORDER BY id LIMIT 200',args:any[]=[after,...(publishedOnly?[demoIds]:[]),...(requested?[JSON.stringify([...requested])]:[])];
+  const [stored,media,models,daily]=await db().batch<any>([
+   db().prepare('SELECT id,document,revision FROM products WHERE id IN('+eligible+') ORDER BY id').bind(...args),
+   db().prepare("SELECT id,product_id,kind,name,alt,sort FROM product_media WHERE product_id IN("+eligible+") AND deleted=0 AND placement='GALLERY' ORDER BY sort,created_at").bind(...args),
+   db().prepare('SELECT product_id,document FROM selling_models WHERE product_id IN('+eligible+')').bind(...args),
+   db().prepare('SELECT product_id FROM product_calendar WHERE product_id IN('+eligible+') AND price IS NOT NULL GROUP BY product_id').bind(...args)
+  ]);
+  if(!stored.results.length)break;
+  for(const r of stored.results)seen.add(r.id);
+  adopt(stored.results,media.results,models.results,daily.results);
+  after=stored.results[stored.results.length-1].id;
+  if(stored.results.length<200)break;
+ }
+ const fallback=demos.filter(p=>!seen.has(p.id));
+ if(fallback.length){const ids=JSON.stringify(fallback.map(p=>p.id)),[media,models,daily]=await db().batch<any>([
+  db().prepare("SELECT id,product_id,kind,name,alt,sort FROM product_media WHERE product_id IN(SELECT value FROM json_each(?)) AND deleted=0 AND placement='GALLERY' ORDER BY sort,created_at").bind(ids),
+  db().prepare('SELECT product_id,document FROM selling_models WHERE product_id IN(SELECT value FROM json_each(?))').bind(ids),
+  db().prepare('SELECT product_id FROM product_calendar WHERE product_id IN(SELECT value FROM json_each(?)) AND price IS NOT NULL GROUP BY product_id').bind(ids)
+ ]);adopt(fallback.map(p=>({id:p.id,document:JSON.stringify(p),revision:p.revision})),media.results,models.results,daily.results);}
+ return (await enrichOrganization([...merged.values()].filter(p=>!publishedOnly||p.status==='PUBLISHED'),admin)).sort(productOrder);
 }
 export async function findProduct(id:string,admin=false):Promise<Product>{
  const stored=await db().prepare('SELECT document,revision FROM products WHERE id=?').bind(id).first<any>();
