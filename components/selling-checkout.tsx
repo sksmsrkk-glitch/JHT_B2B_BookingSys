@@ -1,3 +1,5 @@
+'use client';
+import {PackageServiceSummary} from './package-service-details';
 import {TransferPicker,TransferSummary,useTransferSelection} from './transfer-rules';
 import {ServiceAreaPicker,useServiceAreaSelection} from './service-area-picker';
 import AddonPicker,{AddonSummary} from './addons';
@@ -6,7 +8,6 @@ import DateInput from './date-input';
 import ProductRefreshNotice from './product-refresh-notice';
 import AgreementConsent,{useAgreementConsent} from './agreement-consent';
 import {agreementProblem} from '@/lib/agreement-messages';
-'use client';
 import {AgencyPricingSummary} from './agency-pricing';
 import {PackageOperationsSummary} from './package-operations';
 import type {CheckoutProps} from './checkout-types';
@@ -51,7 +52,7 @@ export default function SellingCheckout({product:p,email,subject,onClose,onSucce
    {option.childAllowed&&<label>{t('아동')} ({option.childMinAge}–{option.childMaxAge})<input type="number" min={0} max={option.maxPax} value={children} onChange={e=>{setChildren(Number(e.target.value));invalidate()}}/></label>}
    {option.infantAllowed&&<label>{t('유아')} (&lt;{option.childMinAge})<input type="number" min={0} max={option.maxPax} value={infants} onChange={e=>{setInfants(Number(e.target.value));invalidate()}}/></label>}
    {option.pricingMode==='UNIT'&&<label>{t("예약 수량")}<input type="number" min={1} max={100} value={quantity} onChange={e=>{setQuantity(Number(e.target.value));invalidate()}} required/></label>}
-   </div><div className="sv-selection-note">{pkg?.description&&<p>{pkg.description}</p>}{option.description&&<p>{option.description}</p>}<p>{t("성인 최소")} {option.minAdults}{t("명 · 총")} {option.minPax}–{option.maxPax}{t("명")} {option.language?'· '+option.language:''}</p>{option.pickup&&<p>{t("미팅·픽업:")} {option.pickup}</p>}</div>
+   </div><div className="sv-selection-note"><PackageServiceSummary details={quote?quote.selection?.serviceDetails:pkg?.serviceDetails}/>{pkg?.description&&<p>{pkg.description}</p>}{option.description&&<p>{option.description}</p>}<p>{t("성인 최소")} {option.minAdults}{t("명 · 총")} {option.minPax}–{option.maxPax}{t("명")} {option.language?'· '+option.language:''}</p>{option.pickup&&<p>{t("미팅·픽업:")} {option.pickup}</p>}</div>
    <div className="cm-booking-availability">{loading?t("시간대별 재고를 확인하고 있습니다."):chosen?.blackout||chosen?.poolBlackout?t("선택한 날짜·시간대는 Black-out입니다."):!chosen?.configured||!chosen?.poolConfigured?t("선택한 날짜·시간대는 판매 준비 중입니다."):chosen?.available?<>{t('잔여')} {chosen.remaining}{t(pool.unitLabel)} · {t('선택 조건 재고')} {needed}{t(pool.unitLabel)} {t('사용')}</>:t("선택한 시간대가 품절되었거나 접수가 종료되었습니다.")}</div>
    <details className="cm-booking-date-list"><summary>{date.slice(0,7)} · {slot.name}{t("판매일 보기")}</summary><div>{availability?.days.map((d:any)=><button key={d.date} type="button" disabled={!d.available} aria-pressed={d.date===date} onClick={()=>{setDate(d.date);invalidate()}}><strong>{Number(d.date.slice(-2))}</strong><small>{d.blackout||d.poolBlackout?t("휴무"):d.available?t("잔여 ")+d.remaining:t("마감")}</small></button>)}</div></details>
    <TransferPicker timezone={p.timezone} state={transfer} fixedTime/>

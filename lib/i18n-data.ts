@@ -19,6 +19,13 @@ export type Locale=typeof locales[number]['id'];
 export const isLocale=(v:string):v is Locale=>locales.some(l=>l.id===v);
 // Columns: Korean source, English, Simplified Chinese, Japanese, Indonesian, Spanish.
 const rows=String.raw`
+패키지 서비스 언어|Package service language|套餐服务语言|パッケージのサービス言語|Bahasa layanan paket|Idioma del servicio del paquete
+패키지 이용 시간|Package duration|套餐时长|パッケージ所要時間|Durasi paket|Duración del paquete
+패키지 서비스 범위|Package service range|套餐服务范围|パッケージのサービス範囲|Cakupan layanan paket|Cobertura del servicio del paquete
+패키지 서비스 상세의 형식을 확인해 주세요.|Check the package service details format.|请检查套餐服务详情格式。|パッケージのサービス詳細の形式を確認してください。|Periksa format detail layanan paket.|Revisa el formato de los detalles del servicio del paquete.
+패키지 서비스 언어를 확인해 주세요.|Check the package service language.|请检查套餐服务语言。|パッケージのサービス言語を確認してください。|Periksa bahasa layanan paket.|Revisa el idioma del servicio del paquete.
+패키지 이용 시간은 1 이상의 안전한 정수와 일·시간·분 단위로 입력해 주세요.|Enter the package duration as a positive safe integer with a day, hour or minute unit.|请输入套餐时长，数值须为大于零的安全整数，单位为天、小时或分钟。|所要時間は1以上の安全な整数と日・時間・分の単位で入力してください。|Masukkan durasi paket sebagai bilangan bulat positif yang aman dengan satuan hari, jam, atau menit.|Introduce la duración del paquete como entero positivo seguro con unidad de día, hora o minuto.
+패키지 서비스 범위는 시내 또는 시외를 선택해 주세요.|Select a citywide or out-of-town package service range.|请选择市内或市外套餐服务范围。|パッケージのサービス範囲は市内または市外を選択してください。|Pilih cakupan layanan paket dalam atau luar kota.|Selecciona la cobertura del paquete dentro o fuera de la ciudad.
 이용 결과 미기록|Service outcome unrecorded|尚未记录服务结果|利用結果未記録|Hasil layanan belum dicatat|Resultado del servicio sin registrar
 서비스 이용 완료|Service completed|服务已完成|サービス利用完了|Layanan selesai|Servicio completado
 No Show · 미이용|No show · service not used|未到场·未使用服务|ノーショー・未利用|Tidak hadir · layanan tidak digunakan|No presentado · servicio no utilizado

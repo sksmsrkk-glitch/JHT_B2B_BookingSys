@@ -30,6 +30,12 @@ jobs:
           node scripts/verify-order-document-snapshots.mjs
           node scripts/verify-order-rich-snapshot-transactions.mjs
           node scripts/verify-booking-content-projection.mjs
+      - name: Validate package service details, frozen documents, CSV compatibility and client guards
+        run: |
+          node scripts/verify-package-service-core.mjs
+          node scripts/verify-package-service-migration.mjs
+          node scripts/verify-package-service-client.mjs
+          node scripts/verify-package-service-documents.mjs
       - name: Validate sanitized local Worker lifecycle without a DevTools inspector
         run: node scripts/verify-local-worker-runtime.mjs
       - name: Validate six-language product and package editors and holiday sale calendars

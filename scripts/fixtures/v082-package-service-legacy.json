@@ -1,0 +1,95 @@
+{
+  "sourceCommit": "a2d5388043c33a065995df0c43e3f27e40674685",
+  "input": {
+    "enabled": true,
+    "pools": [
+      {
+        "id": "shared",
+        "name": "Shared resource",
+        "scope": "TIME",
+        "unit": "PERSON",
+        "unitLabel": "people",
+        "countInfants": false,
+        "slots": [
+          {
+            "id": "morning",
+            "name": "Morning",
+            "start": "09:00",
+            "end": "10:00",
+            "enabled": true
+          }
+        ]
+      }
+    ],
+    "packages": [
+      {
+        "id": "standard",
+        "name": "Package standard",
+        "description": "Owned package",
+        "enabled": true,
+        "options": [
+          {
+            "id": "option-0",
+            "name": "option-0",
+            "description": "Owned option",
+            "enabled": true,
+            "poolId": "shared",
+            "slotIds": [
+              "morning"
+            ],
+            "pricingMode": "PAX",
+            "adultPrice": 1000,
+            "childAllowed": true,
+            "childPrice": 500,
+            "infantAllowed": true,
+            "infantPrice": 0,
+            "unitPrice": 0,
+            "unitsPerBooking": 1,
+            "minAdults": 1,
+            "minPax": 1,
+            "maxPax": 20,
+            "childMinAge": 3,
+            "childMaxAge": 12,
+            "language": "English driver",
+            "pickup": "Owned meeting point"
+          }
+        ]
+      },
+      {
+        "id": "private",
+        "name": "Package private",
+        "description": "Owned package",
+        "enabled": true,
+        "options": [
+          {
+            "id": "option-1",
+            "name": "option-1",
+            "description": "Owned option",
+            "enabled": true,
+            "poolId": "shared",
+            "slotIds": [
+              "morning"
+            ],
+            "pricingMode": "PAX",
+            "adultPrice": 1000,
+            "childAllowed": true,
+            "childPrice": 500,
+            "infantAllowed": true,
+            "infantPrice": 0,
+            "unitPrice": 0,
+            "unitsPerBooking": 1,
+            "minAdults": 1,
+            "minPax": 1,
+            "maxPax": 20,
+            "childMinAge": 3,
+            "childMaxAge": 12,
+            "language": "English driver",
+            "pickup": "Owned meeting point"
+          }
+        ]
+      }
+    ]
+  },
+  "normalizedJson": "{\"enabled\":true,\"packages\":[{\"id\":\"standard\",\"name\":\"Package standard\",\"description\":\"Owned package\",\"enabled\":true,\"options\":[{\"id\":\"option-0\",\"name\":\"option-0\",\"description\":\"Owned option\",\"enabled\":true,\"poolId\":\"shared\",\"slotIds\":[\"morning\"],\"pricingMode\":\"PAX\",\"adultPrice\":1000,\"childAllowed\":true,\"childPrice\":500,\"infantAllowed\":true,\"infantPrice\":0,\"unitPrice\":0,\"unitsPerBooking\":1,\"minAdults\":1,\"minPax\":1,\"maxPax\":20,\"childMinAge\":3,\"childMaxAge\":12,\"language\":\"English driver\",\"pickup\":\"Owned meeting point\"}]},{\"id\":\"private\",\"name\":\"Package private\",\"description\":\"Owned package\",\"enabled\":true,\"options\":[{\"id\":\"option-1\",\"name\":\"option-1\",\"description\":\"Owned option\",\"enabled\":true,\"poolId\":\"shared\",\"slotIds\":[\"morning\"],\"pricingMode\":\"PAX\",\"adultPrice\":1000,\"childAllowed\":true,\"childPrice\":500,\"infantAllowed\":true,\"infantPrice\":0,\"unitPrice\":0,\"unitsPerBooking\":1,\"minAdults\":1,\"minPax\":1,\"maxPax\":20,\"childMinAge\":3,\"childMaxAge\":12,\"language\":\"English driver\",\"pickup\":\"Owned meeting point\"}]}],\"pools\":[{\"id\":\"shared\",\"name\":\"Shared resource\",\"scope\":\"TIME\",\"unit\":\"PERSON\",\"unitLabel\":\"people\",\"countInfants\":false,\"slots\":[{\"id\":\"morning\",\"name\":\"Morning\",\"start\":\"09:00\",\"end\":\"10:00\",\"enabled\":true}]}]}",
+  "translationSourceJson": "{\"sourceLocale\":\"en\",\"source\":{\"title\":\"Owned service tour\",\"subtitle\":\"\",\"region\":\"Seoul\",\"category\":\"Full-day tour\",\"duration\":\"\",\"description\":\"Owned duration and service details\",\"policy\":\"Owned policy\",\"meetingPoint\":\"\",\"tag\":\"\",\"includes.0\":\"Guide\",\"package.standard.name\":\"Package standard\",\"package.standard.description\":\"Owned package\",\"option.option-0.name\":\"option-0\",\"option.option-0.description\":\"Owned option\",\"option.option-0.language\":\"English driver\",\"option.option-0.pickup\":\"Owned meeting point\",\"package.private.name\":\"Package private\",\"package.private.description\":\"Owned package\",\"option.option-1.name\":\"option-1\",\"option.option-1.description\":\"Owned option\",\"option.option-1.language\":\"English driver\",\"option.option-1.pickup\":\"Owned meeting point\",\"pool.shared.name\":\"Shared resource\",\"pool.shared.unitLabel\":\"people\",\"slot.morning.name\":\"Morning\"}}"
+}

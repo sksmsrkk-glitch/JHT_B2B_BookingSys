@@ -960,17 +960,26 @@
         "FE2605",
         "FE2606"
       ],
-      "sourceEvidence": "UI observation/imported capture; source transaction result unverified v0.81 staged read-only re-observation: legacy product edit for P8yv1n3qy has seven separate rich editors, displayed50,000 limits; booking instructions target portal detail, booking restriction/important notification target agent/passenger vouchers by explicit help. No source save/output transaction, other-type multi-day or realCSV header verification. docs/source-research-v081.md.",
+      "sourceEvidence": "UI observation/imported capture; source transaction result unverified v0.81 staged read-only re-observation: legacy product edit for P8yv1n3qy has seven separate rich editors, displayed50,000 limits; booking instructions target portal detail, booking restriction/important notification target agent/passenger vouchers by explicit help. No source save/output transaction, other-type multi-day or realCSV header verification. docs/source-research-v081.md. 2026-12-02 P4k9xn04k existing editor/service detail and public six packages read-only. docs/source-research-v083.md.",
       "sourceTransactionResultVerified": false,
       "status": "partial",
       "code": [
         "lib/catalog.ts",
         "lib/selling-types.ts",
         "components/product-details.tsx",
-        "lib/reservation-pdf.ts"
+        "lib/reservation-pdf.ts",
+        "lib/package-service-details.ts",
+        "lib/package-service-csv.ts",
+        "components/package-service-details.tsx"
       ],
-      "tests": [],
-      "notes": "현재 단일 serviceDate와 pickup 자유 텍스트. 구조화 return time·다일 itinerary·사용 지침 구획 미지원. v0.81 implementation in progress: six optional formatted sections alongside existing itinerary, legacy fingerprint compatibility, named CSV columns/v9 and all-section media references/copy/translation. Not released or accepted yet. The inspected SPA editor provides no observed separate multi-day structure; absence across other types is not inferred. Status remains partial.",
+      "tests": [
+        "scripts/verify-package-service-core.mjs",
+        "scripts/verify-package-service-migration.mjs",
+        "scripts/verify-package-service-client.mjs",
+        "scripts/verify-package-service-documents.mjs",
+        "scripts/verify-package-service-api.mjs"
+      ],
+      "notes": "기존 v0.81 서식 구획·일정·예약 문서 보존은 v0.82 운영 배포 및 해당 연속 회귀 근거에 포함된다. v0.83: 읽기 전용 재관찰의 패키지별 9개 가이드 방식/3개 시간 단위/2개 서비스 범위를 선택적으로 저장하고 서버 견적/예약/문서/CSV v10에 연결했다. 코어37/CSV43/React37/문서26/실제 api-off HTTP15와 독립 PDF18개를 검증했다. 실제 브라우저의 어드민/프론트 모바일6언어·조회 전용10입력·UI 저장→예약→동일 관리자 상세와 공유 재고를 확인했다. PNG CDP 시간 초과로 픽셀 검수는 미수용이며 최종 연속 회귀/CI/배포는 실행 영수증을 따른다. 구조화 호텔 픽업·샌딩·기본 시간/동일 주소·귀환 시간·다일 일정과 원본 트랜잭션 동등성은 미완료이다. 상태 partial과 전체 분모/완료율 없음은 유지한다.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
