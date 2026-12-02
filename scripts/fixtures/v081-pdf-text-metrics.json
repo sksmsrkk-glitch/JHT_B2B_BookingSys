@@ -1,0 +1,2102 @@
+{
+  "format": "JHT_PDF_TEXT_METRICS_V1",
+  "baselineCommit": "bf83a93ae93cd8e3f2222bdb4490ac2244a30610",
+  "baselineSourceSha256": "bfa629fbd529e7e887f180dd59f77a7930dd2b0dc7264b8ee9fb920224d81ebe",
+  "metrics": {
+    "fontSha256": "45541612aaefcb13b8c5a37424aa6aee250db46accb928e39f6088d07b586315",
+    "modes": [
+      {
+        "mode": "nanum",
+        "samples": [
+          {
+            "input": "",
+            "clean": "",
+            "validate": {
+              "value": ""
+            },
+            "widths": [
+              {
+                "size": 8,
+                "value": 0
+              },
+              {
+                "size": 10,
+                "value": 0
+              },
+              {
+                "size": 12,
+                "value": 0
+              }
+            ],
+            "wraps": [
+              {
+                "limit": 0,
+                "value": [
+                  ""
+                ]
+              },
+              {
+                "limit": 55,
+                "value": [
+                  ""
+                ]
+              },
+              {
+                "limit": 180,
+                "value": [
+                  ""
+                ]
+              },
+              {
+                "limit": 503.28,
+                "value": [
+                  ""
+                ]
+              }
+            ]
+          },
+          {
+            "input": "Office ffi fi AV travel",
+            "clean": "Office ffi fi AV travel",
+            "validate": {
+              "value": "Office ffi fi AV travel"
+            },
+            "widths": [
+              {
+                "size": 8,
+                "value": 75.296
+              },
+              {
+                "size": 10,
+                "value": 94.12
+              },
+              {
+                "size": 12,
+                "value": 112.944
+              }
+            ],
+            "wraps": [
+              {
+                "limit": 0,
+                "value": [
+                  "O",
+                  "f",
+                  "f",
+                  "i",
+                  "c",
+                  "e",
+                  "f",
+                  "f",
+                  "i",
+                  "f",
+                  "i",
+                  "A",
+                  "V",
+                  "t",
+                  "r",
+                  "a",
+                  "v",
+                  "e",
+                  "l"
+                ]
+              },
+              {
+                "limit": 55,
+                "value": [
+                  "Office ffi fi",
+                  "AV travel"
+                ]
+              },
+              {
+                "limit": 180,
+                "value": [
+                  "Office ffi fi AV travel"
+                ]
+              },
+              {
+                "limit": 503.28,
+                "value": [
+                  "Office ffi fi AV travel"
+                ]
+              }
+            ]
+          },
+          {
+            "input": "Café é / Mañana / São Paulo",
+            "clean": "Café é / Mañana / São Paulo",
+            "validate": {
+              "error": "PDF 글꼴 미지원 문자: U+undefined"
+            },
+            "widths": [
+              {
+                "size": 8,
+                "error": "PDF 글꼴 미지원 문자: U+undefined"
+              },
+              {
+                "size": 10,
+                "error": "PDF 글꼴 미지원 문자: U+undefined"
+              },
+              {
+                "size": 12,
+                "error": "PDF 글꼴 미지원 문자: U+undefined"
+              }
+            ],
+            "wraps": [
+              {
+                "limit": 0,
+                "error": "PDF 글꼴 미지원 문자: U+undefined"
+              },
+              {
+                "limit": 55,
+                "error": "PDF 글꼴 미지원 문자: U+undefined"
+              },
+              {
+                "limit": 180,
+                "error": "PDF 글꼴 미지원 문자: U+undefined"
+              },
+              {
+                "limit": 503.28,
+                "error": "PDF 글꼴 미지원 문자: U+undefined"
+              }
+            ]
+          },
+          {
+            "input": "여권과 예약 번호를 준비하세요.",
+            "clean": "여권과 예약 번호를 준비하세요.",
+            "validate": {
+              "value": "여권과 예약 번호를 준비하세요."
+            },
+            "widths": [
+              {
+                "size": 8,
+                "value": 106.904
+              },
+              {
+                "size": 10,
+                "value": 133.63
+              },
+              {
+                "size": 12,
+                "value": 160.356
+              }
+            ],
+            "wraps": [
+              {
+                "limit": 0,
+                "value": [
+                  "여",
+                  "권",
+                  "과",
+                  "예",
+                  "약",
+                  "번",
+                  "호",
+                  "를",
+                  "준",
+                  "비",
+                  "하",
+                  "세",
+                  "요",
+                  "."
+                ]
+              },
+              {
+                "limit": 55,
+                "value": [
+                  "여권과 예약",
+                  "번호를 준비",
+                  "하세요."
+                ]
+              },
+              {
+                "limit": 180,
+                "value": [
+                  "여권과 예약 번호를 준비하세요."
+                ]
+              },
+              {
+                "limit": 503.28,
+                "value": [
+                  "여권과 예약 번호를 준비하세요."
+                ]
+              }
+            ]
+          },
+          {
+            "input": "请提前到达集合地点。",
+            "clean": "请提前到达集合地点。",
+            "validate": {
+              "error": "PDF 글꼴 미지원 문자: U+8bf7"
+            },
+            "widths": [
+              {
+                "size": 8,
+                "error": "PDF 글꼴 미지원 문자: U+8bf7"
+              },
+              {
+                "size": 10,
+                "error": "PDF 글꼴 미지원 문자: U+8bf7"
+              },
+              {
+                "size": 12,
+                "error": "PDF 글꼴 미지원 문자: U+8bf7"
+              }
+            ],
+            "wraps": [
+              {
+                "limit": 0,
+                "error": "PDF 글꼴 미지원 문자: U+8bf7"
+              },
+              {
+                "limit": 55,
+                "error": "PDF 글꼴 미지원 문자: U+8bf7"
+              },
+              {
+                "limit": 180,
+                "error": "PDF 글꼴 미지원 문자: U+8bf7"
+              },
+              {
+                "limit": 503.28,
+                "error": "PDF 글꼴 미지원 문자: U+8bf7"
+              }
+            ]
+          },
+          {
+            "input": "請攜帶預訂資料。",
+            "clean": "請攜帶預訂資料。",
+            "validate": {
+              "error": "PDF 글꼴 미지원 문자: U+8acb"
+            },
+            "widths": [
+              {
+                "size": 8,
+                "error": "PDF 글꼴 미지원 문자: U+8acb"
+              },
+              {
+                "size": 10,
+                "error": "PDF 글꼴 미지원 문자: U+8acb"
+              },
+              {
+                "size": 12,
+                "error": "PDF 글꼴 미지원 문자: U+8acb"
+              }
+            ],
+            "wraps": [
+              {
+                "limit": 0,
+                "error": "PDF 글꼴 미지원 문자: U+8acb"
+              },
+              {
+                "limit": 55,
+                "error": "PDF 글꼴 미지원 문자: U+8acb"
+              },
+              {
+                "limit": 180,
+                "error": "PDF 글꼴 미지원 문자: U+8acb"
+              },
+              {
+                "limit": 503.28,
+                "error": "PDF 글꼴 미지원 문자: U+8acb"
+              }
+            ]
+          },
+          {
+            "input": "予約番号と集合場所をご確認ください。",
+            "clean": "予約番号と集合場所をご確認ください。",
+            "validate": {
+              "error": "PDF 글꼴 미지원 문자: U+4e88"
+            },
+            "widths": [
+              {
+                "size": 8,
+                "error": "PDF 글꼴 미지원 문자: U+4e88"
+              },
+              {
+                "size": 10,
+                "error": "PDF 글꼴 미지원 문자: U+4e88"
+              },
+              {
+                "size": 12,
+                "error": "PDF 글꼴 미지원 문자: U+4e88"
+              }
+            ],
+            "wraps": [
+              {
+                "limit": 0,
+                "error": "PDF 글꼴 미지원 문자: U+4e88"
+              },
+              {
+                "limit": 55,
+                "error": "PDF 글꼴 미지원 문자: U+4e88"
+              },
+              {
+                "limit": 180,
+                "error": "PDF 글꼴 미지원 문자: U+4e88"
+              },
+              {
+                "limit": 503.28,
+                "error": "PDF 글꼴 미지원 문자: U+4e88"
+              }
+            ]
+          },
+          {
+            "input": "กรุณานำหนังสือเดินทาง กำ กํา",
+            "clean": "กรุณานำหนังสือเดินทาง กำ กํา",
+            "validate": {
+              "error": "PDF 글꼴 미지원 문자: U+undefined"
+            },
+            "widths": [
+              {
+                "size": 8,
+                "error": "PDF 글꼴 미지원 문자: U+undefined"
+              },
+              {
+                "size": 10,
+                "error": "PDF 글꼴 미지원 문자: U+undefined"
+              },
+              {
+                "size": 12,
+                "error": "PDF 글꼴 미지원 문자: U+undefined"
+              }
+            ],
+            "wraps": [
+              {
+                "limit": 0,
+                "error": "PDF 글꼴 미지원 문자: U+undefined"
+              },
+              {
+                "limit": 55,
+                "error": "PDF 글꼴 미지원 문자: U+undefined"
+              },
+              {
+                "limit": 180,
+                "error": "PDF 글꼴 미지원 문자: U+undefined"
+              },
+              {
+                "limit": 503.28,
+                "error": "PDF 글꼴 미지원 문자: U+undefined"
+              }
+            ]
+          },
+          {
+            "input": "Vui lòng kiểm tra lịch trình.",
+            "clean": "Vui lòng kiểm tra lịch trình.",
+            "validate": {
+              "error": "PDF 글꼴 미지원 문자: U+undefined"
+            },
+            "widths": [
+              {
+                "size": 8,
+                "error": "PDF 글꼴 미지원 문자: U+undefined"
+              },
+              {
+                "size": 10,
+                "error": "PDF 글꼴 미지원 문자: U+undefined"
+              },
+              {
+                "size": 12,
+                "error": "PDF 글꼴 미지원 문자: U+undefined"
+              }
+            ],
+            "wraps": [
+              {
+                "limit": 0,
+                "error": "PDF 글꼴 미지원 문자: U+undefined"
+              },
+              {
+                "limit": 55,
+                "error": "PDF 글꼴 미지원 문자: U+undefined"
+              },
+              {
+                "limit": 180,
+                "error": "PDF 글꼴 미지원 문자: U+undefined"
+              },
+              {
+                "limit": 503.28,
+                "error": "PDF 글꼴 미지원 문자: U+undefined"
+              }
+            ]
+          },
+          {
+            "input": "Periksa nomor pemesanan Anda.",
+            "clean": "Periksa nomor pemesanan Anda.",
+            "validate": {
+              "value": "Periksa nomor pemesanan Anda."
+            },
+            "widths": [
+              {
+                "size": 8,
+                "value": 122.096
+              },
+              {
+                "size": 10,
+                "value": 152.62
+              },
+              {
+                "size": 12,
+                "value": 183.144
+              }
+            ],
+            "wraps": [
+              {
+                "limit": 0,
+                "value": [
+                  "P",
+                  "e",
+                  "r",
+                  "i",
+                  "k",
+                  "s",
+                  "a",
+                  "n",
+                  "o",
+                  "m",
+                  "o",
+                  "r",
+                  "p",
+                  "e",
+                  "m",
+                  "e",
+                  "s",
+                  "a",
+                  "n",
+                  "a",
+                  "n",
+                  "A",
+                  "n",
+                  "d",
+                  "a",
+                  "."
+                ]
+              },
+              {
+                "limit": 55,
+                "value": [
+                  "Periksa no",
+                  "mor pemes",
+                  "anan Anda."
+                ]
+              },
+              {
+                "limit": 180,
+                "value": [
+                  "Periksa nomor pemesanan Anda."
+                ]
+              },
+              {
+                "limit": 503.28,
+                "value": [
+                  "Periksa nomor pemesanan Anda."
+                ]
+              }
+            ]
+          },
+          {
+            "input": "Confirme o horário e o local.",
+            "clean": "Confirme o horário e o local.",
+            "validate": {
+              "error": "PDF 글꼴 미지원 문자: U+undefined"
+            },
+            "widths": [
+              {
+                "size": 8,
+                "error": "PDF 글꼴 미지원 문자: U+undefined"
+              },
+              {
+                "size": 10,
+                "error": "PDF 글꼴 미지원 문자: U+undefined"
+              },
+              {
+                "size": 12,
+                "error": "PDF 글꼴 미지원 문자: U+undefined"
+              }
+            ],
+            "wraps": [
+              {
+                "limit": 0,
+                "error": "PDF 글꼴 미지원 문자: U+undefined"
+              },
+              {
+                "limit": 55,
+                "error": "PDF 글꼴 미지원 문자: U+undefined"
+              },
+              {
+                "limit": 180,
+                "error": "PDF 글꼴 미지원 문자: U+undefined"
+              },
+              {
+                "limit": 503.28,
+                "error": "PDF 글꼴 미지원 문자: U+undefined"
+              }
+            ]
+          },
+          {
+            "input": "Vérifiez votre réservation.",
+            "clean": "Vérifiez votre réservation.",
+            "validate": {
+              "error": "PDF 글꼴 미지원 문자: U+undefined"
+            },
+            "widths": [
+              {
+                "size": 8,
+                "error": "PDF 글꼴 미지원 문자: U+undefined"
+              },
+              {
+                "size": 10,
+                "error": "PDF 글꼴 미지원 문자: U+undefined"
+              },
+              {
+                "size": 12,
+                "error": "PDF 글꼴 미지원 문자: U+undefined"
+              }
+            ],
+            "wraps": [
+              {
+                "limit": 0,
+                "error": "PDF 글꼴 미지원 문자: U+undefined"
+              },
+              {
+                "limit": 55,
+                "error": "PDF 글꼴 미지원 문자: U+undefined"
+              },
+              {
+                "limit": 180,
+                "error": "PDF 글꼴 미지원 문자: U+undefined"
+              },
+              {
+                "limit": 503.28,
+                "error": "PDF 글꼴 미지원 문자: U+undefined"
+              }
+            ]
+          },
+          {
+            "input": "Controlla il punto di incontro.",
+            "clean": "Controlla il punto di incontro.",
+            "validate": {
+              "value": "Controlla il punto di incontro."
+            },
+            "widths": [
+              {
+                "size": 8,
+                "value": 109.304
+              },
+              {
+                "size": 10,
+                "value": 136.63
+              },
+              {
+                "size": 12,
+                "value": 163.95600000000002
+              }
+            ],
+            "wraps": [
+              {
+                "limit": 0,
+                "value": [
+                  "C",
+                  "o",
+                  "n",
+                  "t",
+                  "r",
+                  "o",
+                  "l",
+                  "l",
+                  "a",
+                  "i",
+                  "l",
+                  "p",
+                  "u",
+                  "n",
+                  "t",
+                  "o",
+                  "d",
+                  "i",
+                  "i",
+                  "n",
+                  "c",
+                  "o",
+                  "n",
+                  "t",
+                  "r",
+                  "o",
+                  "."
+                ]
+              },
+              {
+                "limit": 55,
+                "value": [
+                  "Controlla il",
+                  "punto di in",
+                  "contro."
+                ]
+              },
+              {
+                "limit": 180,
+                "value": [
+                  "Controlla il punto di incontro."
+                ]
+              },
+              {
+                "limit": 503.28,
+                "value": [
+                  "Controlla il punto di incontro."
+                ]
+              }
+            ]
+          },
+          {
+            "input": "Semak nombor tempahan anda.",
+            "clean": "Semak nombor tempahan anda.",
+            "validate": {
+              "value": "Semak nombor tempahan anda."
+            },
+            "widths": [
+              {
+                "size": 8,
+                "value": 119.416
+              },
+              {
+                "size": 10,
+                "value": 149.27
+              },
+              {
+                "size": 12,
+                "value": 179.124
+              }
+            ],
+            "wraps": [
+              {
+                "limit": 0,
+                "value": [
+                  "S",
+                  "e",
+                  "m",
+                  "a",
+                  "k",
+                  "n",
+                  "o",
+                  "m",
+                  "b",
+                  "o",
+                  "r",
+                  "t",
+                  "e",
+                  "m",
+                  "p",
+                  "a",
+                  "h",
+                  "a",
+                  "n",
+                  "a",
+                  "n",
+                  "d",
+                  "a",
+                  "."
+                ]
+              },
+              {
+                "limit": 55,
+                "value": [
+                  "Semak nom",
+                  "bor tempah",
+                  "an anda."
+                ]
+              },
+              {
+                "limit": 180,
+                "value": [
+                  "Semak nombor tempahan anda."
+                ]
+              },
+              {
+                "limit": 503.28,
+                "value": [
+                  "Semak nombor tempahan anda."
+                ]
+              }
+            ]
+          },
+          {
+            "input": "中文 / 日本語 / 한국어 / ภาษาไทย",
+            "clean": "中文 / 日本語 / 한국어 / ภาษาไทย",
+            "validate": {
+              "error": "PDF 글꼴 미지원 문자: U+4e2d"
+            },
+            "widths": [
+              {
+                "size": 8,
+                "error": "PDF 글꼴 미지원 문자: U+4e2d"
+              },
+              {
+                "size": 10,
+                "error": "PDF 글꼴 미지원 문자: U+4e2d"
+              },
+              {
+                "size": 12,
+                "error": "PDF 글꼴 미지원 문자: U+4e2d"
+              }
+            ],
+            "wraps": [
+              {
+                "limit": 0,
+                "error": "PDF 글꼴 미지원 문자: U+4e2d"
+              },
+              {
+                "limit": 55,
+                "error": "PDF 글꼴 미지원 문자: U+4e2d"
+              },
+              {
+                "limit": 180,
+                "error": "PDF 글꼴 미지원 문자: U+4e2d"
+              },
+              {
+                "limit": 503.28,
+                "error": "PDF 글꼴 미지원 문자: U+4e2d"
+              }
+            ]
+          },
+          {
+            "input": "A\tB\r\nC\u0000D",
+            "clean": "A B\r\nCD",
+            "validate": {
+              "value": "A B\r\nCD"
+            },
+            "widths": [
+              {
+                "size": 8,
+                "error": "PDF 글꼴 미지원 문자: U+a"
+              },
+              {
+                "size": 10,
+                "error": "PDF 글꼴 미지원 문자: U+a"
+              },
+              {
+                "size": 12,
+                "error": "PDF 글꼴 미지원 문자: U+a"
+              }
+            ],
+            "wraps": [
+              {
+                "limit": 0,
+                "value": [
+                  "A",
+                  "B",
+                  "C",
+                  "D"
+                ]
+              },
+              {
+                "limit": 55,
+                "value": [
+                  "A B",
+                  "CD"
+                ]
+              },
+              {
+                "limit": 180,
+                "value": [
+                  "A B",
+                  "CD"
+                ]
+              },
+              {
+                "limit": 503.28,
+                "value": [
+                  "A B",
+                  "CD"
+                ]
+              }
+            ]
+          },
+          {
+            "input": "   spaces   and   words   ",
+            "clean": "   spaces   and   words   ",
+            "validate": {
+              "value": "   spaces   and   words   "
+            },
+            "widths": [
+              {
+                "size": 8,
+                "value": 87.936
+              },
+              {
+                "size": 10,
+                "value": 109.92
+              },
+              {
+                "size": 12,
+                "value": 131.904
+              }
+            ],
+            "wraps": [
+              {
+                "limit": 0,
+                "value": [
+                  "",
+                  "",
+                  "s",
+                  "p",
+                  "a",
+                  "c",
+                  "e",
+                  "s",
+                  "",
+                  "a",
+                  "n",
+                  "d",
+                  "",
+                  "w",
+                  "o",
+                  "r",
+                  "d",
+                  "s",
+                  "",
+                  ""
+                ]
+              },
+              {
+                "limit": 55,
+                "value": [
+                  "   spaces   a",
+                  "nd   words",
+                  ""
+                ]
+              },
+              {
+                "limit": 180,
+                "value": [
+                  "   spaces   and   words   "
+                ]
+              },
+              {
+                "limit": 503.28,
+                "value": [
+                  "   spaces   and   words   "
+                ]
+              }
+            ]
+          },
+          {
+            "input": "􏿿",
+            "clean": "􏿿",
+            "validate": {
+              "error": "PDF 글꼴 미지원 문자: U+10ffff"
+            },
+            "widths": [
+              {
+                "size": 8,
+                "error": "PDF 글꼴 미지원 문자: U+10ffff"
+              },
+              {
+                "size": 10,
+                "error": "PDF 글꼴 미지원 문자: U+10ffff"
+              },
+              {
+                "size": 12,
+                "error": "PDF 글꼴 미지원 문자: U+10ffff"
+              }
+            ],
+            "wraps": [
+              {
+                "limit": 0,
+                "value": [
+                  "􏿿"
+                ]
+              },
+              {
+                "limit": 55,
+                "value": [
+                  "􏿿"
+                ]
+              },
+              {
+                "limit": 180,
+                "value": [
+                  "􏿿"
+                ]
+              },
+              {
+                "limit": 503.28,
+                "value": [
+                  "􏿿"
+                ]
+              }
+            ]
+          }
+        ],
+        "pdfBytes": 748746,
+        "pdfSha256": "6455569c9f8ca047bebd55f0a5f2b87b30f769f4c57b2744e928b434b0e6d032",
+        "pages": 7
+      },
+      {
+        "mode": "cjk-thai",
+        "samples": [
+          {
+            "input": "",
+            "clean": "",
+            "validate": {
+              "value": ""
+            },
+            "widths": [
+              {
+                "size": 8,
+                "value": 0
+              },
+              {
+                "size": 10,
+                "value": 0
+              },
+              {
+                "size": 12,
+                "value": 0
+              }
+            ],
+            "wraps": [
+              {
+                "limit": 0,
+                "value": [
+                  ""
+                ]
+              },
+              {
+                "limit": 55,
+                "value": [
+                  ""
+                ]
+              },
+              {
+                "limit": 180,
+                "value": [
+                  ""
+                ]
+              },
+              {
+                "limit": 503.28,
+                "value": [
+                  ""
+                ]
+              }
+            ]
+          },
+          {
+            "input": "Office ffi fi AV travel",
+            "clean": "Office ffi fi AV travel",
+            "validate": {
+              "value": "Office ffi fi AV travel"
+            },
+            "widths": [
+              {
+                "size": 8,
+                "value": 72.06400000000001
+              },
+              {
+                "size": 10,
+                "value": 90.08
+              },
+              {
+                "size": 12,
+                "value": 108.096
+              }
+            ],
+            "wraps": [
+              {
+                "limit": 0,
+                "value": [
+                  "O",
+                  "f",
+                  "f",
+                  "i",
+                  "c",
+                  "e",
+                  "f",
+                  "f",
+                  "i",
+                  "f",
+                  "i",
+                  "A",
+                  "V",
+                  "t",
+                  "r",
+                  "a",
+                  "v",
+                  "e",
+                  "l"
+                ]
+              },
+              {
+                "limit": 55,
+                "value": [
+                  "Office ffi fi",
+                  "AV travel"
+                ]
+              },
+              {
+                "limit": 180,
+                "value": [
+                  "Office ffi fi AV travel"
+                ]
+              },
+              {
+                "limit": 503.28,
+                "value": [
+                  "Office ffi fi AV travel"
+                ]
+              }
+            ]
+          },
+          {
+            "input": "Café é / Mañana / São Paulo",
+            "clean": "Café é / Mañana / São Paulo",
+            "validate": {
+              "value": "Café é / Mañana / São Paulo"
+            },
+            "widths": [
+              {
+                "size": 8,
+                "value": 103.528
+              },
+              {
+                "size": 10,
+                "value": 129.41
+              },
+              {
+                "size": 12,
+                "value": 155.292
+              }
+            ],
+            "wraps": [
+              {
+                "limit": 0,
+                "value": [
+                  "C",
+                  "a",
+                  "f",
+                  "é",
+                  "é",
+                  "/",
+                  "M",
+                  "a",
+                  "ñ",
+                  "a",
+                  "n",
+                  "a",
+                  "/",
+                  "S",
+                  "ã",
+                  "o",
+                  "P",
+                  "a",
+                  "u",
+                  "l",
+                  "o"
+                ]
+              },
+              {
+                "limit": 55,
+                "value": [
+                  "Café é / Ma",
+                  "ñana / São",
+                  "Paulo"
+                ]
+              },
+              {
+                "limit": 180,
+                "value": [
+                  "Café é / Mañana / São Paulo"
+                ]
+              },
+              {
+                "limit": 503.28,
+                "value": [
+                  "Café é / Mañana / São Paulo"
+                ]
+              }
+            ]
+          },
+          {
+            "input": "여권과 예약 번호를 준비하세요.",
+            "clean": "여권과 예약 번호를 준비하세요.",
+            "validate": {
+              "value": "여권과 예약 번호를 준비하세요."
+            },
+            "widths": [
+              {
+                "size": 8,
+                "value": 104.624
+              },
+              {
+                "size": 10,
+                "value": 130.78
+              },
+              {
+                "size": 12,
+                "value": 156.936
+              }
+            ],
+            "wraps": [
+              {
+                "limit": 0,
+                "value": [
+                  "여",
+                  "권",
+                  "과",
+                  "예",
+                  "약",
+                  "번",
+                  "호",
+                  "를",
+                  "준",
+                  "비",
+                  "하",
+                  "세",
+                  "요",
+                  "."
+                ]
+              },
+              {
+                "limit": 55,
+                "value": [
+                  "여권과 예약",
+                  "번호를 준비",
+                  "하세요."
+                ]
+              },
+              {
+                "limit": 180,
+                "value": [
+                  "여권과 예약 번호를 준비하세요."
+                ]
+              },
+              {
+                "limit": 503.28,
+                "value": [
+                  "여권과 예약 번호를 준비하세요."
+                ]
+              }
+            ]
+          },
+          {
+            "input": "请提前到达集合地点。",
+            "clean": "请提前到达集合地点。",
+            "validate": {
+              "value": "请提前到达集合地点。"
+            },
+            "widths": [
+              {
+                "size": 8,
+                "value": 80
+              },
+              {
+                "size": 10,
+                "value": 100
+              },
+              {
+                "size": 12,
+                "value": 120
+              }
+            ],
+            "wraps": [
+              {
+                "limit": 0,
+                "value": [
+                  "请",
+                  "提",
+                  "前",
+                  "到",
+                  "达",
+                  "集",
+                  "合",
+                  "地",
+                  "点",
+                  "。"
+                ]
+              },
+              {
+                "limit": 55,
+                "value": [
+                  "请提前到达",
+                  "集合地点。"
+                ]
+              },
+              {
+                "limit": 180,
+                "value": [
+                  "请提前到达集合地点。"
+                ]
+              },
+              {
+                "limit": 503.28,
+                "value": [
+                  "请提前到达集合地点。"
+                ]
+              }
+            ]
+          },
+          {
+            "input": "請攜帶預訂資料。",
+            "clean": "請攜帶預訂資料。",
+            "validate": {
+              "value": "請攜帶預訂資料。"
+            },
+            "widths": [
+              {
+                "size": 8,
+                "value": 64
+              },
+              {
+                "size": 10,
+                "value": 80
+              },
+              {
+                "size": 12,
+                "value": 96
+              }
+            ],
+            "wraps": [
+              {
+                "limit": 0,
+                "value": [
+                  "請",
+                  "攜",
+                  "帶",
+                  "預",
+                  "訂",
+                  "資",
+                  "料",
+                  "。"
+                ]
+              },
+              {
+                "limit": 55,
+                "value": [
+                  "請攜帶預訂",
+                  "資料。"
+                ]
+              },
+              {
+                "limit": 180,
+                "value": [
+                  "請攜帶預訂資料。"
+                ]
+              },
+              {
+                "limit": 503.28,
+                "value": [
+                  "請攜帶預訂資料。"
+                ]
+              }
+            ]
+          },
+          {
+            "input": "予約番号と集合場所をご確認ください。",
+            "clean": "予約番号と集合場所をご確認ください。",
+            "validate": {
+              "value": "予約番号と集合場所をご確認ください。"
+            },
+            "widths": [
+              {
+                "size": 8,
+                "value": 144
+              },
+              {
+                "size": 10,
+                "value": 180
+              },
+              {
+                "size": 12,
+                "value": 216
+              }
+            ],
+            "wraps": [
+              {
+                "limit": 0,
+                "value": [
+                  "予",
+                  "約",
+                  "番",
+                  "号",
+                  "と",
+                  "集",
+                  "合",
+                  "場",
+                  "所",
+                  "を",
+                  "ご",
+                  "確",
+                  "認",
+                  "く",
+                  "だ",
+                  "さ",
+                  "い",
+                  "。"
+                ]
+              },
+              {
+                "limit": 55,
+                "value": [
+                  "予約番号と",
+                  "集合場所を",
+                  "ご確認くだ",
+                  "さい。"
+                ]
+              },
+              {
+                "limit": 180,
+                "value": [
+                  "予約番号と集合場所をご確認ください。"
+                ]
+              },
+              {
+                "limit": 503.28,
+                "value": [
+                  "予約番号と集合場所をご確認ください。"
+                ]
+              }
+            ]
+          },
+          {
+            "input": "กรุณานำหนังสือเดินทาง กำ กํา",
+            "clean": "กรุณานำหนังสือเดินทาง กำ กํา",
+            "validate": {
+              "value": "กรุณานำหนังสือเดินทาง กำ กํา"
+            },
+            "widths": [
+              {
+                "size": 8,
+                "value": 94.64800000000001
+              },
+              {
+                "size": 10,
+                "value": 118.30999999999999
+              },
+              {
+                "size": 12,
+                "value": 141.972
+              }
+            ],
+            "wraps": [
+              {
+                "limit": 0,
+                "value": [
+                  "ก",
+                  "รุ",
+                  "ณ",
+                  "า",
+                  "นำ",
+                  "ห",
+                  "นั",
+                  "ง",
+                  "สื",
+                  "อ",
+                  "เ",
+                  "ดิ",
+                  "น",
+                  "ท",
+                  "า",
+                  "ง",
+                  "กำ",
+                  "กํ",
+                  "า"
+                ]
+              },
+              {
+                "limit": 55,
+                "value": [
+                  "กรุณานำหนัง",
+                  "สือเดินทาง กำ",
+                  "กํา"
+                ]
+              },
+              {
+                "limit": 180,
+                "value": [
+                  "กรุณานำหนังสือเดินทาง กำ กํา"
+                ]
+              },
+              {
+                "limit": 503.28,
+                "value": [
+                  "กรุณานำหนังสือเดินทาง กำ กํา"
+                ]
+              }
+            ]
+          },
+          {
+            "input": "Vui lòng kiểm tra lịch trình.",
+            "clean": "Vui lòng kiểm tra lịch trình.",
+            "validate": {
+              "value": "Vui lòng kiểm tra lịch trình."
+            },
+            "widths": [
+              {
+                "size": 8,
+                "value": 99.896
+              },
+              {
+                "size": 10,
+                "value": 124.87
+              },
+              {
+                "size": 12,
+                "value": 149.844
+              }
+            ],
+            "wraps": [
+              {
+                "limit": 0,
+                "value": [
+                  "V",
+                  "u",
+                  "i",
+                  "l",
+                  "ò",
+                  "n",
+                  "g",
+                  "k",
+                  "i",
+                  "ể",
+                  "m",
+                  "t",
+                  "r",
+                  "a",
+                  "l",
+                  "ị",
+                  "c",
+                  "h",
+                  "t",
+                  "r",
+                  "ì",
+                  "n",
+                  "h",
+                  "."
+                ]
+              },
+              {
+                "limit": 55,
+                "value": [
+                  "Vui lòng kiể",
+                  "m tra lịch tr",
+                  "ình."
+                ]
+              },
+              {
+                "limit": 180,
+                "value": [
+                  "Vui lòng kiểm tra lịch trình."
+                ]
+              },
+              {
+                "limit": 503.28,
+                "value": [
+                  "Vui lòng kiểm tra lịch trình."
+                ]
+              }
+            ]
+          },
+          {
+            "input": "Periksa nomor pemesanan Anda.",
+            "clean": "Periksa nomor pemesanan Anda.",
+            "validate": {
+              "value": "Periksa nomor pemesanan Anda."
+            },
+            "widths": [
+              {
+                "size": 8,
+                "value": 123.104
+              },
+              {
+                "size": 10,
+                "value": 153.88
+              },
+              {
+                "size": 12,
+                "value": 184.656
+              }
+            ],
+            "wraps": [
+              {
+                "limit": 0,
+                "value": [
+                  "P",
+                  "e",
+                  "r",
+                  "i",
+                  "k",
+                  "s",
+                  "a",
+                  "n",
+                  "o",
+                  "m",
+                  "o",
+                  "r",
+                  "p",
+                  "e",
+                  "m",
+                  "e",
+                  "s",
+                  "a",
+                  "n",
+                  "a",
+                  "n",
+                  "A",
+                  "n",
+                  "d",
+                  "a",
+                  "."
+                ]
+              },
+              {
+                "limit": 55,
+                "value": [
+                  "Periksa no",
+                  "mor pemes",
+                  "anan Anda."
+                ]
+              },
+              {
+                "limit": 180,
+                "value": [
+                  "Periksa nomor pemesanan Anda."
+                ]
+              },
+              {
+                "limit": 503.28,
+                "value": [
+                  "Periksa nomor pemesanan Anda."
+                ]
+              }
+            ]
+          },
+          {
+            "input": "Confirme o horário e o local.",
+            "clean": "Confirme o horário e o local.",
+            "validate": {
+              "value": "Confirme o horário e o local."
+            },
+            "widths": [
+              {
+                "size": 8,
+                "value": 105.328
+              },
+              {
+                "size": 10,
+                "value": 131.66
+              },
+              {
+                "size": 12,
+                "value": 157.992
+              }
+            ],
+            "wraps": [
+              {
+                "limit": 0,
+                "value": [
+                  "C",
+                  "o",
+                  "n",
+                  "f",
+                  "i",
+                  "r",
+                  "m",
+                  "e",
+                  "o",
+                  "h",
+                  "o",
+                  "r",
+                  "á",
+                  "r",
+                  "i",
+                  "o",
+                  "e",
+                  "o",
+                  "l",
+                  "o",
+                  "c",
+                  "a",
+                  "l",
+                  "."
+                ]
+              },
+              {
+                "limit": 55,
+                "value": [
+                  "Confirme o",
+                  "horário e o",
+                  "local."
+                ]
+              },
+              {
+                "limit": 180,
+                "value": [
+                  "Confirme o horário e o local."
+                ]
+              },
+              {
+                "limit": 503.28,
+                "value": [
+                  "Confirme o horário e o local."
+                ]
+              }
+            ]
+          },
+          {
+            "input": "Vérifiez votre réservation.",
+            "clean": "Vérifiez votre réservation.",
+            "validate": {
+              "value": "Vérifiez votre réservation."
+            },
+            "widths": [
+              {
+                "size": 8,
+                "value": 95.176
+              },
+              {
+                "size": 10,
+                "value": 118.97
+              },
+              {
+                "size": 12,
+                "value": 142.764
+              }
+            ],
+            "wraps": [
+              {
+                "limit": 0,
+                "value": [
+                  "V",
+                  "é",
+                  "r",
+                  "i",
+                  "f",
+                  "i",
+                  "e",
+                  "z",
+                  "v",
+                  "o",
+                  "t",
+                  "r",
+                  "e",
+                  "r",
+                  "é",
+                  "s",
+                  "e",
+                  "r",
+                  "v",
+                  "a",
+                  "t",
+                  "i",
+                  "o",
+                  "n",
+                  "."
+                ]
+              },
+              {
+                "limit": 55,
+                "value": [
+                  "Vérifiez vot",
+                  "re réservati",
+                  "on."
+                ]
+              },
+              {
+                "limit": 180,
+                "value": [
+                  "Vérifiez votre réservation."
+                ]
+              },
+              {
+                "limit": 503.28,
+                "value": [
+                  "Vérifiez votre réservation."
+                ]
+              }
+            ]
+          },
+          {
+            "input": "Controlla il punto di incontro.",
+            "clean": "Controlla il punto di incontro.",
+            "validate": {
+              "value": "Controlla il punto di incontro."
+            },
+            "widths": [
+              {
+                "size": 8,
+                "value": 110.288
+              },
+              {
+                "size": 10,
+                "value": 137.86
+              },
+              {
+                "size": 12,
+                "value": 165.43200000000002
+              }
+            ],
+            "wraps": [
+              {
+                "limit": 0,
+                "value": [
+                  "C",
+                  "o",
+                  "n",
+                  "t",
+                  "r",
+                  "o",
+                  "l",
+                  "l",
+                  "a",
+                  "i",
+                  "l",
+                  "p",
+                  "u",
+                  "n",
+                  "t",
+                  "o",
+                  "d",
+                  "i",
+                  "i",
+                  "n",
+                  "c",
+                  "o",
+                  "n",
+                  "t",
+                  "r",
+                  "o",
+                  "."
+                ]
+              },
+              {
+                "limit": 55,
+                "value": [
+                  "Controlla il",
+                  "punto di in",
+                  "contro."
+                ]
+              },
+              {
+                "limit": 180,
+                "value": [
+                  "Controlla il punto di incontro."
+                ]
+              },
+              {
+                "limit": 503.28,
+                "value": [
+                  "Controlla il punto di incontro."
+                ]
+              }
+            ]
+          },
+          {
+            "input": "Semak nombor tempahan anda.",
+            "clean": "Semak nombor tempahan anda.",
+            "validate": {
+              "value": "Semak nombor tempahan anda."
+            },
+            "widths": [
+              {
+                "size": 8,
+                "value": 120.568
+              },
+              {
+                "size": 10,
+                "value": 150.71
+              },
+              {
+                "size": 12,
+                "value": 180.852
+              }
+            ],
+            "wraps": [
+              {
+                "limit": 0,
+                "value": [
+                  "S",
+                  "e",
+                  "m",
+                  "a",
+                  "k",
+                  "n",
+                  "o",
+                  "m",
+                  "b",
+                  "o",
+                  "r",
+                  "t",
+                  "e",
+                  "m",
+                  "p",
+                  "a",
+                  "h",
+                  "a",
+                  "n",
+                  "a",
+                  "n",
+                  "d",
+                  "a",
+                  "."
+                ]
+              },
+              {
+                "limit": 55,
+                "value": [
+                  "Semak no",
+                  "mbor temp",
+                  "ahan anda."
+                ]
+              },
+              {
+                "limit": 180,
+                "value": [
+                  "Semak nombor tempahan anda."
+                ]
+              },
+              {
+                "limit": 503.28,
+                "value": [
+                  "Semak nombor tempahan anda."
+                ]
+              }
+            ]
+          },
+          {
+            "input": "中文 / 日本語 / 한국어 / ภาษาไทย",
+            "clean": "中文 / 日本語 / 한국어 / ภาษาไทย",
+            "validate": {
+              "value": "中文 / 日本語 / 한국어 / ภาษาไทย"
+            },
+            "widths": [
+              {
+                "size": 8,
+                "value": 110.73599999999999
+              },
+              {
+                "size": 10,
+                "value": 138.42
+              },
+              {
+                "size": 12,
+                "value": 166.10399999999998
+              }
+            ],
+            "wraps": [
+              {
+                "limit": 0,
+                "value": [
+                  "中",
+                  "文",
+                  "/",
+                  "日",
+                  "本",
+                  "語",
+                  "/",
+                  "한",
+                  "국",
+                  "어",
+                  "/",
+                  "ภ",
+                  "า",
+                  "ษ",
+                  "า",
+                  "ไ",
+                  "ท",
+                  "ย"
+                ]
+              },
+              {
+                "limit": 55,
+                "value": [
+                  "中文 / 日本",
+                  "語 / 한국어 /",
+                  "ภาษาไทย"
+                ]
+              },
+              {
+                "limit": 180,
+                "value": [
+                  "中文 / 日本語 / 한국어 / ภาษาไทย"
+                ]
+              },
+              {
+                "limit": 503.28,
+                "value": [
+                  "中文 / 日本語 / 한국어 / ภาษาไทย"
+                ]
+              }
+            ]
+          },
+          {
+            "input": "A\tB\r\nC\u0000D",
+            "clean": "A B\r\nCD",
+            "validate": {
+              "value": "A B\r\nCD"
+            },
+            "widths": [
+              {
+                "size": 8,
+                "error": "PDF 글꼴 미지원 문자: U+a"
+              },
+              {
+                "size": 10,
+                "error": "PDF 글꼴 미지원 문자: U+a"
+              },
+              {
+                "size": 12,
+                "error": "PDF 글꼴 미지원 문자: U+a"
+              }
+            ],
+            "wraps": [
+              {
+                "limit": 0,
+                "value": [
+                  "A",
+                  "B",
+                  "C",
+                  "D"
+                ]
+              },
+              {
+                "limit": 55,
+                "value": [
+                  "A B",
+                  "CD"
+                ]
+              },
+              {
+                "limit": 180,
+                "value": [
+                  "A B",
+                  "CD"
+                ]
+              },
+              {
+                "limit": 503.28,
+                "value": [
+                  "A B",
+                  "CD"
+                ]
+              }
+            ]
+          },
+          {
+            "input": "   spaces   and   words   ",
+            "clean": "   spaces   and   words   ",
+            "validate": {
+              "value": "   spaces   and   words   "
+            },
+            "widths": [
+              {
+                "size": 8,
+                "value": 84.384
+              },
+              {
+                "size": 10,
+                "value": 105.48
+              },
+              {
+                "size": 12,
+                "value": 126.57600000000001
+              }
+            ],
+            "wraps": [
+              {
+                "limit": 0,
+                "value": [
+                  "",
+                  "",
+                  "s",
+                  "p",
+                  "a",
+                  "c",
+                  "e",
+                  "s",
+                  "",
+                  "a",
+                  "n",
+                  "d",
+                  "",
+                  "w",
+                  "o",
+                  "r",
+                  "d",
+                  "s",
+                  "",
+                  ""
+                ]
+              },
+              {
+                "limit": 55,
+                "value": [
+                  "   spaces   a",
+                  "nd   words   "
+                ]
+              },
+              {
+                "limit": 180,
+                "value": [
+                  "   spaces   and   words   "
+                ]
+              },
+              {
+                "limit": 503.28,
+                "value": [
+                  "   spaces   and   words   "
+                ]
+              }
+            ]
+          },
+          {
+            "input": "􏿿",
+            "clean": "􏿿",
+            "validate": {
+              "error": "PDF 글꼴 미지원 문자: U+10ffff"
+            },
+            "widths": [
+              {
+                "size": 8,
+                "error": "PDF 글꼴 미지원 문자: U+10ffff"
+              },
+              {
+                "size": 10,
+                "error": "PDF 글꼴 미지원 문자: U+10ffff"
+              },
+              {
+                "size": 12,
+                "error": "PDF 글꼴 미지원 문자: U+10ffff"
+              }
+            ],
+            "wraps": [
+              {
+                "limit": 0,
+                "value": [
+                  "􏿿"
+                ]
+              },
+              {
+                "limit": 55,
+                "value": [
+                  "􏿿"
+                ]
+              },
+              {
+                "limit": 180,
+                "value": [
+                  "􏿿"
+                ]
+              },
+              {
+                "limit": 503.28,
+                "value": [
+                  "􏿿"
+                ]
+              }
+            ]
+          }
+        ],
+        "pdfBytes": 53730,
+        "pdfSha256": "941efe6a3b8ff2cf735ff415b76a95f8fc946336602bf009a32ad70bf1c54344",
+        "pages": 16
+      }
+    ]
+  }
+}

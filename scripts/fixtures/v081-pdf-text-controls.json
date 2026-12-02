@@ -1,0 +1,357 @@
+{
+  "format": "JHT_PDF_CONTROL_METRICS_V1",
+  "baselineCommit": "bf83a93ae93cd8e3f2222bdb4490ac2244a30610",
+  "baselineSourceSha256": "bfa629fbd529e7e887f180dd59f77a7930dd2b0dc7264b8ee9fb920224d81ebe",
+  "samples": [
+    "ᄀ\u0000ᅡ",
+    "e\u0000́",
+    "A\u0000̊",
+    "e\t́",
+    "e\ŕ",
+    "ᄀ\rᅡ",
+    "ก\u0000ำ",
+    "ก\tำ",
+    "A\u000b̊"
+  ],
+  "metrics": {
+    "fontSha256": "45541612aaefcb13b8c5a37424aa6aee250db46accb928e39f6088d07b586315",
+    "modes": [
+      {
+        "mode": "nanum",
+        "samples": [
+          {
+            "input": "ᄀ\u0000ᅡ",
+            "clean": "가",
+            "width": {
+              "error": "PDF 글꼴 미지원 문자: U+1100"
+            },
+            "rawDraw": {
+              "error": "PDF 글꼴 미지원 문자: U+1100"
+            },
+            "validate": {
+              "value": "가"
+            },
+            "wrap": {
+              "value": [
+                "가"
+              ]
+            }
+          },
+          {
+            "input": "e\u0000́",
+            "clean": "é",
+            "width": {
+              "error": "PDF 글꼴 미지원 문자: U+undefined"
+            },
+            "rawDraw": {
+              "error": "PDF 글꼴 미지원 문자: U+undefined"
+            },
+            "validate": {
+              "error": "PDF 글꼴 미지원 문자: U+undefined"
+            },
+            "wrap": {
+              "value": [
+                "é"
+              ]
+            }
+          },
+          {
+            "input": "A\u0000̊",
+            "clean": "Å",
+            "width": {
+              "error": "PDF 글꼴 미지원 문자: U+undefined"
+            },
+            "rawDraw": {
+              "error": "PDF 글꼴 미지원 문자: U+undefined"
+            },
+            "validate": {
+              "error": "PDF 글꼴 미지원 문자: U+undefined"
+            },
+            "wrap": {
+              "value": [
+                "Å"
+              ]
+            }
+          },
+          {
+            "input": "e\t́",
+            "clean": "e ́",
+            "width": {
+              "error": "PDF 글꼴 미지원 문자: U+undefined"
+            },
+            "rawDraw": {
+              "error": "PDF 글꼴 미지원 문자: U+undefined"
+            },
+            "validate": {
+              "error": "PDF 글꼴 미지원 문자: U+undefined"
+            },
+            "wrap": {
+              "error": "PDF 글꼴 미지원 문자: U+undefined"
+            }
+          },
+          {
+            "input": "e\ŕ",
+            "clean": "e\ŕ",
+            "width": {
+              "error": "PDF 글꼴 미지원 문자: U+undefined"
+            },
+            "rawDraw": {
+              "error": "PDF 글꼴 미지원 문자: U+undefined"
+            },
+            "validate": {
+              "error": "PDF 글꼴 미지원 문자: U+undefined"
+            },
+            "wrap": {
+              "value": [
+                "é"
+              ]
+            }
+          },
+          {
+            "input": "ᄀ\rᅡ",
+            "clean": "ᄀ\rᅡ",
+            "width": {
+              "error": "PDF 글꼴 미지원 문자: U+1100"
+            },
+            "rawDraw": {
+              "error": "PDF 글꼴 미지원 문자: U+1100"
+            },
+            "validate": {
+              "value": "ᄀ\rᅡ"
+            },
+            "wrap": {
+              "value": [
+                "가"
+              ]
+            }
+          },
+          {
+            "input": "ก\u0000ำ",
+            "clean": "กำ",
+            "width": {
+              "error": "PDF 글꼴 미지원 문자: U+undefined"
+            },
+            "rawDraw": {
+              "error": "PDF 글꼴 미지원 문자: U+undefined"
+            },
+            "validate": {
+              "error": "PDF 글꼴 미지원 문자: U+undefined"
+            },
+            "wrap": {
+              "value": [
+                "กำ"
+              ]
+            }
+          },
+          {
+            "input": "ก\tำ",
+            "clean": "ก ำ",
+            "width": {
+              "error": "PDF 글꼴 미지원 문자: U+undefined"
+            },
+            "rawDraw": {
+              "error": "PDF 글꼴 미지원 문자: U+undefined"
+            },
+            "validate": {
+              "error": "PDF 글꼴 미지원 문자: U+undefined"
+            },
+            "wrap": {
+              "error": "PDF 글꼴 미지원 문자: U+undefined"
+            }
+          },
+          {
+            "input": "A\u000b̊",
+            "clean": "Å",
+            "width": {
+              "error": "PDF 글꼴 미지원 문자: U+undefined"
+            },
+            "rawDraw": {
+              "error": "PDF 글꼴 미지원 문자: U+undefined"
+            },
+            "validate": {
+              "error": "PDF 글꼴 미지원 문자: U+undefined"
+            },
+            "wrap": {
+              "value": [
+                "Å"
+              ]
+            }
+          }
+        ],
+        "pages": 9,
+        "pdfBytes": 747139,
+        "pdfSha256": "8621678e13eeebe907c6d4e11bb5e28ccb4fdf983df0672247a4a993e0e5bd80"
+      },
+      {
+        "mode": "cjk-thai",
+        "samples": [
+          {
+            "input": "ᄀ\u0000ᅡ",
+            "clean": "가",
+            "width": {
+              "value": 9.200000000000001
+            },
+            "rawDraw": {
+              "value": true
+            },
+            "validate": {
+              "value": "가"
+            },
+            "wrap": {
+              "value": [
+                "가"
+              ]
+            }
+          },
+          {
+            "input": "e\u0000́",
+            "clean": "é",
+            "width": {
+              "value": 5.54
+            },
+            "rawDraw": {
+              "value": true
+            },
+            "validate": {
+              "value": "é"
+            },
+            "wrap": {
+              "value": [
+                "é"
+              ]
+            }
+          },
+          {
+            "input": "A\u0000̊",
+            "clean": "Å",
+            "width": {
+              "value": 6.39
+            },
+            "rawDraw": {
+              "value": true
+            },
+            "validate": {
+              "value": "Å"
+            },
+            "wrap": {
+              "value": [
+                "Å"
+              ]
+            }
+          },
+          {
+            "input": "e\t́",
+            "clean": "e ́",
+            "width": {
+              "value": 7.78
+            },
+            "rawDraw": {
+              "value": true
+            },
+            "validate": {
+              "value": "e ́"
+            },
+            "wrap": {
+              "value": [
+                "e ́"
+              ]
+            }
+          },
+          {
+            "input": "e\ŕ",
+            "clean": "e\ŕ",
+            "width": {
+              "value": 8.14
+            },
+            "rawDraw": {
+              "value": true
+            },
+            "validate": {
+              "value": "e\ŕ"
+            },
+            "wrap": {
+              "value": [
+                "é"
+              ]
+            }
+          },
+          {
+            "input": "ᄀ\rᅡ",
+            "clean": "ᄀ\rᅡ",
+            "width": {
+              "value": 21
+            },
+            "rawDraw": {
+              "value": true
+            },
+            "validate": {
+              "value": "ᄀ\rᅡ"
+            },
+            "wrap": {
+              "value": [
+                "가"
+              ]
+            }
+          },
+          {
+            "input": "ก\u0000ำ",
+            "clean": "กำ",
+            "width": {
+              "value": 10.06
+            },
+            "rawDraw": {
+              "value": true
+            },
+            "validate": {
+              "value": "กำ"
+            },
+            "wrap": {
+              "value": [
+                "กำ"
+              ]
+            }
+          },
+          {
+            "input": "ก\tำ",
+            "clean": "ก ำ",
+            "width": {
+              "value": 12.66
+            },
+            "rawDraw": {
+              "value": true
+            },
+            "validate": {
+              "value": "ก ำ"
+            },
+            "wrap": {
+              "value": [
+                "ก ำ"
+              ]
+            }
+          },
+          {
+            "input": "A\u000b̊",
+            "clean": "Å",
+            "width": {
+              "value": 6.39
+            },
+            "rawDraw": {
+              "value": true
+            },
+            "validate": {
+              "value": "Å"
+            },
+            "wrap": {
+              "value": [
+                "Å"
+              ]
+            }
+          }
+        ],
+        "pages": 9,
+        "pdfBytes": 38106,
+        "pdfSha256": "ac4bd16bb88026bec0e11e27b6280beba3bd174b43f147565d0c2bd37ddcbf77"
+      }
+    ]
+  }
+}

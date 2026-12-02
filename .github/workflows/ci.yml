@@ -26,6 +26,7 @@ jobs:
           node scripts/verify-product-section-assets.mjs
           node scripts/verify-product-voucher-source.mjs
           node scripts/verify-product-section-pdfs.mjs
+          node scripts/verify-pdf-text-cache.mjs
           node scripts/verify-order-document-snapshots.mjs
           node scripts/verify-order-rich-snapshot-transactions.mjs
           node scripts/verify-booking-content-projection.mjs
