@@ -14,233 +14,24 @@
     "modules": 17,
     "statusCounts": {
       "unverified": 5,
-      "partial": 79,
+      "partial": 78,
       "missing": 13,
-      "implemented": 13
+      "implemented": 14
     },
     "percentClaim": null,
     "formula": "Only implemented contracts may contribute numerator after review, regression/UAT and deployed-version linkage; partial/missing/unverified remain zero. Retain unknown and external-dependent records in denominator unless user explicitly approves a scope change.",
     "important": "These are draft code-audit statuses, not released parity acceptance results. Do not present implemented/denominator as a confirmed BookingMeta completion percentage.",
     "requiredFor98": "At least 108 of 110 retained contracts (>=98%) must meet reviewed acceptance with deployed evidence, and every critical gate must pass. Do not round up or silently exclude incomplete external integrations.",
-    "lastEvidenceVersion": "0.80.0",
+    "lastEvidenceVersion": "0.94.0",
     "latestContractUpdate": {
-      "version": "0.84.0 candidate",
+      "version": "0.94.0 acceptance review",
+      "dateKST": "2026-12-03",
       "contracts": [
-        "PROD-03",
-        "PROD-05",
-        "SP-09",
-        "SP-12",
-        "SB-03",
-        "SYS-09"
+        "SP-02"
       ],
-      "note": "Stale notes/test links corrected without promotion. Pickup candidate48/45/49/21 and19PDF local checks; actual HTTP22 includes v11 apply/source/rollback, related7HTTP358, mobile admin/front6locales/readonly8/UI booking same admin/stock17. Browser feature pixel acceptance remains false. Continuous214of215/exactSHA CI/native release follows receipt. Keep110 denominator13/79/13/5; no98% claim."
+      "note": "Original acceptance unchanged. Only SP-02 promoted after current deployed-application10suites349 + independentUI7 + front/admin12 actual Aside profiles. Same runtime/frozen source/build; prior full255/exactCI42/native95 remain baseline evidence. No new whole-suite or pixel/hosted/provider claim.110contracts and all critical gates unchanged; overall98 incomplete."
     },
     "statusAsOf": "v0.71 final local acceptance: SQL30/React64/realapi-offHTTP54; actual Aside direct/order6locale390px16pxbody/14pxlabels/nooverflow, two real UI cancellations and matching owningSub public history with internal waiver redaction, no-finance full form stays disabled. FinalR2 continuous173allowed/174registered fromnew67SQL/175tablefixture, exit0,975s,1641 unchanged inputs,sameruntime/reload1. R1 failed71 on unreviewed cancelFresh test fixture; corrected explicit retained quote/body, diagnostic102 passed separately and was NOT aggregated. Prior rejected mail-configured16 suite excluded. Public client static sync modes/events/statuses supplement source research, not server/provider acceptance. ExactSHA CI/native publication follows receipt. WebPNGCDPtimeout, all110 draft statuses13/78/14/5 retained, no98%claim; real153CSVmigration deferred untilsitecompletion. v0.72 adds independent stopped synthetic full D1/R2 capture/verify/fresh inactive restore:778files/469753395bytes/5SQLite/175domain tables170populated/772R2refs/583documentrefs. Actual api-off HTTP11 and8PDF downloads preserve all175table contents before/after, completed original-key cancellations, cash/refund due, original PDFs and sharedstock.21filesystem/SQLite failure tests; no new whole-suite continuous claim. Production restore/provider reconciliation/fullUAT remain incomplete; all110 statuses and98%incomplete retained. v0.73 adds sixlocale catalog/package/rules/intake/content/bulk editor labels, locale month/week/currency display, independent holiday country and red national holiday/weekend names on4sale calendars. ActualReact50,UIwritten actualapi-offHTTP9,related7suites204,390pxconfig6locales/calendar24combinations/read-only184controls+31days,1440px/ISOmonthnavigation verified. Source identifiers/numericweekday/amounts/sharedstock retained; PNGCDPtimeout/native-language/fullcontent/fullplatformUAT remain unaccepted.176registered suites, no newfullcontinuousclaim; all110 statuses/98%incomplete retained. v0.74 reproduces and fixes late previous-month commerce responses replacing the currently selected month. Shared account/permission/context/URL-scoped latest-response reads cover both legacy and package sale editors; stale errors/unmounts, account-bound GET/POST, duplicate saves and late section-save feedback are tested. ActualReact43 plus scoped9suites297 on one api-off runtime/reload1; actualAside four calendars hold January GET, show February28 days first, release January and retain February, pending dates0. Source6tabs/active restored.177 registered suites, no new fullcontinuous/pixel/hosted-UAT claim; all110 statuses and98%incomplete retained. v0.75: v0.75 internal approved-agency/channel + country/exact external model -> current legacyvehicle/UNIT package-option and active rule, strict identity/reference limits, preview/review/reason, current agency/global revision and authorizedBatch, immutable actor-key recovery, distinct-key CAS, history/filter/cursor, active target/migration rollback protection. providerConnected:false; readiness is structural, no live date inventory/provider guarantee. Core55/React69/realapi-offHTTP48, scoped8suites376, sixlocale390/1440/read-only12forms,4realUIwrites/readback and exact UI target plus/unit-plus110000 booking/front-admin/shared4to3/replay1 verified. 새68SQL/177개 업무 테이블 격리 DB와 같은 api-off Worker에서 허용된 전체179/180개 검사군을 중간 재개·재기동 없이 연속 통과했다(종료0,1045초). 프로그램·검사·빌드 입력1991개의 지문과 런타임ID·reload1을 유지했다. Source model fields/protocol/transaction equivalence, actual provider integration, production scale and full UAT remain unaccepted. Country2letter syntax is JHT design, not verified provider/ISO registry. docs/transfer-vehicle-mapping.md; exactSHA CI/native deployment follows separate receipt. v0.76 reproduces two existing mapped products behind1001 newer unrelated rows becoming409VM_TARGET without any original source-row change. Exact-reference compact SQL projection replaces general latest1000 list for mapping; single-booking admission also uses existing scoped public findProduct and preserves original409/revision/expiry/company/agreement/stock/replay fences. Actual old-target HTTP18 preserves100000/110000 front/admin bookings, packageplus/unitplus, shared4to3 and one replay. SQLite21 and scoped12suites485 pass,1996inputs unchanged,sameapi-offruntime/reload1,typecheck/finalofficialbuildR3.182registered181allowed, no new wholecontinuous claim. Other general selectors, source/provider contracts, actual external connection, production scale and full UAT remain incomplete. Status remains partial; no98 claim. docs/releases/v0.76.0.md.",
-    "pendingFareExpansion": {
-      "scope": "Seven-category code is present in published0.87 source17e7a7d93c28bc8a7723c0970c0423cd4d177bd7; these retained local implementation details do not prove complete source equivalence/UAT",
-      "sourceResearch": "docs/source-research-v085.md",
-      "implementation": "docs/fare-categories.md",
-      "core": 73,
-      "calendar": 30,
-      "sqlite": 44,
-      "appRoutesConnected": true,
-      "productionVersion": "0.84.0",
-      "productionSavedVersion": 85,
-      "serverModelQuoteConnected": true,
-      "uiConnected": true,
-      "documentsConnected": true,
-      "ticketsConnected": true,
-      "csvConnected": true,
-      "serverCore": 27,
-      "transactionSql": 13,
-      "actualIsolatedHttp": 15,
-      "relatedHttp": {
-        "suites": 8,
-        "checks": 395
-      },
-      "relatedCore": {
-        "suites": 4,
-        "checks": 185
-      },
-      "registeredSuites": 238,
-      "actualCiRun": false,
-      "wiredDoesNotMeanAccepted": true,
-      "latestConsumerStage": {
-        "scope": "Unreleased local seven-kind catalogue identity, option rule scope and frozen traveler statistics",
-        "coreSqlite": 38,
-        "actualHttp": 11,
-        "relatedHttp": {
-          "suites": 4,
-          "checks": 211
-        },
-        "react": {
-          "catalogCards": 191,
-          "agencyPricing": 64,
-          "statistics": 152,
-          "statisticsSession": 40
-        },
-        "schema": {
-          "sql": 70,
-          "tables": 179
-        },
-        "fullContinuousAccepted": false,
-        "finalBrowserMobilePixelsAccepted": false,
-        "productionDeployed": false
-      },
-      "documentRenderersConnected": true,
-      "latestDocumentStage": {
-        "scope": "Unreleased frozen fare metadata in14localeAgent, bilingual native commerce, en-zh Supplier presentation/render and6locale export core; not new HTTP acceptance",
-        "moduleSqliteR2Checks": 41,
-        "pdfDocuments": 23,
-        "pdfPages": 74,
-        "categoryRows": 192,
-        "independentCsvXlsxLocales": 6,
-        "relatedExisting": {
-          "export": 76,
-          "fareCore": 73,
-          "consumerCore": 38,
-          "serviceDocuments": 26,
-          "pickupDocuments": 21
-        },
-        "actualNewDocumentHttp": false,
-        "actualNewExportJobHttp": false,
-        "supplierActualGenerationHttp": false,
-        "consolidatedTemplateSourceConnected": false,
-        "allCommercialDocumentLocales": false,
-        "fullContinuousAccepted": false,
-        "productionDeployed": false
-      },
-      "latestDocumentHttpStage": {
-        "scope": "Unreleased actual api-off7fare native/14Agent/accepted localSupplier purchase and6locale export jobs",
-        "http": 30,
-        "orderDisclosureSqliteR2": 8,
-        "relatedHttp": {
-          "suites": 4,
-          "checks": 213
-        },
-        "pdfDocuments": 21,
-        "pdfPages": 54,
-        "categoryRows": 200,
-        "exportFiles": 12,
-        "consolidatedGuestProfileConnected": true,
-        "commercialOperationTokenPreserved": true,
-        "profileVersionGuards": true,
-        "archivedBytesPreserved": true,
-        "externalSupplierProviderAccepted": false,
-        "allCommercialDocumentLocales": false,
-        "fullContinuousAccepted": false,
-        "actualCiRun": false,
-        "productionDeployed": false
-      },
-      "translationCopyConnected": true,
-      "csvNewProductConnected": true,
-      "csvCalendarAppendConnected": true,
-      "latestTranslationCopyStage": {
-        "moduleSqlite": 33,
-        "react": 101,
-        "actualHttp": 11,
-        "relatedHttp": {
-          "suites": 2,
-          "checks": 76
-        },
-        "actualAI": false,
-        "fullContinuousAccepted": false,
-        "productionDeployed": false
-      },
-      "latestCsvStage": {
-        "contract": "docs/fare-migration.md",
-        "moduleSqliteR2": 63,
-        "react": 24,
-        "finalActualHttp": 11,
-        "finalRelatedHttp": {
-          "suites": 4,
-          "checks": 105
-        },
-        "templates": 26,
-        "maxNewProductFiles": 40,
-        "format": 12,
-        "oldFormatsFenced": "1-11",
-        "original153Migrated": 0,
-        "calendarFareAppendAccepted": false,
-        "fullContinuousAccepted": false,
-        "actualCiRun": false,
-        "productionDeployed": false
-      },
-      "latestCsvAppendStage": {
-        "contract": "docs/fare-migration.md",
-        "format": 13,
-        "moduleSqliteR2": 50,
-        "reactTotal": 30,
-        "reactIncludesPrior": 24,
-        "actualHttp": 12,
-        "relatedHttp": {
-          "suites": 5,
-          "checks": 156
-        },
-        "sourceCacheProfile": 2,
-        "original153Migrated": 0,
-        "wholeContinuousAccepted": false,
-        "actualCiRun": false,
-        "productionDeployed": false
-      },
-      "latestCheckoutLocaleStage": {
-        "reproduced": "Actual Japanese picker reviewed name switches back to canonical English in calculated price row",
-        "newReactChecks": 20,
-        "interfaceLocales": 6,
-        "relatedModules": {
-          "fareClient": 109,
-          "serviceClient": 38,
-          "pickupClient": 49,
-          "textCopy": 33
-        },
-        "relatedActualHttp": {
-          "suites": 2,
-          "checks": 34
-        },
-        "actualBrowserLocale": "ja",
-        "desktopWidth": 1440,
-        "mobileWidth": 390,
-        "horizontalOverflow": false,
-        "JPUSHolidayComputedColors": true,
-        "pixelsAccepted": false,
-        "allSixLanguageBrowserAccepted": false,
-        "canonicalSnapshotPreserved": true,
-        "fullContinuousAccepted": false,
-        "actualCiRun": false,
-        "productionDeployed": false
-      },
-      "candidateVersion": "0.85.0",
-      "productionVersionObservedAt": "2026-12-02T07:32:22Z",
-      "latestSixBrowserStage": {
-        "scope": "Product/detail/quoted fares/date-calendar subset only",
-        "locales": [
-          "ko",
-          "en",
-          "zh-CN",
-          "ja",
-          "id",
-          "es"
-        ],
-        "desktopWidth": 1440,
-        "mobileWidth": 390,
-        "defaultCountries": [
-          "KR",
-          "US",
-          "CN",
-          "JP",
-          "ID",
-          "ES"
-        ],
-        "localizedWeekdays": true,
-        "holidayComputedColors": true,
-        "escapeOnlyPopover": true,
-        "originalTabsRestored": 6,
-        "submitCartReceiptAllLocales": false,
-        "pixels": false,
-        "wholeContinuousAccepted": false,
-        "productionDeployed": false
-      }
-    },
     "latestGateEvidence": {
       "version": "0.87.0 candidate",
       "gates": [
@@ -280,7 +71,246 @@
       "ciSteps": 38,
       "receipt": "../evidence/2026-12-03/v088-release/v107-release-receipt.json",
       "statusPromotion": false
-    }
+    },
+    "previousContractUpdate": {
+      "version": "0.84.0 candidate",
+      "contracts": [
+        "PROD-03",
+        "PROD-05",
+        "SP-09",
+        "SP-12",
+        "SB-03",
+        "SYS-09"
+      ],
+      "note": "Stale notes/test links corrected without promotion. Pickup candidate48/45/49/21 and19PDF local checks; actual HTTP22 includes v11 apply/source/rollback, related7HTTP358, mobile admin/front6locales/readonly8/UI booking same admin/stock17. Browser feature pixel acceptance remains false. Continuous214of215/exactSHA CI/native release follows receipt. Keep110 denominator13/79/13/5; no98% claim."
+    },
+    "historicalFareExpansionEvidence": {
+      "historicalOnly": true,
+      "supersededBy": "docs/acceptance/sp-02-passenger-fares.md",
+      "stagingEvidence": {
+        "scope": "Seven-category code is present in published0.87 source17e7a7d93c28bc8a7723c0970c0423cd4d177bd7; these retained local implementation details do not prove complete source equivalence/UAT",
+        "sourceResearch": "docs/source-research-v085.md",
+        "implementation": "docs/fare-categories.md",
+        "core": 73,
+        "calendar": 30,
+        "sqlite": 44,
+        "appRoutesConnected": true,
+        "productionVersion": "0.84.0",
+        "productionSavedVersion": 85,
+        "serverModelQuoteConnected": true,
+        "uiConnected": true,
+        "documentsConnected": true,
+        "ticketsConnected": true,
+        "csvConnected": true,
+        "serverCore": 27,
+        "transactionSql": 13,
+        "actualIsolatedHttp": 15,
+        "relatedHttp": {
+          "suites": 8,
+          "checks": 395
+        },
+        "relatedCore": {
+          "suites": 4,
+          "checks": 185
+        },
+        "registeredSuites": 238,
+        "actualCiRun": false,
+        "wiredDoesNotMeanAccepted": true,
+        "latestConsumerStage": {
+          "scope": "Unreleased local seven-kind catalogue identity, option rule scope and frozen traveler statistics",
+          "coreSqlite": 38,
+          "actualHttp": 11,
+          "relatedHttp": {
+            "suites": 4,
+            "checks": 211
+          },
+          "react": {
+            "catalogCards": 191,
+            "agencyPricing": 64,
+            "statistics": 152,
+            "statisticsSession": 40
+          },
+          "schema": {
+            "sql": 70,
+            "tables": 179
+          },
+          "fullContinuousAccepted": false,
+          "finalBrowserMobilePixelsAccepted": false,
+          "productionDeployed": false
+        },
+        "documentRenderersConnected": true,
+        "latestDocumentStage": {
+          "scope": "Unreleased frozen fare metadata in14localeAgent, bilingual native commerce, en-zh Supplier presentation/render and6locale export core; not new HTTP acceptance",
+          "moduleSqliteR2Checks": 41,
+          "pdfDocuments": 23,
+          "pdfPages": 74,
+          "categoryRows": 192,
+          "independentCsvXlsxLocales": 6,
+          "relatedExisting": {
+            "export": 76,
+            "fareCore": 73,
+            "consumerCore": 38,
+            "serviceDocuments": 26,
+            "pickupDocuments": 21
+          },
+          "actualNewDocumentHttp": false,
+          "actualNewExportJobHttp": false,
+          "supplierActualGenerationHttp": false,
+          "consolidatedTemplateSourceConnected": false,
+          "allCommercialDocumentLocales": false,
+          "fullContinuousAccepted": false,
+          "productionDeployed": false
+        },
+        "latestDocumentHttpStage": {
+          "scope": "Unreleased actual api-off7fare native/14Agent/accepted localSupplier purchase and6locale export jobs",
+          "http": 30,
+          "orderDisclosureSqliteR2": 8,
+          "relatedHttp": {
+            "suites": 4,
+            "checks": 213
+          },
+          "pdfDocuments": 21,
+          "pdfPages": 54,
+          "categoryRows": 200,
+          "exportFiles": 12,
+          "consolidatedGuestProfileConnected": true,
+          "commercialOperationTokenPreserved": true,
+          "profileVersionGuards": true,
+          "archivedBytesPreserved": true,
+          "externalSupplierProviderAccepted": false,
+          "allCommercialDocumentLocales": false,
+          "fullContinuousAccepted": false,
+          "actualCiRun": false,
+          "productionDeployed": false
+        },
+        "translationCopyConnected": true,
+        "csvNewProductConnected": true,
+        "csvCalendarAppendConnected": true,
+        "latestTranslationCopyStage": {
+          "moduleSqlite": 33,
+          "react": 101,
+          "actualHttp": 11,
+          "relatedHttp": {
+            "suites": 2,
+            "checks": 76
+          },
+          "actualAI": false,
+          "fullContinuousAccepted": false,
+          "productionDeployed": false
+        },
+        "latestCsvStage": {
+          "contract": "docs/fare-migration.md",
+          "moduleSqliteR2": 63,
+          "react": 24,
+          "finalActualHttp": 11,
+          "finalRelatedHttp": {
+            "suites": 4,
+            "checks": 105
+          },
+          "templates": 26,
+          "maxNewProductFiles": 40,
+          "format": 12,
+          "oldFormatsFenced": "1-11",
+          "original153Migrated": 0,
+          "calendarFareAppendAccepted": false,
+          "fullContinuousAccepted": false,
+          "actualCiRun": false,
+          "productionDeployed": false
+        },
+        "latestCsvAppendStage": {
+          "contract": "docs/fare-migration.md",
+          "format": 13,
+          "moduleSqliteR2": 50,
+          "reactTotal": 30,
+          "reactIncludesPrior": 24,
+          "actualHttp": 12,
+          "relatedHttp": {
+            "suites": 5,
+            "checks": 156
+          },
+          "sourceCacheProfile": 2,
+          "original153Migrated": 0,
+          "wholeContinuousAccepted": false,
+          "actualCiRun": false,
+          "productionDeployed": false
+        },
+        "latestCheckoutLocaleStage": {
+          "reproduced": "Actual Japanese picker reviewed name switches back to canonical English in calculated price row",
+          "newReactChecks": 20,
+          "interfaceLocales": 6,
+          "relatedModules": {
+            "fareClient": 109,
+            "serviceClient": 38,
+            "pickupClient": 49,
+            "textCopy": 33
+          },
+          "relatedActualHttp": {
+            "suites": 2,
+            "checks": 34
+          },
+          "actualBrowserLocale": "ja",
+          "desktopWidth": 1440,
+          "mobileWidth": 390,
+          "horizontalOverflow": false,
+          "JPUSHolidayComputedColors": true,
+          "pixelsAccepted": false,
+          "allSixLanguageBrowserAccepted": false,
+          "canonicalSnapshotPreserved": true,
+          "fullContinuousAccepted": false,
+          "actualCiRun": false,
+          "productionDeployed": false
+        },
+        "candidateVersion": "0.85.0",
+        "productionVersionObservedAt": "2026-12-02T07:32:22Z",
+        "latestSixBrowserStage": {
+          "scope": "Product/detail/quoted fares/date-calendar subset only",
+          "locales": [
+            "ko",
+            "en",
+            "zh-CN",
+            "ja",
+            "id",
+            "es"
+          ],
+          "desktopWidth": 1440,
+          "mobileWidth": 390,
+          "defaultCountries": [
+            "KR",
+            "US",
+            "CN",
+            "JP",
+            "ID",
+            "ES"
+          ],
+          "localizedWeekdays": true,
+          "holidayComputedColors": true,
+          "escapeOnlyPopover": true,
+          "originalTabsRestored": 6,
+          "submitCartReceiptAllLocales": false,
+          "pixels": false,
+          "wholeContinuousAccepted": false,
+          "productionDeployed": false
+        }
+      }
+    },
+    "fareCategoryAcceptance": {
+      "contractId": "SP-02",
+      "review": "docs/acceptance/sp-02-passenger-fares.md",
+      "applicationVersion": "0.94.0",
+      "deployedSourceSha": "f3d18f199f01f2e4346028fbbb8d2549a24e89e5",
+      "savedVersion": 95,
+      "focusedSuites": 10,
+      "focusedChecks": 349,
+      "additionalUiBookingChecks": 7,
+      "actualBrowserProfiles": 12,
+      "programUnchanged": true,
+      "currentPixelAccepted": false,
+      "sourceTransactionsVerified": false
+    },
+    "reviewedAcceptanceContracts": [
+      "SP-02",
+      "SB-02"
+    ]
   },
   "criticalGates": [
     {
@@ -847,9 +877,9 @@
         "F103",
         "F006"
       ],
-      "sourceEvidence": "UI observation/imported capture; source transaction result unverified",
+      "sourceEvidence": "2026-12-03 original existing SKU edit read-only Passengers dropdown reconfirms PAX/Adult/Children/Senior/Youth/Student/Infant; no selection/save/publish/order/export. Retained2026-12-02 observations distinguish custom display text from actual age bounds and Unlimited/year0..99/month1..12. Original server transactions remain unverified. docs/source-research-v085.md; current acceptance docs/acceptance/sp-02-passenger-fares.md.",
       "sourceTransactionResultVerified": false,
-      "status": "partial",
+      "status": "implemented",
       "code": [
         "lib/selling.ts",
         "lib/selling-types.ts",
@@ -898,12 +928,61 @@
         "scripts/verify-fare-category-client.mjs",
         "scripts/verify-fare-ticket-sql.mjs",
         "scripts/verify-fare-ticket-core.mjs",
-        "scripts/verify-fare-ticket-api.mjs"
+        "scripts/verify-fare-ticket-api.mjs",
+        "scripts/verify-fare-discovery-api.mjs",
+        "scripts/verify-fare-checkout-locale.mjs",
+        "scripts/verify-fare-text-copy-api.mjs",
+        "scripts/verify-fare-calendar-migration-api.mjs",
+        "scripts/verify-fare-document-api.mjs",
+        "scripts/verify-fare-documents.mjs",
+        "scripts/verify-fare-migration-api.mjs",
+        "scripts/verify-booking-export-rows-api.mjs"
       ],
-      "notes": "운영85는 성인/아동/유아3종을 사용한다. 2026-12-02 원본 기존 SKU의 Passengers 메뉴에서 PAX/Adult/Children/Senior/Youth/Student/Infant7종, Unlimited·월1–12·연0–99 UI와 표시명/실제 연령 설정의 차이를 확인했다. 미배포 JHT7종은 코어73·달력30·SQLite44·SQL 거래13, 실제 서버 모듈29·화면/핸들러98·격리 HTTP23을 별도 검증했다. 어드민 편집·분류 달력/일괄 미리보기·프론트 인원·주문함·변경/예약 상세를 연결하고, 실제 간소 공개 달력에서 fares가 빠져 계산할 수 없던 결함을 수정했다. 실제 로컬 브라우저에서 영문2300원 견적, 일본어 편집/미리보기,6언어 달력의 기본 휴일 국가/주말·공휴일 빨강을 확인했다. 스크린샷 시간 초과로 픽셀·모바일 수용은 미완료다. 단일 날짜 편집의 저장값 초기화, 추가 분류만 있는 상품 카드,14언어 문서·티켓·번역/CSV·전체 연속 회귀/CI/배포는 남아 partial/releaseAcceptance=null을 유지한다. 원본 서버 트랜잭션 동등성이나98% 완료를 주장하지 않는다. docs/source-research-v085.md 및 docs/fare-categories.md. 최신 로컬70SQL/179테이블에서 날짜 편집 저장값/선택 필드/변경 전후와 중첩 권한 마스킹을 보완했다.7종 내부 이용 코드·사전 매입 티켓·주문별 원본을 실제 HTTP11개로, 새 분류 마이그레이션34/티켓 코어30/화면109개로 별도 검증했다.6언어 이용권 PDF6개42항목을 추출 및2렌더러로 시각 검수했다. 이전 미완료 티켓 수량 연결은 로컬에서 해결했지만14언어 상업 문서·CSV·통계/카드/업체 요금 UI·전체 수용/CI/배포는 계속 남아 있다. 2026-12-02 local consumer integration: actual enabled fare identity/base starting price,7-kind option-scoped agency rules and frozen7-kind traveler statistics; modules/SQLite38, new api-offHTTP11 and related4HTTP211, React catalogue191/pricing64/statistics152. Not release/full/browser acceptance; status remains partial. docs/fare-categories.md. 2026-12-02 unpublished translation/copy: modules33/React101/newHTTP11 and related76; unpublished CSV new-product v12: modules63/React24/finalHTTP11 and related105,26templates/40files, oldv1–v11 hidden metadata fence. Calendar fare append is still missing; real153migration, full continuous/CI/deployment/browser remain incomplete. No status or percentage promotion. docs/fare-migration.md. 2026-12-02 unpublished fare-calendar append v13 connected:50actualSQLiteR2,React30(including prior24),newapi-offHTTP12 and related5HTTP156; protected membership/source/quota/permission/SQL races,2300→2500 actual booking/shared stock/rejection/exact undo/different fare/mixed future dates. Whole continuous, actualCI, UI/mobile/pixel and deployment remain unaccepted; status unchanged. docs/fare-migration.md. 2026-12-02 actual Japanese calculated-fare original-name fallback reproduced/fixed with display-only sameID/kind projection. Six-locale actualCheckout20, relatedmodule109/38/49/33 and sameapi-offHTTP34, actual1440/390JapaneseDOM/geometry/JP-US holidaycomputedcolors. NativeCLI replay persisted,6sourceTabs restored. Screenshots CDP timeout; no pixels/all6browser/fullCI/deployment or status promotion. docs/fare-categories.md.",
+      "notes": "Current deployed v0.94.0 source f3d18f199f01f2e4346028fbbb8d2549a24e89e5, native saved95, complete uninterrupted255allowed/256registered and exact-SHA CI42 establish the deployed application baseline. Earlier candidate/unreleased notes were staging history, not current deployment state. On2026-12-03 fresh70SQL isolated same api-off runtime/reload1:10 focused suites349 checks; real Aside front6/admin6 language profiles; one UI7-kind/7traveler/4450KRW booking and7 independent HTTP readback/lifecycle checks. Category IDs/kinds, age/DOB ordering and prices match front/admin; live Student-to-Adult reinterpretation rejected; current label/age/base-price edits leave frozen booking unchanged; rejection/replay restores shared/student stock once. No program/runtime feature change was required for this review. Source hidden transactions/formulas, hosted-role/scale/full-platform pixels, actual153CSV and external execution remain unaccepted. Other109contracts and all critical gates are unchanged.",
       "externalDependencies": [],
       "retainedInDenominator": true,
-      "releaseAcceptance": null
+      "releaseAcceptance": {
+        "appVersion": "0.94.0",
+        "reviewDateKST": "2026-12-03",
+        "scope": "Unchanged explicit SP-02 seven-category/age/price/non-collapse acceptance, not all Smart Product/source transaction semantics or overall98%.",
+        "requirements": [
+          "Seven observed kinds and independent stable fare IDs, including two Student IDs/aliases without merging.",
+          "Unlimited/year0..99/month1..12 metadata, explicit JHT completed-age rules and configured ordered DOB eligibility.",
+          "Existing currency precision, zero/inheritance distinctions, category/date prices and quota/shared stock.",
+          "Exact front UI selection to authoritative quote, immutable booking and matching admin/front records.",
+          "Live kind reinterpretation blocked; later label/age/base-price changes preserve booked snapshots; rejection/recovery releases own allocations once."
+        ],
+        "tests": [
+          "verify-fare-category-core:73",
+          "verify-fare-calendar-core:30",
+          "verify-fare-category-sql:44",
+          "verify-fare-category-client:114",
+          "verify-fare-category-api:23",
+          "verify-fare-ticket-api:11",
+          "verify-fare-discovery-api:11",
+          "verify-fare-checkout-locale:20",
+          "verify-fare-text-copy-api:11",
+          "verify-fare-calendar-migration-api:12",
+          "Independent actual UI booking follow-up:7"
+        ],
+        "uat": "Actual Aside current deployed application: front6/admin6 language profiles,1440pxEnglish/390pxother5,7visible kinds and113age choices; one actual UI7traveler4450KRW booking read back through admin/partner lists/full details and lifecycle. No current pixel acceptance.",
+        "deploymentProvenance": {
+          "sourceSha": "f3d18f199f01f2e4346028fbbb8d2549a24e89e5",
+          "savedVersion": 95,
+          "savedVersionId": "appgprj_6b08e91b1f688191bfc41294ab0002c8~appgver_b64ac48f739881918594492bd2b04fe4",
+          "deploymentId": "appgdep_6b10cf6e98288191ba5160a4d0cd9639",
+          "priorFullRegressionSource": "f3d18f199f01f2e4346028fbbb8d2549a24e89e5",
+          "priorFullSuites": 255,
+          "ciRun": 47016911021
+        },
+        "limits": [
+          "No original server issuance, hidden eligibility formula or third-party execution equivalence.",
+          "No hosted representative-role UAT, performance/cold/scale or full-platform pixel acceptance.",
+          "Actual153product export/import stays deferred until site completion.",
+          "All other109contracts and critical gates remain unchanged; no overall completion percentage.",
+          "Current screenshot capture timed out; DOM/function UAT is not pixel acceptance."
+        ]
+      }
     },
     {
       "id": "SP-03",
