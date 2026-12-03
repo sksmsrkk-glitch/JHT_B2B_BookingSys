@@ -11,10 +11,11 @@ import {AgencyPricingSummary} from './agency-pricing';
 import type {CheckoutProps} from './checkout-types';
 import {useI18n} from '@/components/i18n';
 import ProductDetails from './product-details';
+import CheckoutInclusions from './checkout-inclusions';
 import BookingIntake from './booking-intake';
 import {effectiveBookingRequirements,type BookingAnswers,type IntakeIssue} from '@/lib/booking-requirements';
 import {useEffect,useRef,useState} from 'react';
-import {CalendarDays,Check,ClipboardList,Loader2} from 'lucide-react';
+import {CalendarDays,ClipboardList,Loader2} from 'lucide-react';
 import {money,request,tomorrow} from '@/lib/client';
 import type {Product} from '@/lib/catalog';
 import {Landscape,Modal} from './shared';
@@ -65,7 +66,7 @@ function LegacyCheckout({product:p,email,subject,onClose,onSuccess,onAdd,initial
    <button className="button submit" type="submit" disabled={!visibleQuote||!agreed||busy||!legal.ready}>{busy?<Loader2 className="spin" size={18}/>:<ClipboardList size={18}/>}{t("예약 요청 접수")}</button></>}{error&&<div className="alert error" role="alert">{agreementProblem(locale,error)??t(error)}</div>}
   </fieldset></form><aside className="quote-summary">{p.media?.find(m=>m.kind==='image')?<img className="product-cover" src={p.media.find(m=>m.kind==='image')!.url} alt={p.media.find(m=>m.kind==='image')!.alt}/>:<Landscape tone={p.tone}/>}<div><span className="status">{p.demo?t("검토용 상품"):t("예약 요청 상품")}</span><h3>{t("선택 내용")}</h3>
    <dl><dt>{t("지역")}</dt><dd>{p.region}</dd><dt>{t("서비스 날짜")}</dt><dd>{date}</dd><dt>{t("여행자")}</dt><dd>{travelers}{t("명")}</dd>{p.unit!=='PERSON'&&<><dt>{p.unit==='VEHICLE'?t("차량"):t("그룹")}</dt><dd>{quantity}{p.unit==='VEHICLE'?t("대"):t("개")}</dd></>}</dl>
-   {!productLoading&&!productError&&<ul>{p.includes.map(x=><li key={x}><Check size={14}/>{x}</li>)}</ul>}
+   {!productLoading&&!productError&&<CheckoutInclusions product={p}/>}
    {visibleQuote?.pricing&&<div className="cm-price-breakdown"><AgencyPricingSummary pricing={visibleQuote.pricing}/><p>{t("상품 합계")} <strong>{money(visibleQuote.pricing.gross,visibleQuote.pricing.sourceCurrency,locale)}</strong></p>{visibleQuote.pricing.discount>0&&<p>{t("할인 ·")} {visibleQuote.pricing.promotion?.name}<strong>−{money(visibleQuote.pricing.discount,visibleQuote.pricing.sourceCurrency,locale)}</strong></p>}{visibleQuote.pricing.sourceCurrency!=='KRW'&&<small>{t("적용환율: 1")} {visibleQuote.pricing.sourceCurrency} = {visibleQuote.pricing.fx.rate} KRW</small>}<small>{t("적용 가능한 할인 중 최대 할인 1개만 반영합니다.")}</small></div>}
    <TransferSummary snapshot={visibleQuote}/><AddonSummary snapshot={visibleQuote}/><CouponSummary snapshot={visibleQuote}/><div className="quote-total"><span>{t("요청 금액 (KRW)")}</span><strong>{visibleQuote?money(visibleQuote.total,undefined,locale):t("조건 확인 필요")}</strong>{visibleQuote&&<small>{t("견적 유효시간:")} {new Date(visibleQuote.expiresAt).toLocaleTimeString(locale,{hour:'2-digit',minute:'2-digit',timeZone:visibleQuote.timezone??p.timezone??'Asia/Seoul'})}{t("까지")} ({visibleQuote.timezone??p.timezone??'Asia/Seoul'})</small>}</div>
    {!productLoading&&!productError&&<p className="policy-text">{p.policy}</p>}</div></aside></div>

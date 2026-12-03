@@ -1,0 +1,8 @@
+.quote-summary .checkout-inclusions{display:block;font-size:1rem;line-height:1.6}
+.quote-summary .checkout-inclusions.product-rich-text{margin-block:18px;min-width:0;overflow-wrap:anywhere}
+.quote-summary .checkout-inclusions.product-rich-text h3{display:block}
+.quote-summary .checkout-inclusions.product-rich-text ul,.quote-summary .checkout-inclusions.product-rich-text ol{display:block;margin:8px 0;padding:0 0 0 1.4em;border:0;font-size:inherit;color:inherit}
+.quote-summary .checkout-inclusions.product-rich-text ul{list-style:disc outside}
+.quote-summary .checkout-inclusions.product-rich-text ol{list-style:decimal outside}
+.quote-summary .checkout-inclusions.product-rich-text li{display:list-item;margin-bottom:5px}
+.quote-summary .checkout-inclusions.product-rich-text img{max-width:100%;height:auto}
