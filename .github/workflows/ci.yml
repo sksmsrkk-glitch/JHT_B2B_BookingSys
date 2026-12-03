@@ -201,3 +201,7 @@ jobs:
         run: |
           node scripts/verify-booking-search.mjs
           node scripts/verify-booking-search-client.mjs
+
+      - name: Validate booking financial filters and immutable ledger exports
+        run: |
+          node scripts/verify-booking-finance-search.mjs

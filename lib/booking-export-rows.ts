@@ -6,7 +6,7 @@ import {minorText} from './procurement-types';
 import {exportHeading,exportKind,exportRowMode,projectExport,type ExportTemplate} from './booking-export-core';
 
 type Cell=string|number;
-const aggregate=new Set(['travelers','quantity','adults','children','infants','pax','seniors','youths','students','total','couponDiscount','beforeCoupon','serviceAreaFee','purchaseCost','purchaseCharge']);
+const aggregate=new Set(['travelers','quantity','adults','children','infants','pax','seniors','youths','students','total','couponDiscount','beforeCoupon','serviceAreaFee','purchaseCost','purchaseCharge','agentCharge','agentNetReceived','agentDue','agentRefundDue']);
 const numeric=(value:unknown)=>{if(!Number.isSafeInteger(value)||Number(value)<0)throw new AppError('Stored export quantities require review.',409);return Number(value)};
 function fares(row:any,t:ExportTemplate){
  const snapshot=JSON.parse(row.snapshot),sel=snapshot.selection??{},frozen=readFrozenFares(sel,row.travelers);

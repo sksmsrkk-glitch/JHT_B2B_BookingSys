@@ -128,7 +128,7 @@ export default function PartnerDesk({view,catalogOnly=false}:{view:'catalog'|'bo
  const bookingSearchActive=Object.entries(bookingSearch).some(([key,value])=>value&&!(key==='referenceMatch'&&value==='CONTAINS'));
  const bookingSearchKey=JSON.stringify(bookingSearch);
  const applyBookingSearch=(next:Record<string,string>)=>{if(!session.isCurrent())return;loadTicket.current++;setItems([]);setListMeta({total:0,pageSize:50});setError('');setBookingPage(1);setBookingSearch({...next});if(JSON.stringify(next)===bookingSearchKey&&bookingPage===1)void refreshRef.current()};
- const bookingSearchForm=<BookingSearchForm key={session.key} value={bookingSearch} onApply={applyBookingSearch} can={can} staff={view==='admin'} disabled={loading}/>;
+ const bookingSearchForm=<BookingSearchForm key={session.key} value={bookingSearch} onApply={applyBookingSearch} can={can} staff={view==='admin'} partnerFinance={view==='bookings'&&boot?.partner?.kind==='MEMBER'&&boot.partner.canBook} disabled={loading}/>;
  const matchesOutcome=(b:any)=>{if(!fulfillmentFilter)return true;if(fulfillmentFilter==='REVIEW')return !!b.fulfillment?.needsReview;return (b.fulfillment?.state??'UNRECORDED')===fulfillmentFilter&&(fulfillmentFilter!=='UNRECORDED'||b.status==='CONFIRMED')};
  const refresh=async(quiet=false)=>{if(!session.isCurrent())return;const ticket=++loadTicket.current;if(!quiet){setLoading(true);setError('')}try{
   const merge=(incoming:any[])=>setItems(incoming.map(remember).filter(b=>(!statusFilter||b.status===statusFilter)&&matchesOutcome(b)));

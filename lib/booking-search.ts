@@ -1,13 +1,14 @@
 import {AppError} from './booking-logic';
 import type {Permission} from './permissions';
+import {agentFinancialSnapshotSql,agentPaymentStatusSql} from './agent-finance-sql';
 
 export const bookingSearchTextKeys=['productName','packageName','optionName','agencyName','accountCode','partnerReference','contactName','travelerName','supplierName','supplierReference','purchaseCode','operatorName','marker','tagName'] as const;
 export const bookingSearchIdKeys=['productId','packageId','optionId','agencyId','accountId','supplierId','operatorId'] as const;
 export const bookingSearchDateKeys=['bookedFrom','bookedTo','serviceFrom','serviceTo'] as const;
-export const bookingSearchEnumKeys=['referenceMatch','assignment','pendingParty','workflowReview','tagCoverage'] as const;
+export const bookingSearchEnumKeys=['referenceMatch','assignment','pendingParty','workflowReview','tagCoverage','paymentStatus','receiptMethod','billingStatus','billingReview'] as const;
 export const bookingSearchKeys=[...bookingSearchDateKeys,...bookingSearchTextKeys,...bookingSearchIdKeys,...bookingSearchEnumKeys] as const;
 export type BookingSearch=Partial<Record<typeof bookingSearchKeys[number],string>>;
-const enums={referenceMatch:['CONTAINS','EXACT'],assignment:['ASSIGNED','UNASSIGNED'],pendingParty:['NONE','AGENT','SUPPLIER','OP','UNRECORDED'],workflowReview:['CURRENT','REVIEW'],tagCoverage:['RECORDED','UNRECORDED','UNTAGGED']} as const;
+const enums={referenceMatch:['CONTAINS','EXACT'],assignment:['ASSIGNED','UNASSIGNED'],pendingParty:['NONE','AGENT','SUPPLIER','OP','UNRECORDED'],workflowReview:['CURRENT','REVIEW'],tagCoverage:['RECORDED','UNRECORDED','UNTAGGED'],paymentStatus:['UNPAID','PARTIAL','PAID','REFUND_DUE','CANCELLED','NOT_INVOICED','REVIEW'],receiptMethod:['BANK','CARD','CASH','OTHER'],billingStatus:['UNSETTLED','SETTLED'],billingReview:['CURRENT','REVIEW','UNRECORDED']} as const;
 export const validBookingSearchDate=(s:string)=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s+'T00:00:00Z'))&&new Date(s+'T00:00:00Z').toISOString().slice(0,10)===s;
 const text=(v:unknown,max:number)=>{if(typeof v!=='string'||v.length>max||/[\u0000-\u001f\u007f]/.test(v))throw new AppError('BOOKING_FILTER_INPUT');return v.trim().normalize('NFC')};
 // Inactive additions stay absent, preserving historical export serialization and replay keys.
@@ -22,21 +23,27 @@ export function bookingSearch(input:any):BookingSearch{
  if(result.referenceMatch&&!result.partnerReference||result.assignment==='UNASSIGNED'&&(result.operatorId||result.operatorName)||result.tagName&&['UNRECORDED','UNTAGGED'].includes(result.tagCoverage??''))throw new AppError('BOOKING_FILTER_INPUT');
  return result;
 }
-export function bookingSearchPermissions(f:BookingSearch,exporting=false):Permission[]{
+export function bookingSearchPermissions(f:BookingSearch,exporting=false,partnerFinance=false):Permission[]{
  const required:Permission[]=[];
  if(f.supplierName||f.supplierId||f.supplierReference||f.purchaseCode)required.push('procurement.read');
  if(f.operatorName||f.operatorId||f.assignment||f.pendingParty||f.workflowReview||f.marker)required.push('operations.read');
  if(f.tagName||f.tagCoverage)required.push('catalog.read');
  if(exporting&&(f.contactName||f.travelerName))required.push('exports.personal');
+ if(f.billingStatus||f.billingReview||(!partnerFinance||exporting)&&(f.paymentStatus||f.receiptMethod))required.push('finance.read');
  return required;
 }
-export function assertBookingSearchPermission(f:BookingSearch,can:(p:Permission)=>boolean,exporting=false){if(!bookingSearchPermissions(f,exporting).every(can))throw new AppError('BOOKING_FILTER_PERMISSION',403);}
+export function assertBookingSearchPermission(f:BookingSearch,can:(p:Permission)=>boolean,exporting=false,partnerFinance=false){if(!bookingSearchPermissions(f,exporting,partnerFinance).every(can))throw new AppError('BOOKING_FILTER_PERMISSION',403);}
 const like=(s:string)=>'%'+s.replace(/[\\%_]/g,'\\$&')+'%';
 export function bookingSearchConditions(f:BookingSearch){
  const clauses:string[]=[],args:any[]=[];
  const add=(sql:string,...values:any[])=>{clauses.push(sql);args.push(...values)},contains=(sql:string,value?:string)=>{if(value)add(sql+" LIKE ? ESCAPE '\\'",like(value));};
  if(f.bookedFrom)add('b.created_at>=? AND b.created_at<?',Date.parse(f.bookedFrom+'T00:00:00+09:00'),Date.parse(f.bookedTo+'T00:00:00+09:00')+86400000);
  if(f.serviceFrom)add('b.service_date BETWEEN ? AND ?',f.serviceFrom,f.serviceTo);
+ if(f.paymentStatus)add('('+agentPaymentStatusSql()+')=?',f.paymentStatus);
+ if(f.receiptMethod)add("EXISTS(SELECT 1 FROM settlement_entries be WHERE be.booking_id=b.id AND be.type='RECEIPT' AND be.voided_at=0 AND be.method=?)",f.receiptMethod);
+ if(f.billingStatus)add("COALESCE((SELECT status FROM billing_records WHERE target_kind='AGENT' AND target_id=b.id),'UNSETTLED')=?",f.billingStatus);
+ if(f.billingReview==='UNRECORDED')add("NOT EXISTS(SELECT 1 FROM billing_records WHERE target_kind='AGENT' AND target_id=b.id)");
+ else if(f.billingReview)add("EXISTS(SELECT 1 FROM billing_records br WHERE br.target_kind='AGENT' AND br.target_id=b.id AND br.financial_snapshot"+(f.billingReview==='CURRENT'?'=':'<>')+agentFinancialSnapshotSql('b.id')+')');
  for(const [key,column] of [['productId','product_id'],['agencyId','agency_id'],['accountId','agent_account_id']] as const)if(f[key])add('b.'+column+'=?',f[key]);
  for(const [key,path] of [['packageId','packageId'],['optionId','optionId']] as const)if(f[key])add("json_extract(b.snapshot,'$.selection."+path+"')=?",f[key]);
  contains('b.product_title',f.productName);contains("json_extract(b.snapshot,'$.selection.packageName')",f.packageName);contains("json_extract(b.snapshot,'$.selection.optionName')",f.optionName);contains('b.contact_name',f.contactName);
