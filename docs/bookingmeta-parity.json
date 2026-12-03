@@ -464,15 +464,21 @@
         "lib/poi-library-types.ts",
         "components/poi-library.tsx",
         "components/product-content-editor.tsx",
-        "lib/poi-localization.ts"
+        "lib/poi-localization.ts",
+        "components/content-order-list.tsx",
+        "lib/content-order.ts",
+        "app/content-order.css"
       ],
       "tests": [
         "scripts/verify-commerce.mjs",
         "scripts/verify-poi-library.mjs",
         "scripts/verify-poi-library-client.mjs",
-        "scripts/verify-poi-library-api.mjs"
+        "scripts/verify-poi-library-api.mjs",
+        "scripts/verify-content-order-core.mjs",
+        "scripts/verify-content-order-client.mjs",
+        "scripts/verify-content-order-api.mjs"
       ],
-      "notes": "Current source already supports rich body/images, named country/city/POIs, instructions/booking info and up to50 simple timed itinerary stops. Multi-day structured itinerary, stop-level places/media and actual original content reconciliation remain incomplete; do not treat all itinerary functionality as absent. v0.61 source: shared POI current/immutable versions, aliases, reviewed six-language snapshots, explicit selected media adoption with independent product IDs/shared stored bytes; archive/retained old pins, detach, final actor/revision/file guards, frozen booking and file-retention evidence. Final R5 core38/client38/HTTP30 and uninterrupted148/149 full regression with1477 unchanged inputs passed. R3 actual save/import event/readback and R4 six-language/mobile DOM plus inspected mobile PNGs are retained; desktop capture failed. Exact CI/native deployment linkage is recorded separately. Representative UAT, source-global IDs/gallery transactions and real153 reconciliation remain unaccepted; no status promotion. v0.81 서식 구획·CSV v9는 v0.82와 v0.83 운영 배포의 회귀 근거에 포함된다. 원본 다일 구조/실CSV153 대사와 원본 저장 거래·전체 UAT는 미수용이므로 partial을 유지한다.",
+      "notes": "Current source already supports rich body/images, named country/city/POIs, instructions/booking info and up to50 simple timed itinerary stops. Multi-day structured itinerary, stop-level places/media and actual original content reconciliation remain incomplete; do not treat all itinerary functionality as absent. v0.61 source: shared POI current/immutable versions, aliases, reviewed six-language snapshots, explicit selected media adoption with independent product IDs/shared stored bytes; archive/retained old pins, detach, final actor/revision/file guards, frozen booking and file-retention evidence. Final R5 core38/client38/HTTP30 and uninterrupted148/149 full regression with1477 unchanged inputs passed. R3 actual save/import event/readback and R4 six-language/mobile DOM plus inspected mobile PNGs are retained; desktop capture failed. Exact CI/native deployment linkage is recorded separately. Representative UAT, source-global IDs/gallery transactions and real153 reconciliation remain unaccepted; no status promotion. v0.81 서식 구획·CSV v9는 v0.82와 v0.83 운영 배포의 회귀 근거에 포함된다. 원본 다일 구조/실CSV153 대사와 원본 저장 거래·전체 UAT는 미수용이므로 partial을 유지한다. v0.96 candidate: re-observed one Multi-day product: POI drag-order instruction and rich itinerary body, not proven source auto-generation/day objects or saved transactions. Adds independent draft POI/simple-itinerary drag/buttons/keyboard, stable IDs/library pins and six-language accessible controls; current readback only, stale scope/order/readonly and external drags ignored. Module15/React29 first pass; persisted HTTP/native browser/full regression/CI/deployment follow exact receipts. Same70SQL/currentCSV; no real153 migration, source transaction, whole pixel/scale or status/acceptance promotion. docs/content-order.md and docs/source-research-v096.md.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -504,14 +510,20 @@
         "lib/poi-library-types.ts",
         "components/poi-library.tsx",
         "components/product-content-editor.tsx",
-        "lib/poi-localization.ts"
+        "lib/poi-localization.ts",
+        "components/content-order-list.tsx",
+        "lib/content-order.ts",
+        "app/content-order.css"
       ],
       "tests": [
         "scripts/verify-poi-library.mjs",
         "scripts/verify-poi-library-client.mjs",
-        "scripts/verify-poi-library-api.mjs"
+        "scripts/verify-poi-library-api.mjs",
+        "scripts/verify-content-order-core.mjs",
+        "scripts/verify-content-order-client.mjs",
+        "scripts/verify-content-order-api.mjs"
       ],
-      "notes": "Authoritative current-source correction: v0.13 already added structured per-product country/city text, up to14 POIs/coordinates and50 simple itinerary stops. v0.59 adds source-stable public facet identities before reviewed text overlay and explicit type; these do not form an authoritative global country/city/POI registry or infer service areas. Global relations, aliases, original IDs/CSV and source transactions remain incomplete/unverified. Partial retained. v0.61 source: shared POI current/immutable versions, aliases, reviewed six-language snapshots, explicit selected media adoption with independent product IDs/shared stored bytes; archive/retained old pins, detach, final actor/revision/file guards, frozen booking and file-retention evidence. Final R5 core38/client38/HTTP30 and uninterrupted148/149 full regression with1477 unchanged inputs passed. R3 actual save/import event/readback and R4 six-language/mobile DOM plus inspected mobile PNGs are retained; desktop capture failed. Exact CI/native deployment linkage is recorded separately. Representative UAT, source-global IDs/gallery transactions and real153 reconciliation remain unaccepted; no status promotion.",
+      "notes": "Authoritative current-source correction: v0.13 already added structured per-product country/city text, up to14 POIs/coordinates and50 simple itinerary stops. v0.59 adds source-stable public facet identities before reviewed text overlay and explicit type; these do not form an authoritative global country/city/POI registry or infer service areas. Global relations, aliases, original IDs/CSV and source transactions remain incomplete/unverified. Partial retained. v0.61 source: shared POI current/immutable versions, aliases, reviewed six-language snapshots, explicit selected media adoption with independent product IDs/shared stored bytes; archive/retained old pins, detach, final actor/revision/file guards, frozen booking and file-retention evidence. Final R5 core38/client38/HTTP30 and uninterrupted148/149 full regression with1477 unchanged inputs passed. R3 actual save/import event/readback and R4 six-language/mobile DOM plus inspected mobile PNGs are retained; desktop capture failed. Exact CI/native deployment linkage is recorded separately. Representative UAT, source-global IDs/gallery transactions and real153 reconciliation remain unaccepted; no status promotion. v0.96 candidate: re-observed one Multi-day product: POI drag-order instruction and rich itinerary body, not proven source auto-generation/day objects or saved transactions. Adds independent draft POI/simple-itinerary drag/buttons/keyboard, stable IDs/library pins and six-language accessible controls; current readback only, stale scope/order/readonly and external drags ignored. Module15/React29 first pass; persisted HTTP/native browser/full regression/CI/deployment follow exact receipts. Same70SQL/currentCSV; no real153 migration, source transaction, whole pixel/scale or status/acceptance promotion. docs/content-order.md and docs/source-research-v096.md.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null

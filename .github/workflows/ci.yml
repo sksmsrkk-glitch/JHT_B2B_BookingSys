@@ -213,3 +213,8 @@ jobs:
         run: |
           node scripts/verify-partner-account-reads.mjs
           node scripts/verify-partner-account-client.mjs
+
+      - name: Validate editable POI and itinerary ordering
+        run: |
+          node scripts/verify-content-order-core.mjs
+          node scripts/verify-content-order-client.mjs
