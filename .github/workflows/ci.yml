@@ -237,3 +237,10 @@ jobs:
           node scripts/verify-channel-skus.mjs
           node scripts/verify-channel-sku-races.mjs
           node scripts/verify-channel-sku-client.mjs
+
+      - name: Validate retained product deletion, restoration, SQL races and six-language review
+        run: |
+          node scripts/verify-product-lifecycle-upgrade.mjs
+          node scripts/verify-product-lifecycle.mjs
+          node scripts/verify-product-lifecycle-races.mjs
+          node scripts/verify-product-lifecycle-client.mjs

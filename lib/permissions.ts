@@ -120,6 +120,7 @@ export function calendarFields<T extends Record<string,any>>(rows:T[],pricing:bo
 }
 
 export function actionPermissions(action:string,method:string,input:any):Permission[]{
+ if(action==='product-lifecycle')return method==='GET'?['catalog.read']:['catalog.write','catalog.publish'];
  if(action==='channel-skus')return [method==='GET'?'channels.read':'channels.write'];
  if(action==='reference-numbers')return [method==='GET'?'references.read':'references.manage'];
  if(action==='service-areas')return [method==='GET'?'service-areas.read':'service-areas.write'];

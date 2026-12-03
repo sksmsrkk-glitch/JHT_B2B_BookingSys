@@ -18,9 +18,12 @@ import {fareTranslationContext,translationGenerationInput} from './fare-translat
 const db=()=>{if(!env.DB)throw new AppError('데이터베이스 연결이 필요합니다.',503);return env.DB};
 const localeOf=(v:unknown)=>{const l=clean(v,10);if(!(translationLocales as readonly string[]).includes(l))throw new AppError('번역 언어를 확인해 주세요.');return l};
 const model=()=>env.TRANSLATION_MODEL||env.OPENAI_MODEL;
+// Translation hashes include hidden options and private operational fields.
+// Keep the complete source until after review validation, then project it once.
+async function publicTranslationSource(id:string){try{return await findProduct(id,true)}catch(error){if(error instanceof AppError&&error.message==='PL_DELETED')throw new AppError('상품을 찾을 수 없습니다.',404);throw error}}
 export async function translatedCatalog(locale:string,productId?:string,productIds?:readonly string[]){
  locale=localeOf(locale||'ko');
- const source=(productId?[await findProduct(productId,true)]:(await listProducts(true,{publishedOnly:true,ids:productIds}))).filter(p=>p.status==='PUBLISHED'&&(!productIds||productIds.includes(p.id))),toPublic=(p:any,original=p)=>({...publicProduct({...(p.translation?.status==='REVIEWED'?p:localizePoiSnapshot(p,locale)),...(p.sellingModel?{sellingModel:publicModel(p.sellingModel)}:{})}),catalogKeys:productCatalogKeys(original)});
+ const source=(productId?[await publicTranslationSource(productId)]:(await listProducts(true,{publishedOnly:true,ids:productIds}))).filter(p=>p.status==='PUBLISHED'&&(!productIds||productIds.includes(p.id))),toPublic=(p:any,original=p)=>({...publicProduct({...(p.translation?.status==='REVIEWED'?p:localizePoiSnapshot(p,locale)),...(p.sellingModel?{sellingModel:publicModel(p.sellingModel)}:{})}),catalogKeys:productCatalogKeys(original)});
  if(productId&&!source.length)throw new AppError('상품을 찾을 수 없습니다.',404);
  if(source.every(p=>sourceLocaleOf(p)===locale))return {catalog:source.map(p=>toPublic(p))};
  const rows=(await db().prepare("SELECT * FROM product_translations WHERE locale=? AND status='REVIEWED' AND product_id IN(SELECT value FROM json_each(?))").bind(locale,JSON.stringify(source.map(p=>p.id))).all<any>()).results,byId=new Map(rows.map(r=>[r.product_id,r]));

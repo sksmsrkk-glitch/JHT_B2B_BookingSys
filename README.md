@@ -6,13 +6,15 @@
 
 - [운영 사이트](https://jungho-partner-desk.sksmsrkk.chatgpt.site) · [어드민](https://jungho-partner-desk.sksmsrkk.chatgpt.site/admin)
 - [시스템 구성도](docs/architecture.md) · [데이터 모델](docs/data-model.md) · [API](docs/api.md) · [운영 사용법](docs/operations.md)
-- 애플리케이션 **v0.101.0**의 정확한 소스·검사·배포 근거는 [릴리스 기록](docs/releases/v0.101.0.md)을 따른다.
+- 애플리케이션 **v0.102.0**의 구현·검증과 정확한 배포 근거는 [릴리스 기록](docs/releases/v0.102.0.md)을 따른다.
+
+[상품 삭제·초안 복구](docs/product-lifecycle.md): 상품 관리에서 예약 보존 내용을 검토하고 사유를 기록한다. 삭제됨 필터로 찾은 뒤 초안으로 복구하며 별도로 공개한다.
 
 전체98% 목표는 미완료다. [110개 관찰 계약](docs/bookingmeta-parity.json)의 원래 조건과 보안·재고·금액·이전·성능·복구·다국어 게이트를 함께 충족해야 한다. 내부 구현, 실제 로컬 검증, 운영 배포, 원본/제공자 거래 수용을 구분한다. 테스트 수를 기능 완료율로 환산하지 않는다.
 
 [과거 예약 상담과 현재 권한](docs/support-booking-scope.md) · [공식 OpenAPI 추가 조사](docs/source-research-v0100.md)
 
-v0.101.0의 최종 격리 회귀는 허용274개 검사군과 같은 서버의 실제8개 채널 관리 화면 조합을 통과했다. 실제 외부 API·AI/메일 연결과 전체98% 수용은 별도다.
+v0.102.0의 최종 격리 회귀는 등록280개 중 허용279개 검사군을 연속 통과했고, 같은 서버의 실제8개 상품 삭제·복구 화면 조합도 확인했다. 메일 설정이 필요한16개 검사는 이전 거절에 따라 제외했고 설정을 재시도하지 않았다. 스크린샷 CDP 캡처는 시간 초과로 픽셀 검수에 포함하지 않았다. 실제 외부 API·AI/메일 연결, 전체 운영 역할 검수와98% 수용은 별도다.
 
 ## 공통 예약 흐름
 

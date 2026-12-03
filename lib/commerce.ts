@@ -43,7 +43,7 @@ async function* productPages(admin=false,options?:ProductSelection,pageSize=200,
  const adopt=(records:any[],media:any[],models:any[],daily:any[])=>{
   const dailyPrices=new Set(daily.map(d=>d.product_id)),modelByProduct=new Map(models.map(m=>[m.product_id,m])),mediaByProduct=new Map<string,NonNullable<Product['media']>>();
   for(const m of media){const items=mediaByProduct.get(m.product_id)??[];items.push({id:m.id,url:'/api/media/'+m.id,kind:m.kind,name:m.name,alt:m.alt,sort:m.sort});mediaByProduct.set(m.product_id,items);}
-  return records.map(r=>{const model=modelByProduct.get(r.id);return {...JSON.parse(r.document),revision:r.revision,hasDailyPrice:dailyPrices.has(r.id),...(model?{sellingModel:admin?JSON.parse(model.document):publicModel(JSON.parse(model.document))}:{}),media:mediaByProduct.get(r.id)??[]} as Product;}).filter(p=>!publishedOnly||p.status==='PUBLISHED');
+  return records.map(r=>{const model=modelByProduct.get(r.id);return {...JSON.parse(r.document),revision:r.revision,hasDailyPrice:dailyPrices.has(r.id),...(model?{sellingModel:admin?JSON.parse(model.document):publicModel(JSON.parse(model.document))}:{}),media:mediaByProduct.get(r.id)??[]} as Product;}).filter(p=>p.status!=='DELETED'&&(!publishedOnly||p.status==='PUBLISHED'));
  };
  // Stable IDs keep ordinary edits from moving rows behind the cursor. Each page's
  // products, models, gallery and legacy prices share one atomic D1 batch.
@@ -85,6 +85,7 @@ export async function findProduct(id:string,admin=false):Promise<Product>{
  const base=catalog.find(p=>p.id===id);
  const p:Product|undefined=stored?{...JSON.parse(stored.document),revision:stored.revision}:base?{...base,currency:'KRW',status:'PUBLISHED',demo:true}:undefined;
  if(!p||(!admin&&p.status!=='PUBLISHED'))throw new AppError('상품을 찾을 수 없습니다.',404);
+ if(p.status==='DELETED')throw new AppError('PL_DELETED',409);
  const hasDailyPrice=!!await db().prepare('SELECT 1 FROM product_calendar WHERE product_id=? AND price IS NOT NULL LIMIT 1').bind(id).first();
  const [media,model]=await Promise.all([db().prepare("SELECT id,kind,name,alt,sort FROM product_media WHERE product_id=? AND deleted=0 AND placement='GALLERY' ORDER BY sort,created_at LIMIT 20").bind(id).all<any>(),db().prepare('SELECT document FROM selling_models WHERE product_id=?').bind(id).first<any>()]);
  return (await enrichOrganization([{...p,hasDailyPrice,...(model?{sellingModel:admin?JSON.parse(model.document):publicModel(JSON.parse(model.document))}:{}),media:media.results.map(m=>({id:m.id,url:'/api/media/'+m.id,kind:m.kind,name:m.name,alt:m.alt,sort:m.sort}))}],admin))[0];

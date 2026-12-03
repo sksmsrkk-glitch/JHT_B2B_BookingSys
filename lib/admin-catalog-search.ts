@@ -31,7 +31,7 @@ const base=`WITH p AS (SELECT id,document,revision,updated_at FROM products UNIO
 `;
 function where(q:AdminCatalogQuery){const clauses:string[]=[],args:any[]=[];const add=(sql:string,...values:any[])=>{clauses.push(sql);args.push(...values)};
  if(q.q)add("(title LIKE ? ESCAPE '\\' OR id LIKE ? ESCAPE '\\' OR region LIKE ? ESCAPE '\\' OR city LIKE ? ESCAPE '\\' OR country LIKE ? ESCAPE '\\' OR category LIKE ? ESCAPE '\\' OR EXISTS(SELECT 1 FROM json_each(cards.document,'$.content.pois') poi WHERE json_extract(poi.value,'$.name') LIKE ? ESCAPE '\\' OR json_extract(poi.value,'$.address') LIKE ? ESCAPE '\\'))",...Array(8).fill(escapeCatalogLike(q.q)));
- if(q.status!=='ALL')add('status=?',q.status);
+  if(q.status!=='ALL')add('status=?',q.status);else add("status<>'DELETED'");
  for(const key of ['country','city','region','category'] as const)if(q[key])add(key+'=?',q[key]);
  if(q.poi)add("EXISTS(SELECT 1 FROM json_each(cards.document,'$.content.pois') poi WHERE json_extract(poi.value,'$.name') LIKE ? ESCAPE '\\' OR json_extract(poi.value,'$.address') LIKE ? ESCAPE '\\')",escapeCatalogLike(q.poi),escapeCatalogLike(q.poi));
  if(q.type)add('product_type=?',q.type);else if(q.group)add('product_type IN(SELECT value FROM json_each(?))',jsonIds(Object.keys(productTypes).filter(t=>productTypes[t as keyof typeof productTypes]===q.group)));

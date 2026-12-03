@@ -11,7 +11,7 @@ export async function operationProductChoices():Promise<OperationProductChoice[]
    SELECT id,document,revision FROM products WHERE id>?
    UNION ALL SELECT json_extract(value,'$.id'),value,json_extract(value,'$.revision') FROM json_each(?) d
     WHERE json_extract(value,'$.id')>? AND NOT EXISTS(SELECT 1 FROM products p WHERE p.id=json_extract(d.value,'$.id'))
-  ),page AS(SELECT id,document,revision FROM records ORDER BY id LIMIT 200)
+  ),page AS(SELECT id,document,revision FROM records WHERE COALESCE(json_extract(document,'$.status'),'PUBLISHED')<>'DELETED' ORDER BY id LIMIT 200)
   SELECT p.id,p.revision,json_extract(p.document,'$.title') title,
    json_extract(p.document,'$.region') region,json_extract(p.document,'$.category') category,
    COALESCE(json_extract(p.document,'$.currency'),'KRW') currency,json_extract(p.document,'$.price') price,

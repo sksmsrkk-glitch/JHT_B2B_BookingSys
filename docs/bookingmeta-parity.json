@@ -427,15 +427,27 @@
       "status": "partial",
       "code": [
         "lib/commerce.ts",
-        "components/commerce-admin.tsx"
+        "components/commerce-admin.tsx",
+        "lib/product-lifecycle.ts",
+        "components/product-lifecycle-dialog.tsx",
+        "drizzle/0071_product_lifecycle.sql"
       ],
       "tests": [
-        "scripts/verify-commerce.mjs"
+        "scripts/verify-commerce.mjs",
+        "scripts/verify-product-lifecycle-upgrade.mjs",
+        "scripts/verify-product-lifecycle.mjs",
+        "scripts/verify-product-lifecycle-races.mjs",
+        "scripts/verify-product-lifecycle-client.mjs",
+        "scripts/verify-product-lifecycle-api.mjs"
       ],
-      "notes": "PUBLISHED/DRAFT/ARCHIVED와 공개 차단은 구현됨. 원본 Delete의 soft/hard 의미·복구·참조 보존과 JHT 대응 삭제 계약은 미확인/미완료다. 기존 예약이 참조하는 상품을 무조건 물리 삭제하는 의미로 해석하지 않는다.",
+      "notes": "PUBLISHED/DRAFT/ARCHIVED와 공개 차단은 구현됨. 원본 Delete의 soft/hard 의미·복구·참조 보존과 JHT 대응 삭제 계약은 미확인/미완료다. 기존 예약이 참조하는 상품을 무조건 물리 삭제하는 의미로 해석하지 않는다. v0.102 candidate: JHT의 명시적 검토 삭제·초안 복구 계약, 영속 tombstone 및 불변 이벤트, 일반 편집/공개 차단과 actor/request-key 복구를 구현한다. 기존 예약·재고·문서를 유지한다. 실제 원본 Delete 후의 soft/hard·복구 의미는 검증하지 않았으며, 전체 HTTP/화면/회귀/정확 SHA CI·네이티브 배포가 별도로 남아 있다. 이력에는 전후 상태·개정·문서 해시만 저장하며 대용량 원문은 동일 상품 행에 보존한다. 최종 검증/배포는 docs/releases/v0.102.0.md의 영수증을 따른다. 원본 동등 수용이나98% 완료가 아니다.",
       "externalDependencies": [],
       "retainedInDenominator": true,
-      "releaseAcceptance": null
+      "releaseAcceptance": null,
+      "implementationEvidence": {
+        "version": "0.102.0",
+        "scope": "Retained deletion/restoration with compact immutable events; current local/full/native/CI/publication evidence is receipt-gated in docs/releases/v0.102.0.md. No source transaction or formal acceptance promotion."
+      }
     },
     {
       "id": "PROD-03",

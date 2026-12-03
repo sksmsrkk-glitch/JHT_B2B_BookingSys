@@ -53,7 +53,7 @@ export async function readChannelSkus(params:URLSearchParams,actor:string,author
  const where:string[]=[],args:any[]=[];let table:string,columns:string;
  if(mode==='CHANNELS'){table='sales_channels';columns='*';if(q){where.push('(instr(name,?)>0 OR instr(code,?)>0)');args.push(q,q)}}
  else if(mode==='AGENCIES'){table='partner_agencies';columns='id,name,code,status,revision';if(q){where.push('(instr(name,?)>0 OR instr(code,?)>0)');args.push(q,q)}}
- else if(mode==='PRODUCTS'){table='products';columns="id,revision,json_extract(document,'$.title') AS title,json_extract(document,'$.status') AS status";if(q){where.push("(instr(json_extract(document,'$.title'),?)>0 OR instr(id,?)>0)");args.push(q,q)}}
+ else if(mode==='PRODUCTS'){table='products';where.push("COALESCE(json_extract(document,'$.status'),'PUBLISHED')<>'DELETED'");columns="id,revision,json_extract(document,'$.title') AS title,json_extract(document,'$.status') AS status";if(q){where.push("(instr(json_extract(document,'$.title'),?)>0 OR instr(id,?)>0)");args.push(q,q)}}
  else{table='channel_sku_mappings';columns='*';where.push('channel_id=?');args.push(channelId(params.get('channelId')));if(q){where.push('(instr(external_sku_id,?)>0 OR instr(external_product_id,?)>0 OR instr(label,?)>0)');args.push(q,q,q)}}
  if(status){where.push(mode==='PRODUCTS'?"json_extract(document,'$.status')=?":'status=?');args.push(status)}const filtered=where.length?where.join(' AND '):'1=1';const start=await commerceRevision();
  const [count,page]=await db().batch<any>([db().prepare('SELECT COUNT(*) AS total FROM '+table+' WHERE '+filtered).bind(...args),db().prepare('SELECT '+columns+' FROM '+table+' WHERE '+filtered+' AND id>? ORDER BY id LIMIT 51').bind(...args,cursor)]);

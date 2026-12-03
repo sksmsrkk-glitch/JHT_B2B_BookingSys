@@ -1,6 +1,10 @@
-# 데이터 모델 · v0.101.0
+# 데이터 모델 · v0.102.0
 
-현재 소스는 **71개 SQL 마이그레이션(`0000`–`0070`),182개 업무 테이블**이다. 기존179개 테이블의 정의와 행을 유지하고 판매 채널용3개 테이블을 추가한다. [실제 스키마](../db/schema.ts), [마이그레이션](../drizzle), [아키텍처](architecture.md), [검증·배포 상태](releases/v0.101.0.md)를 함께 확인한다. 아래 이전 릴리스의 테이블 수는 해당 시점의 역사적 수치다.
+현재 소스는 **72개 SQL 마이그레이션(`0000`–`0071`),183개 업무 테이블**이다. 기존182개 테이블의 정의와 행을 유지하고 상품 삭제·복구 이벤트 테이블을 추가한다. [실제 스키마](../db/schema.ts), [마이그레이션](../drizzle), [아키텍처](architecture.md), [검증·배포 상태](releases/v0.102.0.md)를 함께 확인한다. 아래 이전 릴리스의 테이블 수는 해당 시점의 역사적 수치다.
+
+## 상품 삭제·복구
+
+`product_lifecycle_events`는 actor/request_key와 product_id/product_revision이 각각 유일하다. 상태 전이·사유·전후 상태·개정·문서 해시·결과를 불변 기록한다. products의 DELETED 문서는 같은 ID로 유지하며 복구는 새 이벤트와 일치하는 DRAFT 전이만 허용한다. 기존 업무 행과 파일을 정리하거나 재작성하지 않는다. [거래·API 경계](product-lifecycle.md).
 
 ## 판매 채널과 외부 SKU
 `0070_channel_sku_registry.sql`은 기존179개 테이블을 보존하고 `sales_channels`, `channel_sku_mappings`, `channel_mapping_events`를 추가한다(총182개, SQL71개). 채널은 여행사와 채널 코드가 불변이며 조합이 유일하다. 매핑의 외부 식별자는 `(channel_id, external_product_id, external_sku_id)`로 유일하고 대소문자·유니코드 원문을 보존한다. 외부 상품 ID를 생략한 해석은 중지된 과거 연결까지 포함해 중복이 있으면 거부한다.

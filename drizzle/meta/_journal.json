@@ -498,6 +498,13 @@
       "when": 1796296584471,
       "tag": "0070_channel_sku_registry",
       "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "6",
+      "when": 1796303080954,
+      "tag": "0071_product_lifecycle",
+      "breakpoints": true
     }
   ]
 }
