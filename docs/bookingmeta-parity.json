@@ -14,22 +14,22 @@
     "modules": 17,
     "statusCounts": {
       "unverified": 5,
-      "partial": 78,
+      "partial": 77,
       "missing": 13,
-      "implemented": 14
+      "implemented": 15
     },
     "percentClaim": null,
     "formula": "Only implemented contracts may contribute numerator after review, regression/UAT and deployed-version linkage; partial/missing/unverified remain zero. Retain unknown and external-dependent records in denominator unless user explicitly approves a scope change.",
     "important": "These are draft code-audit statuses, not released parity acceptance results. Do not present implemented/denominator as a confirmed BookingMeta completion percentage.",
     "requiredFor98": "At least 108 of 110 retained contracts (>=98%) must meet reviewed acceptance with deployed evidence, and every critical gate must pass. Do not round up or silently exclude incomplete external integrations.",
-    "lastEvidenceVersion": "0.94.0",
+    "lastEvidenceVersion": "0.98.0",
     "latestContractUpdate": {
-      "version": "0.94.0 acceptance review",
+      "version": "0.98.0 acceptance review",
       "dateKST": "2026-12-03",
       "contracts": [
-        "SP-02"
+        "PROD-03"
       ],
-      "note": "Original acceptance unchanged. Only SP-02 promoted after current deployed-application10suites349 + independentUI7 + front/admin12 actual Aside profiles. Same runtime/frozen source/build; prior full255/exactCI42/native95 remain baseline evidence. No new whole-suite or pixel/hosted/provider claim.110contracts and all critical gates unchanged; overall98 incomplete."
+      "note": "Original acceptance unchanged. Only PROD-03 promoted after exact deployed0.98 native two operator saves/front24/admin6/current HTTP/old PDF-stock preservation, final continuous265/266 R3, CI46/native100. Documentation-only follow-up seals program/tests/build. All110 contracts and gates retained; formal accepted3, no overall98 or source/provider/pixel/real153 claim."
     },
     "statusAsOf": "v0.71 final local acceptance: SQL30/React64/realapi-offHTTP54; actual Aside direct/order6locale390px16pxbody/14pxlabels/nooverflow, two real UI cancellations and matching owningSub public history with internal waiver redaction, no-finance full form stays disabled. FinalR2 continuous173allowed/174registered fromnew67SQL/175tablefixture, exit0,975s,1641 unchanged inputs,sameruntime/reload1. R1 failed71 on unreviewed cancelFresh test fixture; corrected explicit retained quote/body, diagnostic102 passed separately and was NOT aggregated. Prior rejected mail-configured16 suite excluded. Public client static sync modes/events/statuses supplement source research, not server/provider acceptance. ExactSHA CI/native publication follows receipt. WebPNGCDPtimeout, all110 draft statuses13/78/14/5 retained, no98%claim; real153CSVmigration deferred untilsitecompletion. v0.72 adds independent stopped synthetic full D1/R2 capture/verify/fresh inactive restore:778files/469753395bytes/5SQLite/175domain tables170populated/772R2refs/583documentrefs. Actual api-off HTTP11 and8PDF downloads preserve all175table contents before/after, completed original-key cancellations, cash/refund due, original PDFs and sharedstock.21filesystem/SQLite failure tests; no new whole-suite continuous claim. Production restore/provider reconciliation/fullUAT remain incomplete; all110 statuses and98%incomplete retained. v0.73 adds sixlocale catalog/package/rules/intake/content/bulk editor labels, locale month/week/currency display, independent holiday country and red national holiday/weekend names on4sale calendars. ActualReact50,UIwritten actualapi-offHTTP9,related7suites204,390pxconfig6locales/calendar24combinations/read-only184controls+31days,1440px/ISOmonthnavigation verified. Source identifiers/numericweekday/amounts/sharedstock retained; PNGCDPtimeout/native-language/fullcontent/fullplatformUAT remain unaccepted.176registered suites, no newfullcontinuousclaim; all110 statuses/98%incomplete retained. v0.74 reproduces and fixes late previous-month commerce responses replacing the currently selected month. Shared account/permission/context/URL-scoped latest-response reads cover both legacy and package sale editors; stale errors/unmounts, account-bound GET/POST, duplicate saves and late section-save feedback are tested. ActualReact43 plus scoped9suites297 on one api-off runtime/reload1; actualAside four calendars hold January GET, show February28 days first, release January and retain February, pending dates0. Source6tabs/active restored.177 registered suites, no new fullcontinuous/pixel/hosted-UAT claim; all110 statuses and98%incomplete retained. v0.75: v0.75 internal approved-agency/channel + country/exact external model -> current legacyvehicle/UNIT package-option and active rule, strict identity/reference limits, preview/review/reason, current agency/global revision and authorizedBatch, immutable actor-key recovery, distinct-key CAS, history/filter/cursor, active target/migration rollback protection. providerConnected:false; readiness is structural, no live date inventory/provider guarantee. Core55/React69/realapi-offHTTP48, scoped8suites376, sixlocale390/1440/read-only12forms,4realUIwrites/readback and exact UI target plus/unit-plus110000 booking/front-admin/shared4to3/replay1 verified. 새68SQL/177개 업무 테이블 격리 DB와 같은 api-off Worker에서 허용된 전체179/180개 검사군을 중간 재개·재기동 없이 연속 통과했다(종료0,1045초). 프로그램·검사·빌드 입력1991개의 지문과 런타임ID·reload1을 유지했다. Source model fields/protocol/transaction equivalence, actual provider integration, production scale and full UAT remain unaccepted. Country2letter syntax is JHT design, not verified provider/ISO registry. docs/transfer-vehicle-mapping.md; exactSHA CI/native deployment follows separate receipt. v0.76 reproduces two existing mapped products behind1001 newer unrelated rows becoming409VM_TARGET without any original source-row change. Exact-reference compact SQL projection replaces general latest1000 list for mapping; single-booking admission also uses existing scoped public findProduct and preserves original409/revision/expiry/company/agreement/stock/replay fences. Actual old-target HTTP18 preserves100000/110000 front/admin bookings, packageplus/unitplus, shared4to3 and one replay. SQLite21 and scoped12suites485 pass,1996inputs unchanged,sameapi-offruntime/reload1,typecheck/finalofficialbuildR3.182registered181allowed, no new wholecontinuous claim. Other general selectors, source/provider contracts, actual external connection, production scale and full UAT remain incomplete. Status remains partial; no98 claim. docs/releases/v0.76.0.md.",
     "latestGateEvidence": {
@@ -455,7 +455,7 @@
       ],
       "sourceEvidence": "UI observation/imported capture; source transaction result unverified v0.81 staged read-only re-observation: legacy product edit for P8yv1n3qy has seven separate rich editors, displayed50,000 limits; booking instructions target portal detail, booking restriction/important notification target agent/passenger vouchers by explicit help. No source save/output transaction, other-type multi-day or realCSV header verification. docs/source-research-v081.md.",
       "sourceTransactionResultVerified": false,
-      "status": "partial",
+      "status": "implemented",
       "code": [
         "lib/commerce.ts",
         "components/commerce-admin.tsx",
@@ -467,7 +467,9 @@
         "lib/poi-localization.ts",
         "components/content-order-list.tsx",
         "lib/content-order.ts",
-        "app/content-order.css"
+        "app/content-order.css",
+        "components/checkout-inclusions.tsx",
+        "app/checkout-inclusions.css"
       ],
       "tests": [
         "scripts/verify-commerce.mjs",
@@ -476,12 +478,50 @@
         "scripts/verify-poi-library-api.mjs",
         "scripts/verify-content-order-core.mjs",
         "scripts/verify-content-order-client.mjs",
-        "scripts/verify-content-order-api.mjs"
+        "scripts/verify-content-order-api.mjs",
+        "scripts/verify-product-sections-client.mjs",
+        "scripts/verify-product-sections-http.mjs",
+        "scripts/verify-checkout-inclusions.mjs"
       ],
-      "notes": "Current source already supports rich body/images, named country/city/POIs, instructions/booking info and up to50 simple timed itinerary stops. Multi-day structured itinerary, stop-level places/media and actual original content reconciliation remain incomplete; do not treat all itinerary functionality as absent. v0.61 source: shared POI current/immutable versions, aliases, reviewed six-language snapshots, explicit selected media adoption with independent product IDs/shared stored bytes; archive/retained old pins, detach, final actor/revision/file guards, frozen booking and file-retention evidence. Final R5 core38/client38/HTTP30 and uninterrupted148/149 full regression with1477 unchanged inputs passed. R3 actual save/import event/readback and R4 six-language/mobile DOM plus inspected mobile PNGs are retained; desktop capture failed. Exact CI/native deployment linkage is recorded separately. Representative UAT, source-global IDs/gallery transactions and real153 reconciliation remain unaccepted; no status promotion. v0.81 서식 구획·CSV v9는 v0.82와 v0.83 운영 배포의 회귀 근거에 포함된다. 원본 다일 구조/실CSV153 대사와 원본 저장 거래·전체 UAT는 미수용이므로 partial을 유지한다. v0.96 candidate: re-observed one Multi-day product: POI drag-order instruction and rich itinerary body, not proven source auto-generation/day objects or saved transactions. Adds independent draft POI/simple-itinerary drag/buttons/keyboard, stable IDs/library pins and six-language accessible controls; current readback only, stale scope/order/readonly and external drags ignored. Module15/React29 first pass; persisted HTTP/native browser/full regression/CI/deployment follow exact receipts. Same70SQL/currentCSV; no real153 migration, source transaction, whole pixel/scale or status/acceptance promotion. docs/content-order.md and docs/source-research-v096.md.",
+      "notes": "Current source already supports rich body/images, named country/city/POIs, instructions/booking info and up to50 simple timed itinerary stops. Multi-day structured itinerary, stop-level places/media and actual original content reconciliation remain incomplete; do not treat all itinerary functionality as absent. v0.61 source: shared POI current/immutable versions, aliases, reviewed six-language snapshots, explicit selected media adoption with independent product IDs/shared stored bytes; archive/retained old pins, detach, final actor/revision/file guards, frozen booking and file-retention evidence. Final R5 core38/client38/HTTP30 and uninterrupted148/149 full regression with1477 unchanged inputs passed. R3 actual save/import event/readback and R4 six-language/mobile DOM plus inspected mobile PNGs are retained; desktop capture failed. Exact CI/native deployment linkage is recorded separately. Representative UAT, source-global IDs/gallery transactions and real153 reconciliation remain unaccepted; no status promotion. v0.81 서식 구획·CSV v9는 v0.82와 v0.83 운영 배포의 회귀 근거에 포함된다. 원본 다일 구조/실CSV153 대사와 원본 저장 거래·전체 UAT는 미수용이므로 partial을 유지한다. v0.96 candidate: re-observed one Multi-day product: POI drag-order instruction and rich itinerary body, not proven source auto-generation/day objects or saved transactions. Adds independent draft POI/simple-itinerary drag/buttons/keyboard, stable IDs/library pins and six-language accessible controls; current readback only, stale scope/order/readonly and external drags ignored. Module15/React29 first pass; persisted HTTP/native browser/full regression/CI/deployment follow exact receipts. Same70SQL/currentCSV; no real153 migration, source transaction, whole pixel/scale or status/acceptance promotion. docs/content-order.md and docs/source-research-v096.md. 2026-12-03 v0.98.0 acceptance: unchanged explicit PROD-03 title/description/inclusions/exclusions/instructions/pickup/policy/itinerary and same public content/order condition accepted after two native operator saves, front24/admin6 current language profiles, independent HTTP and old booking/PDF/stock preservation; final continuous265/266 R3, exactSHA CI46/native100. Source transactions, invented structured-day/auto-generation semantics, actual153 reconciliation and global hosted/pixel/provider/performance gates remain unaccepted. docs/acceptance/prod-03-product-information.md.",
       "externalDependencies": [],
       "retainedInDenominator": true,
-      "releaseAcceptance": null
+      "releaseAcceptance": {
+        "appVersion": "0.98.0",
+        "reviewDateKST": "2026-12-03",
+        "scope": "Unchanged explicit PROD-03 saved product information and same public content/order acceptance, not all product/media/source-transaction semantics or overall98%.",
+        "requirements": [
+          "Native title/description and literal special-character wording saved for both legacy and package products.",
+          "Rich inclusions/exclusions/service and booking instructions persisted and read from current public detail.",
+          "Native pickup/policy edits match public detail; old booking terms remain frozen.",
+          "Main Day1/Day2 rich body and two stable-ID timed itinerary edits retain content/order and POIs in current public data/UI.",
+          "Rich/nonexistent/explicit-empty inclusion precedence agrees between public detail and both checkout summaries; native emphasis and ordered/unordered lists retained."
+        ],
+        "tests": [
+          "verify-checkout-inclusions:98 actual React SSR",
+          "Six related local api-off suites",
+          "Independent current native edit readback: two products/six locales/eight old PDF hashes/legacy18 and shared17 remaining",
+          "Final uninterrupted265allowed/266registered R3; mail16 excluded"
+        ],
+        "uat": "Actual Aside two operator saves; current front24/admin6 UI-language profiles. English1440px, other5languages390px;16px body/inclusions and no overflow, actual DOM/computed headings/emphasis/lists/order. No whole pixel or production business UAT.",
+        "deploymentProvenance": {
+          "sourceSha": "2439291df2c94dee9074c6ed0eaa0c177c2903de",
+          "savedVersion": 100,
+          "savedVersionId": "appgprj_6b08e91b1f688191bfc41294ab0002c8~appgver_7f47366bf69c819198196800580c3696",
+          "deploymentId": "appgdep_6b111f2fb5948191b2da55bbf7e1ebc9",
+          "fullRegressionSource": "2439291df2c94dee9074c6ed0eaa0c177c2903de",
+          "fullSuites": 265,
+          "ciRun": 47060257267,
+          "ciSteps": 46
+        },
+        "limits": [
+          "No original Save/Publish/booking/export/send transactions or hidden automatic itinerary/day-schema equivalence.",
+          "Six UI locales preserve English source; no new AI provider translation execution claimed.",
+          "No real153 product CSV/content reconciliation; deferred until site completion.",
+          "No hosted representative-role, whole pixel/native-language, provider/cold-scale/recovery/overall98 acceptance.",
+          "All other109 contracts, all acceptance texts, denominator110 and critical gates unchanged."
+        ]
+      }
     },
     {
       "id": "PROD-04",
