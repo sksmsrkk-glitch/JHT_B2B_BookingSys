@@ -224,7 +224,9 @@ jobs:
           node scripts/verify-business-text-core.mjs
           node scripts/verify-business-text-client.mjs
 
-      - name: Validate checkout inclusions match current product sections
+      - name: Validate checkout inclusions and scoped support booking context
         run: |
           node scripts/verify-checkout-inclusions.mjs
           node scripts/verify-journey-locales.mjs
+          node scripts/verify-support-bookings.mjs
+          node scripts/verify-support-client.mjs

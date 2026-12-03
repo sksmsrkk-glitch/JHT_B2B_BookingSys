@@ -1,14 +1,16 @@
 'use client';
 import {useI18n} from '@/components/i18n';
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useRef} from 'react';
+import {useSessionScope,useSessionState} from './use-session-scope';
 import {ArrowRight,CheckCircle2,Loader2,MessageCircle,Send,X} from 'lucide-react';
 import {request} from '@/lib/client';
-export default function Support({user,aiConnected,onClose,onNotice}:{user:any;aiConnected:boolean;onClose:()=>void;onNotice:(t:string)=>void}){const {t,locale}=useI18n();
- const [messages,setMessages]=useState<any[]>([{role:'assistant',content:'안녕하세요. 정호여행사 파트너 상담입니다. 상품과 예약 요청 방법을 안내하고, 필요한 문의를 OP에게 전달할 수 있습니다.'}]),[text,setText]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[handoff,setHandoff]=useState(false),[inquiry,setInquiry]=useState(''),[sent,setSent]=useState(false);const key=useRef(''),end=useRef<HTMLDivElement>(null);
- useEffect(()=>{key.current=crypto.randomUUID()},[]);
+const initialMessages=()=>[{role:'assistant',content:'안녕하세요. 정호여행사 파트너 상담입니다. 상품과 예약 요청 방법을 안내하고, 필요한 문의를 OP에게 전달할 수 있습니다.'}];
+export default function Support({user,authorityKey,aiConnected,onClose,onNotice}:{user:any;authorityKey:string;aiConnected:boolean;onClose:()=>void;onNotice:(t:string)=>void}){const {t,locale}=useI18n(),session=useSessionScope(authorityKey);
+ const [messages,setMessages]=useSessionState<any[]>(session,initialMessages),[text,setText]=useSessionState(session,''),[busy,setBusy]=useSessionState(session,false),[error,setError]=useSessionState(session,''),[handoff,setHandoff]=useSessionState(session,false),[inquiry,setInquiry]=useSessionState(session,''),[sent,setSent]=useSessionState(session,false);const key=useRef(''),end=useRef<HTMLDivElement>(null);
+ useEffect(()=>{key.current=crypto.randomUUID()},[session.key]);
  useEffect(()=>{end.current?.scrollIntoView({block:'nearest'})},[messages,busy]);
- const ask=async(value:string)=>{if(!value.trim())return;if(!user){setError('상담하려면 파트너 로그인이 필요합니다.');return}setBusy(true);setError('');setText('');const history=messages.slice(-6);setMessages(m=>[...m,{role:'user',content:value}]);try{const d=await request('/api/chat',{message:value,history,locale});setMessages(m=>[...m,{role:'assistant',content:d.answer,notice:d.notice}])}catch(e:any){setError(e.message)}finally{setBusy(false)}};
- const send=async()=>{setBusy(true);setError('');try{const d=await request('/api/handoff',{message:inquiry,requestKey:key.current});setSent(true);onNotice(d.message)}catch(e:any){setError(e.message)}finally{setBusy(false)}};
+ const ask=async(value:string)=>{if(!session.isCurrent()||!value.trim())return;if(!user){setError('상담하려면 파트너 로그인이 필요합니다.');return}setBusy(true);setError('');setText('');const history=messages.slice(-6);setMessages(m=>[...m,{role:'user',content:value}]);try{const d=await request('/api/chat',{message:value,history,locale},undefined,user.id);if(!session.isCurrent())return;if(d.viewerSubject!==user.id)throw Object.assign(new Error('로그인 계정이 변경되었습니다.'),{status:401});setMessages(m=>[...m,{role:'assistant',content:d.answer,notice:d.notice}])}catch(e:any){if([401,403].includes(e.status))setMessages(initialMessages());setError(e.message)}finally{setBusy(false)}};
+ const send=async()=>{if(!session.isCurrent())return;setBusy(true);setError('');try{const d=await request('/api/handoff',{message:inquiry,requestKey:key.current},undefined,user.id);if(!session.isCurrent())return;setSent(true);onNotice(d.message)}catch(e:any){if([401,403].includes(e.status)){setMessages(initialMessages());setInquiry('');setHandoff(false)}setError(e.message)}finally{setBusy(false)}};
  return <section className="support-panel" aria-label={t("파트너 상담")}>
   <header><div className="support-icon"><MessageCircle size={22}/></div><div><h2>{t("파트너 상담")}</h2><p>{aiConnected?t("AI 안내 · 담당 OP 인계"):t("기본 안내 · AI 연결 대기")}</p></div><button className="icon-button" onClick={onClose} aria-label={t("상담 닫기")}><X size={20}/></button></header>
   <div className="support-messages" aria-live="polite">{messages.map((m,i)=><div key={i} className={'chat-message '+m.role}><span>{m.role==='assistant'?'JH PARTNER':t("나")}</span><p>{m.role==='assistant'?t(m.content):m.content}</p>{m.notice&&<small>{t(m.notice)}</small>}</div>)}{busy&&<p className="chat-loading"><Loader2 size={15} className="spin"/>{t("확인 중입니다.")}</p>}<div ref={end}/></div>

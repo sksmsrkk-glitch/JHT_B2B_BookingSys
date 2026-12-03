@@ -1,14 +1,18 @@
 # JHT B2B Booking System
 
 정호여행사의 공개 상품·여행사 가입/승인·예약 접수·어드민 운영·문서·정산을 같은 데이터로 연결하는 여행 플랫폼이다.
-명시적 수용 기록은12개이며 전체98%는 미완료다. [가입·상품 선택·예약·재고·문서9개 계약 검수](docs/acceptance/core-booking-journey.md). 상담의 과거 예약 조회(AGENT-03)는 최근10건 제한 때문에 수용을 보류했다.
+명시적 수용 기록은12개이며 전체98%는 미완료다. [가입·상품 선택·예약·재고·문서9개 계약 검수](docs/acceptance/core-booking-journey.md). 상담의 과거 예약 검색·현재 권한 문제는 v0.100.0에서 수정하며, AGENT-03의 공식 수용은 별도 검수 전까지 보류한다.
 
 
 - [운영 사이트](https://jungho-partner-desk.sksmsrkk.chatgpt.site) · [어드민](https://jungho-partner-desk.sksmsrkk.chatgpt.site/admin)
 - [시스템 구성도](docs/architecture.md) · [데이터 모델](docs/data-model.md) · [API](docs/api.md) · [운영 사용법](docs/operations.md)
-- 현재 애플리케이션 **v0.99.0**의 정확한 소스·검사·배포 근거는 [릴리스 기록](docs/releases/v0.99.0.md)을 따른다.
+- 현재 애플리케이션 **v0.100.0**의 정확한 소스·검사·배포 근거는 [릴리스 기록](docs/releases/v0.100.0.md)을 따른다.
 
 전체98% 목표는 미완료다. [110개 관찰 계약](docs/bookingmeta-parity.json)의 원래 조건과 보안·재고·금액·이전·성능·복구·다국어 게이트를 함께 충족해야 한다. 내부 구현, 실제 로컬 검증, 운영 배포, 원본/제공자 거래 수용을 구분한다. 테스트 수를 기능 완료율로 환산하지 않는다.
+
+[과거 예약 상담과 현재 권한](docs/support-booking-scope.md) · [공식 OpenAPI 추가 조사](docs/source-research-v0100.md)
+
+v0.100.0의 최종 격리 회귀는 허용269개 검사군과 실제8개 상담 화면 조합을 통과했다. 실제 AI/메일 연결과 전체98% 수용은 별도다.
 
 ## 공통 예약 흐름
 
@@ -88,7 +92,7 @@ npm run test:worker -- --runtime=api-off
 npm run test:integration -- --without-mail --trace-suites
 ```
 
-전체 등록267개 중 허용266개 검사군을 한 서버에서 순서대로 검증한다. `--without-mail`은 별도 메일 설정이 필요한 `verify-documents`16개만 제외한다. 이전 자동 승인 검토 거절로 해당 설정 재시도는 하지 않았다. 다른 검사군의 PDF·권한 검증을 실제 이메일 발송 성공으로 해석하지 않는다. [로컬 실행기](docs/local-runtime-verification.md) · [격리 복구](docs/local-recovery.md).
+전체 등록270개 중 허용269개 검사군을 한 서버에서 순서대로 검증한다. `--without-mail`은 별도 메일 설정이 필요한 `verify-documents`16개만 제외한다. 이전 자동 승인 검토 거절로 해당 설정 재시도는 하지 않았다. 다른 검사군의 PDF·권한 검증을 실제 이메일 발송 성공으로 해석하지 않는다. [로컬 실행기](docs/local-runtime-verification.md) · [격리 복구](docs/local-recovery.md).
 
 GitHub push와 운영 배포는 별도다. 공식 Sites 소스/빌드 helper로 검증한 소스를 푸시·패키징하고, 정확한 SHA/아카이브를 저장·배포한다. 네이티브 결과와 CI가 해당 소스를 가리키는지 확인한다. 비밀키·환경 파일·로컬 D1/R2·실제 고객 자료·이메일·원본 화면/문서·비공개 조사 자료는 Git과 배포 아카이브에서 제외한다.
 
