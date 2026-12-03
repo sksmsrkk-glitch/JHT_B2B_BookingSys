@@ -1,3 +1,4 @@
+import {readChannelSkus,editChannelSkus} from './channel-sku-source';
 import {supportBookingAnswer,supportVehicleAnswer} from './support-basic';
 import {supportBookings,supportUserHistory} from './support-bookings';
 import {supportCatalog} from './support-catalog';
@@ -229,6 +230,7 @@ export async function api(request:Request,action:string){
   if(action==='traveler-statistics'&&request.method==='GET')return Response.json(url.searchParams.get('mode')==='choices'?await travelerChoices(can('catalog.read')):await travelerReport(url.searchParams,can('catalog.read')),{headers:noStore});
   if(action==='transfer-rules'&&request.method==='GET')return Response.json(url.searchParams.get('mode')==='choices'?await transferChoices():await transferOverview(),{headers:noStore});
   if(action==='transfer-vehicles'&&request.method==='GET'){if(request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('VM_SESSION',401);return Response.json(await readTransferVehicles(url.searchParams,user.userId,authorization),{headers:noStore});}
+  if(action==='channel-skus'){if(request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('CM_SESSION',401);if(request.method==='GET')return Response.json(await readChannelSkus(url.searchParams,user.userId,authorization),{headers:noStore});if(request.method==='POST')return Response.json({...await editChannelSkus(authorizationInput,user.userId,authorization),viewerSubject:user.userId},{headers:noStore});throw new AppError('CM_INPUT',405);}
   if(action==='reference-numbers'){if(request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('NUMBER_SESSION',401);if(request.method==='GET')return Response.json(await readReferenceNumbers(url.searchParams,user,access),{headers:noStore});if(request.method==='POST')return Response.json(await saveReferenceNumbers(authorizationInput,user,access),{headers:noStore});throw new AppError('NUMBER_INPUT',405);}
   if(action==='service-areas'&&request.method==='GET'){if(request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('AREA_SESSION_CHANGED',401);return Response.json(url.searchParams.get('mode')==='choices'?await serviceAreaChoices(authorization):url.searchParams.get('mode')==='event'?await serviceAreaEvent(clean(url.searchParams.get('id'),100),authorization):await serviceAreaOverview(authorization),{headers:noStore});}
   if(action==='physical-resources'&&request.method==='GET')return Response.json(await physicalResourceList(url.searchParams),{headers:noStore});

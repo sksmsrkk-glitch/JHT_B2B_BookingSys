@@ -253,3 +253,9 @@ Every private result is no-store. Current source, role/scope, template and verif
 ## 예약 예외 검토 · v0.48
 
 `GET/HEAD /api/admin/booking-exceptions`는 로그인·현재 `X-JHT-Subject`·`exceptions.read`가 필요하다. `from/to`(최대366일), `dateBasis=SERVICE|BOOKED`, `status=ACTIVE|ALL|REQUESTED|CONFIRMED|CANCELLED|REJECTED`, 리터럴 검색 `q`, `kind=ALL|INFO|BELOW_COST|INVENTORY|MODIFIED|UNASSIGNED|SERVICE_SYNC|NO_SHOW`, `match=ISSUE|UNKNOWN|ALL`, `page`를 받는다. 미등록/중복 파라미터는400, 추가 도메인 권한 없는 항목 지정은403, 후보/재고/스냅샷 상한 초과는413이다. 쓰기 요청은405이며 본문을 정리한다. 응답은 `private, no-store`, HEAD 본문은 비어 있다. 원문 연락처/여권·스냅샷·권한 없는 비용/재고 집계를 반환하지 않는다. [판정·한도·원본 미확인 범위](booking-exceptions.md).
+
+## v0.101.0 판매 채널·외부 SKU (내부 전용)
+
+`GET/POST /api/admin/channel-skus`는 각각 `channels.read/write`와 정확한 `X-JHT-Subject`를 요구한다. 조회는 `mode=CHANNELS/MAPPINGS/AGENCIES/PRODUCTS/TARGET/HISTORY/RESOLVE`로 나뉘며 모드별 허용 필터만 받는다. 목록은 ID 키셋50건, 단일 대상 변경 이력은 버전 내림차순50건이다. `RESOLVE`는 정확한 channelId/externalSkuId와 선택 externalProductId를 받으며 `canAcceptExternalOrders:false`를 반환한다. 이 경로는 외부 판매처 호출/인증 또는 실제 주문 접수 API가 아니다.
+
+POST는 `kind=CHANNEL/MAPPING`, 엄격한 `value`, 현재 개별 `revision`, `phase=PREVIEW`로 지문과 전후 값을 조회한 다음 `phase=APPLY`, previewHash, reviewed:true, reason, requestKey로 저장한다. 미확정 응답은 같은 요청 키·동일 본문으로 확인하며, 저장 후 조회 실패는 조회만 다시 한다. 자세한 필드·불변 식별자·오류와 제한은 [채널 매핑](channel-sku-mapping.md)을 따른다.

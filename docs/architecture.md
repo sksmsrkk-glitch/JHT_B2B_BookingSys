@@ -1,6 +1,6 @@
 # JHT B2B 시스템 아키텍처
 
-현재 애플리케이션 v0.100.0의 구성이다. 정확한 소스 SHA·전체 회귀·CI·네이티브 배포는 [릴리스 기록](releases/v0.100.0.md)을 따른다.110개 관찰 계약과 중요 게이트는 [기능 원장](bookingmeta-parity.json)에 보존한다. 일부 내부 흐름의 수용을 전체98%나 실제 채널 거래 수용으로 확대하지 않는다.
+현재 애플리케이션 v0.101.0의 구성이다. 정확한 소스 SHA·전체 회귀·CI·네이티브 배포는 [릴리스 기록](releases/v0.101.0.md)을 따른다.110개 관찰 계약과 중요 게이트는 [기능 원장](bookingmeta-parity.json)에 보존한다. 일부 내부 흐름의 수용을 전체98%나 실제 채널 거래 수용으로 확대하지 않는다.
 명시적 수용 기록은12개이며 전체98%는 미완료다. [가입·상품 선택·예약·재고·문서9개 계약 검수](acceptance/core-booking-journey.md). 상담의 과거 예약 검색·현재 권한 문제는 v0.100.0에서 수정하며, AGENT-03의 공식 수용은 별도 검수 전까지 보류한다.
 
 
@@ -13,7 +13,7 @@ flowchart TB
   UI --> API[app/api 진입점·공통 서비스]
   API --> Identity[현재 사용자·업체·계정·직원 역할/지원 허용]
   Identity --> Domain[견적·판매 재고·예약/주문·업무·문서·원장]
-  Domain --> D1[(D1:70 SQL·179 업무 테이블)]
+  Domain --> D1[(D1:71 SQL·182 업무 테이블)]
   Domain --> R2[(R2:상품 미디어·PDF·증빙)]
   Domain -. 설정·별도 수용 필요 .-> AI[OpenAI 상담·검토 번역]
   Domain -. 설정·별도 수용 필요 .-> Mail[메일 브리지·제공자 결과 대사]
@@ -97,3 +97,18 @@ CSV 원본 열/외부 ID →26종 정규 구조/관계 검증 → 검토 계획 
 원본의 관찰 UI/매뉴얼, 자사 독립 규칙, 실제 저장/접수 결과를 구분한다. 실제 OTA/공급사/WeChat 계약·응답/콜백·결과 대사, 전체 호스팅 역할·모바일/픽셀·운영 규모 성능/복구가 남아 있다. 각 기준은 [기능 원장](bookingmeta-parity.json)과 [수용 기록](acceptance/)에서 확인한다.
 
 옛 차수별 설계와 당시 한계는 [v0.98까지의 구성도](https://github.com/sksmsrkk-glitch/JHT_B2B_BookingSys/blob/4932fa51365010d619ab83fa6e27d8de7719c92f/docs/architecture.md)와 [릴리스 이력](releases/)에 보존된다.
+
+## 판매 채널과 외부 SKU 식별자
+
+내부 직원의 `channels.read/write` 권한으로 여행사 소유 채널과 외부 상품/SKU를 연결한다. 매핑은 현재 승인 여행사·판매 대상·상품·패키지·옵션·시간대·선택 승객 분류를 확인한다. 저장은 명시적 검토·사유·미리보기 지문·개별 버전·요청 키를 한 SQL 거래로 기록하며 기존 예약 스냅샷·청구 금액·재고를 수정하지 않는다. [상세 구조와 실제 외부 수신의 미구현 경계](channel-sku-mapping.md).
+
+```mermaid
+flowchart LR
+ Staff[권한 있는 직원] --> Review[채널·SKU 편집과 전후 검토]
+ Review --> Registry[(채널·매핑·불변 변경 이력)]
+ Registry --> Resolve[승인·판매 범위·현재 대상 검증]
+ Resolve --> IDs[상품·패키지·옵션·시간대·승객 ID]
+ IDs --> Quote[기존 파트너 서버 견적]
+ Quote --> Book[기존 예약·공유 재고·어드민 동일 상세]
+ External[외부 주문 API: 미연결] -. 계약·서명·중복 주문 수용 필요 .-> Resolve
+```

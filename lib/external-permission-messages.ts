@@ -1,4 +1,6 @@
 export const externalPermissionRows=String.raw`
+판매 채널·외부 SKU 연결 조회|View sales channels and external SKU mappings|查看销售渠道与外部SKU映射|販売チャネル・外部SKUマッピングの閲覧|Lihat saluran dan pemetaan SKU eksternal|Ver canales y asignaciones de SKU externos
+판매 채널·외부 SKU 연결 관리|Manage sales channels and external SKU mappings|管理销售渠道与外部SKU映射|販売チャネル・外部SKUマッピングの管理|Kelola saluran dan pemetaan SKU eksternal|Gestionar canales y asignaciones de SKU externos
 예약번호 규칙·할당 이력 조회|View booking number rules and allocation history|查看预订编号规则与分配记录|予約番号の規則と割当履歴の閲覧|Lihat aturan nomor pemesanan dan riwayat alokasi|Ver reglas de numeración e historial de asignación
 예약번호 규칙 변경|Manage booking number rules|管理预订编号规则|予約番号の規則の管理|Kelola aturan nomor pemesanan|Gestionar reglas de numeración
 상품 템플릿 등록·버전·상태 관리|Manage product templates, versions and status|管理商品模板、版本与状态|商品テンプレート・版・状態の管理|Kelola templat produk, versi, dan status|Gestionar plantillas de productos, versiones y estado

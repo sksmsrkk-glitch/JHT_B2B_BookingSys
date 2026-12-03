@@ -80,7 +80,7 @@ const destination = () => path.join(context.runtime, 'regression-recovered-' + i
 try {
   await check('cold snapshot preserves committed WAL, all migration schema objects, R2 parts and retained objects', async () => {
     assert.ok(fs.statSync(active.metadata + '-wal').size > 0); saved = await capture();
-    assert.equal(saved.domainTables, 179); assert.equal(saved.databases, 3);
+    assert.equal(saved.domainTables, 182); assert.equal(saved.databases, 3);
     assert.ok(!JSON.parse(fs.readFileSync(path.join(saved.snapshot, 'snapshot.json'), 'utf8')).files.some(f => /\.sqlite-(wal|shm)$/.test(f.path)));
   });
   await check('verify leaves the sealed snapshot byte-for-byte unchanged', async () => {

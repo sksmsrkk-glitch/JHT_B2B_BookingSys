@@ -230,3 +230,10 @@ jobs:
           node scripts/verify-journey-locales.mjs
           node scripts/verify-support-bookings.mjs
           node scripts/verify-support-client.mjs
+
+      - name: Validate sales channel SKU identity, SQL races and six-language review
+        run: |
+          node scripts/verify-channel-sku-upgrade.mjs
+          node scripts/verify-channel-skus.mjs
+          node scripts/verify-channel-sku-races.mjs
+          node scripts/verify-channel-sku-client.mjs

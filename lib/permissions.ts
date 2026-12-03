@@ -1,6 +1,7 @@
 export const copyPermissions=['catalog.read','catalog.write','pricing.write','inventory.write','media.write','packages.operations'] as const;
 export const templateCapturePermissions=[...copyPermissions,'catalog.templates.manage'] as const;
 export const permissionLabels={
+ 'channels.read':'판매 채널·외부 SKU 연결 조회','channels.write':'판매 채널·외부 SKU 연결 관리',
  'references.read':'예약번호 규칙·할당 이력 조회','references.manage':'예약번호 규칙 변경',
  'catalog.templates.manage':'상품 템플릿 등록·버전·상태 관리',
  'service-areas.read':'도시·서비스 지역·공항·경로 조회','service-areas.write':'서비스 지역·공항·경로·상품 연결 관리',
@@ -40,6 +41,7 @@ export const permissionLabels={
 export type Permission=keyof typeof permissionLabels;
 export const permissionKeys=Object.keys(permissionLabels) as Permission[];
 export const permissionDependencies:Partial<Record<Permission,Permission[]>>={
+ 'channels.read':['catalog.read'],'channels.write':['channels.read'],
  'references.read':['settings.read'],'references.manage':['references.read'],
  'catalog.templates.manage':['catalog.read'],
  'service-areas.read':['catalog.read','pricing.read'],'service-areas.write':['service-areas.read','catalog.write','pricing.write','inventory.write'],
@@ -79,6 +81,7 @@ export function validatePermissions(values:unknown):Permission[]{
  const required=expandedPermissions(values as Permission[]);if(required.length!==values.length)throw Error('편집·처리에 필요한 조회 권한도 선택해 주세요.');return values as Permission[];
 }
 export const rolePresets={
+ channelManager:expandedPermissions(['channels.write']),
  agreementManager:expandedPermissions(['agreements.publish']),
  supplierAccessManager:expandedPermissions(['supplier-access.manage','supplier-access.publish']),
  supportRequester:expandedPermissions(['support.manage','site.read']),
@@ -108,7 +111,7 @@ export const rolePresets={
  readonly:expandedPermissions(['statistics.read','bookings.read','catalog.read','documents.read','finance.read','pricing.read','inventory.read','promotions.read','fx.read','audit.read']),
  administrator:[...permissionKeys]
 } as const;
-export const sectionPermissions:Record<string,Permission[]>={'finance-archive':['finance.read','documents.read'],'voucher-templates':['documents.settings'],'reference-numbers':['references.read'],'service-areas':['service-areas.read'],agreements:['agreements.read'],'supplier-access':['supplier-access.read'],'support-access':['support.manage'],'quote-logs':['quote-logs.read'],'vehicle-mappings':['transfer.channels.read'],'transfer-rules':['transfer.read'],resources:['resources.read'],exceptions:['exceptions.read'],'welcome-boards':['welcome.read'],'site-content':['site.read'],addons:['addons.read'],'agency-pricing':['agency-pricing.read'],'supplier-tickets':['supplier-tickets.read'],tickets:['tickets.read'],exports:['bookings.export'],'financial-statistics':['statistics.financial.read'],statistics:['statistics.read'],operations:['operations.read'],procurement:['procurement.read'],payables:['payables.read'],orders:['bookings.read'],changes:['bookings.read'],dispatch:['dispatch.read'],suppliers:['suppliers.read'],bookings:['bookings.read'],cancellations:['bookings.read'],products:['catalog.read'],'poi-library':['catalog.read'],organization:['catalog.read'],variants:['catalog.read'],pricing:['pricing.read'],inventory:['inventory.read'],promotions:['promotions.read'],coupons:['coupons.read'],affiliates:['affiliates.read'],fx:['fx.read'],audit:['audit.read'],partners:['partners.manage'],settlements:['finance.read'],inquiries:['inquiries.read'],settings:['settings.read'],migrations:['migrations.manage'],staff:['staff.manage']};
+export const sectionPermissions:Record<string,Permission[]>={'channel-skus':['channels.read'],'finance-archive':['finance.read','documents.read'],'voucher-templates':['documents.settings'],'reference-numbers':['references.read'],'service-areas':['service-areas.read'],agreements:['agreements.read'],'supplier-access':['supplier-access.read'],'support-access':['support.manage'],'quote-logs':['quote-logs.read'],'vehicle-mappings':['transfer.channels.read'],'transfer-rules':['transfer.read'],resources:['resources.read'],exceptions:['exceptions.read'],'welcome-boards':['welcome.read'],'site-content':['site.read'],addons:['addons.read'],'agency-pricing':['agency-pricing.read'],'supplier-tickets':['supplier-tickets.read'],tickets:['tickets.read'],exports:['bookings.export'],'financial-statistics':['statistics.financial.read'],statistics:['statistics.read'],operations:['operations.read'],procurement:['procurement.read'],payables:['payables.read'],orders:['bookings.read'],changes:['bookings.read'],dispatch:['dispatch.read'],suppliers:['suppliers.read'],bookings:['bookings.read'],cancellations:['bookings.read'],products:['catalog.read'],'poi-library':['catalog.read'],organization:['catalog.read'],variants:['catalog.read'],pricing:['pricing.read'],inventory:['inventory.read'],promotions:['promotions.read'],coupons:['coupons.read'],affiliates:['affiliates.read'],fx:['fx.read'],audit:['audit.read'],partners:['partners.manage'],settlements:['finance.read'],inquiries:['inquiries.read'],settings:['settings.read'],migrations:['migrations.manage'],staff:['staff.manage']};
 
 export function calendarFields<T extends Record<string,any>>(rows:T[],pricing:boolean,inventory:boolean):T[]{
  if(!pricing&&!inventory)return [];if(pricing&&inventory)return rows;
@@ -117,6 +120,7 @@ export function calendarFields<T extends Record<string,any>>(rows:T[],pricing:bo
 }
 
 export function actionPermissions(action:string,method:string,input:any):Permission[]{
+ if(action==='channel-skus')return [method==='GET'?'channels.read':'channels.write'];
  if(action==='reference-numbers')return [method==='GET'?'references.read':'references.manage'];
  if(action==='service-areas')return [method==='GET'?'service-areas.read':'service-areas.write'];
  if(action==='quote-logs')return [method==='GET'?'quote-logs.read':'quote-logs.manage'];
