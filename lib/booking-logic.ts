@@ -1,6 +1,7 @@
 import {catalog} from './catalog';
 import {productTimezone,localDate} from './product-rules';
-export class AppError extends Error{constructor(public code:string,public status=400){super(code)}}
+export type AppErrorDetails={code:'STOCK_CAPACITY_BELOW_USED';date:string;used:number;unitLabel:string};
+export class AppError extends Error{constructor(public code:string,public status=400,public details?:AppErrorDetails){super(code)}}
 export const clean=(v:unknown,max=200)=>typeof v==='string'?v.trim().slice(0,max):'';
 const positive=(v:unknown,max=100)=>typeof v==='number'&&Number.isSafeInteger(v)&&v>0&&v<=max;
 export function selection(input:any,now=Date.now(),products=catalog){

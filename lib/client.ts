@@ -6,6 +6,6 @@ export async function request<T=Record<string,any>>(path:string,body?:unknown,ke
  if(body&&['/api/quotes','/api/orders/quote','/api/bookings','/api/orders'].includes(path.split('?')[0]))await captureReferralFromUrl();
  const response=await fetch(path,{method:body?'POST':'GET',headers:{...(body?{'Content-Type':'application/json',...(key?{'Idempotency-Key':key}:{})}:{}),...(subject?{'X-JHT-Subject':subject}:{})},body:body?JSON.stringify(body):undefined});
  const data:any=await response.json();
- if(!response.ok)throw Object.assign(new Error(data.error??'처리 중 문제가 발생했습니다.'),{status:response.status,issues:data.issues,lineKey:data.lineKey});
+ if(!response.ok)throw Object.assign(new Error(data.error??'처리 중 문제가 발생했습니다.'),{status:response.status,issues:data.issues,lineKey:data.lineKey,details:data.details});
  return data as T;
 }

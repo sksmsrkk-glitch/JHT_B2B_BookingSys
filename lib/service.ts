@@ -1,3 +1,4 @@
+import {supportBookingAnswer,supportVehicleAnswer} from './support-basic';
 import {readServiceJsonBody,ordinaryJsonLimits,productJsonLimits} from './service-json-body';
 import {bookingListProjectionSql,bookingListSummaryProjectionSql} from './booking-list-projection';
 import {localizeReservationRead} from './reservation-display-source';
@@ -435,6 +436,7 @@ export async function api(request:Request,action:string){
   }
   if(action==='chat'){
    await requirePartner(user,can('bookings.create'));
+   const language=isLocale(String(input.locale))?input.locale:'ko';
    const message=clean(input.message,1500);if(!message)throw new AppError('질문을 입력해 주세요.');
    const bucket=Math.floor(Date.now()/60000),limitId=user.userId+':'+bucket;
    const count:any=await db().prepare('INSERT INTO chat_limits (id,count,expires_at) VALUES (?,1,?) ON CONFLICT(id) DO UPDATE SET count=count+1 RETURNING count').bind(limitId,Date.now()+3600000).first();
@@ -451,16 +453,16 @@ export async function api(request:Request,action:string){
    if(!answer){
     const mentionedRefs=referenceMentions(message);
     const scoped=mentionedRefs.length?safeBookings.filter(b=>mentionedRefs.includes(b.reference)):safeBookings;
-    if(mentionedRefs.length||/내 예약|예약번호|booking status|my booking/i.test(message))answer=scoped.length?scoped.map(b=>`${b.reference} · ${b.product} · ${b.date} · ${statusLabel(b.status)} · ${b.travelers}명`).join('\n'):'본인 계정의 접수된 예약이 아직 없습니다. 상품에서 날짜와 인원을 선택하고 예약을 요청해 주세요.';
+    if(mentionedRefs.length||/내 예약|예약번호|booking status|my booking/i.test(message))answer=supportBookingAnswer(scoped,language);
     else if(/확정|confirm/i.test(message))answer=faq[0].answer;
     else if(/취소|변경|cancel|change/i.test(message))answer=faq[1].answer;
     else if(/휴무|운영|holiday|opening/i.test(message))answer=faq[3].answer;
     else if(/바우처|인보이스|voucher|invoice/i.test(message))answer=faq[2].answer;
-    else if(/정원|공항|차량|airport|luggage|capacity/i.test(message)){const p=catalog.find(p=>p.unit==='VEHICLE');answer=p?`${p.title}: 차량당 최대 승객 ${p.maxPeople}명, 수하물 ${p.maxLuggage}개입니다. 날짜별 금액과 잔여 재고는 상품에서 확인해 주세요.`:'판매 중인 차량 상품을 찾을 수 없습니다. 담당 OP에게 문의해 주세요.';}
+    else if(/정원|공항|차량|airport|luggage|capacity/i.test(message)){const p=catalog.find(p=>p.unit==='VEHICLE');answer=supportVehicleAnswer(p,language);}
     else answer='상품과 예약 접수, 변경·취소 요청 방법을 안내할 수 있습니다. 확인되지 않은 운영 조건이나 맞춤 단체 견적은 아래 담당자 문의 버튼으로 남겨 주세요.';
    }
-   const language=isLocale(String(input.locale))?input.locale:'ko';if(mode==='basic')answer=translateText(answer,language);notice=translateText(notice,language);return Response.json({answer,mode,notice,sources:['상품 카탈로그','예약/변경 안내','본인 계정 예약'],canHandoff:true},{headers:noStore});
+   if(mode==='basic')answer=translateText(answer,language);notice=translateText(notice,language);return Response.json({answer,mode,notice,sources:['상품 카탈로그','예약/변경 안내','본인 계정 예약'],canHandoff:true},{headers:noStore});
   }
   throw new AppError('요청을 찾을 수 없습니다.',404);
- }catch(error){const normalized=error instanceof ServiceAreaError||error instanceof AreaGeometryError?new AppError(error.code,error.status):error;await settleQuoteTrace(quoteTrace,normalized);const e=normalized instanceof AppError?normalized:new AppError('요청 처리에 실패했습니다. 잠시 후 다시 시도해 주세요.',500);return Response.json({error:e.message,...(e instanceof IntakeValidationError?{issues:e.issues,...('lineKey' in e?{lineKey:(e as any).lineKey}:{})}:{})},{status:e.status,headers:{...noStore,...(quoteTrace?{'X-JHT-Quote-Trace':quoteTrace.id}:{})}});}
+ }catch(error){const normalized=error instanceof ServiceAreaError||error instanceof AreaGeometryError?new AppError(error.code,error.status):error;await settleQuoteTrace(quoteTrace,normalized);const e=normalized instanceof AppError?normalized:new AppError('요청 처리에 실패했습니다. 잠시 후 다시 시도해 주세요.',500);return Response.json({error:e.message,...(e.details?{details:e.details}:{}),...(e instanceof IntakeValidationError?{issues:e.issues,...('lineKey' in e?{lineKey:(e as any).lineKey}:{})}:{})},{status:e.status,headers:{...noStore,...(quoteTrace?{'X-JHT-Quote-Trace':quoteTrace.id}:{})}});}
 }
