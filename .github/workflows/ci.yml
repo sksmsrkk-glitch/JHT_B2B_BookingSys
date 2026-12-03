@@ -205,3 +205,6 @@ jobs:
       - name: Validate booking financial filters and immutable ledger exports
         run: |
           node scripts/verify-booking-finance-search.mjs
+
+      - name: Validate SKU and add-on report layouts and protected financial worksheets
+        run: node scripts/verify-booking-report-layouts.mjs

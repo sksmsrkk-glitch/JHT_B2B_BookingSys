@@ -1848,16 +1848,20 @@
         "app/api/admin/exports/route.ts",
         "drizzle/0033_steady_brood.sql",
         "lib/booking-export-rows.ts",
-        "lib/booking-export-supplier.ts"
+        "lib/booking-export-supplier.ts",
+        "lib/booking-export-transactions.ts",
+        "lib/booking-export-transaction-rows.ts"
       ],
       "tests": [
         "scripts/verify-booking-exports.mjs",
         "scripts/verify-booking-export-api.mjs",
         "scripts/verify-booking-export-rows.mjs",
         "scripts/verify-booking-export-client.mjs",
-        "scripts/verify-booking-export-rows-api.mjs"
+        "scripts/verify-booking-export-rows-api.mjs",
+        "scripts/verify-booking-report-layouts.mjs",
+        "scripts/verify-booking-report-api.mjs"
       ],
-      "notes": "v0.91 internal booking/fare rows and supplier-bound non-draft PO/fare rows, 64 allowed fields, six locales, frozen legacy/modern identities, first-row totals, exact source-currency gross price text, supplier field allowlist, current PO/booking/supplier/resource/link fences at creation/READY/download. Existing fingerprints, CSV/OOXML hashes, leases, recovery and audit remain. Source export bytes, arbitrary formats/colors/headings, FX, partial SKU cancellation, traveler subfields and asynchronous bill delivery remain incomplete. No accepted parity percentage; releaseAcceptance remains null. docs/booking-exports.md.",
+      "notes": "v0.91 internal booking/fare rows and supplier-bound non-draft PO/fare rows, 64 allowed fields, six locales, frozen legacy/modern identities, first-row totals, exact source-currency gross price text, supplier field allowlist, current PO/booking/supplier/resource/link fences at creation/READY/download. Existing fingerprints, CSV/OOXML hashes, leases, recovery and audit remain. Source export bytes, arbitrary formats/colors/headings, FX, partial SKU cancellation, traveler subfields and asynchronous bill delivery remain incomplete. No accepted parity percentage; releaseAcceptance remains null. docs/booking-exports.md. v0.94 candidate: internal SKU base/add-on rows, ALL/BASE/ADD_ON scope, compact booking field allowlist and finance+procurement-protected same-batch two-sheet transaction reports; source amount/cash/operating basis, void flags and mirror deduplication retained. Actual original byte equivalence, arbitrary formats/colors/headings, report FX, partial cancellations and asynchronous delivery remain unaccepted. docs/booking-report-layouts.md.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -4117,16 +4121,20 @@
         "app/api/admin/exports/route.ts",
         "drizzle/0033_steady_brood.sql",
         "lib/booking-export-rows.ts",
-        "lib/booking-export-supplier.ts"
+        "lib/booking-export-supplier.ts",
+        "lib/booking-export-transactions.ts",
+        "lib/booking-export-transaction-rows.ts"
       ],
       "tests": [
         "scripts/verify-booking-exports.mjs",
         "scripts/verify-booking-export-api.mjs",
         "scripts/verify-booking-export-rows.mjs",
         "scripts/verify-booking-export-client.mjs",
-        "scripts/verify-booking-export-rows-api.mjs"
+        "scripts/verify-booking-export-rows-api.mjs",
+        "scripts/verify-booking-report-layouts.mjs",
+        "scripts/verify-booking-report-api.mjs"
       ],
-      "notes": "v0.91 internal booking/fare rows and supplier-bound non-draft PO/fare rows, 64 allowed fields, six locales, frozen legacy/modern identities, first-row totals, exact source-currency gross price text, supplier field allowlist, current PO/booking/supplier/resource/link fences at creation/READY/download. Existing fingerprints, CSV/OOXML hashes, leases, recovery and audit remain. Source export bytes, arbitrary formats/colors/headings, FX, partial SKU cancellation, traveler subfields and asynchronous bill delivery remain incomplete. No accepted parity percentage; releaseAcceptance remains null. docs/booking-exports.md.",
+      "notes": "v0.91 internal booking/fare rows and supplier-bound non-draft PO/fare rows, 64 allowed fields, six locales, frozen legacy/modern identities, first-row totals, exact source-currency gross price text, supplier field allowlist, current PO/booking/supplier/resource/link fences at creation/READY/download. Existing fingerprints, CSV/OOXML hashes, leases, recovery and audit remain. Source export bytes, arbitrary formats/colors/headings, FX, partial SKU cancellation, traveler subfields and asynchronous bill delivery remain incomplete. No accepted parity percentage; releaseAcceptance remains null. docs/booking-exports.md. v0.94 candidate: internal SKU base/add-on rows, ALL/BASE/ADD_ON scope, compact booking field allowlist and finance+procurement-protected same-batch two-sheet transaction reports; source amount/cash/operating basis, void flags and mirror deduplication retained. Actual original byte equivalence, arbitrary formats/colors/headings, report FX, partial cancellations and asynchronous delivery remain unaccepted. docs/booking-report-layouts.md.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null

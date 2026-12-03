@@ -1,4 +1,5 @@
 import {bookingExportCopy} from './booking-export-copy';
+import {bookingReportCopy} from './booking-export-report-copy';
 import {bookingSearchProblem} from './booking-search-copy';
 // Backend messages remain stable for existing clients and recorded jobs.
 // UI guidance is translated here, including historical export failure strings.
@@ -73,6 +74,8 @@ const locales=['en','zh-CN','ja','id','es'],lookup=new Map(rows),korean:Record<s
  'Stored passenger fare quantities require operational review.':'내보내기 전에 운영 담당자가 저장된 승객 요금 수량을 재검토해야 합니다.'
 };
 export function bookingExportProblem(locale:string,message:string):string|undefined{
+ if(message==='EXPORT_TRANSACTIONS_XLSX_ONLY')return bookingReportCopy(locale).transactionsXlsxOnly;
+ if(['Stored add-on quantities require review.','Stored add-on prices require review.','Stored financial export values require review.'].includes(message))return ({ko:'저장된 추가 옵션·금융 원장 값을 재검토한 후 내보내 주세요.',en:'Review the stored add-on and financial ledger values before exporting.','zh-CN':'请在导出前复核已保存的附加项和财务账本数据。',ja:'出力前に保存された追加オプションと金融台帳の値を確認してください。',id:'Tinjau nilai tambahan dan buku besar keuangan yang tersimpan sebelum mengekspor.',es:'Revise los valores guardados de complementos y del libro financiero antes de exportar.'} as Record<string,string>)[locale]??'Review the stored add-on and financial ledger values before exporting.';
  const search=bookingSearchProblem(locale,message);if(search)return search;
  if(['EXPORT_SOURCE_CHANGED','INVALID_SOURCE','INVALID_REFERENCE','INVALID_FIELDS'].includes(message))return bookingExportCopy(locale).sourceChanged;
  const currency=/^([A-Z]{3})의 소수 자릿수를 확인해 주세요\.$/.exec(message);if(currency)return bookingExportProblem(locale,'통화와 금액을 확인해 주세요.')+' ('+currency[1]+')';
