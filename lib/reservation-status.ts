@@ -6,3 +6,5 @@ export const transitions:Record<ReservationStatus,readonly ReservationStatus[]>=
 export const statusLabel=(s:string)=>statusLabels[s as ReservationStatus]??s;
 export const statusDescription=(s:string)=>statusDescriptions[s as ReservationStatus]??'담당 OP에게 상태를 확인해 주세요.';
 export const occupiesStock=(s:string)=>s==='REQUESTED'||s==='CONFIRMED';
+export const packageAutomaticReason='패키지 운영 조건에 따른 자동 확정';
+export function reservationReasonText(reason:unknown,operation:unknown,translate:(text:string)=>string){return operation==='PACKAGE_AUTO'&&reason===packageAutomaticReason?translate(packageAutomaticReason):typeof reason==='string'?reason:'';}

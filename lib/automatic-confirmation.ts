@@ -1,3 +1,4 @@
+import {packageAutomaticReason} from './reservation-status';
 import {prepareSupplierPackageTransitions} from './supplier-package-lifecycle';
 import {ticketDb,prepareTicketTransitions} from './ticket-lifecycle';
 import {ensureBookingTicketDocument} from './ticket-documents';
@@ -5,7 +6,7 @@ import {ensureDocuments,issuerSettings} from './reservation-documents';
 export async function automaticConfirmationStatements(bookings:any[]):Promise<D1PreparedStatement[]>{
  const supplier=await prepareSupplierPackageTransitions(bookings.map(b=>{const snapshot=typeof b.snapshot==='string'?JSON.parse(b.snapshot):b.snapshot,automatic=snapshot.operations?.policy.confirmation==='AUTOMATIC';return{booking:b,version:automatic?1:0,targetStatus:automatic?'CONFIRMED':'REQUESTED',conditionalCreate:true,actor:'system:package-policy',reason:'패키지 운영 조건에 따른 공급사 티켓 확보·발급'}}));
  const rows=bookings.filter(b=>{const s=typeof b.snapshot==='string'?JSON.parse(b.snapshot):b.snapshot;return s.operations?.policy.confirmation==='AUTOMATIC'});if(!rows.length)return supplier;
- const now=Date.now(),{issuer}=await issuerSettings(),plans=rows.map(b=>({id:b.id,ownerId:b.owner_id,eventId:crypto.randomUUID(),documentId:crypto.randomUUID()})),json=JSON.stringify(plans),reason='패키지 운영 조건에 따른 자동 확정';
+ const now=Date.now(),{issuer}=await issuerSettings(),plans=rows.map(b=>({id:b.id,ownerId:b.owner_id,eventId:crypto.randomUUID(),documentId:crypto.randomUUID()})),json=JSON.stringify(plans),reason=packageAutomaticReason;
  const ready=" FROM json_each(?) p JOIN bookings b ON b.id=json_extract(p.value,'$.id') WHERE b.owner_id=json_extract(p.value,'$.ownerId') AND b.status='CONFIRMED' AND b.status_version=1 AND EXISTS(SELECT 1 FROM booking_status_events e WHERE e.id=json_extract(p.value,'$.eventId') AND e.booking_id=b.id)";
  const bookingSnapshot="json_object('id',b.id,'reference',b.reference,'product_title',b.product_title,'service_date',b.service_date,'travelers',b.travelers,'currency',b.currency,'total',b.total,'contact_name',b.contact_name,'contact_email',b.contact_email,'partner_reference',b.partner_reference,'note',b.note,'snapshot',json(b.snapshot))";
  return [

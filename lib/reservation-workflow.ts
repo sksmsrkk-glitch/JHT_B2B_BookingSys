@@ -15,8 +15,8 @@ import {documentsForBooking,enqueueDocuments,ensureDocuments,issuerSettings,void
 import {emailOverview} from './reservation-mail';
 const db=()=>{if(!env.DB)throw new AppError('데이터베이스 연결을 확인해 주세요.',503);return env.DB};
 export function serializeBooking(row:any){
- const {owner_id,idempotency_key,fingerprint,quote_id,snapshot_summary,fulfillment_state,fulfillment_revision,fulfillment_booking_version,fulfillment_occurred_at,...safe}=row;
- return {...safe,...(snapshot_summary?{snapshotSummary:true}:{}),fulfillment:fulfillmentSummary(row),snapshot:JSON.parse(row.snapshot),createdAt:row.created_at,serviceDate:row.service_date,productTitle:row.product_title,contactName:row.contact_name,contactEmail:row.contact_email,partnerReference:row.partner_reference,statusVersion:row.status_version??0,statusUpdatedAt:row.status_updated_at||row.created_at,statusReason:row.status_reason??''};
+ const {owner_id,idempotency_key,fingerprint,quote_id,snapshot_summary,status_reason_operation,fulfillment_state,fulfillment_revision,fulfillment_booking_version,fulfillment_occurred_at,...safe}=row;
+ return {...safe,...(status_reason_operation?{statusReasonOperation:status_reason_operation}:{}),...(snapshot_summary?{snapshotSummary:true}:{}),fulfillment:fulfillmentSummary(row),snapshot:JSON.parse(row.snapshot),createdAt:row.created_at,serviceDate:row.service_date,productTitle:row.product_title,contactName:row.contact_name,contactEmail:row.contact_email,partnerReference:row.partner_reference,statusVersion:row.status_version??0,statusUpdatedAt:row.status_updated_at||row.created_at,statusReason:row.status_reason??''};
 }
 export async function reservationDetail(id:string,user:{userId:string;email:string},admin:boolean){
  const scope=await bookingScope(user,admin);
@@ -26,7 +26,8 @@ export async function reservationDetail(id:string,user:{userId:string;email:stri
  ]);
  const row=rows.results[0];
  if(!row)throw new AppError('예약을 찾을 수 없습니다.',404);
- const booking=serializeBooking(row);
+ const reasonEvent=events.results.find(e=>e.version===row.status_version&&e.to_status===row.status&&e.reason===row.status_reason);
+ const booking=serializeBooking({...row,status_reason_operation:reasonEvent?.operation});
  return {booking,documents:await documentsForBooking(booking),...(admin?{email:await emailOverview(booking)}:{}),history:[{id:'created-'+id,fromStatus:null,toStatus:'REQUESTED',reason:'예약 요청 접수',createdAt:row.created_at,version:0},...events.results.map(e=>({id:e.id,fromStatus:e.from_status,toStatus:e.to_status,reason:e.reason,createdAt:e.created_at,version:e.version,operation:e.operation,amendmentId:e.amendment_id,policyReview:projectCancellationOperationReview(e.cancellation_policy_review,admin,id),...(admin?{actor:e.actor}:{})}))]};
 }
 export async function changeReservationStatus(input:any,actor:string,authorization?:AuthorizationGuard,cancellationReview?:{id:string;revision:number;fee:number;supplierResult:string;fingerprint:string;eventId:string},directPolicy?:{userId:string;financeAuthorization:AuthorizationGuard|null}){

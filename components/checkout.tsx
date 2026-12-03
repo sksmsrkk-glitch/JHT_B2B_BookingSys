@@ -40,7 +40,7 @@ function LegacyCheckout({product:p,email,subject,onClose,onSuccess,onAdd,initial
  const visibleQuote=productLoading||productError||!area.ready||!area.matches(quote)?null:quote;
  const legal=useAgreementConsent({scope:'BOOKING',contextId:visibleQuote?.id??'',requirements:visibleQuote?.agreementRequirements,subject,enabled:!cartOnly&&!!visibleQuote});
  return <Modal onClose={()=>{if(!busy)onClose()}} label={t("상품 선택 및 예약 접수")}><div className="checkout">
-  <div className="checkout-heading"><span className="eyebrow">RESERVATION REQUEST</span><h2>{productLoading?t('상품을 불러오는 중입니다.'):productError?'':t(p.title)}</h2>{!productLoading&&!productError&&<p>{t(p.subtitle)}</p>}</div>
+  <div className="checkout-heading"><span className="eyebrow">RESERVATION REQUEST</span><h2>{productLoading?t('상품을 불러오는 중입니다.'):productError?'':(p.title)}</h2>{!productLoading&&!productError&&<p>{p.subtitle}</p>}</div>
   <ProductRefreshNotice loading={productLoading} error={productError} onRetry={onProductRetry}/>{!productLoading&&!productError&&<ProductDetails product={p}/>}
   <div className="checkout-grid"><form onSubmit={submit}><fieldset disabled={busy||productLoading||!!productError} className="sv-checkout-fields"><h3><span>01</span>{t("여행 조건")}</h3>
    <div className="field-grid">
@@ -64,10 +64,10 @@ function LegacyCheckout({product:p,email,subject,onClose,onSuccess,onAdd,initial
    <AgreementConsent controller={legal}/><label className="check-label"><input type="checkbox" checked={agreed} onChange={e=>setAgreed(e.target.checked)} disabled={!visibleQuote}/><span>{t("상품 조건을 확인했으며, 예약 접수와 확정이 별도임에 동의합니다.")}</span></label>
    <button className="button submit" type="submit" disabled={!visibleQuote||!agreed||busy||!legal.ready}>{busy?<Loader2 className="spin" size={18}/>:<ClipboardList size={18}/>}{t("예약 요청 접수")}</button></>}{error&&<div className="alert error" role="alert">{agreementProblem(locale,error)??t(error)}</div>}
   </fieldset></form><aside className="quote-summary">{p.media?.find(m=>m.kind==='image')?<img className="product-cover" src={p.media.find(m=>m.kind==='image')!.url} alt={p.media.find(m=>m.kind==='image')!.alt}/>:<Landscape tone={p.tone}/>}<div><span className="status">{p.demo?t("검토용 상품"):t("예약 요청 상품")}</span><h3>{t("선택 내용")}</h3>
-   <dl><dt>{t("지역")}</dt><dd>{t(p.region)}</dd><dt>{t("서비스 날짜")}</dt><dd>{date}</dd><dt>{t("여행자")}</dt><dd>{travelers}{t("명")}</dd>{p.unit!=='PERSON'&&<><dt>{p.unit==='VEHICLE'?t("차량"):t("그룹")}</dt><dd>{quantity}{p.unit==='VEHICLE'?t("대"):t("개")}</dd></>}</dl>
-   {!productLoading&&!productError&&<ul>{p.includes.map(x=><li key={x}><Check size={14}/>{t(x)}</li>)}</ul>}
+   <dl><dt>{t("지역")}</dt><dd>{p.region}</dd><dt>{t("서비스 날짜")}</dt><dd>{date}</dd><dt>{t("여행자")}</dt><dd>{travelers}{t("명")}</dd>{p.unit!=='PERSON'&&<><dt>{p.unit==='VEHICLE'?t("차량"):t("그룹")}</dt><dd>{quantity}{p.unit==='VEHICLE'?t("대"):t("개")}</dd></>}</dl>
+   {!productLoading&&!productError&&<ul>{p.includes.map(x=><li key={x}><Check size={14}/>{x}</li>)}</ul>}
    {visibleQuote?.pricing&&<div className="cm-price-breakdown"><AgencyPricingSummary pricing={visibleQuote.pricing}/><p>{t("상품 합계")} <strong>{money(visibleQuote.pricing.gross,visibleQuote.pricing.sourceCurrency,locale)}</strong></p>{visibleQuote.pricing.discount>0&&<p>{t("할인 ·")} {visibleQuote.pricing.promotion?.name}<strong>−{money(visibleQuote.pricing.discount,visibleQuote.pricing.sourceCurrency,locale)}</strong></p>}{visibleQuote.pricing.sourceCurrency!=='KRW'&&<small>{t("적용환율: 1")} {visibleQuote.pricing.sourceCurrency} = {visibleQuote.pricing.fx.rate} KRW</small>}<small>{t("적용 가능한 할인 중 최대 할인 1개만 반영합니다.")}</small></div>}
    <TransferSummary snapshot={visibleQuote}/><AddonSummary snapshot={visibleQuote}/><CouponSummary snapshot={visibleQuote}/><div className="quote-total"><span>{t("요청 금액 (KRW)")}</span><strong>{visibleQuote?money(visibleQuote.total,undefined,locale):t("조건 확인 필요")}</strong>{visibleQuote&&<small>{t("견적 유효시간:")} {new Date(visibleQuote.expiresAt).toLocaleTimeString(locale,{hour:'2-digit',minute:'2-digit',timeZone:visibleQuote.timezone??p.timezone??'Asia/Seoul'})}{t("까지")} ({visibleQuote.timezone??p.timezone??'Asia/Seoul'})</small>}</div>
-   {!productLoading&&!productError&&<p className="policy-text">{t(p.policy)}</p>}</div></aside></div>
+   {!productLoading&&!productError&&<p className="policy-text">{p.policy}</p>}</div></aside></div>
  </div></Modal>;
 }

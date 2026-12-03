@@ -218,3 +218,8 @@ jobs:
         run: |
           node scripts/verify-content-order-core.mjs
           node scripts/verify-content-order-client.mjs
+
+      - name: Validate literal business text and six-language UI boundaries
+        run: |
+          node scripts/verify-business-text-core.mjs
+          node scripts/verify-business-text-client.mjs
