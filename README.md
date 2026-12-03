@@ -1,6 +1,8 @@
 # JHT B2B Booking System
 
 정호여행사의 공개 상품·여행사 가입/승인·예약 접수·어드민 운영·문서·정산을 같은 데이터로 연결하는 여행 플랫폼이다.
+명시적 수용 기록은12개이며 전체98%는 미완료다. [가입·상품 선택·예약·재고·문서9개 계약 검수](docs/acceptance/core-booking-journey.md). 상담의 과거 예약 조회(AGENT-03)는 최근10건 제한 때문에 수용을 보류했다.
+
 
 - [운영 사이트](https://jungho-partner-desk.sksmsrkk.chatgpt.site) · [어드민](https://jungho-partner-desk.sksmsrkk.chatgpt.site/admin)
 - [시스템 구성도](docs/architecture.md) · [데이터 모델](docs/data-model.md) · [API](docs/api.md) · [운영 사용법](docs/operations.md)

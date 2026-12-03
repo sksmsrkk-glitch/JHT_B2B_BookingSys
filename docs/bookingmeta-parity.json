@@ -914,7 +914,46 @@
       "notes": "원본 옵션 등록 결과는 미검증. JHT 독립 통합 검사 근거다.",
       "externalDependencies": [],
       "retainedInDenominator": true,
-      "releaseAcceptance": null
+      "releaseAcceptance": {
+        "appVersion": "0.99.0",
+        "reviewDateKST": "2026-12-03",
+        "scope": "Unchanged explicit SP-01 JHT contract; local actual native/API and exact publication provenance, not overall98% or original/provider transaction equivalence.",
+        "requirements": [
+          "Native two-package/three-option edits include a newly created stable option ID; original package/option IDs retained.",
+          "Actual front package/option/time selections match quoted and stored admin/partner IDs and names.",
+          "Current restored model and current DAY/TIME bookings retain those stable relationships."
+        ],
+        "evidence": [
+          "v122a-model-proof.json",
+          "v122a-booking-readback.json",
+          "v123-inventory-race-proof.json"
+        ],
+        "tests": [
+          "Complete uninterrupted266allowed/267registered api-off regression; mail16 explicitly excluded",
+          "verify-journey-locales49 actual React/HTTP-client checks where applicable",
+          "Current native/API follow-up and separately identified parent v122 evidence"
+        ],
+        "uat": "Actual Aside synthetic operators/partners; current six-language admin fulfillment and occupied-capacity denial, native Sub/agency lifecycle and current confirmation/PDF. DOM/function evidence; raster/hosted-role UAT remains separate.",
+        "deploymentProvenance": {
+          "sourceSha": "8a9864636faef6baf43cec2c5cc616ee11c3dd3b",
+          "savedVersion": 102,
+          "savedVersionId": "appgprj_6b08e91b1f688191bfc41294ab0002c8~appgver_f7ac14b2b604819196720b8dcfed448e",
+          "deploymentId": "appgdep_6b11393140f88191ad871f0428297046",
+          "ciRun": 47077471165,
+          "ciSteps": 46,
+          "fullAllowedSuites": 266,
+          "fullRunInputSha256": "4729b81dbb1162737b1820656d15675fd4b4171fa73c61d73ff3875e7d7066f0",
+          "afterFullDocumentSeal": "v123-post-full-document-seal.json"
+        },
+        "limits": [
+          "Original BookingMeta transaction outcomes and provider algorithms are unverified; original source was read-only.",
+          "Parent v122 native signup/model/bulk/front-submit/cancel was app0.98. Current0.99 actual native/API follow-up is separately identified; twelve unchanged boundary modules and complete current266 regression connect the evidence. Not every parent click was repeated.",
+          "No actual mail/AI/payment/supplier/WeChat execution, hosted representative-role, whole raster/native-language/mobile or operational scale/recovery acceptance.",
+          "Actual153-product export/import and cutover stay after site completion.",
+          "AGENT-03 remains formally unaccepted: basic support currently selects latest10; authorized older-reference lookup/provider-context coverage needs work.",
+          "All110 acceptance texts, denominator/measurement, critical gates and unrelated101 contract objects remain unchanged."
+        ]
+      }
     },
     {
       "id": "SP-02",
@@ -1063,7 +1102,46 @@
       "notes": "bulk·동시성 조건은 사용자 요구와 JHT 독립 안전 규칙이며 원본 서버 검증 사실이 아니다.",
       "externalDependencies": [],
       "retainedInDenominator": true,
-      "releaseAcceptance": null
+      "releaseAcceptance": {
+        "appVersion": "0.99.0",
+        "reviewDateKST": "2026-12-03",
+        "scope": "Unchanged explicit SP-03 JHT contract; local actual native/API and exact publication provenance, not overall98% or original/provider transaction equivalence.",
+        "requirements": [
+          "Native weekday-only date/three-slot price and quota preview/apply; Saturday excluded, separately blacked out without overwriting inherited rates.",
+          "Independent current public/admin/calendar readbacks distinguish per-option quota from shared capacity.",
+          "Current six-language native occupied-capacity preview denial; current HTTP pool guards and full current selling regression preserve totals below maximum use."
+        ],
+        "evidence": [
+          "v122a-bulk-readback.json",
+          "v123-inventory-race-proof.json",
+          "v123-journey-final-proof.json"
+        ],
+        "tests": [
+          "Complete uninterrupted266allowed/267registered api-off regression; mail16 explicitly excluded",
+          "verify-journey-locales49 actual React/HTTP-client checks where applicable",
+          "Current native/API follow-up and separately identified parent v122 evidence"
+        ],
+        "uat": "Actual Aside synthetic operators/partners; current six-language admin fulfillment and occupied-capacity denial, native Sub/agency lifecycle and current confirmation/PDF. DOM/function evidence; raster/hosted-role UAT remains separate.",
+        "deploymentProvenance": {
+          "sourceSha": "8a9864636faef6baf43cec2c5cc616ee11c3dd3b",
+          "savedVersion": 102,
+          "savedVersionId": "appgprj_6b08e91b1f688191bfc41294ab0002c8~appgver_f7ac14b2b604819196720b8dcfed448e",
+          "deploymentId": "appgdep_6b11393140f88191ad871f0428297046",
+          "ciRun": 47077471165,
+          "ciSteps": 46,
+          "fullAllowedSuites": 266,
+          "fullRunInputSha256": "4729b81dbb1162737b1820656d15675fd4b4171fa73c61d73ff3875e7d7066f0",
+          "afterFullDocumentSeal": "v123-post-full-document-seal.json"
+        },
+        "limits": [
+          "Original BookingMeta transaction outcomes and provider algorithms are unverified; original source was read-only.",
+          "Parent v122 native signup/model/bulk/front-submit/cancel was app0.98. Current0.99 actual native/API follow-up is separately identified; twelve unchanged boundary modules and complete current266 regression connect the evidence. Not every parent click was repeated.",
+          "No actual mail/AI/payment/supplier/WeChat execution, hosted representative-role, whole raster/native-language/mobile or operational scale/recovery acceptance.",
+          "Actual153-product export/import and cutover stay after site completion.",
+          "AGENT-03 remains formally unaccepted: basic support currently selects latest10; authorized older-reference lookup/provider-context coverage needs work.",
+          "All110 acceptance texts, denominator/measurement, critical gates and unrelated101 contract objects remain unchanged."
+        ]
+      }
     },
     {
       "id": "SP-04",
@@ -1093,7 +1171,46 @@
       "notes": "공유 재고 상세 의미는 사용자가 추가한 명시 요구사항. 원본의 같은 구현 방식은 미확인이다.",
       "externalDependencies": [],
       "retainedInDenominator": true,
-      "releaseAcceptance": null
+      "releaseAcceptance": {
+        "appVersion": "0.99.0",
+        "reviewDateKST": "2026-12-03",
+        "scope": "Unchanged explicit SP-04 JHT contract; local actual native/API and exact publication provenance, not overall98% or original/provider transaction equivalence.",
+        "requirements": [
+          "Current concurrent cross-package DAY and overlapping TIME requests accept exactlyone booking and reject the other409.",
+          "Morning/afternoon remaining quantities distinguish DAY sharing from TIME overlap.",
+          "Exact booking and rejection replays neither double-hold nor double-release; native confirmed cancellation and current preserved cancelled record retain released stock."
+        ],
+        "evidence": [
+          "v122a-cancel-proof.json",
+          "v123-inventory-race-proof.json",
+          "v123-journey-final-proof.json"
+        ],
+        "tests": [
+          "Complete uninterrupted266allowed/267registered api-off regression; mail16 explicitly excluded",
+          "verify-journey-locales49 actual React/HTTP-client checks where applicable",
+          "Current native/API follow-up and separately identified parent v122 evidence"
+        ],
+        "uat": "Actual Aside synthetic operators/partners; current six-language admin fulfillment and occupied-capacity denial, native Sub/agency lifecycle and current confirmation/PDF. DOM/function evidence; raster/hosted-role UAT remains separate.",
+        "deploymentProvenance": {
+          "sourceSha": "8a9864636faef6baf43cec2c5cc616ee11c3dd3b",
+          "savedVersion": 102,
+          "savedVersionId": "appgprj_6b08e91b1f688191bfc41294ab0002c8~appgver_f7ac14b2b604819196720b8dcfed448e",
+          "deploymentId": "appgdep_6b11393140f88191ad871f0428297046",
+          "ciRun": 47077471165,
+          "ciSteps": 46,
+          "fullAllowedSuites": 266,
+          "fullRunInputSha256": "4729b81dbb1162737b1820656d15675fd4b4171fa73c61d73ff3875e7d7066f0",
+          "afterFullDocumentSeal": "v123-post-full-document-seal.json"
+        },
+        "limits": [
+          "Original BookingMeta transaction outcomes and provider algorithms are unverified; original source was read-only.",
+          "Parent v122 native signup/model/bulk/front-submit/cancel was app0.98. Current0.99 actual native/API follow-up is separately identified; twelve unchanged boundary modules and complete current266 regression connect the evidence. Not every parent click was repeated.",
+          "No actual mail/AI/payment/supplier/WeChat execution, hosted representative-role, whole raster/native-language/mobile or operational scale/recovery acceptance.",
+          "Actual153-product export/import and cutover stay after site completion.",
+          "AGENT-03 remains formally unaccepted: basic support currently selects latest10; authorized older-reference lookup/provider-context coverage needs work.",
+          "All110 acceptance texts, denominator/measurement, critical gates and unrelated101 contract objects remain unchanged."
+        ]
+      }
     },
     {
       "id": "SP-05",
@@ -1467,7 +1584,46 @@
       "notes": "원본 인증 이후 접수 결과는 관찰되지 않았으며 JHT 첫 연결 흐름의 검증이다.",
       "externalDependencies": [],
       "retainedInDenominator": true,
-      "releaseAcceptance": null
+      "releaseAcceptance": {
+        "appVersion": "0.99.0",
+        "reviewDateKST": "2026-12-03",
+        "scope": "Unchanged explicit BOOK-01 JHT contract; local actual native/API and exact publication provenance, not overall98% or original/provider transaction equivalence.",
+        "requirements": [
+          "Actual frontend legacy Master and package Sub1/Sub2 submissions retain one booking reference, selection, passenger counts and amounts in both front/admin.",
+          "Original native idempotency keys replay the same reservations; current authoritative API cross-package submissions reject forged amounts.",
+          "Current full booking/selling regression and restored three original snapshots match the parent native records."
+        ],
+        "evidence": [
+          "v122a-booking-readback.json",
+          "v123-inventory-race-proof.json",
+          "v123-journey-final-proof.json"
+        ],
+        "tests": [
+          "Complete uninterrupted266allowed/267registered api-off regression; mail16 explicitly excluded",
+          "verify-journey-locales49 actual React/HTTP-client checks where applicable",
+          "Current native/API follow-up and separately identified parent v122 evidence"
+        ],
+        "uat": "Actual Aside synthetic operators/partners; current six-language admin fulfillment and occupied-capacity denial, native Sub/agency lifecycle and current confirmation/PDF. DOM/function evidence; raster/hosted-role UAT remains separate.",
+        "deploymentProvenance": {
+          "sourceSha": "8a9864636faef6baf43cec2c5cc616ee11c3dd3b",
+          "savedVersion": 102,
+          "savedVersionId": "appgprj_6b08e91b1f688191bfc41294ab0002c8~appgver_f7ac14b2b604819196720b8dcfed448e",
+          "deploymentId": "appgdep_6b11393140f88191ad871f0428297046",
+          "ciRun": 47077471165,
+          "ciSteps": 46,
+          "fullAllowedSuites": 266,
+          "fullRunInputSha256": "4729b81dbb1162737b1820656d15675fd4b4171fa73c61d73ff3875e7d7066f0",
+          "afterFullDocumentSeal": "v123-post-full-document-seal.json"
+        },
+        "limits": [
+          "Original BookingMeta transaction outcomes and provider algorithms are unverified; original source was read-only.",
+          "Parent v122 native signup/model/bulk/front-submit/cancel was app0.98. Current0.99 actual native/API follow-up is separately identified; twelve unchanged boundary modules and complete current266 regression connect the evidence. Not every parent click was repeated.",
+          "No actual mail/AI/payment/supplier/WeChat execution, hosted representative-role, whole raster/native-language/mobile or operational scale/recovery acceptance.",
+          "Actual153-product export/import and cutover stay after site completion.",
+          "AGENT-03 remains formally unaccepted: basic support currently selects latest10; authorized older-reference lookup/provider-context coverage needs work.",
+          "All110 acceptance texts, denominator/measurement, critical gates and unrelated101 contract objects remain unchanged."
+        ]
+      }
     },
     {
       "id": "BOOK-02",
@@ -1498,7 +1654,46 @@
       "notes": "보호 규칙과 10분 만료는 JHT 독립 설계다. 원본과 같은 TTL이라고 주장하지 않는다.",
       "externalDependencies": [],
       "retainedInDenominator": true,
-      "releaseAcceptance": null
+      "releaseAcceptance": {
+        "appVersion": "0.99.0",
+        "reviewDateKST": "2026-12-03",
+        "scope": "Unchanged explicit BOOK-02 JHT contract; local actual native/API and exact publication provenance, not overall98% or original/provider transaction equivalence.",
+        "requirements": [
+          "Current commerce tests enforce source-currency precision, applicable FX, promotion order and immutable booking FX/policy snapshots.",
+          "Current quotes/bookings ignore forged price/currency/agency/role fields; server-resolved account and membership remain authoritative.",
+          "Actual fresh owned quote explicitly expired only in local fixture is rejected409; foreign consumption404 and inventory unchanged."
+        ],
+        "evidence": [
+          "v123-inventory-race-proof.json",
+          "v123-journey-final-proof.json",
+          "v123-full-r1.json"
+        ],
+        "tests": [
+          "Complete uninterrupted266allowed/267registered api-off regression; mail16 explicitly excluded",
+          "verify-journey-locales49 actual React/HTTP-client checks where applicable",
+          "Current native/API follow-up and separately identified parent v122 evidence"
+        ],
+        "uat": "Actual Aside synthetic operators/partners; current six-language admin fulfillment and occupied-capacity denial, native Sub/agency lifecycle and current confirmation/PDF. DOM/function evidence; raster/hosted-role UAT remains separate.",
+        "deploymentProvenance": {
+          "sourceSha": "8a9864636faef6baf43cec2c5cc616ee11c3dd3b",
+          "savedVersion": 102,
+          "savedVersionId": "appgprj_6b08e91b1f688191bfc41294ab0002c8~appgver_f7ac14b2b604819196720b8dcfed448e",
+          "deploymentId": "appgdep_6b11393140f88191ad871f0428297046",
+          "ciRun": 47077471165,
+          "ciSteps": 46,
+          "fullAllowedSuites": 266,
+          "fullRunInputSha256": "4729b81dbb1162737b1820656d15675fd4b4171fa73c61d73ff3875e7d7066f0",
+          "afterFullDocumentSeal": "v123-post-full-document-seal.json"
+        },
+        "limits": [
+          "Original BookingMeta transaction outcomes and provider algorithms are unverified; original source was read-only.",
+          "Parent v122 native signup/model/bulk/front-submit/cancel was app0.98. Current0.99 actual native/API follow-up is separately identified; twelve unchanged boundary modules and complete current266 regression connect the evidence. Not every parent click was repeated.",
+          "No actual mail/AI/payment/supplier/WeChat execution, hosted representative-role, whole raster/native-language/mobile or operational scale/recovery acceptance.",
+          "Actual153-product export/import and cutover stay after site completion.",
+          "AGENT-03 remains formally unaccepted: basic support currently selects latest10; authorized older-reference lookup/provider-context coverage needs work.",
+          "All110 acceptance texts, denominator/measurement, critical gates and unrelated101 contract objects remain unchanged."
+        ]
+      }
     },
     {
       "id": "BOOK-03",
@@ -1607,7 +1802,47 @@
       "notes": "서비스 완료·변경 요청·취소 요청은 SB-01/BOOK-06/BOOK-07에서 별도 평가한다.",
       "externalDependencies": [],
       "retainedInDenominator": true,
-      "releaseAcceptance": null
+      "releaseAcceptance": {
+        "appVersion": "0.99.0",
+        "reviewDateKST": "2026-12-03",
+        "scope": "Unchanged explicit BOOK-05 JHT contract; local actual native/API and exact publication provenance, not overall98% or original/provider transaction equivalence.",
+        "requirements": [
+          "Actual admin confirm/reject/cancel records versions, bounded reasons and actor history; owning partner states agree.",
+          "Current native Master confirmation and current original cancelled/rejected snapshots retain their amounts and selection.",
+          "Current status regression verifies wrong permissions, stale versions, conflicting decisions, same-key replay and exact own-stock release."
+        ],
+        "evidence": [
+          "v122a-status-documents-proof.json",
+          "v122a-cancel-proof.json",
+          "v123-inventory-race-proof.json",
+          "v123-journey-final-proof.json"
+        ],
+        "tests": [
+          "Complete uninterrupted266allowed/267registered api-off regression; mail16 explicitly excluded",
+          "verify-journey-locales49 actual React/HTTP-client checks where applicable",
+          "Current native/API follow-up and separately identified parent v122 evidence"
+        ],
+        "uat": "Actual Aside synthetic operators/partners; current six-language admin fulfillment and occupied-capacity denial, native Sub/agency lifecycle and current confirmation/PDF. DOM/function evidence; raster/hosted-role UAT remains separate.",
+        "deploymentProvenance": {
+          "sourceSha": "8a9864636faef6baf43cec2c5cc616ee11c3dd3b",
+          "savedVersion": 102,
+          "savedVersionId": "appgprj_6b08e91b1f688191bfc41294ab0002c8~appgver_f7ac14b2b604819196720b8dcfed448e",
+          "deploymentId": "appgdep_6b11393140f88191ad871f0428297046",
+          "ciRun": 47077471165,
+          "ciSteps": 46,
+          "fullAllowedSuites": 266,
+          "fullRunInputSha256": "4729b81dbb1162737b1820656d15675fd4b4171fa73c61d73ff3875e7d7066f0",
+          "afterFullDocumentSeal": "v123-post-full-document-seal.json"
+        },
+        "limits": [
+          "Original BookingMeta transaction outcomes and provider algorithms are unverified; original source was read-only.",
+          "Parent v122 native signup/model/bulk/front-submit/cancel was app0.98. Current0.99 actual native/API follow-up is separately identified; twelve unchanged boundary modules and complete current266 regression connect the evidence. Not every parent click was repeated.",
+          "No actual mail/AI/payment/supplier/WeChat execution, hosted representative-role, whole raster/native-language/mobile or operational scale/recovery acceptance.",
+          "Actual153-product export/import and cutover stay after site completion.",
+          "AGENT-03 remains formally unaccepted: basic support currently selects latest10; authorized older-reference lookup/provider-context coverage needs work.",
+          "All110 acceptance texts, denominator/measurement, critical gates and unrelated101 contract objects remain unchanged."
+        ]
+      }
     },
     {
       "id": "BOOK-06",
@@ -2815,7 +3050,47 @@
       "notes": "원본 등록/업체 UI와 사용자 승인 요구를 연결한 독립 구현. 원본 최초 Master 자동 부여 결과는 미검증. v0.95 candidate: actual baseline team-read revocation leaked one synthetic Sub; Master-to-Sub React refresh retained previous private team. Same-read-batch authority and subject echo/fences, scoped latest client reads/mutations/copy and six-language approval labels added; current SQLite/route11 and React35, actual HTTP/full/browser/CI/native publication remain receipt-gated. No source/provider or full hosted-role/98 acceptance.",
       "externalDependencies": [],
       "retainedInDenominator": true,
-      "releaseAcceptance": null
+      "releaseAcceptance": {
+        "appVersion": "0.99.0",
+        "reviewDateKST": "2026-12-03",
+        "scope": "Unchanged explicit AGENT-01 JHT contract; local actual native/API and exact publication provenance, not overall98% or original/provider transaction equivalence.",
+        "requirements": [
+          "Actual native application, rejection, same-applicant resubmission and approval; same agency/account activated as Master.",
+          "Pending identities cannot quote/book/read private reservations or settlements.",
+          "Current native agency suspension/reapproval blocks Master and both Subs, then restores the same IDs/codes and original bookings."
+        ],
+        "evidence": [
+          "v122a-pending-proof.json",
+          "v122a-approval-proof.json",
+          "v123-scope-company-blocked-1796288575209.json",
+          "v123-journey-final-proof.json"
+        ],
+        "tests": [
+          "Complete uninterrupted266allowed/267registered api-off regression; mail16 explicitly excluded",
+          "verify-journey-locales49 actual React/HTTP-client checks where applicable",
+          "Current native/API follow-up and separately identified parent v122 evidence"
+        ],
+        "uat": "Actual Aside synthetic operators/partners; current six-language admin fulfillment and occupied-capacity denial, native Sub/agency lifecycle and current confirmation/PDF. DOM/function evidence; raster/hosted-role UAT remains separate.",
+        "deploymentProvenance": {
+          "sourceSha": "8a9864636faef6baf43cec2c5cc616ee11c3dd3b",
+          "savedVersion": 102,
+          "savedVersionId": "appgprj_6b08e91b1f688191bfc41294ab0002c8~appgver_f7ac14b2b604819196720b8dcfed448e",
+          "deploymentId": "appgdep_6b11393140f88191ad871f0428297046",
+          "ciRun": 47077471165,
+          "ciSteps": 46,
+          "fullAllowedSuites": 266,
+          "fullRunInputSha256": "4729b81dbb1162737b1820656d15675fd4b4171fa73c61d73ff3875e7d7066f0",
+          "afterFullDocumentSeal": "v123-post-full-document-seal.json"
+        },
+        "limits": [
+          "Original BookingMeta transaction outcomes and provider algorithms are unverified; original source was read-only.",
+          "Parent v122 native signup/model/bulk/front-submit/cancel was app0.98. Current0.99 actual native/API follow-up is separately identified; twelve unchanged boundary modules and complete current266 regression connect the evidence. Not every parent click was repeated.",
+          "No actual mail/AI/payment/supplier/WeChat execution, hosted representative-role, whole raster/native-language/mobile or operational scale/recovery acceptance.",
+          "Actual153-product export/import and cutover stay after site completion.",
+          "AGENT-03 remains formally unaccepted: basic support currently selects latest10; authorized older-reference lookup/provider-context coverage needs work.",
+          "All110 acceptance texts, denominator/measurement, critical gates and unrelated101 contract objects remain unchanged."
+        ]
+      }
     },
     {
       "id": "AGENT-02",
@@ -2848,7 +3123,47 @@
       "notes": "20개 한도는 사용자 명시 요구이며 원본 서버 한도 시험은 수행하지 않았다. v0.95 candidate: actual baseline team-read revocation leaked one synthetic Sub; Master-to-Sub React refresh retained previous private team. Same-read-batch authority and subject echo/fences, scoped latest client reads/mutations/copy and six-language approval labels added; current SQLite/route11 and React35, actual HTTP/full/browser/CI/native publication remain receipt-gated. No source/provider or full hosted-role/98 acceptance.",
       "externalDependencies": [],
       "retainedInDenominator": true,
-      "releaseAcceptance": null
+      "releaseAcceptance": {
+        "appVersion": "0.99.0",
+        "reviewDateKST": "2026-12-03",
+        "scope": "Unchanged explicit AGENT-02 JHT contract; local actual native/API and exact publication provenance, not overall98% or original/provider transaction equivalence.",
+        "requirements": [
+          "Recipient-bound one-time invitation, old-link denial after regeneration, acceptance, used-token denial and explicit local expiry/renewal.",
+          "Actual native20th Sub acceptance and disabled21st control; HTTP21st conflict and exactly20 unique Sub codes.",
+          "Current actual Master Sub suspension/reactivation preserves the same account and other Sub access."
+        ],
+        "evidence": [
+          "v122a-team-before20-proof.json",
+          "v122a-team20-proof.json",
+          "v123-scope-sub-blocked-1796288567754.json",
+          "v123-scope-restored-1796288571239.json"
+        ],
+        "tests": [
+          "Complete uninterrupted266allowed/267registered api-off regression; mail16 explicitly excluded",
+          "verify-journey-locales49 actual React/HTTP-client checks where applicable",
+          "Current native/API follow-up and separately identified parent v122 evidence"
+        ],
+        "uat": "Actual Aside synthetic operators/partners; current six-language admin fulfillment and occupied-capacity denial, native Sub/agency lifecycle and current confirmation/PDF. DOM/function evidence; raster/hosted-role UAT remains separate.",
+        "deploymentProvenance": {
+          "sourceSha": "8a9864636faef6baf43cec2c5cc616ee11c3dd3b",
+          "savedVersion": 102,
+          "savedVersionId": "appgprj_6b08e91b1f688191bfc41294ab0002c8~appgver_f7ac14b2b604819196720b8dcfed448e",
+          "deploymentId": "appgdep_6b11393140f88191ad871f0428297046",
+          "ciRun": 47077471165,
+          "ciSteps": 46,
+          "fullAllowedSuites": 266,
+          "fullRunInputSha256": "4729b81dbb1162737b1820656d15675fd4b4171fa73c61d73ff3875e7d7066f0",
+          "afterFullDocumentSeal": "v123-post-full-document-seal.json"
+        },
+        "limits": [
+          "Original BookingMeta transaction outcomes and provider algorithms are unverified; original source was read-only.",
+          "Parent v122 native signup/model/bulk/front-submit/cancel was app0.98. Current0.99 actual native/API follow-up is separately identified; twelve unchanged boundary modules and complete current266 regression connect the evidence. Not every parent click was repeated.",
+          "No actual mail/AI/payment/supplier/WeChat execution, hosted representative-role, whole raster/native-language/mobile or operational scale/recovery acceptance.",
+          "Actual153-product export/import and cutover stay after site completion.",
+          "AGENT-03 remains formally unaccepted: basic support currently selects latest10; authorized older-reference lookup/provider-context coverage needs work.",
+          "All110 acceptance texts, denominator/measurement, critical gates and unrelated101 contract objects remain unchanged."
+        ]
+      }
     },
     {
       "id": "AGENT-03",
@@ -3226,7 +3541,46 @@
       "notes": "원본 PDF 생성 결과는 미검증. JHT PDF 4종/9쪽 렌더링과 동일 원본 검증 근거다. v0.20 editioned replacement PDFs and protected immutable superseded copies implemented; cancellation blocks every edition. v0.23 adds consolidated order editions and CJK fallback; source Supplier Voucher/14-language template equivalence and hosted scale are not proved. v0.27 adds booking-level14-choice Agent voucher templates, localized collected-field labels, exact shared scoped bytes, immutable reissue/current/archive and Thai outlines+Unicode text roundtrip across single/consolidated/supplier PDFs. Source stored preview remained English across14selections; source translations/Editor/DT semantics/full financial formulas/whole-order14language templates and hosted scale are not verified. docs/agent-vouchers.md.",
       "externalDependencies": [],
       "retainedInDenominator": true,
-      "releaseAcceptance": null
+      "releaseAcceptance": {
+        "appVersion": "0.99.0",
+        "reviewDateKST": "2026-12-03",
+        "scope": "Unchanged explicit FIN-01 JHT contract; local actual native/API and exact publication provenance, not overall98% or original/provider transaction equivalence.",
+        "requirements": [
+          "Confirmation generates stored confirmation/invoice PDFs with edition/version and READY state.",
+          "Current actual visible admin/Master links produce four identical stored downloads; separate four HTTP hashes/sizes match metadata.",
+          "Parent native admin/Master/Sub1 six downloads exercise the same unchanged document implementation; current other Subs/foreign six404 and cancelled documents remain VOID."
+        ],
+        "evidence": [
+          "v122a-status-documents-proof.json",
+          "v123-journey-final-proof.json",
+          "v123-full-r1.json"
+        ],
+        "tests": [
+          "Complete uninterrupted266allowed/267registered api-off regression; mail16 explicitly excluded",
+          "verify-journey-locales49 actual React/HTTP-client checks where applicable",
+          "Current native/API follow-up and separately identified parent v122 evidence"
+        ],
+        "uat": "Actual Aside synthetic operators/partners; current six-language admin fulfillment and occupied-capacity denial, native Sub/agency lifecycle and current confirmation/PDF. DOM/function evidence; raster/hosted-role UAT remains separate.",
+        "deploymentProvenance": {
+          "sourceSha": "8a9864636faef6baf43cec2c5cc616ee11c3dd3b",
+          "savedVersion": 102,
+          "savedVersionId": "appgprj_6b08e91b1f688191bfc41294ab0002c8~appgver_f7ac14b2b604819196720b8dcfed448e",
+          "deploymentId": "appgdep_6b11393140f88191ad871f0428297046",
+          "ciRun": 47077471165,
+          "ciSteps": 46,
+          "fullAllowedSuites": 266,
+          "fullRunInputSha256": "4729b81dbb1162737b1820656d15675fd4b4171fa73c61d73ff3875e7d7066f0",
+          "afterFullDocumentSeal": "v123-post-full-document-seal.json"
+        },
+        "limits": [
+          "Original BookingMeta transaction outcomes and provider algorithms are unverified; original source was read-only.",
+          "Parent v122 native signup/model/bulk/front-submit/cancel was app0.98. Current0.99 actual native/API follow-up is separately identified; twelve unchanged boundary modules and complete current266 regression connect the evidence. Not every parent click was repeated.",
+          "No actual mail/AI/payment/supplier/WeChat execution, hosted representative-role, whole raster/native-language/mobile or operational scale/recovery acceptance.",
+          "Actual153-product export/import and cutover stay after site completion.",
+          "AGENT-03 remains formally unaccepted: basic support currently selects latest10; authorized older-reference lookup/provider-context coverage needs work.",
+          "All110 acceptance texts, denominator/measurement, critical gates and unrelated101 contract objects remain unchanged."
+        ]
+      }
     },
     {
       "id": "FIN-02",
