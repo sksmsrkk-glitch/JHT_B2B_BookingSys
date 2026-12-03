@@ -434,6 +434,17 @@ PDF 생성 중|Generating PDF|正在生成PDF|PDF作成中|Membuat PDF|Generando
 업체 전체 예약|All company bookings|公司全部预订|会社の全予約|Semua pemesanan perusahaan|Todas las reservas de la empresa
 본인 예약만 조회|Your bookings only|仅查看本人预订|自分の予約のみ|Hanya pemesanan Anda|Solo sus reservas
 Sub 계정 관리|Sub account management|子账户管理|サブアカウント管理|Kelola sub akun|Gestión de subcuentas
+파트너 가입·승인 관리|Agency applications and approvals|合作伙伴申请与审核|パートナー申請・承認管理|Pengajuan dan persetujuan mitra|Solicitudes y aprobaciones de agencias
+신청자에게 업체 Master ID를 부여합니다. 승인 후 Master가 Sub ID 최대 20개를 초대합니다.|The applicant receives the agency Master ID. After approval, the Master can invite up to 20 Sub accounts.|申请人获得公司Master ID。审核通过后，Master最多可邀请20个子账户。|申請者に会社のMaster IDを発行します。承認後、Masterは最大20個のサブアカウントを招待できます。|Pemohon mendapat Master ID perusahaan. Setelah disetujui, Master dapat mengundang hingga 20 sub akun.|El solicitante recibe el Master ID de la agencia. Tras la aprobación, puede invitar hasta 20 subcuentas.
+업체 / 국가|Agency / country|公司／国家|会社／国|Perusahaan / negara|Agencia / país
+Master 담당자|Master account contact|Master账户联系人|Master担当者|Penanggung jawab Master|Contacto de la cuenta Master
+승인|Approve|批准|承認|Setujui|Aprobar
+업체에 공개할 처리 사유|Reason visible to the agency|向公司显示的处理原因|会社に表示する処理理由|Alasan yang terlihat oleh perusahaan|Motivo visible para la agencia
+처리 저장|Save decision|保存处理结果|処理結果を保存|Simpan keputusan|Guardar decisión
+신청 반려|Reject application|拒绝申请|申請を却下|Tolak pengajuan|Rechazar solicitud
+업체 이용 중지|Suspend agency|停用公司|会社の利用を停止|Tangguhkan perusahaan|Suspender agencia
+Sub 계정 중지|Suspend Sub account|停用子账户|サブアカウントを停止|Tangguhkan sub akun|Suspender subcuenta
+Sub 계정 재활성|Reactivate Sub account|重新启用子账户|サブアカウントを再有効化|Aktifkan kembali sub akun|Reactivar subcuenta
 Sub 계정 초대|Invite sub account|邀请子账户|サブアカウントを招待|Undang sub akun|Invitar subcuenta
 초대 이메일|Invitation email|邀请邮箱|招待先メール|Email undangan|Correo de invitación
 초대 링크 만들기|Create invitation link|生成邀请链接|招待リンクを作成|Buat tautan undangan|Crear enlace de invitación
@@ -632,6 +643,7 @@ AI 연결 대기 · 등록된 상품/정책을 바탕으로 기본 안내합니�
 이미 파트너 계정이 연결되어 있습니다.|A partner account is already linked.|已关联合作伙伴账户。|パートナーアカウントは接続済みです。|Akun mitra sudah ditautkan.|Ya hay una cuenta de socio vinculada.
 초대 링크를 확인해 주세요.|Check the invitation link.|请检查邀请链接。|招待リンクをご確認ください。|Periksa tautan undangan.|Revise el enlace de invitación.
 Master 계정 권한이 필요합니다.|Master account access is required.|需要Master账户权限。|Masterアカウントの権限が必要です。|Akses akun Master diperlukan.|Se requiere acceso de cuenta Master.
+계정 상태가 변경되었습니다.|Account information changed. Refresh and try again.|账户状态已更改，请刷新后重试。|アカウントの状態が変わりました。再読み込みしてお試しください。|Status akun berubah. Muat ulang dan coba lagi.|El estado de la cuenta cambió. Actualice e inténtelo de nuevo.
 이미 등록되거나 초대된 이메일입니다.|This email is already registered or invited.|此邮箱已注册或已被邀请。|登録済み、または招待済みのメールです。|Email sudah terdaftar atau diundang.|Este correo ya está registrado o invitado.
 파트너에게 이메일 발송|Email partner|向合作伙伴发送邮件|パートナーにメール送信|Kirim email ke mitra|Enviar correo al socio
 발송 상태 확인|Check delivery status|查询发送状态|送信状態を確認|Periksa status pengiriman|Consultar estado del envío

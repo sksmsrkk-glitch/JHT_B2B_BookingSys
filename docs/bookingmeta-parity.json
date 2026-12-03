@@ -316,7 +316,7 @@
     {
       "id": "G-SECURITY",
       "requirement": "Platform subject authentication, tenant/role/sub scopes, draft media/PDF/download/export authorization, CSRF and forged-header checks pass on current deployment.",
-      "state": "partial v0.33: isolated local subject/tenant/role/media/PDF/export boundaries plus statistics/dispatch choices and draft-name redaction/revocation pass in target tests. Prior hosted anonymous/forged-header and owner read checks are documented per release. Full representative hosted staff/partner UAT and external delivery authorization remain incomplete. v0.56 adds actual local supplier role/resource/identity boundaries and fixed-window SQL-clock support with owner review, identity exclusion, read-only scope, audited access and revocation. Hosted representative new-role UAT remains separate. v0.63 translation readback includes current platform subject; provided mismatched subject headers are rejected, catalog-only staff can read but cannot mutate, and final source/version/staff authority races are tested in isolated SQLite/api-off HTTP. Authenticated representative hosted-role UAT remains separate. v0.65 adds staff-only versioned template content/media, catalog-read versus manage/full-copy boundaries and actor-bound recovery, with actual local HTTP/SQLite and readonly browser evidence. Hosted representative-role UAT remains separate. v0.68 fixes approved SITE support portal read fencing through actual grant/revision/time/identity guard; OPERATIONS support gets public audience.94 actual SQLite/route and29 real sanitized api-off HTTP checks include mid-read staff/company/support revocation, six languages, HEAD and scope separation. Hosted representative-role UAT remains incomplete. v0.70 adds actual quote/request/proposal current Master/Sub role+agency SQL fences, private override separation and reproduced/fixed revoked admin navigation; local SQLite/HTTP/React/browser evidence, hosted representative-role UAT remains incomplete. v0.71 direct/wholeorder actor-bound policy quotes, current staff/finance revision and source/SQLclock fences, private waiver history projection, current subject client recovery validated in SQLite/HTTP/React/real local UI. Hosted representative-roleUAT remains separate. v0.74 reproduces and fixes late previous-month commerce responses replacing the currently selected month. Shared account/permission/context/URL-scoped latest-response reads cover both legacy and package sale editors; stale errors/unmounts, account-bound GET/POST, duplicate saves and late section-save feedback are tested. ActualReact43 plus scoped9suites297 on one api-off runtime/reload1; actualAside four calendars hold January GET, show February28 days first, release January and retain February, pending dates0. Source6tabs/active restored.177 registered suites, no new fullcontinuous/pixel/hosted-UAT claim; all110 statuses and98%incomplete retained. v0.80: isolated actual browser reproduces same-ID catalog.read loss retaining supplier private title after navigation/session update; fresh history exposes private productId although current links are redacted. Portal20 scoped values/four boundaries/book-cache generations and supplier scoped reads/save lifecycle/subject pins; current+history mapping projection preserves stored audit and allowed contacts; final readonly role/catalog guard. Actual hook103/projector+readpath34/client22 and scoped11suites978 pass; actualHTTP/browser/fullCI/publication follow receipt. Partner-role-only transitions, all module-global caches, all provider-download lifecycles and hosted representative-role UAT remain unaccepted; no overall security/98 promotion. v0.90 candidate: actual SQLite/service reproduces Master-to-Sub during list COUNT/rows retaining a wider total on an own-only page; original query scope is now compared with the final scope, alongside SQL role/account checks for legacy/summary, locale/no-locale and empty pages. Full HTTP/regression/CI/deployment remain receipt-gated; hosted representative-role UAT unaccepted."
+      "state": "partial v0.33: isolated local subject/tenant/role/media/PDF/export boundaries plus statistics/dispatch choices and draft-name redaction/revocation pass in target tests. Prior hosted anonymous/forged-header and owner read checks are documented per release. Full representative hosted staff/partner UAT and external delivery authorization remain incomplete. v0.56 adds actual local supplier role/resource/identity boundaries and fixed-window SQL-clock support with owner review, identity exclusion, read-only scope, audited access and revocation. Hosted representative new-role UAT remains separate. v0.63 translation readback includes current platform subject; provided mismatched subject headers are rejected, catalog-only staff can read but cannot mutate, and final source/version/staff authority races are tested in isolated SQLite/api-off HTTP. Authenticated representative hosted-role UAT remains separate. v0.65 adds staff-only versioned template content/media, catalog-read versus manage/full-copy boundaries and actor-bound recovery, with actual local HTTP/SQLite and readonly browser evidence. Hosted representative-role UAT remains separate. v0.68 fixes approved SITE support portal read fencing through actual grant/revision/time/identity guard; OPERATIONS support gets public audience.94 actual SQLite/route and29 real sanitized api-off HTTP checks include mid-read staff/company/support revocation, six languages, HEAD and scope separation. Hosted representative-role UAT remains incomplete. v0.70 adds actual quote/request/proposal current Master/Sub role+agency SQL fences, private override separation and reproduced/fixed revoked admin navigation; local SQLite/HTTP/React/browser evidence, hosted representative-role UAT remains incomplete. v0.71 direct/wholeorder actor-bound policy quotes, current staff/finance revision and source/SQLclock fences, private waiver history projection, current subject client recovery validated in SQLite/HTTP/React/real local UI. Hosted representative-roleUAT remains separate. v0.74 reproduces and fixes late previous-month commerce responses replacing the currently selected month. Shared account/permission/context/URL-scoped latest-response reads cover both legacy and package sale editors; stale errors/unmounts, account-bound GET/POST, duplicate saves and late section-save feedback are tested. ActualReact43 plus scoped9suites297 on one api-off runtime/reload1; actualAside four calendars hold January GET, show February28 days first, release January and retain February, pending dates0. Source6tabs/active restored.177 registered suites, no new fullcontinuous/pixel/hosted-UAT claim; all110 statuses and98%incomplete retained. v0.80: isolated actual browser reproduces same-ID catalog.read loss retaining supplier private title after navigation/session update; fresh history exposes private productId although current links are redacted. Portal20 scoped values/four boundaries/book-cache generations and supplier scoped reads/save lifecycle/subject pins; current+history mapping projection preserves stored audit and allowed contacts; final readonly role/catalog guard. Actual hook103/projector+readpath34/client22 and scoped11suites978 pass; actualHTTP/browser/fullCI/publication follow receipt. Partner-role-only transitions, all module-global caches, all provider-download lifecycles and hosted representative-role UAT remain unaccepted; no overall security/98 promotion. v0.90 candidate: actual SQLite/service reproduces Master-to-Sub during list COUNT/rows retaining a wider total on an own-only page; original query scope is now compared with the final scope, alongside SQL role/account checks for legacy/summary, locale/no-locale and empty pages. Full HTTP/regression/CI/deployment remain receipt-gated; hosted representative-role UAT unaccepted. v0.95 candidate: same-ID Master-to-Sub team/one-time invitation retention and mid-read company revocation reproduced in actual React/SQLite; guarded read-batch/current subject and scoped latest client lifecycles added. Full HTTP/browser/regression/publication receipt-gated; hosted-role and whole security acceptance remain incomplete."
     },
     {
       "id": "G-INVENTORY",
@@ -2750,12 +2750,17 @@
       "status": "implemented",
       "code": [
         "lib/partners.ts",
-        "components/partner-accounts.tsx"
+        "components/partner-accounts.tsx",
+        "lib/service.ts",
+        "components/use-session-scope.ts"
       ],
       "tests": [
-        "scripts/verify-tenancy-settlements.mjs"
+        "scripts/verify-tenancy-settlements.mjs",
+        "scripts/verify-partner-account-reads.mjs",
+        "scripts/verify-partner-account-client.mjs",
+        "scripts/verify-partner-account-api.mjs"
       ],
-      "notes": "원본 등록/업체 UI와 사용자 승인 요구를 연결한 독립 구현. 원본 최초 Master 자동 부여 결과는 미검증.",
+      "notes": "원본 등록/업체 UI와 사용자 승인 요구를 연결한 독립 구현. 원본 최초 Master 자동 부여 결과는 미검증. v0.95 candidate: actual baseline team-read revocation leaked one synthetic Sub; Master-to-Sub React refresh retained previous private team. Same-read-batch authority and subject echo/fences, scoped latest client reads/mutations/copy and six-language approval labels added; current SQLite/route11 and React35, actual HTTP/full/browser/CI/native publication remain receipt-gated. No source/provider or full hosted-role/98 acceptance.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -2778,12 +2783,17 @@
       "status": "implemented",
       "code": [
         "lib/partners.ts",
-        "components/partner-accounts.tsx"
+        "components/partner-accounts.tsx",
+        "lib/service.ts",
+        "components/use-session-scope.ts"
       ],
       "tests": [
-        "scripts/verify-tenancy-settlements.mjs"
+        "scripts/verify-tenancy-settlements.mjs",
+        "scripts/verify-partner-account-reads.mjs",
+        "scripts/verify-partner-account-client.mjs",
+        "scripts/verify-partner-account-api.mjs"
       ],
-      "notes": "20개 한도는 사용자 명시 요구이며 원본 서버 한도 시험은 수행하지 않았다.",
+      "notes": "20개 한도는 사용자 명시 요구이며 원본 서버 한도 시험은 수행하지 않았다. v0.95 candidate: actual baseline team-read revocation leaked one synthetic Sub; Master-to-Sub React refresh retained previous private team. Same-read-batch authority and subject echo/fences, scoped latest client reads/mutations/copy and six-language approval labels added; current SQLite/route11 and React35, actual HTTP/full/browser/CI/native publication remain receipt-gated. No source/provider or full hosted-role/98 acceptance.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null
@@ -2808,12 +2818,16 @@
         "lib/partners.ts",
         "lib/service.ts",
         "lib/reservation-documents.ts",
-        "lib/settlements.ts"
+        "lib/settlements.ts",
+        "components/use-session-scope.ts"
       ],
       "tests": [
-        "scripts/verify-tenancy-settlements.mjs"
+        "scripts/verify-tenancy-settlements.mjs",
+        "scripts/verify-partner-account-reads.mjs",
+        "scripts/verify-partner-account-client.mjs",
+        "scripts/verify-partner-account-api.mjs"
       ],
-      "notes": "원본 역할별 서버 범위는 미검증. JHT tenant/subject 검증 근거다.",
+      "notes": "원본 역할별 서버 범위는 미검증. JHT tenant/subject 검증 근거다. v0.95 candidate: actual baseline team-read revocation leaked one synthetic Sub; Master-to-Sub React refresh retained previous private team. Same-read-batch authority and subject echo/fences, scoped latest client reads/mutations/copy and six-language approval labels added; current SQLite/route11 and React35, actual HTTP/full/browser/CI/native publication remain receipt-gated. No source/provider or full hosted-role/98 acceptance.",
       "externalDependencies": [],
       "retainedInDenominator": true,
       "releaseAcceptance": null

@@ -77,7 +77,16 @@ export async function reviewAgency(input:any,actor:PortalUser,authorization?:Aut
  return listAgencies();
 }
 async function masterContext(user:PortalUser){const c=await requirePartner(user);if(c.account.role!=='MASTER')throw new AppError('Master 계정 권한이 필요합니다.',403);return c;}
-export async function partnerTeam(user:PortalUser){const c=await masterContext(user);const members=(await db().prepare("SELECT * FROM partner_accounts WHERE agency_id=? AND role='SUB' ORDER BY slot").bind(c.agency.id).all<any>()).results.map(accountView);return {agency:c.agency,master:c.account,members,limit:20,used:members.length};}
+export async function partnerTeam(user:PortalUser){
+ const c=await masterContext(user),guard=activePartnerGuard(c,user.userId),database=db();
+ // Team rows and current Master authority use the same read transaction.
+ const [rows,authority]=await database.batch<any>([
+  database.prepare("SELECT * FROM partner_accounts WHERE agency_id=? AND role='SUB' AND "+guard.sql+' ORDER BY slot').bind(c.agency.id,...guard.args),
+  database.prepare('SELECT 1 AS allowed WHERE '+guard.sql).bind(...guard.args)
+ ]);
+ if(!authority.results.length)throw new AppError('Master 계정 권한이 필요합니다.',403);
+ const members=rows.results.map(accountView);return {agency:c.agency,master:c.account,members,limit:20,used:members.length};
+}
 const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(32))).map(x=>x.toString(16).padStart(2,'0')).join('');
 export async function managePartnerTeam(input:any,user:PortalUser,origin:string){
  const c=await masterContext(user),op=clean(input.op,40),now=Date.now();

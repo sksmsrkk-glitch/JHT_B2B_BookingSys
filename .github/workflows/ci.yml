@@ -208,3 +208,8 @@ jobs:
 
       - name: Validate SKU and add-on report layouts and protected financial worksheets
         run: node scripts/verify-booking-report-layouts.mjs
+
+      - name: Validate partner account read authority and client lifecycles
+        run: |
+          node scripts/verify-partner-account-reads.mjs
+          node scripts/verify-partner-account-client.mjs
