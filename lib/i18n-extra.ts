@@ -1,5 +1,6 @@
 // Frontend interface labels. Product and partner-entered content use separate reviewed translations.
 export const extraLocaleRows=String.raw`
+문서·정산 조회 권한이 필요합니다.|Document and settlement access is required.|需要文档与结算查看权限。|書類・精算の閲覧権限が必要です。|Akses dokumen dan penyelesaian diperlukan.|Se requiere permiso para consultar documentos y liquidaciones.
 옵션 한도 {quota} · 접수 {used}|Option limit {quota} · booked {used}|选项限额{quota} · 已预订{used}|オプション上限{quota}・受付{used}|Batas opsi {quota} · dipesan {used}|Límite de opción {quota} · reservado {used}
 총 {capacity} · 최대 점유 {used}|Total {capacity} · peak usage {used}|总量{capacity} · 最大占用{used}|総数{capacity}・最大占有{used}|Total {capacity} · pemakaian tertinggi {used}|Total {capacity} · uso máximo {used}
 이미지 주소를 확인해 주세요. HTTPS 또는 등록된 상품 이미지를 사용하세요.|Check the image URL. Use HTTPS or a registered product image.|请检查图片地址，使用HTTPS地址或已登记的商品图片。|画像URLを確認してください。HTTPSまたは登録済みの商品画像を使用してください。|Periksa URL gambar. Gunakan HTTPS atau gambar produk terdaftar.|Comprueba la URL de la imagen. Usa HTTPS o una imagen registrada del producto.

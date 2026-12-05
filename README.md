@@ -1,6 +1,10 @@
 # JHT B2B Booking System
 
 정호여행사의 공개 상품·여행사 가입/승인·예약 접수·어드민 운영·문서·정산을 같은 데이터로 연결하는 여행 플랫폼이다.
+v0.103.0은 [정산 응답 권한과 저장 결과 복구](docs/settlement-read-authority.md)를 보완한다. 조회 도중 역할이 바뀌면 기존 범위의 목록·합계·상세·CSV를 반환하지 않으며, 저장 후 재조회 실패는 새 입금으로 제출하지 않는다. [릴리스](docs/releases/v0.103.0.md).
+
+이번 최종 격리 회귀는 허용282개 검사군을 연속 통과했고, 같은 서버의 정산 브라우저9개 조합도 확인했다. 메일 설정16개 검사·픽셀 캡처·운영 역할 UAT는 제외했으며 영문 어드민의 기존 재무 하위 패널 번역은 미완료다.
+
 명시적 수용 기록은12개이며 전체98%는 미완료다. [가입·상품 선택·예약·재고·문서9개 계약 검수](docs/acceptance/core-booking-journey.md). 상담의 과거 예약 검색·현재 권한 문제는 v0.100.0에서 수정하며, AGENT-03의 공식 수용은 별도 검수 전까지 보류한다.
 
 
@@ -96,7 +100,7 @@ npm run test:worker -- --runtime=api-off
 npm run test:integration -- --without-mail --trace-suites
 ```
 
-전체 등록270개 중 허용269개 검사군을 한 서버에서 순서대로 검증한다. `--without-mail`은 별도 메일 설정이 필요한 `verify-documents`16개만 제외한다. 이전 자동 승인 검토 거절로 해당 설정 재시도는 하지 않았다. 다른 검사군의 PDF·권한 검증을 실제 이메일 발송 성공으로 해석하지 않는다. [로컬 실행기](docs/local-runtime-verification.md) · [격리 복구](docs/local-recovery.md).
+전체 등록283개 중 허용282개 검사군을 한 서버에서 순서대로 검증한다. `--without-mail`은 별도 메일 설정이 필요한 `verify-documents`16개만 제외한다. 이전 자동 승인 검토 거절로 해당 설정 재시도는 하지 않았다. 다른 검사군의 PDF·권한 검증을 실제 이메일 발송 성공으로 해석하지 않는다. [로컬 실행기](docs/local-runtime-verification.md) · [격리 복구](docs/local-recovery.md).
 
 GitHub push와 운영 배포는 별도다. 공식 Sites 소스/빌드 helper로 검증한 소스를 푸시·패키징하고, 정확한 SHA/아카이브를 저장·배포한다. 네이티브 결과와 CI가 해당 소스를 가리키는지 확인한다. 비밀키·환경 파일·로컬 D1/R2·실제 고객 자료·이메일·원본 화면/문서·비공개 조사 자료는 Git과 배포 아카이브에서 제외한다.
 

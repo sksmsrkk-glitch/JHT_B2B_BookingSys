@@ -98,6 +98,7 @@ import {isPlatformAdmin} from './access';
 import {env} from 'cloudflare:workers';
 import {getChatGPTUser} from '@/app/chatgpt-auth';
 import {acceptPartnerInvite,activePartnerGuard,applyAgency,bookingScope,listAgencies,managePartnerTeam,partnerContext,partnerTeam,requirePartner,reviewAgency} from './partners';
+import {settlementRead,assertSettlementRead} from './settlement-read';
 import {bookingSettlement,recordSettlement,settlementCsv,settlementOverview,voidSettlement} from './settlements';
 import {editTranslation,translatedCatalog,translatedCatalogCards,translationEditor} from './translations';
 import {readProductCopy,createProductCopy} from './product-copy';
@@ -165,13 +166,13 @@ async function reservationResponse(id:string,user:any,access:StaffAccess,admin:b
 }
 async function orderResponse(id:string,user:any,access:StaffAccess){const admin=permits(access,'bookings.read'),partner=await partnerContext(user),scope=partner.kind==='MEMBER'&&partner.canBook?await bookingScope(user,false,'o'):null,own=!!scope&&!!await db().prepare('SELECT o.id FROM orders o WHERE o.id=? AND '+scope.sql).bind(id,...scope.args).first();const data=await orderDetail(id,user,admin,!access.internal||permits(access,'documents.read')||own,!access.internal||permits(access,'finance.read')||own),serviceOutcomeBlocked=data.items.some(i=>['REQUESTED','CONFIRMED'].includes(i.booking.status)&&fulfillmentClosed(i.booking.fulfillment.state));const ticketUsageBlocked=await hasTicketUsage("b.id IN(SELECT booking_id FROM order_items WHERE order_id=?) AND b.status IN('REQUESTED','CONFIRMED')",[id]);return {...data,viewerSubject:user.userId,serviceOutcomeBlocked,ticketUsageBlocked,capabilities:{policyReviewInternal:permits(access,'bookings.read'),waiveCancellationFee:permits(access,'bookings.cancel')&&permits(access,'finance.write'),confirm:permits(access,'bookings.confirm'),cancel:!serviceOutcomeBlocked&&!ticketUsageBlocked&&permits(access,'bookings.cancel'),generate:permits(access,'documents.generate')}};}
 async function settlementResponse(user:any,access:StaffAccess,params:URLSearchParams){
- const data=await settlementOverview(user,permits(access,'finance.read'),params);
+ const lease=await settlementRead(user,permits(access,'finance.read'),access),data=await settlementOverview(user,permits(access,'finance.read'),params,access,lease);
  if(access.internal&&!permits(access,'documents.read')){
   const partner=await partnerContext(user),allowed=new Set<string>();
   if(partner.kind==='MEMBER'&&partner.canBook){const scope=await bookingScope(user),rows=await db().prepare('SELECT b.id FROM bookings b WHERE b.id IN(SELECT value FROM json_each(?)) AND '+scope.sql).bind(JSON.stringify(data.rows.map((r:any)=>r.id)),...scope.args).all<any>();for(const r of rows.results)allowed.add(r.id);}
   data.rows=data.rows.map((r:any)=>({...r,invoiceUrl:allowed.has(r.id)?r.invoiceUrl:null}));
  }
- return {...data,canViewAll:permits(access,'finance.read'),canManage:permits(access,'finance.write')};
+ await assertSettlementRead(lease,data.rows.map((r:any)=>r.id));return {...data,canViewAll:permits(access,'finance.read'),canManage:permits(access,'finance.write')};
 }
 function calendarResponse(data:any,access:StaffAccess){
  const result={...data};for(const key of ['calendar','days','poolDays','preview'])if(Array.isArray(data[key]))result[key]=calendarFields(data[key],key==='poolDays'?false:permits(access,'pricing.read'),permits(access,'inventory.read'));return result;
@@ -205,7 +206,7 @@ export async function api(request:Request,action:string){
   if(action==='availability'){const audience=await catalogAudience();assertProductSale(audience,clean(url.searchParams.get('productId'),80));const rawData=url.searchParams.get('optionId')?await sellingCalendar(clean(url.searchParams.get('productId'),80),clean(url.searchParams.get('from'),10),clean(url.searchParams.get('to'),10),clean(url.searchParams.get('optionId'),80),clean(url.searchParams.get('slotId'),80)||undefined,undefined,false):await availability(clean(url.searchParams.get('productId'),80),clean(url.searchParams.get('from'),10),clean(url.searchParams.get('to'),10)),data=await publicPriceCalendar(rawData,audience);return Response.json(url.searchParams.get('view')==='calendar'?publicCalendar(data):('product' in data?{...data,product:publicProduct(data.product)}:data),{headers:noStore});}
   const user=await identity(),access=await staffAccess(user),can=(permission:Permission)=>permits(access,permission);let authorizationInput:any={};if(request.method==='POST'){try{authorizationInput=JSON.parse(raw)}catch{}}await authorizeStaffAction(access,action,request.method,authorizationInput);const authorization=authorizationFor(access,user.userId,actionPermissions(action,request.method,authorizationInput));
   if(access.internal&&['agent-vouchers','agent-voucher-download','order-document-download','document-download','settlements','settlements-csv','settlement-detail'].includes(action)&&!can(['agent-vouchers','agent-voucher-download','document-download','order-document-download'].includes(action)?'documents.read':'finance.read')&&(await partnerContext(user)).kind!=='MEMBER')throw new AppError('문서·정산 조회 권한이 필요합니다.',403);
-  if(['bookings-get','admin','booking-detail','orders-get','orders-admin','order-detail','translation-admin','traveler-statistics','financial-statistics','suppliers','partner-account','partner-team'].includes(action)&&request.headers.has('X-JHT-Subject')&&request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('로그인 계정이 변경되었습니다. 화면을 새로고침해 주세요.',401);
+  if(['bookings-get','admin','booking-detail','orders-get','orders-admin','order-detail','translation-admin','traveler-statistics','financial-statistics','suppliers','partner-account','partner-team','settlements','settlements-csv','settlement-detail'].includes(action)&&request.headers.has('X-JHT-Subject')&&request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('로그인 계정이 변경되었습니다. 화면을 새로고침해 주세요.',401);
   if(request.method==='POST'&&request.headers.has('X-JHT-Subject')&&request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('로그인 계정이 변경되었습니다.',401);
   if(request.method==='POST'&&['ticket-admin','ticket-document-generate','fulfillment-edit','workflows','organization','financial-note-retry','order-agent-finance','agent-journal','agent-billing','supplier-billing','financial-file-retire','supplier-vouchers','agent-voucher-generate'].includes(action)&&request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('로그인 계정이 변경되었습니다. 화면을 다시 열어 주세요.',401);
   if(action==='cart'&&request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('로그인 계정이 변경되었습니다. 화면을 새로고침해 주세요.',401);
@@ -268,8 +269,8 @@ export async function api(request:Request,action:string){
   if(action==='organization'&&request.method==='GET')return Response.json(await organizationOverview(),{headers:noStore});
   if(action==='agent-journal'&&request.method==='GET')return Response.json(await agentJournal(clean(url.searchParams.get('bookingId'),80)),{headers:noStore});
   if(action==='settlements'&&request.method==='GET')return Response.json(await settlementResponse(user,access,url.searchParams),{headers:noStore});
-  if(action==='settlements-csv'&&request.method==='GET')return await settlementCsv(user,can('finance.read'),url.searchParams);
-  if(action==='settlement-detail'&&request.method==='GET')return Response.json(await bookingSettlement(clean(url.searchParams.get('bookingId'),80),user,can('finance.read')),{headers:noStore});
+  if(action==='settlements-csv'&&request.method==='GET'){if(url.searchParams.has('subject')&&url.searchParams.get('subject')!==user.userId)throw new AppError('로그인 계정이 변경되었습니다.',401);return await settlementCsv(user,can('finance.read'),url.searchParams,access);}
+  if(action==='settlement-detail'&&request.method==='GET')return Response.json(await bookingSettlement(clean(url.searchParams.get('bookingId'),80),user,can('finance.read'),access),{headers:noStore});
   if(action==='translation-admin'&&request.method==='GET')return Response.json(await translationEditor(clean(url.searchParams.get('productId'),80),clean(url.searchParams.get('locale'),10),authorization,user.userId),{headers:noStore});
   if(action==='document-settings'&&request.method==='GET')return Response.json({...await issuerSettings(),mail:mailConnection(),cjkFont:await fontCacheStatus(env.BUCKET)},{headers:noStore});
   if(action==='fulfillment'&&request.method==='GET')return Response.json(await fulfillmentDetail(url.searchParams.get('bookingId'),user,can('bookings.read'),can('operations.read'),url.searchParams.get('beforeRevision')),{headers:noStore});
@@ -373,7 +374,7 @@ export async function api(request:Request,action:string){
   if(action==='partner-accept')return Response.json(await acceptPartnerInvite(input,user),{headers:noStore});
   if(action==='partner-team')return Response.json(await managePartnerTeam(input,user,url.origin),{headers:noStore});
   if(action==='partners-admin')return Response.json(await reviewAgency(input,user,authorization),{headers:noStore});
-  if(action==='settlement-post'){const result=await recordSettlement(input,user,authorization);return Response.json({...await bookingSettlement(clean(input.bookingId,80),user,true),...result},{headers:noStore});}
+  if(action==='settlement-post'||action==='settlement-void'){const result=action==='settlement-post'?await recordSettlement(input,user,authorization):await voidSettlement(input,user,authorization);let data:any;try{data=await bookingSettlement(result.bookingId,user,true,access);}catch{data={readbackRequired:true};}return Response.json({...data,...result,viewerSubject:user.userId},{headers:noStore});}
   if(action==='settlement-void'){const result=await voidSettlement(input,user,authorization);return Response.json({...await bookingSettlement(result.bookingId,user,true),...result},{headers:noStore});}
   if(action==='translation-admin')return Response.json(await editTranslation(input,user.email,authorization,user.userId),{headers:noStore});
   if(action==='coupons-admin')return Response.json(await editCoupon(input,user.userId,authorization),{headers:noStore});

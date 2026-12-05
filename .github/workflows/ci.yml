@@ -244,3 +244,8 @@ jobs:
           node scripts/verify-product-lifecycle.mjs
           node scripts/verify-product-lifecycle-races.mjs
           node scripts/verify-product-lifecycle-client.mjs
+
+      - name: Validate settlement read authority and committed payment readback
+        run: |
+          node scripts/verify-settlement-reads.mjs
+          node scripts/verify-settlement-client.mjs
