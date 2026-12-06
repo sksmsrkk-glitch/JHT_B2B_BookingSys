@@ -7,6 +7,8 @@ export function operationErrorText(locale:Locale,source:string){
  if(source.startsWith('PL_'))return productLifecycleText(locale,source);
  if(source.startsWith('CM_'))return channelSkuText(locale,source);
  const translated=translateText(source,locale);if(locale==='ko'||translated!==source)return translated;
+ const integerSuffix=' 금액·정수 범위를 확인해 주세요.';if(source.endsWith(integerSuffix))return formatOperationMessage(locale,'{0} 금액·정수 범위를 확인해 주세요.',[translateText(source.slice(0,-integerSuffix.length),locale)]);
+ const fontPrefix='PDF 글꼴 미지원 문자';if(source.startsWith(fontPrefix))return translateText(fontPrefix,locale)+source.slice(fontPrefix.length);
  for(const [suffix,template]of [[' 형식·길이를 확인해 주세요.','Check the format and length of {0}.'],[' 항목을 입력해 주세요.','Enter {0}.'],['를 확인해 주세요.','Check {0}.']] as const){
   if(source.endsWith(suffix))return formatOperationMessage(locale,template,[translateText(source.slice(0,-suffix.length),locale)]);
  }

@@ -249,3 +249,9 @@ jobs:
         run: |
           node scripts/verify-settlement-reads.mjs
           node scripts/verify-settlement-client.mjs
+
+      - name: Validate six-language financial and administrative panels
+        run: |
+          node scripts/verify-financial-locales.mjs
+          node scripts/verify-financial-locale-client.mjs
+          node scripts/verify-admin-locale-panels.mjs
