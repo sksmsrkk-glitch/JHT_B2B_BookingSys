@@ -255,3 +255,8 @@ jobs:
           node scripts/verify-financial-locales.mjs
           node scripts/verify-financial-locale-client.mjs
           node scripts/verify-admin-locale-panels.mjs
+
+      - name: Validate read-only job monitor and scoped detail handoff
+        run: |
+          node scripts/verify-job-monitor.mjs
+          node scripts/verify-job-monitor-client.mjs
