@@ -137,3 +137,7 @@ flowchart LR
 ### 실제 원본 콘텐츠 이전
 
 BookingMeta 원본 → 비공개 원본 추출/해시 → 표준 CSV + 원본 언어 HTML 보관 → 검증 계획 → D1 초안/원본 ID 관계 → 날짜별 추가 배치 → R2 원본 이미지 복사·SHA 검증 → 표시 본문/언어 보관 링크 연결 → 대사. 원본의 -1 재고는 무제한으로 유지하며 임의 수량이나 환율로 대체하지 않는다. 실제 판매 공개는 별도 검토 단계다.
+
+### Browser originals in bounded groups
+
+The migration asset UI validates the full original bundle before submitting sequential groups of at most4 images/16MiB. The server revalidates each group and composes the existing media upload and migration link APIs in the current authenticated context. D1 revision/permission/lease guards and R2 byte checks remain per file. Recovery reuses original-ID filenames and checksums; finalize separately rewrites local image references and retains DRAFT.
