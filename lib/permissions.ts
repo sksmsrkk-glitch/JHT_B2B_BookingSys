@@ -115,7 +115,7 @@ export const sectionPermissions:Record<string,Permission[]>={'job-monitor':['ope
 
 export function calendarFields<T extends Record<string,any>>(rows:T[],pricing:boolean,inventory:boolean):T[]{
  if(!pricing&&!inventory)return [];if(pricing&&inventory)return rows;
- const hidden=new Set([...(pricing?[]:['price','priceMinor','overridePrice','oldPrice','adultPrice','childPrice','infantPrice','unitPrice','overrides']),...(inventory?[]:['capacity','oldCapacity','used','remaining','blackout','oldBlackout','note','poolCapacity','poolUsed','poolRemaining','poolConfigured','poolBlackout','quota','optionUsed','optionRemaining','available'])]);
+ const hidden=new Set([...(pricing?[]:['price','priceMinor','overridePrice','oldPrice','adultPrice','childPrice','infantPrice','unitPrice','overrides']),...(inventory?[]:['capacity','oldCapacity','used','remaining','blackout','oldBlackout','note','poolCapacity','poolUsed','poolRemaining','poolConfigured','poolBlackout','unlimited','poolUnlimited','quota','optionUsed','optionRemaining','available'])]);
  return rows.map(row=>{const result=Object.fromEntries(Object.entries(row).filter(([key])=>!hidden.has(key)));if(Array.isArray(result.fares))result.fares=calendarFields(result.fares,pricing,inventory);if(result.previous&&typeof result.previous==='object'&&!Array.isArray(result.previous))result.previous=calendarFields([result.previous],pricing,inventory)[0];return result as T;});
 }
 

@@ -1,3 +1,5 @@
+import {sourceContentArchive} from './source-content-archive';
+import {inlineSourcePng} from './inline-source-image';
 import {fareAppendMetadataPlan,assertFareCalendarAppendPlan} from './migration-fare-calendar';
 import {fareMetadataPlan,assertFareMigrationPlan} from './migration-fare-format';
 import {normalizePackagePickupSettings} from './package-pickup';
@@ -15,8 +17,8 @@ function pickupMaterial(model:any){return packages(model).filter(pkg=>pkg&&Objec
 const richSectionPlan=(plan:MigrationPlan)=>plan.products.some((p:any)=>p?.content?.richSections!==undefined);
 const languageAware=(plan:MigrationPlan)=>plan.products.some((p:any)=>p&&Object.hasOwn(p,'sourceLocale'))||Array.isArray(plan.translations)&&plan.translations.some(t=>t?.locale==='ko');
 export const extendedLanguagePlan=(plan:MigrationPlan)=>plan.products.some((p:any)=>p?.sourceLocale!==undefined&&!(legacyProductLocales as readonly string[]).includes(p.sourceLocale))||Array.isArray(plan.translations)&&plan.translations.some(t=>t&&!(legacyProductLocales as readonly string[]).includes(t.locale));
-export function encodeMigrationPlan(plan:MigrationPlan){return JSON.stringify(fareAppendMetadataPlan(plan)?{format:fareAppendFormat,plan:{...plan,version:13}}:fareMetadataPlan(plan)?{format:fareFormat,plan:{...plan,version:12}}:packagePickupMetadataPlan(plan)?{format:pickupFormat,plan:{...plan,version:11}}:packageServiceMetadataPlan(plan)?{format:serviceFormat,plan:{...plan,version:10}}:richSectionPlan(plan)?{format:sectionFormat,plan:{...plan,version:9}}:extendedLanguagePlan(plan)?{format:contentFormat,plan:{...plan,version:8}}:languageAware(plan)?{format:languageFormat,plan:{...plan,version:7}}:plan.registrations?{format:registrationFormat,plan:{...plan,version:6}}:plan.serviceAreas?{format:serviceAreaFormat,plan:{...plan,version:5}}:plan.calendarAppend?{format:calendarFormat,plan:{...plan,version:4}}:plan.transfer?{format:transferFormat,plan:{...plan,version:3}}:plan)}
-export function decodeMigrationPlan(text:string):MigrationPlan{
+function encodeExistingMigrationPlan(plan:MigrationPlan){return JSON.stringify(fareAppendMetadataPlan(plan)?{format:fareAppendFormat,plan:{...plan,version:13}}:fareMetadataPlan(plan)?{format:fareFormat,plan:{...plan,version:12}}:packagePickupMetadataPlan(plan)?{format:pickupFormat,plan:{...plan,version:11}}:packageServiceMetadataPlan(plan)?{format:serviceFormat,plan:{...plan,version:10}}:richSectionPlan(plan)?{format:sectionFormat,plan:{...plan,version:9}}:extendedLanguagePlan(plan)?{format:contentFormat,plan:{...plan,version:8}}:languageAware(plan)?{format:languageFormat,plan:{...plan,version:7}}:plan.registrations?{format:registrationFormat,plan:{...plan,version:6}}:plan.serviceAreas?{format:serviceAreaFormat,plan:{...plan,version:5}}:plan.calendarAppend?{format:calendarFormat,plan:{...plan,version:4}}:plan.transfer?{format:transferFormat,plan:{...plan,version:3}}:plan)}
+function decodeExistingMigrationPlan(text:string,allowUnlimited=false):MigrationPlan{
  let value:any;try{value=JSON.parse(text)}catch{throw new AppError('보존된 CSV 계획 형식을 확인해 주세요.',409)}
  const fareAppend=value?.format===fareAppendFormat,fare=value?.format===fareFormat,pickup=value?.format===pickupFormat||fare,service=value?.format===serviceFormat||pickup,sections=value?.format===sectionFormat,extended=value?.format===contentFormat||sections,language=value?.format===languageFormat||extended,calendar=value?.format===calendarFormat||fareAppend,regional=value?.format===serviceAreaFormat,registration=value?.format===registrationFormat||language||service,wrapped=value?.format===transferFormat||calendar||regional||registration,plan=wrapped?value.plan:value;
  const invalid=()=>{throw new AppError('지원하지 않는 CSV 계획입니다. 현재 버전에서 다시 검증해 주세요.',409)};
@@ -49,5 +51,18 @@ export function decodeMigrationPlan(text:string):MigrationPlan{
   try{for(const p of plan.products){if(!p||typeof p.id!=='string')invalid();if(Object.hasOwn(p,'sourceLocale'))normalizeSourceLocale(p.sourceLocale)}}catch{invalid()}
   for(const row of plan.translations){const product=plan.products.find((p:any)=>p.id===row?.productId);if(!product||!(productSourceLocales as readonly string[]).includes(row.locale)||row.locale===sourceLocaleOf(product))invalid()}
  }
+ if(Array.isArray(plan.poolDays)&&plan.poolDays.some((r:any)=>!Number.isSafeInteger(r?.capacity)||r.capacity<(allowUnlimited?-1:0)||r.capacity>100000))invalid();
+ for(const product of plan.products)if(product.source?.sourceContentJson){try{if(!allowUnlimited)invalid();sourceContentArchive(product.source.sourceContentJson)}catch{invalid()}}
+ if(Array.isArray(plan.assets))for(const asset of plan.assets)if(typeof asset?.sourceUrl==='string'&&asset.sourceUrl.startsWith('data:')){try{if(!allowUnlimited||asset.kind!=='image'||!inlineSourcePng(asset.sourceUrl))invalid()}catch{invalid()}}
  return plan;
+}
+
+const unlimitedStockFormat='JHT_UNLIMITED_STOCK_PLAN_V14';
+const unlimitedStockPlan=(plan:MigrationPlan)=>plan.models.some(m=>m.document?.pools?.length>20)||plan.models.some(m=>packages(m.document).some(p=>p.options?.some((o:any)=>o.priceConfigured===false||o.fareCategories?.some((f:any)=>f.priceConfigured===false))))||plan.models.some(m=>packages(m.document).some(p=>typeof p.name==='string'&&p.name.length>150))||plan.products.some(p=>!!p.source?.sourceContentJson)||Array.isArray(plan.poolDays)&&plan.poolDays.some(r=>r?.capacity===-1)||Array.isArray(plan.assets)&&plan.assets.some(a=>typeof a?.sourceUrl==='string'&&a.sourceUrl.startsWith('data:'));
+export function encodeMigrationPlan(plan:MigrationPlan){const encoded=encodeExistingMigrationPlan(plan);return unlimitedStockPlan(plan)?JSON.stringify({format:unlimitedStockFormat,plan:JSON.parse(encoded)}):encoded;}
+export function decodeMigrationPlan(text:string):MigrationPlan{
+ let value:any;try{value=JSON.parse(text)}catch{throw new AppError('보존된 CSV 계획 형식을 확인해 주세요.',409)}
+ if(value?.format!==unlimitedStockFormat)return decodeExistingMigrationPlan(text);
+ if(Object.keys(value).sort().join(',')!=='format,plan'||!value.plan||typeof value.plan!=='object'||Array.isArray(value.plan))throw new AppError('지원하지 않는 CSV 계획입니다. 현재 버전에서 다시 검증해 주세요.',409);
+ const plan=decodeExistingMigrationPlan(JSON.stringify(value.plan),true);if(!unlimitedStockPlan(plan))throw new AppError('지원하지 않는 CSV 계획입니다. 현재 버전에서 다시 검증해 주세요.',409);return plan;
 }

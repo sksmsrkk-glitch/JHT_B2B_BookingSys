@@ -18,9 +18,9 @@ export function addonInventoryGuard(snapshot:any,excludeBookingId=''){
  AND (json_extract(d.value,'$.supplierId')='' OR EXISTS(SELECT 1 FROM suppliers sp WHERE sp.id=json_extract(d.value,'$.supplierId') AND sp.status='ACTIVE'))
  AND (json_extract(d.value,'$.resourceId')='' OR EXISTS(SELECT 1 FROM supplier_resources sr WHERE sr.id=json_extract(d.value,'$.resourceId') AND sr.supplier_id=json_extract(d.value,'$.supplierId') AND sr.status='ACTIVE'))
  AND EXISTS(SELECT 1 FROM addon_calendar c WHERE c.product_id=z.pid AND c.addon_id=json_extract(s.doc,'$.id') AND c.date=z.day AND c.blackout=0)))
- AND NOT EXISTS(SELECT 1 FROM capacities c WHERE c.capacity IS NULL OR c.capacity<(SELECT MAX(
+ AND NOT EXISTS(SELECT 1 FROM capacities c WHERE c.capacity IS NULL OR (c.capacity<>-1 AND c.capacity<(SELECT MAX(
  COALESCE((SELECT SUM(p.qty) FROM pending p WHERE p.pool=c.pool AND p.start<=pt.t AND p.end>pt.t),0)+
- COALESCE((SELECT SUM(a.quantity) FROM all_stock_allocations a JOIN bookings b ON b.id=a.booking_id CROSS JOIN params z WHERE a.product_id=z.pid AND a.pool_id=c.pool AND a.date=z.day AND b.id<>z.excluded AND b.status IN ('REQUESTED','CONFIRMED') AND a.start_minute<=pt.t AND a.end_minute>pt.t),0)) FROM points pt WHERE pt.pool=c.pool)))`;
+ COALESCE((SELECT SUM(a.quantity) FROM all_stock_allocations a JOIN bookings b ON b.id=a.booking_id CROSS JOIN params z WHERE a.product_id=z.pid AND a.pool_id=c.pool AND a.date=z.day AND b.id<>z.excluded AND b.status IN ('REQUESTED','CONFIRMED') AND a.start_minute<=pt.t AND a.end_minute>pt.t),0)) FROM points pt WHERE pt.pool=c.pool))))`;
  return {sql,args:[snapshot.product.id,snapshot.serviceDate,excludeBookingId,snapshot.selection?.packageId??'',JSON.stringify(selected.map((a:any)=>({id:a.id,modelRevision:a.modelRevision}))),JSON.stringify(stocks)]};
 }
 export function withAddonInventory(base:{sql:string;args:any[]},snapshot:any,excludeBookingId=''){const a=addonInventoryGuard(snapshot,excludeBookingId);return a.sql==='1=1'?base:{sql:'('+base.sql+') AND '+a.sql,args:[...base.args,...a.args]};}

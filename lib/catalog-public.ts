@@ -21,7 +21,7 @@ export function publicProduct(p:Product):Product{
  const {source,...product}=p;return {...product,classification:publicClassification(product)};
 }
 export function publicCalendar(data:any){
- const fields=['date','slotId','slotName','start','end','price','adultPrice','childPrice','infantPrice','unitPrice','remaining','configured','poolConfigured','blackout','poolBlackout','bookingCutoffAt','available'];
- const fareFields=['id','kind','name','price','remaining','poolRemaining','poolConfigured','poolBlackout','blackout','available'];
+ const fields=['date','slotId','slotName','start','end','price','adultPrice','childPrice','infantPrice','unitPrice','remaining','configured','poolConfigured','blackout','poolBlackout','unlimited','poolUnlimited','bookingCutoffAt','available'];
+ const fareFields=['id','kind','name','price','remaining','poolRemaining','poolConfigured','poolBlackout','unlimited','poolUnlimited','blackout','available'];
  return {productId:data.product?.id??data.productId,currency:data.currency,unit:data.product?.unit??data.unit,timezone:data.product?.timezone??data.timezone??'Asia/Seoul',revision:data.revision,days:data.days.map((day:any)=>({...Object.fromEntries(fields.filter(k=>Object.hasOwn(day,k)).map(k=>[k,day[k]])),...(Array.isArray(day.fares)?{optionRemaining:day.optionRemaining,fares:day.fares.map((fare:any)=>Object.fromEntries(fareFields.filter(key=>Object.hasOwn(fare,key)).map(key=>[key,fare[key]])))}:{})}))};
 }

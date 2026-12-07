@@ -6,6 +6,7 @@ import {staffAccess,permits,staffPermissionGuard} from './staff-access';
 import {authorizedBatch,type AuthorizationGuard} from './authorization-transaction';
 import {revision} from './commerce';
 import {MediaFileError,downloadMigrationMedia,readMediaBytes,mediaSha} from './media-file';
+import {sourceContentImages,linkSourceContentImages} from './source-content-archive';
 import {replaceRichImages} from './rich-text';
 import {productContentImages,mapProductContentHtml} from './product-sections';
 const headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'};
@@ -64,8 +65,8 @@ async function finalize(input:any,actor:string,authorization:AuthorizationGuard)
   await authorizedBatch(db(),unchecked.map(a=>db().prepare("UPDATE migration_assets SET verified_at=? WHERE id=? AND status='READY' AND revision=? AND media_id=? AND sha256=? AND bytes=?").bind(now,a.id,a.revision,a.media_id,a.sha256,a.bytes)),authorization);
   return {jobId:j.id,productId,finalized:false,pendingVerification:Math.max(0,assets.filter(a=>a.verified_at<cutoff).length-unchecked.length)};
  }
- const document=JSON.parse(p.document),body=assets.filter(a=>a.placement==='RICH_TEXT'),originals=new Set(productContentImages(document.content));if(body.some(a=>!originals.has(a.source_url)))throw new AppError('본문의 원본 이미지 주소가 변경되었습니다. 원본과 현재 본문을 대조해 주세요.',409);
- if(body.length)document.content=mapProductContentHtml(document.content,html=>replaceRichImages(html,Object.fromEntries(body.map(a=>[a.source_url,'/api/media/'+a.media_id]))));document.revision=p.revision+1;
+ const document=JSON.parse(p.document),body=assets.filter(a=>a.placement==='RICH_TEXT'),originals=new Set([...productContentImages(document.content),...sourceContentImages(document.source)]);if(body.some(a=>!originals.has(a.source_url)))throw new AppError('본문의 원본 이미지 주소가 변경되었습니다. 원본과 현재 본문을 대조해 주세요.',409);
+ if(body.length){const mapping=Object.fromEntries(body.map(a=>[a.source_url,'/api/media/'+a.media_id]));document.content=mapProductContentHtml(document.content,html=>replaceRichImages(html,mapping));if(document.source)document.source=linkSourceContentImages(document.source,mapping);}document.revision=p.revision+1;
  const expected=await revision(),marker=crypto.randomUUID();
  const guard="(SELECT revision FROM commerce_state WHERE id='global')=? AND EXISTS(SELECT 1 FROM products WHERE id=? AND revision=? AND json_extract(document,'$.status')='DRAFT') AND EXISTS(SELECT 1 FROM migration_jobs WHERE id=? AND status='APPLIED') AND NOT EXISTS(SELECT 1 FROM migration_assets a LEFT JOIN product_media m ON m.id=a.media_id AND m.product_id=a.product_id WHERE a.batch_id=? AND a.product_id=? AND (a.status<>'READY' OR a.linked_revision<>0 OR a.verified_at<? OR m.id IS NULL OR m.deleted<>0)) AND NOT EXISTS(SELECT 1 FROM bookings WHERE product_id=?) AND NOT EXISTS(SELECT 1 FROM quotes WHERE product_id=?) AND NOT EXISTS(SELECT 1 FROM json_each(?) v LEFT JOIN migration_assets a ON a.id=json_extract(v.value,'$.id') WHERE a.id IS NULL OR a.revision<>json_extract(v.value,'$.revision') OR a.media_id<>json_extract(v.value,'$.mediaId') OR a.sha256<>json_extract(v.value,'$.sha256'))";
  await authorizedBatch(db(),[

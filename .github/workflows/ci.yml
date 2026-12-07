@@ -268,3 +268,8 @@ jobs:
           node scripts/verify-migration-rehearsal.mjs
 
           node scripts/verify-catalog-index.mjs
+
+      - name: Validate source stock and original media preservation
+        run: |
+          node scripts/verify-unlimited-stock.mjs
+          node scripts/verify-source-media.mjs

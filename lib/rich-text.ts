@@ -1,12 +1,14 @@
 import sanitizeHtml from 'sanitize-html';
+import {inlineSourcePng} from './inline-source-image';
 import {parseDocument,DomUtils,Parser} from 'htmlparser2';
 const tags=['h1','h2','h3','h4','h5','h6','p','div','span','strong','em','b','i','u','s','br','ul','ol','li','blockquote','table','thead','tbody','tfoot','tr','td','th','hr','figure','figcaption','a','img'];
 function safeUrl(value:string,media=false){
  if(media&&/^\/api\/media\/[a-zA-Z0-9_-]{1,100}$/.test(value))return true;
+ if(media&&value.startsWith('data:image/png;base64,')){try{return inlineSourcePng(value)!==null}catch{return false}}
  try{const u=new URL(value),h=u.hostname.toLowerCase();return u.protocol==='https:'&&!u.username&&!u.password&&!u.hash&&h.includes('.')&&!/^(localhost|127\.|10\.|192\.168\.|169\.254\.|0\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h)&&!h.endsWith('.local')&&!h.endsWith('.localhost')}catch{return false;}
 }
 export function sanitizeProductHtml(value:string){
- return sanitizeHtml(value,{allowedTags:tags,allowedAttributes:{a:['href','target','rel'],img:['src','alt','width','height','loading','decoding','referrerpolicy'],td:['colspan','rowspan'],th:['colspan','rowspan']},allowedSchemes:['https'],allowProtocolRelative:false,
+ return sanitizeHtml(value,{allowedTags:tags,allowedAttributes:{a:['href','target','rel'],img:['src','alt','width','height','loading','decoding','referrerpolicy'],td:['colspan','rowspan'],th:['colspan','rowspan']},allowedSchemes:['https'],allowedSchemesByTag:{img:['https','data']},allowProtocolRelative:false,
   transformTags:{a:(_tag,attributes)=>({tagName:'a',attribs:safeUrl(attributes.href??'')?{href:attributes.href,target:'_blank',rel:'noopener noreferrer'}:{} as Record<string,string>}),img:(_tag,attributes)=>{const attribs:Record<string,string>={src:attributes.src??'',alt:(attributes.alt??'').slice(0,500),loading:'lazy',decoding:'async',referrerpolicy:'no-referrer'};for(const key of ['width','height'])if(/^\d{1,4}$/.test(attributes[key]??'')&&Number(attributes[key])>0&&Number(attributes[key])<=4096)attribs[key]=attributes[key];return {tagName:'img',attribs}}},
   exclusiveFilter:frame=>frame.tag==='img'&&!safeUrl(frame.attribs.src??'',true),nestingLimit:40});
 }

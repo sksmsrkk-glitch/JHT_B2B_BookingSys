@@ -1,3 +1,4 @@
+import {inlineSourcePng} from './inline-source-image';
 import {discardBodyReader} from './request-body-discard';
 export class MediaFileError extends Error{constructor(message:string,public status=400){super(message)}}
 export const mediaLimits={image:10*1024*1024,video:24*1024*1024};
@@ -23,12 +24,13 @@ export async function readMediaBytes(stream:ReadableStream<Uint8Array>|null,mime
  const bytes=new Uint8Array(size);let at=0;for(const chunk of chunks){bytes.set(chunk,at);at+=chunk.length;}inspectMedia(bytes,mime,kind);return bytes;
 }
 export const mediaSha=async(bytes:Uint8Array)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes as Uint8Array<ArrayBuffer>))).map(x=>x.toString(16).padStart(2,'0')).join('');
-export const migrationAssetHosts=['file.bookingmeta.com'] as const;
+export const migrationAssetHosts=['file.bookingmeta.com','image.kkday.com','res.klook.com'] as const;
 export function migrationAssetUrl(value:string){
  let url:URL;try{url=new URL(value)}catch{throw new MediaFileError('원본 파일의 HTTPS 주소를 확인해 주세요.');}
- if(value.length>2000||url.protocol!=='https:'||!migrationAssetHosts.includes(url.hostname as any)||url.port||url.username||url.password||url.hash)throw new MediaFileError('자동 복사는 file.bookingmeta.com의 HTTPS 파일만 지원합니다. 다른 원본은 파일을 직접 등록해 연결해 주세요.');return url.href;
+ if(value.length>2000||url.protocol!=='https:'||!migrationAssetHosts.includes(url.hostname as any)||url.port||url.username||url.password||url.hash)throw new MediaFileError('Automatic copy requires HTTPS on an approved source media host. Upload other originals manually.');return url.href;
 }
 export async function downloadMigrationMedia(sourceUrl:string,kind:string,transport:typeof fetch=fetch){
+ if(sourceUrl.startsWith('data:')){try{const bytes=inlineSourcePng(sourceUrl);if(!bytes||kind!=='image')throw Error('Invalid embedded image');inspectMedia(bytes,'image/png',kind);return {bytes,mime:'image/png',sha256:await mediaSha(bytes)}}catch{throw new MediaFileError('실제 파일 형식을 확인하지 못했습니다. 원본 파일을 확인해 주세요.');}}
  const url=migrationAssetUrl(sourceUrl),response=await transport(url,{method:'GET',redirect:'manual',headers:{Accept:'image/jpeg,image/png,image/webp,image/avif,video/mp4,video/webm'},signal:AbortSignal.timeout(25000)});
  if(response.status>=300&&response.status<400){await response.body?.cancel();throw new MediaFileError('원본 파일이 다른 주소로 이동합니다. 파일을 직접 등록해 연결해 주세요.');}
  if(!response.ok){await response.body?.cancel();throw new MediaFileError('원본 파일을 읽지 못했습니다. 접근 권한과 만료 여부를 확인해 주세요.',502);}

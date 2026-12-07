@@ -8,7 +8,7 @@ export type FareAgeBound={value:number;unit:'MONTH'|'YEAR'};
 export type FareAgeRange={min?:FareAgeBound;max?:FareAgeBound};
 export type FareReturnTime={time:string;description:string};
 export type FareInventoryBinding={poolId:string;slots:{slotId:string;poolSlotId:string}[]};
-export type FareCategory={id:string;kind:FareKind;name:string;enabled:boolean;price:number;remarks:string;age?:FareAgeRange;inventory?:FareInventoryBinding;returnTimes?:FareReturnTime[]};
+export type FareCategory={id:string;kind:FareKind;name:string;enabled:boolean;price:number;priceConfigured?:boolean;remarks:string;age?:FareAgeRange;inventory?:FareInventoryBinding;returnTimes?:FareReturnTime[]};
 export type FareSelection={id:string;kind:FareKind;name:string;count:number;remarks:string;age?:FareAgeRange;returnTimes?:FareReturnTime[]};
 export type FareCounts=Record<string,number>;
 export type FareStockDemand={poolId:string;poolName:string;scope:StockPool['scope'];unit:StockPool['unit'];unitLabel:string;quantity:number;startMinute:number;endMinute:number;optionId:string;slotId:string;fareIds:string[]};
@@ -43,7 +43,7 @@ function returnTimes(value:unknown):FareReturnTime[]|undefined{
 // never introduces a second currency/rounding contract or accepts string prices.
 export function normalizeFareCategories(value:unknown,normalizePrice:(value:unknown)=>number):FareCategory[]|undefined{
  if(value===undefined||value===null)return undefined;if(!Array.isArray(value)||!value.length||value.length>30)fail();
- const result=value.map(row=>{keys(row,['id','kind','name','enabled','price','remarks','age','inventory','returnTimes']);if(!fareKinds.includes(row.kind)||typeof row.enabled!=='boolean'||typeof row.price!=='number'||!Number.isFinite(row.price)||row.price<0)fail();const age=normalizeFareAge(row.age),inventory=inventoryBinding(row.inventory),times=returnTimes(row.returnTimes),price=normalizePrice(row.price);if(!Number.isFinite(price)||price<0)fail();return {id:identifier(row.id),kind:row.kind as FareKind,name:text(row.name??'',150),enabled:row.enabled,price,remarks:text(row.remarks??'',1000),...(age?{age}:{}),...(inventory?{inventory}:{}),...(times?{returnTimes:times}:{})};});
+ const result=value.map(row=>{keys(row,['id','kind','name','enabled','price','priceConfigured','remarks','age','inventory','returnTimes']);if(!fareKinds.includes(row.kind)||typeof row.enabled!=='boolean'||typeof row.price!=='number'||!Number.isFinite(row.price)||row.price<0)fail();if(row.priceConfigured!==undefined&&row.priceConfigured!==false||row.priceConfigured===false&&(row.enabled||row.price!==0))fail();const age=normalizeFareAge(row.age),inventory=inventoryBinding(row.inventory),times=returnTimes(row.returnTimes),price=normalizePrice(row.price);if(!Number.isFinite(price)||price<0)fail();return {id:identifier(row.id),kind:row.kind as FareKind,name:text(row.name??'',150),enabled:row.enabled,price,...(row.priceConfigured===false?{priceConfigured:false}:{}),remarks:text(row.remarks??'',1000),...(age?{age}:{}),...(inventory?{inventory}:{}),...(times?{returnTimes:times}:{})};});
  if(new Set(result.map(r=>r.id)).size!==result.length)fail();return result;
 }
 export function normalizeFareCounts(value:unknown,categories:FareCategory[],{partial=false,project=false}={}):FareCounts{

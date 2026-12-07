@@ -53,13 +53,13 @@ async function metricContext(ids:string[],from:string,to:string){const args=[jso
 }
 async function metrics(p:Product,from:string,to:string,context:Awaited<ReturnType<typeof metricContext>>,rev:number){
  const model=context.models.find(r=>r.product_id===p.id);if(model)p={...p,sellingModel:JSON.parse(model.document)};
- const daily:{date:string;available:boolean;remaining:number;price:number|null}[]=[];
+ const daily:{date:string;available:boolean;remaining:number|null;price:number|null}[]=[];
  if(p.sellingModel?.enabled){for(const {pkg,option}of optionEntries(p.sellingModel).filter(e=>e.pkg.enabled&&e.option.enabled)){
   const result=await sellingCalendar(p.id,from,to,option.id,undefined,undefined,false,'',{product:p,revision:rev,optionRows:context.optionRows,poolRows:context.poolRows,used:context.used});
   for(const d of result.days)daily.push({date:d.date,available:d.available,remaining:d.remaining,price:option.pricingMode==='PAX'?d.adultPrice:d.unitPrice});
  }}else{for(let at=Date.parse(from);at<=Date.parse(to);at+=86400000){const date=new Date(at).toISOString().slice(0,10),r=context.legacy.find(r=>r.product_id===p.id&&r.date===date),used=Number(context.legacyUsed.find(r=>r.product_id===p.id&&r.service_date===date)?.used??0),price=r?.price===null||r?.price===undefined?p.price:major(r.price,p.currency??'KRW'),remaining=Math.max(0,(r?.capacity??0)-used);daily.push({date,remaining,price,available:!!r&&!r.blackout&&price!==null&&remaining>0&&bookingWindow(p,date).open})}}
  const available=daily.filter(d=>d.available),prices=daily.flatMap(d=>d.price===null?[]:[minor(d.price,p.currency??'KRW')]);
- return {from,to,available:available.length>0,maxAvailable:available.length?Math.max(...available.map(d=>d.remaining)):0,prices,priceMin:prices.length?Math.min(...prices):null,priceMax:prices.length?Math.max(...prices):null};
+ return {from,to,available:available.length>0,maxAvailable:available.some(d=>d.remaining===null)?null:available.length?Math.max(...available.map(d=>d.remaining!)):0,prices,priceMin:prices.length?Math.min(...prices):null,priceMax:prices.length?Math.max(...prices):null};
 }
 export async function adminCatalogChoices(user:PortalUser,access:StaffAccess){
  const guard=authorizationFor(access,user.userId,['catalog.read',...(permits(access,'suppliers.read')?['suppliers.read' as const]:[])]);await assertOperatorAccess(guard);
@@ -99,7 +99,7 @@ export async function adminCatalogSearch(params:URLSearchParams,user:PortalUser,
   }
   last={id:c.id,sales:c.sales};
   if(q.priceBasis==='DATE'&&!period.prices.some((price:number)=>(q.minPrice===null||price>=q.minPrice)&&(q.maxPrice===null||price<=q.maxPrice)))continue;
-  if(q.stock==='NONE'&&period.available||q.stock==='AVAILABLE'&&!period.available||q.stock==='LOW'&&period.maxAvailable>q.threshold||q.nextMonth==='1'&&nextMonth.available)continue;
+  if(q.stock==='NONE'&&period.available||q.stock==='AVAILABLE'&&!period.available||q.stock==='LOW'&&(period.maxAvailable===null||period.maxAvailable>q.threshold)||q.nextMonth==='1'&&nextMonth.available)continue;
   rows.push({id:c.id,title:c.title,status:c.status,region:c.region,category:c.category,country:c.country,city:c.city,productType:c.product_type,revision:c.revision,creator:c.creator_user_id?{id:c.creator_user_id,name:c.creator_name}:null,operator:c.operator_id?{id:c.operator_id,name:c.operator_name}:null,sourceOperator:c.source_operator||null,...(permits(access,'pricing.read')?{currency:c.currency,price:c.price}:{}),...(q.sales?{sales:c.sales}:{}),...(period?{period:{from:period.from,to:period.to,...(permits(access,'inventory.read')?{available:period.available,maxAvailable:period.maxAvailable}:{}),...(permits(access,'pricing.read')?{priceMin:period.priceMin,priceMax:period.priceMax}:{})}}:{}),...(nextMonth?{nextMonth:{from:nextMonth.from,to:nextMonth.to,available:nextMonth.available}}:{})});
  }
  await assertOperatorAccess(guard);if(await revision()!==startRevision)throw new AppError('Product conditions changed during search. Search again.',409);

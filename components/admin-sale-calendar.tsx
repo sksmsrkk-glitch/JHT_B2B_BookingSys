@@ -1,4 +1,5 @@
 'use client';
+import {stockCountText} from '@/lib/stock-capacity';
 import {useEffect,useState} from 'react';
 import {useI18n} from './i18n';
 import {calendarLocale,calendarMonth,calendarWeekdays,moveCalendarDate,parseCalendarDate} from '@/lib/calendar-locale';
@@ -9,7 +10,7 @@ import '@/app/admin-sale-calendar.css';
 /** Weekday selections use the API's stable Sunday=0 numbering in every locale. */
 export const saleWeekdays=(locale:Locale)=>Array.from({length:7},(_,day)=>new Intl.DateTimeFormat(calendarLocale[locale],{weekday:'short',timeZone:'UTC'}).format(new Date(Date.UTC(2024,0,7+day))));
 export const saleCalendarOffset=(month:string,locale:Locale)=>{const first=parseCalendarDate(month+'-01');return first?(first.getUTCDay()-(locale==='es'||locale==='zh-CN'?1:0)+7)%7:0};
-export function saleCalendarUsage(t:(source:string)=>string,view:string,day:{quota?:number|null;optionUsed?:number;capacity?:number;used?:number}){return view==='options'?t('옵션 한도 {quota} · 접수 {used}').replace('{quota}',String(day.quota??t('공유'))).replace('{used}',String(day.optionUsed)):t('총 {capacity} · 최대 점유 {used}').replace('{capacity}',String(day.capacity)).replace('{used}',String(day.used))}
+export function saleCalendarUsage(t:(source:string)=>string,view:string,day:{quota?:number|null;optionUsed?:number;capacity?:number;used?:number},locale:string='en'){return view==='options'?t('옵션 한도 {quota} · 접수 {used}').replace('{quota}',String(day.quota??t('공유'))).replace('{used}',String(day.optionUsed)):t('총 {capacity} · 최대 점유 {used}').replace('{capacity}',stockCountText(day.capacity,locale)).replace('{used}',String(day.used))}
 export function useSaleHolidayCountry(){
  const {locale}=useI18n(),[choice,setChoice]=useState<{locale:Locale;country:HolidayCountry}|null>(null),country=choice?.locale===locale?choice.country:defaultHolidayCountry[locale];
  useEffect(()=>{const sync=()=>{const saved=localStorage.getItem('jht.holidayCountry.'+locale);setChoice({locale,country:isHolidayCountry(saved)?saved:defaultHolidayCountry[locale]})};sync();window.addEventListener('storage',sync);window.addEventListener('jht:holiday-country',sync);return()=>{window.removeEventListener('storage',sync);window.removeEventListener('jht:holiday-country',sync)}},[locale]);
