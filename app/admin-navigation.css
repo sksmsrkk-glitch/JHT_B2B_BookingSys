@@ -1,2 +1,43 @@
-.admin-sidebar{padding:18px 12px;display:block;min-width:0}.admin-sidebar nav{display:block}.admin-menu-group{border-bottom:1px solid #e4e9ee;padding:5px 0}.admin-menu-heading,.admin-menu-item{width:100%;border:0;background:transparent;color:#243e54;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;white-space:normal;overflow-wrap:anywhere;font-size:.875rem;line-height:1.5}.admin-menu-heading{font-weight:700;padding:11px 9px}.admin-menu-heading>svg{flex-shrink:0;transition:transform .15s}.admin-menu-heading>svg.expanded{transform:rotate(180deg)}.admin-menu-item{padding:10px 12px 10px 19px;border-radius:6px;min-height:41px}.admin-menu-item:hover,.admin-menu-heading:hover{background:#f0f4f8}.admin-menu-item.chosen{background:#e2eff7;color:#14567e;font-weight:700}.admin-menu-item b{margin-left:auto;font-size:.875rem}.admin-menu-types{margin:2px 0 5px 12px}.admin-menu-types summary{padding:10px 7px;cursor:pointer;font-size:.875rem;color:#4c6274}.admin-menu-types .admin-menu-item{padding-left:19px}.admin-menu-heading:focus-visible,.admin-menu-item:focus-visible{outline:2px solid #17699a;outline-offset:1px}.booking-type-context{margin:14px 0;padding:14px 18px;background:#f0f5fa;border:1px solid #dbe5ef;border-radius:8px;font-size:1rem}.booking-type-context p{margin:5px 0;color:#53677a;font-size:.875rem}.booking-type-label{display:block;font-size:.875rem;color:#45647a;margin-top:5px}@media(max-width:760px){.admin-sidebar{padding:10px 15px;display:block;overflow:visible}.admin-sidebar nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:0 10px}.admin-menu-heading{font-size:.875rem;min-height:44px}.admin-menu-item{font-size:.875rem;min-height:44px}.admin-menu-group{min-width:0}.admin-sidebar .sidebar-note{display:none}.booking-type-context{padding:12px}.table-toolbar{gap:12px}}
-.source-type-mapping{padding:16px;margin-bottom:20px;border:1px solid #dbe5ef;border-radius:8px;background:#fff;font-size:1rem}.source-type-mapping summary{cursor:pointer;font-weight:700}.source-type-mapping label{display:block;margin:12px 0;font-size:.875rem}.source-type-mapping input[type=text],.source-type-mapping input:not([type]){display:block;width:100%;max-width:700px;padding:10px;border:1px solid #bac9d4;border-radius:5px;font-size:1rem}.source-type-mapping input[type=file]{display:block;max-width:100%;margin-top:8px;font-size:.875rem}.source-type-mapping fieldset{border:0;padding:0;min-width:0}.source-type-mapping table small{display:block;font-size:.875rem}.source-type-mapping>button{margin-top:12px}.source-type-mapping p{font-size:1rem}
+/* Explicit light palette above the legacy .sidebar navy theme. */
+.admin-shell{background:#fff;color:#111;color-scheme:light}
+.admin-shell>.admin-sidebar,.admin-shell>.admin-main{background:#fff;color:#111}
+.admin-shell>.admin-sidebar{padding:18px 12px;display:block;min-width:0;border-right:1px solid #cbd5e1}
+.admin-sidebar nav{display:block}
+.admin-menu-group{border-bottom:1px solid #cbd5e1;padding:5px 0}
+.admin-sidebar .admin-menu-heading,.admin-sidebar .admin-menu-item{width:100%;border:0;background:#fff;color:#111;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;white-space:normal;overflow-wrap:anywhere;line-height:1.5}
+.admin-sidebar .admin-menu-heading{font-size:1rem;font-weight:700;padding:11px 9px;border-radius:6px}
+.admin-sidebar .admin-menu-heading[aria-expanded=true]{background:#f3f4f6}
+.admin-menu-heading>svg{flex-shrink:0;transition:transform .15s}
+.admin-menu-heading>svg.expanded{transform:rotate(180deg)}
+.admin-sidebar .admin-menu-item{font-size:.9375rem;padding:10px 12px 10px 15px;border-left:4px solid transparent;border-radius:6px;min-height:44px}
+.admin-sidebar .admin-menu-item:hover,.admin-sidebar .admin-menu-heading:hover{background:#eef4ff;color:#111}
+.admin-sidebar .admin-menu-item.chosen{background:#e8f2ff;color:#111;border-left-color:#0b5cab;font-weight:700}
+.admin-menu-item b{margin-left:auto;padding:1px 6px;border-radius:10px;background:#e5e7eb;color:#111;font-size:.875rem}
+.admin-menu-types{margin:2px 0 5px 12px}
+.admin-sidebar .admin-menu-types summary{padding:10px 7px;cursor:pointer;font-size:.9375rem;color:#111}
+.admin-menu-types .admin-menu-item{padding-left:15px}
+.admin-sidebar .admin-menu-heading:focus-visible,.admin-sidebar .admin-menu-item:focus-visible,.admin-sidebar .admin-menu-types summary:focus-visible{outline:3px solid #0b5cab;outline-offset:2px}
+.admin-sidebar .sidebar-note{color:#111;border-top:1px solid #cbd5e1;background:#fff;font-size:.875rem}
+.admin-sidebar .sidebar-note small{color:#374151;font-size:.875rem}
+.admin-main .page-heading h1,.admin-main .cm-heading h1{color:#111}
+.booking-type-context{margin:14px 0;padding:14px 18px;background:#eff6ff;color:#111;border:1px solid #cbd5e1;border-radius:8px;font-size:1rem}
+.booking-type-context p{margin:5px 0;color:#111;font-size:.875rem}
+.booking-type-label{display:block;font-size:.875rem;color:#111;margin-top:5px}
+.source-type-mapping{padding:16px;margin-bottom:20px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#111;font-size:1rem}
+.source-type-mapping summary{cursor:pointer;font-weight:700}
+.source-type-mapping label{display:block;margin:12px 0;font-size:.875rem}
+.source-type-mapping input[type=text],.source-type-mapping input:not([type]){display:block;width:100%;max-width:700px;padding:10px;border:1px solid #94a3b8;border-radius:5px;font-size:1rem}
+.source-type-mapping input[type=file]{display:block;max-width:100%;margin-top:8px;font-size:.875rem}
+.source-type-mapping fieldset{border:0;padding:0;min-width:0}
+.source-type-mapping table small{display:block;font-size:.875rem}
+.source-type-mapping>button{margin-top:12px}
+.source-type-mapping p{font-size:1rem}
+@media(max-width:760px){
+ .admin-shell>.admin-sidebar{padding:10px 15px;display:block;overflow:visible;border-right:0;border-bottom:1px solid #cbd5e1}
+ .admin-sidebar nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:0 10px}
+ .admin-sidebar .admin-menu-heading,.admin-sidebar .admin-menu-item{min-height:44px}
+ .admin-menu-group{min-width:0}
+ .admin-sidebar .sidebar-note{display:none}
+ .booking-type-context{padding:12px}
+ .table-toolbar{gap:12px}
+}

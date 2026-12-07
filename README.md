@@ -2,6 +2,8 @@
 
 정호여행사의 공개 상품·여행사 가입/승인·예약 접수·어드민 운영·문서·정산을 같은 데이터로 연결하는 여행 플랫폼이다.
 
+v0.111.2는 어드민을 흰색 바탕·검정 글자와 선택 영역 하이라이트로 보완한다. [가독성 보완](docs/releases/v0.111.2.md).
+
 v0.111.1은 원본 유형 매핑 재시도의 현재 권한까지 다시 검사한다. [재시도 권한 보완](docs/releases/v0.111.1.md).
 
 v0.111.0은 기존 49개 화면을 11개 업무 그룹으로 묶고, 원본 코드 기반 153개 상품 유형 매핑과 접수 당시 유형별 예약·내보내기를 연결한다. [메뉴·매핑 사용법](docs/admin-workflow-types.md) · [릴리스](docs/releases/v0.111.0.md). 실제 153개 상품·341개 패키지·454개 원본 SKU·이미지는 초안 이전을 마쳤다. 판매 공개·내용 재분류와 외부 연동/운영 수용은 별도이며 전체98%는 미완료다. 아래 이전 릴리스의 이전 전/연기 설명은 당시 기록이다.
@@ -22,7 +24,7 @@ v0.103.0은 [정산 응답 권한과 저장 결과 복구](docs/settlement-read-
 
 - [운영 사이트](https://jungho-partner-desk.sksmsrkk.chatgpt.site) · [어드민](https://jungho-partner-desk.sksmsrkk.chatgpt.site/admin)
 - [시스템 구성도](docs/architecture.md) · [데이터 모델](docs/data-model.md) · [API](docs/api.md) · [운영 사용법](docs/operations.md)
-- 애플리케이션 **v0.111.1**의 구현·검증과 배포 근거는 [최신 릴리스](docs/releases/v0.111.1.md)를 따른다.
+- 애플리케이션 **v0.111.2**의 구현·검증과 배포 근거는 [최신 릴리스](docs/releases/v0.111.2.md)를 따른다.
 
 [상품 삭제·초안 복구](docs/product-lifecycle.md): 상품 관리에서 예약 보존 내용을 검토하고 사유를 기록한다. 삭제됨 필터로 찾은 뒤 초안으로 복구하며 별도로 공개한다.
 
