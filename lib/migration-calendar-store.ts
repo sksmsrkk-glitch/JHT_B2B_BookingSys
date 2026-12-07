@@ -1,4 +1,5 @@
 import {fareCalendarAppendChecks} from './migration-fare-calendar-guards';
+import {migrationRollbackHistoryGuard} from './migration-rollback-history';
 import {optionBookingQuantitySql} from './fare-stock';
 import {env} from 'cloudflare:workers';
 import {AppError} from './booking-logic';
@@ -57,7 +58,7 @@ export function calendarAppendChecks(plan:MigrationPlan,rollbackRevision?:number
  return checks;
 }
 export async function mutateCalendarAppend(plan:MigrationPlan,job:any,actor:string,authorization:Guard,rollbackReason?:string){
- const rollback=rollbackReason!==undefined,expected=rollback?job.applied_revision:job.expected_revision,now=Date.now(),checks=combine([authorization,...calendarAppendChecks(plan,rollback?expected:undefined)]),status=rollback?'APPLIED':'STAGED';
+ const rollback=rollbackReason!==undefined,expected=rollback?Number((await db().prepare("SELECT revision FROM commerce_state WHERE id='global'").first<any>())?.revision??0):job.expected_revision,now=Date.now(),checks=combine([authorization,...calendarAppendChecks(plan,rollback?job.applied_revision:undefined),...(rollback?[migrationRollbackHistoryGuard(job.applied_revision,expected)]:[])]),status=rollback?'APPLIED':'STAGED';
  const guard=`(SELECT revision FROM commerce_state WHERE id='global')=? AND status=? AND (${checks.sql})`,stamp=rollback?'rolled_back_at':'applied_at';
  const claim=db().prepare(`UPDATE migration_jobs SET status='APPLYING',${stamp}=? WHERE id=? AND ${guard}`).bind(now,job.id,expected,status,...checks.args);
  const after="(SELECT revision FROM commerce_state WHERE id='global')=? AND EXISTS(SELECT 1 FROM migration_jobs WHERE id=? AND status='APPLYING' AND "+stamp+'=?)',args=[expected,job.id,now],statements=[claim];
@@ -67,6 +68,6 @@ export async function mutateCalendarAppend(plan:MigrationPlan,job:any,actor:stri
  }
  statements.push(db().prepare(`INSERT INTO commerce_audit(id,actor,operation,summary,created_at) SELECT ?,?,?,?,? WHERE ${after}`).bind(crypto.randomUUID(),actor,rollback?'migration-calendar-rollback':'migration-calendar-append',JSON.stringify({jobId:job.id,planHash:job.plan_hash,counts:plan.counts,reason:rollbackReason??'Reviewed CSV calendar append'}),now,...args));
  statements.push(db().prepare(`UPDATE commerce_state SET revision=revision+1 WHERE id='global' AND ${after}`).bind(...args));
- statements.push(db().prepare(`UPDATE migration_jobs SET status=?,applied_revision=? WHERE id=? AND status='APPLYING' AND ${stamp}=? AND (SELECT revision FROM commerce_state WHERE id='global')=?`).bind(rollback?'ROLLED_BACK':'APPLIED',rollback?expected:expected+1,job.id,now,expected+1));
+ statements.push(db().prepare(`UPDATE migration_jobs SET status=?,applied_revision=? WHERE id=? AND status='APPLYING' AND ${stamp}=? AND (SELECT revision FROM commerce_state WHERE id='global')=?`).bind(rollback?'ROLLED_BACK':'APPLIED',rollback?job.applied_revision:expected+1,job.id,now,expected+1));
  const result=await db().batch(statements);if(result.at(-1)?.meta.changes!==1)throw new AppError('운영일·원본 연결·권한·판매 버전 또는 예약 점유가 변경되었습니다. 배치를 다시 검토해 주세요.',409);
 }

@@ -6,7 +6,7 @@ import {AppError,clean,digest,outputText} from './booking-logic';
 import {listProducts,findProduct,productCardSourcePages,revision as commerceRevision} from './commerce';
 import {productOrder} from './catalog-organization-types';
 import type {Product} from './catalog';
-import {cardTranslationProduct,isCardTranslationField,cardTranslationFieldSql} from './catalog-card-translation';
+import {cardTranslationProduct,isCardTranslationField} from './catalog-card-translation';
 import {productCardSourceHasher} from './catalog-card-source';
 import {sourceLocaleOf,translationTargets,legacyProductLocales} from './product-language';
 import {publicProduct} from './catalog-public';
@@ -32,9 +32,9 @@ export async function translatedCatalog(locale:string,productId?:string,productI
  }));return {catalog:localized};
 }
 export async function translatedCatalogCards(locale:string,productIds?:readonly string[]){
- locale=localeOf(locale||'ko');const catalog:Product[]=[],sourceHash=productCardSourceHasher();
- for await(const source of productCardSourcePages(productIds)){
-  const target=source.filter(p=>sourceLocaleOf(p)!==locale),rows=target.length?(await db().prepare("SELECT t.product_id,t.source_hash,(SELECT COALESCE(json_group_object(key,value),'{}') FROM json_each(t.fields) WHERE "+cardTranslationFieldSql+") AS fields FROM product_translations t WHERE locale=? AND status='REVIEWED' AND product_id IN(SELECT value FROM json_each(?))").bind(locale,JSON.stringify(target.map(p=>p.id))).all<any>()).results:[],byId=new Map(rows.map(r=>[r.product_id,r]));
+ locale=localeOf(locale||'ko');const catalog:Product[]=[],sourceHash=productCardSourceHasher();let rows:{product_id:string;source_hash:string;fields:string}[]=[];
+ for await(const source of productCardSourcePages(productIds,{locale,read:found=>{rows=found}})){
+  const byId=new Map(rows.map(r=>[r.product_id,r]));
   const localized=await Promise.all(source.map(async original=>{
    let p=cardTranslationProduct(original);
    if(sourceLocaleOf(original)!==locale){

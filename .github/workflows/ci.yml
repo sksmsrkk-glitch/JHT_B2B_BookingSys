@@ -260,3 +260,11 @@ jobs:
         run: |
           node scripts/verify-job-monitor.mjs
           node scripts/verify-job-monitor-client.mjs
+
+      - name: Validate bounded catalog source reuse and multi-batch migration recovery
+        run: |
+          node scripts/verify-catalog-source-memo.mjs
+          node scripts/verify-migration-rollback-history.mjs
+          node scripts/verify-migration-rehearsal.mjs
+
+          node scripts/verify-catalog-index.mjs

@@ -192,7 +192,7 @@ export const chatLimits=sqliteTable('chat_limits',{
 });
 export const products=sqliteTable('products',{
  id:text('id').primaryKey(),document:text('document').notNull(),revision:integer('revision').notNull(),updatedAt:integer('updated_at').notNull()
-});
+},t=>[index('products_card_status_cursor_idx').on(t.id,sql`json_extract(${t.document},'$.status')`)]);
 export const productLifecycleEvents=sqliteTable('product_lifecycle_events',{
  id:text('id').primaryKey(),productId:text('product_id').notNull(),productRevision:integer('product_revision').notNull(),commerceRevision:integer('commerce_revision').notNull(),operation:text('operation').notNull(),fromStatus:text('from_status').notNull(),toStatus:text('to_status').notNull(),reason:text('reason').notNull(),actor:text('actor').notNull(),requestKey:text('request_key').notNull(),fingerprint:text('fingerprint').notNull(),beforeJson:text('before_json').notNull(),afterJson:text('after_json').notNull(),resultJson:text('result_json').notNull(),createdAt:integer('created_at').notNull()
 },t=>[uniqueIndex('product_lifecycle_actor_request').on(t.actor,t.requestKey),uniqueIndex('product_lifecycle_revision').on(t.productId,t.productRevision),check('product_lifecycle_valid',sql`${t.productRevision}>0 AND ${t.commerceRevision}>0 AND length(${t.reason}) BETWEEN 2 AND 500 AND length(${t.fingerprint})=64 AND json_valid(${t.beforeJson}) AND json_valid(${t.afterJson}) AND json_valid(${t.resultJson}) AND ((${t.operation}='DELETE' AND ${t.fromStatus} IN ('DRAFT','PUBLISHED','ARCHIVED') AND ${t.toStatus}='DELETED') OR (${t.operation}='RESTORE' AND ${t.fromStatus}='DELETED' AND ${t.toStatus}='DRAFT'))`)]);

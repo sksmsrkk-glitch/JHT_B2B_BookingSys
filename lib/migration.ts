@@ -1,4 +1,5 @@
 import {fareCsvEntities} from './fare-csv-fields';
+import {migrationRollbackHistoryGuard} from './migration-rollback-history';
 import {assertNoActiveVehicleMappings}from'./transfer-vehicle-bindings';
 import {encodeMigrationPlan,decodeMigrationPlan} from './migration-plan-format';
 import {sourceLocaleOf} from './product-language';
@@ -96,12 +97,13 @@ async function apply(input:any,actor:string,authorization:{sql:string;args:any[]
 async function rollback(input:any,actor:string,authorization:{sql:string;args:any[]},addonAuthorization?:{sql:string;args:any[]},transferAuthorization?:{sql:string;args:any[]},regionalAuthorization?:AuthorizationGuard){
  const j=await job(clean(input.jobId,80)),summary=JSON.parse(j.summary);if(summary.requiresServiceAreas&&!regionalAuthorization)throw new AppError('Service-area CSV import requires service-area management permission.',403);if(summary.requiresAddons&&!addonAuthorization)throw new AppError('추가 옵션 운영일 이전에는 추가 옵션 관리 권한이 필요합니다.',403);if((summary.transferRules||summary.transferBindings||summary.transferReusedRules)&&!transferAuthorization)throw new AppError('Transfer CSV import requires transfer management permission.',403);if(j.status==='ROLLED_BACK')return {job:serializeJob(j),replayed:true};
  const reason=clean(input.reason,500);if(j.status!=='APPLIED'||reason.length<5)throw new AppError('등록된 배치와 되돌리기 사유를 확인해 주세요.');
- const plan=await loadPlan(j),ids=JSON.stringify(plan.products.map(p=>p.id)),expected=j.applied_revision,now=Date.now();
+ const plan=await loadPlan(j),ids=JSON.stringify(plan.products.map(p=>p.id)),expected=await revision(),now=Date.now();
  await assertNoActiveVehicleMappings(plan.products.map(p=>p.id));
  if(plan.calendarAppend){if(plan.calendarAppend.requiresAddons){if(!addonAuthorization)throw new AppError('추가 옵션 관리 권한이 필요합니다.',403);authorization={sql:'('+authorization.sql+') AND ('+addonAuthorization.sql+')',args:[...authorization.args,...addonAuthorization.args]};}await mutateCalendarAppend(plan,j,actor,authorization,reason);return {job:serializeJob(await job(j.id))};}
  if(plan.addonModels?.length){if(!addonAuthorization)throw new AppError('추가 옵션 이전에는 추가 옵션 관리 권한이 필요합니다.',403);authorization={sql:'('+authorization.sql+') AND ('+addonAuthorization.sql+')',args:[...authorization.args,...addonAuthorization.args]};}
  if(plan.serviceAreas){if(!regionalAuthorization)throw new AppError('Service-area CSV import requires service-area management permission.',403);authorization={sql:'('+authorization.sql+') AND ('+regionalAuthorization.sql+')',args:[...authorization.args,...regionalAuthorization.args]};}
  if(plan.transfer){if(!transferAuthorization)throw new AppError('Transfer CSV import requires transfer management permission.',403);authorization={sql:'('+authorization.sql+') AND ('+transferAuthorization.sql+')',args:[...authorization.args,...transferAuthorization.args]};}
+ const history=migrationRollbackHistoryGuard(j.applied_revision,expected);authorization={sql:'('+authorization.sql+') AND ('+history.sql+')',args:[...authorization.args,...history.args]};
  const guard="(SELECT revision FROM commerce_state WHERE id='global')=? AND EXISTS(SELECT 1 FROM migration_jobs WHERE id=? AND status='APPLIED') AND NOT EXISTS(SELECT 1 FROM bookings WHERE product_id IN(SELECT value FROM json_each(?))) AND NOT EXISTS(SELECT 1 FROM quotes WHERE product_id IN(SELECT value FROM json_each(?))) AND NOT EXISTS(SELECT 1 FROM product_translations WHERE product_id IN(SELECT value FROM json_each(?)) AND revision<>1) AND NOT EXISTS(SELECT 1 FROM product_operators WHERE product_id IN(SELECT value FROM json_each(?))) AND NOT EXISTS(SELECT 1 FROM product_operator_events WHERE product_id IN(SELECT value FROM json_each(?))) AND NOT EXISTS(SELECT 1 FROM product_registrations WHERE product_id IN(SELECT value FROM json_each(?)) AND origin_job_id<>?) AND "+authorization.sql;
  const args=()=>[expected,j.id,ids,ids,ids,ids,ids,ids,j.id,...authorization.args];
  const previousTransfer=await transferMigrationState(plan.transfer,true),previousServiceAreas=await serviceAreaMigrationState(plan.serviceAreas,true);

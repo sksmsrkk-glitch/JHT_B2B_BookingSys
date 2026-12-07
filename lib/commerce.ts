@@ -1,4 +1,5 @@
 import {currencies,minor,major} from './commerce-money';
+import {cardTranslationFieldSql} from './catalog-card-translation';
 export {currencies,minor,major} from './commerce-money';
 import {fareUsageProjection,fareUsageRows} from './fare-stock';
 import {currencyDigits as fxCurrencies} from './procurement-types';
@@ -37,7 +38,9 @@ export function dateValue(v:unknown){const d=clean(v,10);if(!/^\d{4}-\d{2}-\d{2}
 function integer(v:unknown,min:number,max:number,label:string){if(typeof v!=='number'||!Number.isSafeInteger(v)||v<min||v>max)throw new AppError(label+' 값을 확인해 주세요.');return v;}
 export async function revision(){return Number((await db().prepare("SELECT revision FROM commerce_state WHERE id='global'").first<any>())?.revision??0);}
 type ProductSelection={publishedOnly?:boolean;ids?:readonly string[]};
-async function* productPages(admin=false,options?:ProductSelection,pageSize=200,organization?:{source:Awaited<ReturnType<typeof taxonomySource>>;budget:{links:number}}):AsyncGenerator<Product[]>{
+export type ProductCardReviews={locale:string;read:(rows:{product_id:string;source_hash:string;fields:string}[])=>void};
+const cardReviewStatement=(eligible:string,args:any[],locale:string)=>db().prepare("SELECT t.product_id,t.source_hash,(SELECT COALESCE(json_group_object(key,value),'{}') FROM json_each(t.fields) WHERE "+cardTranslationFieldSql+") AS fields FROM product_translations t WHERE locale=? AND status='REVIEWED' AND product_id IN("+eligible+")").bind(locale,...args);
+async function* productPages(admin=false,options?:ProductSelection,pageSize=200,organization?:{source:Awaited<ReturnType<typeof taxonomySource>>;budget:{links:number};cardReviews?:ProductCardReviews}):AsyncGenerator<Product[]>{
  const requested=options?.ids===undefined?null:new Set(options.ids),publishedOnly=!admin||options?.publishedOnly===true;
  const seen=new Set<string>(),demos=catalog.filter(p=>!requested||requested.has(p.id)).map(p=>({...p,currency:'KRW',status:'PUBLISHED',demo:true} as Product)),demoIds=JSON.stringify(demos.map(p=>p.id));
  const adopt=(records:any[],media:any[],models:any[],daily:any[])=>{
@@ -50,26 +53,28 @@ async function* productPages(admin=false,options?:ProductSelection,pageSize=200,
  let after='';
  for(;;){
   const eligible='SELECT id FROM products WHERE id>?'+(publishedOnly?" AND (json_extract(document,'$.status')='PUBLISHED' OR id IN(SELECT value FROM json_each(?)))":'')+(requested?' AND id IN(SELECT value FROM json_each(?))':'')+' ORDER BY id LIMIT '+pageSize,args:any[]=[after,...(publishedOnly?[demoIds]:[]),...(requested?[JSON.stringify([...requested])]:[])];
-  const [stored,media,models,daily,links]=await db().batch<any>([
+  const [stored,media,models,daily,links,reviews]=await db().batch<any>([
    db().prepare('SELECT id,document,revision FROM products WHERE id IN('+eligible+') ORDER BY id').bind(...args),
    db().prepare("SELECT id,product_id,kind,name,alt,sort FROM product_media WHERE product_id IN("+eligible+") AND deleted=0 AND placement='GALLERY' ORDER BY sort,created_at").bind(...args),
    db().prepare('SELECT product_id,document FROM selling_models WHERE product_id IN('+eligible+')').bind(...args),
    db().prepare('SELECT product_id FROM product_calendar WHERE product_id IN('+eligible+') AND price IS NOT NULL GROUP BY product_id').bind(...args),
-   ...(organization?[db().prepare("SELECT l.product_id,l.package_id,l.tag_id FROM catalog_tag_links l JOIN products p ON p.id=l.product_id WHERE l.product_id IN("+eligible+") AND json_extract(p.document,'$.status')='PUBLISHED' ORDER BY l.product_id,l.package_id,l.tag_id LIMIT 100001").bind(...args)]:[])
+   ...(organization?[db().prepare("SELECT l.product_id,l.package_id,l.tag_id FROM catalog_tag_links l JOIN products p ON p.id=l.product_id WHERE l.product_id IN("+eligible+") AND json_extract(p.document,'$.status')='PUBLISHED' ORDER BY l.product_id,l.package_id,l.tag_id LIMIT 100001").bind(...args)]:[]),
+   ...(organization?.cardReviews?[cardReviewStatement(eligible,args,organization.cardReviews.locale)]:[])
   ]);
   if(!stored.results.length)break;
   for(const r of stored.results)seen.add(r.id);
-  const page=adopt(stored.results,media.results,models.results,daily.results);yield organization?enrichOrganizationRows(page,organization.source.document,links.results,true,organization.budget):page;
+  const page=adopt(stored.results,media.results,models.results,daily.results);organization?.cardReviews?.read(reviews?.results??[]);yield organization?enrichOrganizationRows(page,organization.source.document,links.results,true,organization.budget):page;
   after=stored.results[stored.results.length-1].id;
   if(stored.results.length<pageSize)break;
  }
  const fallback=demos.filter(p=>!seen.has(p.id));
- if(fallback.length){const ids=JSON.stringify(fallback.map(p=>p.id)),[media,models,daily,links]=await db().batch<any>([
+ if(fallback.length){const ids=JSON.stringify(fallback.map(p=>p.id)),[media,models,daily,links,reviews]=await db().batch<any>([
   db().prepare("SELECT id,product_id,kind,name,alt,sort FROM product_media WHERE product_id IN(SELECT value FROM json_each(?)) AND deleted=0 AND placement='GALLERY' ORDER BY sort,created_at").bind(ids),
   db().prepare('SELECT product_id,document FROM selling_models WHERE product_id IN(SELECT value FROM json_each(?))').bind(ids),
   db().prepare('SELECT product_id FROM product_calendar WHERE product_id IN(SELECT value FROM json_each(?)) AND price IS NOT NULL GROUP BY product_id').bind(ids),
-  ...(organization?[db().prepare('SELECT product_id,package_id,tag_id FROM catalog_tag_links WHERE product_id IN(SELECT value FROM json_each(?)) ORDER BY product_id,package_id,tag_id LIMIT 100001').bind(ids)]:[])
- ]);const page=adopt(fallback.map(p=>({id:p.id,document:JSON.stringify(p),revision:p.revision})),media.results,models.results,daily.results);yield organization?enrichOrganizationRows(page,organization.source.document,links.results,true,organization.budget):page;}
+  ...(organization?[db().prepare('SELECT product_id,package_id,tag_id FROM catalog_tag_links WHERE product_id IN(SELECT value FROM json_each(?)) ORDER BY product_id,package_id,tag_id LIMIT 100001').bind(ids)]:[]),
+  ...(organization?.cardReviews?[cardReviewStatement('SELECT value FROM json_each(?)',[ids],organization.cardReviews.locale)]:[])
+ ]);const page=adopt(fallback.map(p=>({id:p.id,document:JSON.stringify(p),revision:p.revision})),media.results,models.results,daily.results);organization?.cardReviews?.read(reviews?.results??[]);yield organization?enrichOrganizationRows(page,organization.source.document,links.results,true,organization.budget):page;}
 }
 export async function listProducts(admin=false,options?:ProductSelection):Promise<Product[]>{
  const products:Product[]=[];for await(const page of productPages(admin,options))products.push(...page);
@@ -77,8 +82,8 @@ export async function listProducts(admin=false,options?:ProductSelection):Promis
 }
 // Public cards consume and discard full source material one bounded page at a
 // time. Source hashes still include disabled options and all rich-text sections.
-export async function* productCardSourcePages(ids?:readonly string[]):AsyncGenerator<Product[]>{
- const source=await taxonomySource(),budget={links:0};yield* productPages(true,{publishedOnly:true,ids},50,{source,budget});
+export async function* productCardSourcePages(ids?:readonly string[],cardReviews?:ProductCardReviews):AsyncGenerator<Product[]>{
+ const source=await taxonomySource(),budget={links:0};yield* productPages(true,{publishedOnly:true,ids},50,{source,budget,cardReviews});
 }
 export async function findProduct(id:string,admin=false):Promise<Product>{
  const stored=await db().prepare('SELECT document,revision FROM products WHERE id=?').bind(id).first<any>();

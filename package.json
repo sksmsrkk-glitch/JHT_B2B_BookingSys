@@ -1,6 +1,6 @@
 {
   "name": "jht-b2b-booking-system",
-  "version": "0.105.0",
+  "version": "0.106.0",
   "private": true,
   "engines": {
     "node": ">=22.13.0"
@@ -20,7 +20,8 @@
     "recovery:local": "node scripts/local-recovery.mjs",
     "benchmark:pdf": "node scripts/benchmark-pdf-print.mjs",
     "benchmark:booking": "node scripts/benchmark-booking-pdf.mjs",
-    "benchmark:traffic": "node scripts/benchmark-partner-traffic.mjs"
+    "benchmark:traffic": "node scripts/benchmark-partner-traffic.mjs",
+    "benchmark:cards": "node scripts/benchmark-catalog-cards.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
