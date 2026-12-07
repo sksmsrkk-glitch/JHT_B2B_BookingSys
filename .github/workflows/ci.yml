@@ -273,3 +273,5 @@ jobs:
         run: |
           node scripts/verify-unlimited-stock.mjs
           node scripts/verify-source-media.mjs
+          node scripts/verify-migration-file-bundle.mjs
+          node scripts/verify-migration-file-bundle-client.mjs
