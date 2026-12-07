@@ -140,4 +140,4 @@ BookingMeta 원본 → 비공개 원본 추출/해시 → 표준 CSV + 원본 �
 
 ### Browser originals in bounded groups
 
-The migration asset UI validates the full original bundle before submitting sequential groups of at most4 images/16MiB. The server revalidates each group and composes the existing media upload and migration link APIs in the current authenticated context. D1 revision/permission/lease guards and R2 byte checks remain per file. Recovery reuses original-ID filenames and checksums; finalize separately rewrites local image references and retains DRAFT.
+The migration asset UI validates the full original bundle before submitting sequential groups of at most4 images/16MiB. The server revalidates each group, verifies stable R2 object keys and commits media plus manifest rows in one D1 transaction. Permission, revision, draft, lease and booking/quote guards protect the group; byte checks remain per file. Recovery reuses original-ID filenames and checksums; finalize separately rewrites local image references and retains DRAFT.

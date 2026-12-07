@@ -264,4 +264,4 @@ POST는 `kind=CHANNEL/MAPPING`, 엄격한 `value`, 현재 개별 `revision`, `ph
 
 ### Original image bundle groups
 
-`POST /api/admin/migration-file-bundle`: same-origin owner/staff JSON with migration management and media write permissions. Accepts `JHT_SOURCE_FILES_V1`, maximum4 files and16MiB/request; verifies the entire group before writing, then calls existing guarded media upload and manifest link operations. Returns done/skipped/total. Replaying a partially committed group reuses matching originals. No publication or provider calls.
+`POST /api/admin/migration-file-bundle`: same-origin owner/staff JSON with migration management and media write permissions. Accepts `JHT_SOURCE_FILES_V1`, maximum4 files and16MiB/request; verifies the entire group before writing, then commits the verified original group atomically under permission, revision, draft, lease and booking/quote guards. Returns done/skipped/total. Replaying a partially committed group reuses matching originals. No publication or provider calls.
