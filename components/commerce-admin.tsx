@@ -8,6 +8,7 @@ import ProductLanguageField from './product-language-field';
 import { productLanguageText } from '@/lib/product-language-messages';
 import ProductRuleEditor from './product-rule-editor';
 import ProductTypeEditor from './product-type-editor';
+import SourceTypeMapping from './source-type-mapping';
 import ProductOperatorEditor from './product-operator-editor';
 import { poiLibraryText } from '@/lib/poi-library-messages';
 import { useI18n } from './i18n';
@@ -39,7 +40,8 @@ export default function CommerceAdmin({ section, onCatalogChange }: {
 }) {
     const { locale, t } = useI18n();
     const {user}=useAdminPermissions();
-    return section === 'products' ? <AdminCatalogSearch onCatalogChange={onCatalogChange}/> : <CommerceOperations key={adminReadIdentity(user)} section={section} onCatalogChange={onCatalogChange}/>;
+    const [mappingRevision,setMappingRevision]=useState(0);
+    return section === 'products' ? <><SourceTypeMapping key={adminReadIdentity(user)} onChanged={()=>{setMappingRevision(v=>v+1);onCatalogChange();}}/><AdminCatalogSearch key={adminReadIdentity(user)+':'+mappingRevision} onCatalogChange={onCatalogChange}/></> : <CommerceOperations key={adminReadIdentity(user)} section={section} onCatalogChange={onCatalogChange}/>;
 }
 function CommerceOperations({ section, onCatalogChange }: {
     section: string;

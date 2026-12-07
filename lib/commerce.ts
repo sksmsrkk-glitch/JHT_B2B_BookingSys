@@ -30,6 +30,7 @@ import {freezeProductImages} from './product-section-assets';
 import {normalizeProductContent} from './product-content';
 import {productPoiBindings} from './poi-library';
 import {normalizeProductType} from './product-discovery';
+import {applySourceProductTypes} from './source-product-type-admin';
 import {normalizeBookingRequirements,effectiveBookingRequirements} from './booking-requirements';
 
 const db=()=>{if(!env.DB)throw new AppError('데이터베이스 연결이 필요합니다.',503);return env.DB};
@@ -118,6 +119,7 @@ function videoLink(v:unknown){const value=clean(v,500);if(!value)return '';let u
 async function assertMigrationReady(id:string){if(await db().prepare("SELECT id FROM migration_assets WHERE product_id=? AND (status<>'READY' OR linked_revision=0) LIMIT 1").bind(id).first())throw new AppError('이전 파일의 복사·본문 연결 검증을 완료한 뒤 상품을 공개해 주세요.',409);}
 function supplierPublicationStatements(productId:string,model:Product['sellingModel'],statements:D1PreparedStatement[]){if(!model)return statements;const supply=preloadedModelGuard(productId,model);if(supply.sql==='1=1')return statements;const marker=crypto.randomUUID();return [db().prepare('INSERT INTO mutation_guards(id,valid) SELECT ?,CASE WHEN '+supply.sql+' THEN 1 ELSE 0 END').bind(marker,...supply.args),...statements,db().prepare('DELETE FROM mutation_guards WHERE id=?').bind(marker)]}
 export async function edit(input:any,actor:string,authorization?:AuthorizationGuard,creator?:PortalUser){
+ if(input.op==='map-source-product-types')return applySourceProductTypes(input,actor,authorization);
  const expected=integer(input.revision,0,Number.MAX_SAFE_INTEGER,'변경 버전');if(expected!==await revision())throw new AppError('편집 중 다른 변경이 반영되었습니다. 새로고침해 주세요.',409);
  if(input.op==='product-status'){
   const p=await findProduct(clean(input.productId,80),true),status=input.status;if(!['DRAFT','PUBLISHED','ARCHIVED'].includes(status))throw new AppError('상품 상태를 확인해 주세요.');

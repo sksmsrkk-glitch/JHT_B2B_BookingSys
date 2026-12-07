@@ -7,7 +7,7 @@ const Fields=load('components/booking-search-fields.tsx').default,Form=load('com
 const nodes=(tree,p)=>{const out=[];function walk(n){if(!React.isValidElement(n))return;if(typeof n.type==='function'){walk(n.type(n.props));return;}if(p(n))out.push(n);React.Children.forEach(n.props.children,walk);}walk(tree);return out;},text=n=>n==null||typeof n==='boolean'?'':Array.isArray(n)?n.map(text).join(''):typeof n==='object'?text(n.props?.children):String(n),check=(value,label)=>{assert.ok(value,label);passed++;console.log('PASS '+label);},flush=()=>{const jobs=queued;queued=[];jobs.forEach(f=>f());},reset=()=>{states=[];effects=[];queued=[];cursor=0;locale='en';},find=(tree,label)=>nodes(tree,n=>n.props['aria-label']===label)[0],button=(tree,label)=>nodes(tree,n=>n.type==='button'&&text(n)===label)[0];
 for(const l of ['ko','en','zh-CN','ja','id','es']){
  locale=l;const S=copy.bookingSearchCopy(l),tree=Fields({value:{},onChange:()=>{},can:()=>true,staff:true}),html=renderToStaticMarkup(tree);
- check(Object.values(S).length===84&&Object.values(S).every(v=>typeof v==='string'&&v.length>0),'every actual search label/help/error is populated in '+l);
+ check(Object.values(S).length===86&&Object.values(S).every(v=>typeof v==='string'&&v.length>0),'every actual search label/help/error is populated in '+l);
  check(html.includes(S.productName)&&html.includes(S.supplierReference)&&html.includes(S.pendingParty),'common actual fields render in '+l);
  check(nodes(tree,n=>n.props['data-localized-date']).length===4,'four ranges use the existing localized date component in '+l);
  if(l!=='ko')check(!/[가-힣]/.test(html),'no Korean interface fallback in '+l);

@@ -1,12 +1,14 @@
 import {AppError} from './booking-logic';
 import type {Permission} from './permissions';
 import {agentFinancialSnapshotSql,agentPaymentStatusSql} from './agent-finance-sql';
+import {isBookingProductGroup,bookingProductTypeConditions} from './booking-product-type';
+import {isProductType,productTypes} from './product-discovery';
 
 export const bookingSearchTextKeys=['productName','packageName','optionName','agencyName','accountCode','partnerReference','contactName','travelerName','supplierName','supplierReference','purchaseCode','operatorName','marker','tagName'] as const;
 export const bookingSearchIdKeys=['productId','packageId','optionId','agencyId','accountId','supplierId','operatorId'] as const;
 export const bookingSearchDateKeys=['bookedFrom','bookedTo','serviceFrom','serviceTo'] as const;
 export const bookingSearchEnumKeys=['referenceMatch','assignment','pendingParty','workflowReview','tagCoverage','paymentStatus','receiptMethod','billingStatus','billingReview'] as const;
-export const bookingSearchKeys=[...bookingSearchDateKeys,...bookingSearchTextKeys,...bookingSearchIdKeys,...bookingSearchEnumKeys] as const;
+export const bookingSearchKeys=[...bookingSearchDateKeys,...bookingSearchTextKeys,...bookingSearchIdKeys,...bookingSearchEnumKeys,'productGroup','productType'] as const;
 export type BookingSearch=Partial<Record<typeof bookingSearchKeys[number],string>>;
 const enums={referenceMatch:['CONTAINS','EXACT'],assignment:['ASSIGNED','UNASSIGNED'],pendingParty:['NONE','AGENT','SUPPLIER','OP','UNRECORDED'],workflowReview:['CURRENT','REVIEW'],tagCoverage:['RECORDED','UNRECORDED','UNTAGGED'],paymentStatus:['UNPAID','PARTIAL','PAID','REFUND_DUE','CANCELLED','NOT_INVOICED','REVIEW'],receiptMethod:['BANK','CARD','CASH','OTHER'],billingStatus:['UNSETTLED','SETTLED'],billingReview:['CURRENT','REVIEW','UNRECORDED']} as const;
 export const validBookingSearchDate=(s:string)=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s+'T00:00:00Z'))&&new Date(s+'T00:00:00Z').toISOString().slice(0,10)===s;
@@ -15,6 +17,8 @@ const text=(v:unknown,max:number)=>{if(typeof v!=='string'||v.length>max||/[\u00
 export function bookingSearch(input:any):BookingSearch{
  if(!input||typeof input!=='object'||Array.isArray(input))throw new AppError('BOOKING_FILTER_INPUT');
  const result:BookingSearch={};
+ for(const key of ['productGroup','productType'] as const){if(input[key]===undefined)continue;const value=text(input[key],40);if(!value)continue;if(key==='productGroup'?!isBookingProductGroup(value):!isProductType(value))throw new AppError('BOOKING_FILTER_INPUT');result[key]=value;}
+ if(result.productGroup&&result.productType&&productTypes[result.productType as keyof typeof productTypes]!==result.productGroup)throw new AppError('BOOKING_FILTER_INPUT');
  for(const key of bookingSearchTextKeys){if(input[key]===undefined)continue;const value=text(input[key],key==='marker'?40:200);if(value)result[key]=value;}
  for(const key of bookingSearchIdKeys){if(input[key]===undefined)continue;const value=text(input[key],160);if(value){if(!/^[a-zA-Z0-9_-]+$/.test(value))throw new AppError('BOOKING_FILTER_INPUT');result[key]=value;}}
  for(const key of bookingSearchDateKeys){if(input[key]===undefined)continue;const value=text(input[key],10);if(value)result[key]=value;}
@@ -36,6 +40,7 @@ export function assertBookingSearchPermission(f:BookingSearch,can:(p:Permission)
 const like=(s:string)=>'%'+s.replace(/[\\%_]/g,'\\$&')+'%';
 export function bookingSearchConditions(f:BookingSearch){
  const clauses:string[]=[],args:any[]=[];
+ const productType=bookingProductTypeConditions(f.productGroup,f.productType);clauses.push(...productType.sql);args.push(...productType.args);
  const add=(sql:string,...values:any[])=>{clauses.push(sql);args.push(...values)},contains=(sql:string,value?:string)=>{if(value)add(sql+" LIKE ? ESCAPE '\\'",like(value));};
  if(f.bookedFrom)add('b.created_at>=? AND b.created_at<?',Date.parse(f.bookedFrom+'T00:00:00+09:00'),Date.parse(f.bookedTo+'T00:00:00+09:00')+86400000);
  if(f.serviceFrom)add('b.service_date BETWEEN ? AND ?',f.serviceFrom,f.serviceTo);

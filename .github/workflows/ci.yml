@@ -276,3 +276,6 @@ jobs:
           node scripts/verify-migration-file-bundle.mjs
           node scripts/verify-migration-file-bundle-client.mjs
           node scripts/verify-migration-file-bundle-api.mjs
+
+      - name: Validate grouped admin workflows and immutable booking type filters
+        run: node scripts/verify-admin-workflow-types.mjs

@@ -1,4 +1,5 @@
 import {jobMonitor} from './job-monitor';
+import {sourceProductTypeOverview} from './source-product-type-admin';
 import {readChannelSkus,editChannelSkus} from './channel-sku-source';
 import {supportBookingAnswer,supportVehicleAnswer} from './support-basic';
 import {supportBookings,supportUserHistory} from './support-bookings';
@@ -312,6 +313,7 @@ export async function api(request:Request,action:string){
    const readPermissions:Permission[]=['catalog.read',...(['pricing.read','inventory.read','promotions.read','fx.read','audit.read'] as Permission[]).filter(p=>can(p))],guard=authorizationFor(access,user.userId,readPermissions);
    if(url.searchParams.has('view')){
     if(subject!==user.userId)throw new AppError('로그인 계정이 변경되었습니다. 화면을 새로고침해 주세요.',401);
+    if(url.searchParams.get('view')==='source-types-v1'){if([...url.searchParams.keys()].some(k=>k!=='view'))throw new AppError('SOURCE_TYPE_INPUT');const data=await withCommerceRead(guard,()=>sourceProductTypeOverview());return Response.json({...data,viewerSubject:user.userId},{headers:noStore});}
     let selection;try{selection=commerceOperationSelection(url.searchParams)}catch{throw new AppError('처리 중 문제가 발생했습니다.',400)}
     const permission={pricing:'pricing.read',inventory:'inventory.read',promotions:'promotions.read',fx:'fx.read',audit:'audit.read',variants:'catalog.read'} as const;
     if(!can(permission[selection.section]))throw new AppError('이 작업을 수행할 직원 권한이 없습니다.',403);

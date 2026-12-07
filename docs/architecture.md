@@ -141,3 +141,20 @@ BookingMeta 원본 → 비공개 원본 추출/해시 → 표준 CSV + 원본 �
 ### Browser originals in bounded groups
 
 The migration asset UI validates the full original bundle before submitting sequential groups of at most4 images/16MiB. The server revalidates each group, verifies stable R2 object keys and commits media plus manifest rows in one D1 transaction. Permission, revision, draft, lease and booking/quote guards protect the group; byte checks remain per file. Recovery reuses original-ID filenames and checksums; finalize separately rewrites local image references and retains DRAFT.
+
+
+## v0.111 업무별 메뉴·예약 유형
+
+```mermaid
+flowchart LR
+  Codes[BookingMeta 원본의 명시적 유형 코드] --> Review[초안·ID·유형 검토]
+  Review --> Tx[권한·개정 재검증 / 원자 매핑]
+  Tx --> Product[기존 상품 productType]
+  Product --> Snapshot[예약 접수 당시 유형 보존]
+  Snapshot --> Query[공통 유형·세부 유형 검색]
+  Query --> Admin[11개 업무 그룹 / 유형별 예약]
+  Query --> Front[Master·Sub 범위의 내 예약]
+  Query --> Export[같은 조건의 CSV·Excel]
+```
+
+기존 49개 화면의 section ID와 API/문서/재고 저장소를 유지한다. 분류는 현재 상품이 아닌 예약 당시 스냅샷을 조회한다. 새 스키마나 외부 연동은 추가하지 않는다. [상세 계약](admin-workflow-types.md).
