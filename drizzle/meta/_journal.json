@@ -512,6 +512,13 @@
       "when": 1796605941839,
       "tag": "0072_catalog_status_cursor",
       "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "6",
+      "when": 1796656035600,
+      "tag": "0073_cash_movement_dates",
+      "breakpoints": true
     }
   ]
 }

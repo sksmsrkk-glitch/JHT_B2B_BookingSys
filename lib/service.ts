@@ -48,6 +48,8 @@ import {fulfillmentDetail,editFulfillment} from './booking-fulfillment';
 import {fulfillmentJoin,fulfillmentColumns} from './fulfillment-sql';
 import {fulfillmentStates,fulfillmentClosed} from './fulfillment-types';
 import {financialStatistics,financialStatisticsChoices,financialStatisticsCsv} from './financial-statistics';
+import {cashMovementResponse} from './cash-movements';
+import {expandedPermissions} from './permissions';
 import {travelerChoices,travelerReport} from './traveler-statistics';
 import {bookingTagChoices} from './booking-tag-filter';
 import {workflowForBooking,workflowChoices,workflowDetail,workflowBoard,editWorkflow} from './booking-workflow';
@@ -231,6 +233,10 @@ export async function api(request:Request,action:string){
   if(action==='partner-change'&&request.method==='GET')return Response.json(url.searchParams.get('mode')==='choices'?await changeChoices(clean(url.searchParams.get('bookingId'),80),user):{changeRequests:await changeRequestList(clean(url.searchParams.get('bookingId'),80),user,can('bookings.read'))},{headers:noStore});
   if(action==='amendments'&&request.method==='GET')return Response.json(await amendmentOverview(clean(url.searchParams.get('bookingId'),80)),{headers:noStore});
   if(action==='workflows'&&request.method==='GET')return Response.json(url.searchParams.get('mode')==='choices'?await workflowChoices(user):url.searchParams.get('mode')==='detail'?await workflowDetail(url.searchParams):await workflowBoard(url.searchParams,user),{headers:noStore});
+  if(action==='cash-movements'&&request.method==='GET'){
+   if(request.headers.get('X-JHT-Subject')!==user.userId)throw new AppError('로그인 계정이 변경되었습니다. 화면을 새로고침해 주세요.',401);
+   return await cashMovementResponse(url.searchParams,authorizationFor(access,user.userId,expandedPermissions(['statistics.financial.read'])));
+  }
   if(action==='financial-statistics'&&request.method==='GET')return url.searchParams.get('format')==='csv'?await financialStatisticsCsv(url.searchParams):Response.json(url.searchParams.get('mode')==='choices'?await financialStatisticsChoices(user,can('catalog.read')):await financialStatistics(url.searchParams),{headers:noStore});
   if(action==='traveler-statistics'&&request.method==='GET')return Response.json(url.searchParams.get('mode')==='choices'?await travelerChoices(can('catalog.read')):await travelerReport(url.searchParams,can('catalog.read')),{headers:noStore});
   if(action==='transfer-rules'&&request.method==='GET')return Response.json(url.searchParams.get('mode')==='choices'?await transferChoices():await transferOverview(),{headers:noStore});

@@ -142,7 +142,7 @@ export function actionPermissions(action:string,method:string,input:any):Permiss
  if(action==='ticket-admin')return method==='GET'||input?.op==='lookup'?['tickets.read']:input?.op==='redeem'?['tickets.verify']:input?.op==='reverse'?['tickets.correct']:input?.op==='reissue'?['tickets.issue']:['tickets.read'];
  if(action==='fulfillment-edit')return [input?.op==='reset'||input?.op==='correct'?'bookings.fulfillment.correct':'bookings.fulfill'];
  const fixed:Record<string,Permission[]>={'agent-voucher-generate':['documents.generate'],'order-document-generate':['documents.generate'],'orders-admin':['bookings.read'],admin:['bookings.read'],'inquiries-admin':['inquiries.read'],settings:['settings.read'],'document-settings':['documents.settings'],'document-generate':['documents.generate'],'mail-send':['documents.send'],'mail-check':['documents.send'],'mail-connect':['documents.settings'],'partners-admin':['partners.manage'],'settlement-post':['finance.write'],'settlement-void':['finance.write'],'translation-admin':method==='GET'?['catalog.read']:input?.op==='publish'?['catalog.write','catalog.publish']:['catalog.write']};
- if(action==='financial-statistics')return ['statistics.financial.read'];
+ if(action==='financial-statistics'||action==='cash-movements')return ['statistics.financial.read'];
  if(action==='traveler-statistics')return ['statistics.read'];
  if(action==='workflows')return method==='GET'?['operations.read']:['operations.write'];
  if(action==='product-operators')return method==='GET'?['catalog.read']:['catalog.write'];

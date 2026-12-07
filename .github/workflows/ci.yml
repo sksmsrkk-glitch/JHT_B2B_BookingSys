@@ -279,3 +279,8 @@ jobs:
 
       - name: Validate grouped admin workflows and immutable booking type filters
         run: node scripts/verify-admin-workflow-types.mjs
+
+      - name: Validate period cash ledger, authority and localized client races
+        run: |
+          node scripts/verify-cash-movements.mjs
+          node scripts/verify-cash-movements-client.mjs
